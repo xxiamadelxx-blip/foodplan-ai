@@ -1,4 +1,12 @@
-# FoodPlan AI · Gauntlet CI Evidence · 21 October 2026
+# FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
+
+## Current PR branch checkpoint · 05 December 2026 · exact code Gauntlet pending
+
+Current working checkout: `m4/integrated-retail-20261022`, open draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), starting executable SHA `9e0e3d213f26313f51746f7c1191df15c579ea8e`. The last confirmed M2 source-method baseline was **91/150 accepted (59 pending)**. The new YAR-6 batch examined 25 pending recipes: 14 source/method/ingredient-basis reviews are proposed, 11 remain excluded. **The proposed 105/150 counter is not accepted before exact code/test CI.** Detailed QA and source comparisons: [M2_YAR6_BULK25_20261205.md](M2_YAR6_BULK25_20261205.md).
+
+- **Local PASS:** 134 Python tests, `audit_m0.py`, `audit_no_runtime_ai.py`, clean `git diff --check`, independent raw K/P/F/C calculations and method-excerpt SHA checks for the 14 candidates.
+- **Android build/emulator:** pending on GitHub Actions. This Cloud shell has no local Gradle wrapper/system Gradle/Android SDK; local static checks are not an Android build claim.
+- **M2 release gate:** remains OPEN; 150 physical cooking trials are not required. M3 full-week nutrition adequacy, M4 reliable selected-chain whole-pack coverage, M5 physical-phone QA and signed/public M6 APK remain separate open release criteria.
 
 
 

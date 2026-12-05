@@ -49,7 +49,7 @@ class M2PublishedMethodBulkFifth20261025Test {
         assertEquals(9, documented.map { it.id }.toSet().size)
         assertTrue(documented.none { it.id in rejected })
         assertEquals(9, M2PublishedMethodBulkFifth20261025.reviews.size)
-        assertEquals(91, M2PublishedMethodReviews.reviews.size)
+        assertEquals(105, M2PublishedMethodReviews.reviews.size)
         for (id in rejected) {
             assertFalse("Fifth-batch rejected id: $id",
                 M2PublishedMethodBulkFifth20261025.reviews.containsKey(id))
@@ -107,12 +107,12 @@ class M2PublishedMethodBulkFifth20261025Test {
         }
     }
 
-    @Test fun completeM2RemainsOpenAtSeventyFiveOfOneHundredFifty() {
+    @Test fun completeM2RemainsOpenAtOneHundredFiveOfOneHundredFifty() {
         val report = RecipeEvidenceAudit.report()
         assertEquals(150, report.distinctDrafts)
         assertEquals(200, report.generatedTemplates)
-        assertEquals(91, report.documentedReviewed)
-        assertEquals(59, OfflineRecipes.curatedDrafts.count {
+        assertEquals(105, report.documentedReviewed)
+        assertEquals(45, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
         assertEquals(0, report.skuLabelsClearedByRecipes)

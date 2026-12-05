@@ -1,6 +1,6 @@
 # FoodPlan AI · MILESTONES
 
-Последняя ревизия: 23.10.2026. Источник истины по этапам и переходам.
+Последняя ревизия: 05.12.2026. Источник истины по этапам и переходам.
 
 **Ветка доказательств:** многие перечисленные функции реализованы в
 [рабочем PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3)
@@ -23,11 +23,11 @@
 |---|---|---|---|
 | M0: проект, контракт, CI | **PASS** | Репозиторий, тесты, GitHub Actions, roadmap | Нет |
 | M1: профиль и предпочтения | **PASS (код)** | Бюджет 100–100000 ₽ с шагом 1 ₽, 25 оценок блюд, ограничения, кухня, локальное хранение; Android CI | Нет незакрытого критерия M1 |
-| M2: ≥150 независимо проверенных рецептов | **BLOCKED / FAIL (0/150)** | 150/150 авторских черновиков; 37/37 сырьевых эталонов; выпуск очереди независимой рецензии; `tools/m2_review_intake.py` не сертифицирует CSV | Документальные источники технологии 150 блюд, расчётное КБЖУ с корректным basis/YF/RF, раздельная проверка аллергенов выбранных SKU и риск-ориентированный QA. **150 индивидуальных готовок / два рецензента на блюдо НЕ требуются**, см. исправление 24.10 ниже |
+| M2: ≥150 независимо проверенных рецептов | **OPEN · 91 подтверждено; +14 предложено, CI pending** | Исходный PASS 91/150; партия YAR-6 от 05.12 проверила 25 новых кандидатов: 14 сопоставлены с независимыми опубликованными методами, 11 оставлены pending; exact source/test Gauntlet ожидает GitHub CI | До точного PASS остаются подтверждённые 59; после PASS этой партии останутся 45. Затем проверить оставшиеся авторские методы, расчётное КБЖУ с корректным basis/YF/RF, SKU allergens отдельно и риск-ориентированный QA. **150 индивидуальных готовок / два рецензента на блюдо НЕ требуются** |
 | M3: 7-дневное меню и бюджет | **SUBTASK PASS / NOT ACCEPTED** | [CI #492](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39815052231): реальный план **7 дней / 21 приём / 33 продукта**, независимая проверка граммовок и упаковок **PASS**, Android 43/43 PASS, APK PASS | Нутриционная достаточность и оптимизация при полном реальном ценовом покрытии; внешняя проверка M2 рецептов |
 | M4: приблизительные цены российских сетей | **PRICE SOURCES 33/33 PASS / WHOLE WEEK NOT ACCEPTED** | [Live public #88](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39868163500) **PASS** на новом Android-коде: 33/33 официальных цен фасовок, 31/33 полных недельных ценовых строк, **7 836,78 ₽** известный подытог, полный бюджет UNKNOWN. [Android #535](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39868163550): типизированное чтение цен коробки яиц и бутылки масла и защитный quote **PASS, 46/46 эмулятор** | Яйца 10 шт. по 85,39 ₽ и масло 900 мл по 125,99 ₽ имеют цену одной упаковки, но без независимого доказательства числа упаковок итог недели UNKNOWN; 0 фиктивных конверсий |
 | M5: замены и сохранение недели | **EMULATOR OS COLD-RESTART PASS / PHYSICAL EXTERNAL BLOCKED** | [Android CI #550](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39883827124): JVM + **47/47 Android UI PASS**, ОС `am force-stop` → новый PID `4914→5009`, сохранённые 3 дня + продуктовый список после холодного запуска **PASS**; артефакт `m5-emulator-force-stop-cold-relaunch-evidence` ID `12471529576` | Только физический Android `force-stop → повторное открытие` и общие M2/M3/M4 критерии; пользователь уже подтвердил обычное закрытие и повторное открытие |
-| M6: независимая приёмка, релиз APK | **EPHEMERAL SIGNING SMOKE PASS / PUBLIC RELEASE BLOCKED** | [M6 CI #47](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39941935844): реальный `zipalign → apksigner sign → aapt/apksigner verify` с одноразовым CI-ключом, независимый отпечаток сертификата и проверка, что ключ/подписанный APK **не распространяются**, PASS. [Android #561](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39941935483): JVM, debug APK, **47/47 UI PASS** и ADB OS cold restart **8/8 PASS** на эмуляторе. | Постоянного секретного ключа и подписанного production APK **нет**. M2 0/150, полный M3/M4, физический M5 QA и релизная подпись обновляемого APK остаются блокерами; **публичный релиз NOT ACCEPTED** |
+| M6: независимая приёмка, релиз APK | **EPHEMERAL SIGNING SMOKE PASS / PUBLIC RELEASE BLOCKED** | [M6 CI #47](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39941935844): реальный `zipalign → apksigner sign → aapt/apksigner verify` с одноразовым CI-ключом, независимый отпечаток сертификата и проверка, что ключ/подписанный APK **не распространяются**, PASS. [Android #561](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39941935483): JVM, debug APK, **47/47 UI PASS** и ADB OS cold restart **8/8 PASS** на эмуляторе. | Постоянного секретного ключа и подписанного production APK **нет**. M2 остаётся OPEN на документарных методах; полный M3/M4, физический M5 QA и релизная подпись обновляемого APK остаются блокерами; **публичный релиз NOT ACCEPTED** |
 
 **Текущий первый незавершённый этап: M2.** Готовые исходные рецепты и
 эталонные нутриенты ещё требуют документальной проверки технологии. **Не нужно физически готовить все 150 блюд:** уточнённый gate приведён ниже и в QA-протоколе.
@@ -36,18 +36,20 @@
 1. Ровно 150 индивидуальных рецептов, не комбинаторные прототипы: **PASS**.
 2. Оригинальный источник для каждого необходимого сырьевого нутриента:
    **PASS по reference 37/37**, не подтверждение готовой еды.
-3. Независимый первичный источник технологии каждого блюда: **FAIL 0/150**.
-4. Подходящие опубликованные коэффициенты выхода/сохранности либо обоснованная оценка cooked nutrition там, где данные доступны; при отсутствии данных итоговая cooked mass UNKNOWN. **Измерять каждое из 150 блюд не требуется.** Статус реализации новой расчётной модели: **OPEN**.
-5. Аллергенные ограничения известных ингредиентов соблюдаются для каждого рецепта; маркировка конкретного магазинного SKU проверяется отдельно и UNKNOWN не принимается за безопасность при аллергии. **SKU-этикетка не обязательное приложение к каждому базовому рецепту.** Реальное покрытие SKU: **OPEN**.
-6. Источники независимых опубликованных технологий и автоматизированная повторная проверка вычислений; практический QA выборочно по риску. **Не требовать двух внешних проверяющих на каждое блюдо.** Ссылки на каждый подтверждённый метод и расчёты ещё не оформлены: **OPEN**.
+3. Независимый опубликованный источник технологии каждого блюда: **91/150 подтверждено; 14 новых записей предложены до exact CI; 59 ранее pending**. После PASS текущей партии останется 45.
+4. Обоснованная приблизительная нутриентная арифметика с правильным состоянием ингредиента и опубликованными коэффициентами выхода/сохранности, если они применимы и доступны. Сырьевой КБЖУ не выдаётся за измеренные значения готового блюда; неизвестный cooked yield остаётся UNKNOWN. **Готовить все 150 блюд не требуется.**
+5. Аллергенные ограничения известных ингредиентов соблюдаются для каждого рецепта. Этикетки конкретного магазинного SKU проверяются отдельно; UNKNOWN не является доказательством безопасности при аллергии. **SKU-этикетка не обязательное приложение к каждому базовому рецепту.** Реальное SKU-покрытие: OPEN.
+6. Ссылки на независимые методы, frozen authored-recipe/method fingerprints, независимая повторная проверка вычислений и выборочный риск-ориентированный QA. **Два внешних проверяющих и физическая готовка каждого блюда не требуются.** Оставшиеся авторские методы: OPEN.
 
 ## Текущее рабочее решение и антизацикливание
 - Проведена сверка: `docs/ROADMAP.md`,
   `docs/qa/M2_INDEPENDENT_RECIPE_REVIEW_PROTOCOL.md`,
   `tools/m2_review_intake.py`, экспорт `M2IndependentRecipeReviewExport`.
-- Ни одно из этих доказательств не создаёт реальный замер блюда или
-  независимого рецензента. Повторное самотестирование **не может**
-  выполнить оставшиеся критерии, поэтому M2 фиксируется **BLOCKED**.
+- Текущий Gate допускает документарную проверку опубликованных домашних
+  методов и расчётного сырьевого КБЖУ; cooked-yield/retention и реальные SKU
+  помечаются отдельно. **Не требовать лабораторную готовку всех 150 блюд.**
+  Последняя подтверждённая база 91/150; ещё 14 предложено после CI в партии
+  05.12.2026, 11 кандидатов оставлены без зачёта.
 - Не запускать бесконечные повторы CI на неизменённом исходном коде M2 и
   не добавлять ради этого ещё 50/100/200 рецептных шаблонов.
 - **Gauntlet M3, цикл завершён PASS на SHA `fe51d877`:** [Android CI #492](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/39815052231) подтвердил JVM-тесты, сборку APK, независимую повторную агрегацию Kotlin→Python (21 приём, 33 продукта) и эмулятор 43/43. Исходные CSV и независимый JSON сохранены как artifact `m3-actual-week-independent-evidence`. Это PASS конкретной задачи **экспорта**, не всего M3.
@@ -59,9 +61,11 @@
 - **Дальнейшее самостоятельное действие при доступных инструментах:** устранить отдельный технический баг после первого реального пользовательского теста APK либо, при появлении новых допустимых открытых источников, подтвердить пропущенные `beef, egg, milk, oil, salmon` без произвольных пересчётов единиц. При отсутствии доказательств оставить этапы открытыми и перейти к другой независимой технической задаче.
 - **Правило остановки:** после третьей неудачной попытки конкретной карточки зафиксировать BLOCKED с точным URL и причиной, переходить к другому SKU или этапу M5 без ложного PASS.
 - Повторять неизменённые пройденные тесты экспорта M3 **не нужно**, кроме обоснованной регрессии.
-- **Следующий внешний шаг M2:** получить действительные внешние
-  материалы экспертизы 150 рецептов, включая измеренный cooked yield.
-  Без них статус остаётся BLOCKED, не PASS.
+- **Следующий шаг M2:** завершить точный GitHub Android Gauntlet для партии
+  05.12.2026, затем проверять следующую пачку из 20–25 других ожидающих
+  рецептов. Источники технологии и арифметика должны быть реальными и
+  повторно проверяемыми; измеренный cooked yield не требуется для каждой
+  карточки и неизвестное значение не выдаётся за известное.
 - **M4 без адреса:** по требованию пользователя считаются только
   приблизительные цены сети, без выбора доставки, точного магазина и
   кассового ценника. Никакие проверки адреса не блокируют M4.
@@ -1081,3 +1085,10 @@ The sixth batch examined **25 distinct previously unreviewed authored recipes** 
 **Gauntlet RED:** [CI #40462315394](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/40462315394) reproducible **1 FAIL / 337** JVM tests when an explicit ingredient absent from the shopping basket was silently dropped. **FIRST GREEN attempt:** [CI #40462792576](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/40462792576) failed AndroidTest compilation from one invalid new test import, with app build/domain tests otherwise passing; corrected import. **Current exact executable SHA `426203dd1330ddb4fb5be39b34ca5009e5020401`:** [GitHub CI #40463097230](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/40463097230) static-and-unit **SUCCESS** (domain JVM, debug APK and evidence exports); Android emulator **SUCCESS 78/78 tests, 0 failed/skipped; 8/8 OS-level force-stop → cold-relaunch PASS**. First emulator [CI #40463097230](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/40463097230) failed three stale UI copy assertions (new pantry text), while the new pantry-selection Android test itself passed; expected copy updated in two Android test files. **Final exact executable SHA `edbe05cb475ea679b2f576a921e3c45f32c361b2`, [CI #40464156225](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/40464156225) BOTH jobs SUCCESS:** 337/337 JVM tests, debug APK + evidence exports, 78/78 emulator UI tests and 8/8 cold-relaunch OS checks. This source SHA is different from the preceding pre-UI-copy SHA. New tests `RecipeConstructorProductSelectionTest.kt` and `RecipeReplacementPantryAndroidTest.kt` added. Source contract [RECIPE_CONSTRUCTOR_CONTRACT.md](docs/RECIPE_CONSTRUCTOR_CONTRACT.md) and [CONTEXT.md](CONTEXT.md) updated.
 
 **Release gates stay separate:** 91/150 documentary M2 verified in prior branch history (59 pending); no new recipe source reviews added by this feature. Nutritional adequacy M3, full retailer price/package validation M4, physical handset M5, and reproducibly signed release APK M6 are NOT closed by a debug APK success.
+
+
+## 2026-12-05 · YAR-6 seventh 25-candidate batch · exact CI pending
+
+Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Проверены **25 ранее ожидавших авторских рецептов**: 14 сопоставлены с независимыми опубликованными методами, 11 оставлены pending с конкретными несовпадениями метода или пищевого базиса. В [`M2_YAR6_BULK25_20261205.md`](docs/qa/M2_YAR6_BULK25_20261205.md) приведены источники, адаптации, сырьевые K/P/F/C и оба SHA для принятых записей. Изменены четыре авторских рецептурных файла: применены опубликованные последовательности приготовления, исправлено использование перечисленного масла, снято несовпадение lemon flesh/juice из принятого рецепта и добавлены безопасные температуры для сырой птицы/рыбы. Регистр не перезаписывает прежние 91 записи.
+
+**Статус до CI:** 91/150 остаётся подтверждённой базой; заявка на 105/150 ещё не принята. Код и тест ожидают точный Kotlin/JVM + debug APK + Android emulator Gauntlet. Локально PASS: 134 Python tests, `audit_m0.py`, `audit_no_runtime_ai.py`, `git diff --check`, независимая арифметика 14 сырьевых наборов K/P/F/C и SHA выжимок. Локальная среда не содержит Gradle/Android SDK; это не Android PASS. После точного CI перейти к 25 другим ожидающим рецептам, не повторяя принятые или эти 11 отвергнутых без новых источников. M2/M3/M4/M5 physical/M6 остаются отдельно открытыми.
