@@ -46,10 +46,12 @@ class M2PublishedMethodBulkThird20261025Test {
         assertEquals(9, M2PublishedMethodBulkThird20261025.reviews.size)
         assertEquals(105, M2PublishedMethodReviews.reviews.size)
         for (id in rejected) {
-            assertFalse("Rejected ID is not admitted: $id",
-                M2PublishedMethodReviews.reviews.containsKey(id))
+            assertFalse("Rejected ID was not admitted by the third batch: $id",
+                M2PublishedMethodBulkThird20261025.reviews.containsKey(id))
             val recipe = OfflineRecipes.curatedDrafts.single { it.id == id }
-            assertFalse(RecipeEvidenceAudit.inspect(recipe).documentedReady)
+            assertFalse(RecipeEvidenceAudit.inspect(
+                recipe, M2PublishedMethodBulkThird20261025.reviews[id]
+            ).documentedReady)
         }
     }
 

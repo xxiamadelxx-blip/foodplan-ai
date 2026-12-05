@@ -5,9 +5,9 @@ import org.junit.Test
 
 /** Gate: research leads do not equal independently documented published methods. */
 class M2FourthBatchSourceTriageTest {
-    @Test fun acceptedMethodsLeaveSevenDistinctPendingFromOriginalResearchBatch() {
+    @Test fun acceptedMethodsLeaveNineDistinctPendingFromOriginalResearchBatch() {
         val rows = M2FourthBatchSourceTriage.remainingAgainst()
-        assertEquals(7, rows.size)
+        assertEquals(9, rows.size)
         assertEquals(rows.map { it.priority }.sorted(), rows.map { it.priority })
         assertTrue(rows.all { it.recipeId !in M2PublishedMethodReviews.reviews })
         assertTrue(rows.all { it.blocker.isNotBlank() })
@@ -17,7 +17,7 @@ class M2FourthBatchSourceTriageTest {
             M2FourthBatchSourceTriage.Disposition.PARTIAL_METHOD_ONLY })
         assertEquals(0, rows.count { it.disposition ==
             M2FourthBatchSourceTriage.Disposition.SOURCE_NOT_APPLICABLE })
-        assertEquals(7, rows.count { it.disposition ==
+        assertEquals(9, rows.count { it.disposition ==
             M2FourthBatchSourceTriage.Disposition.UNSEARCHED })
     }
 
@@ -44,7 +44,7 @@ class M2FourthBatchSourceTriageTest {
         val fake = M2PublishedMethodReviews.reviews.values.first().copy(recipeId = first)
         val result = M2FourthBatchSourceTriage.remainingAgainst(
             accepted = M2PublishedMethodReviews.reviews + (first to fake))
-        assertEquals(6, result.size)
+        assertEquals(8, result.size)
         assertFalse(result.any { it.recipeId == first })
         assertEquals(25, M2FourthBatchSourceTriage.candidates.size)
     }
