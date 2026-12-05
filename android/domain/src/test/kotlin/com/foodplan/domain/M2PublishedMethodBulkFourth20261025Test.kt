@@ -52,7 +52,7 @@ class M2PublishedMethodBulkFourth20261025Test {
         assertEquals(18, frozen.map { it.id }.toSet().size)
         assertTrue(frozen.none { it.id in rejected })
         assertEquals(18, M2PublishedMethodBulkFourth20261025.reviews.size)
-        assertEquals(105, M2PublishedMethodReviews.reviews.size)
+        assertEquals(118, M2PublishedMethodReviews.reviews.size)
         for (id in rejected) {
             assertFalse("Rejected candidate must be absent from this batch: $id",
                 M2PublishedMethodBulkFourth20261025.reviews.containsKey(id))
@@ -120,7 +120,7 @@ class M2PublishedMethodBulkFourth20261025Test {
         assertEquals(350, report.total)
         assertEquals(150, report.distinctDrafts)
         assertEquals(200, report.generatedTemplates)
-        assertEquals(105, report.documentedReviewed)
+        assertEquals(118, report.documentedReviewed)
         assertEquals(45, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })

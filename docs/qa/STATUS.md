@@ -1,14 +1,15 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 05 December 2026 · exact code Gauntlet pending
+## Current PR branch checkpoint · 05 December 2026 · eighth M2 Gauntlet pending
 
-Current working checkout: `m4/integrated-retail-20261022`, open draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), starting executable SHA `9e0e3d213f26313f51746f7c1191df15c579ea8e`. The last confirmed M2 source-method baseline was **91/150 accepted (59 pending)**. The new YAR-6 batch examined 25 pending recipes: 14 source/method/ingredient-basis reviews are proposed, 11 remain excluded. **The proposed 105/150 counter is not accepted before exact code/test CI.** Detailed QA and source comparisons: [M2_YAR6_BULK25_20261205.md](M2_YAR6_BULK25_20261205.md).
+Current working checkout: `m4/integrated-retail-20261022`, open draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), confirmed base code SHA `323d5650ce17fa74cf73d1f6ebaa85961c08f965`. Exact Android CI [#47563256469](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47563256469) passed static/JVM, debug APK, weekly export and emulator UI/ADB force-stop cold relaunch. It also confirms the prior **105/150** M2 documentary baseline: 91 previously accepted plus 14 from batch seven.
 
-- **Local PASS:** 134 Python tests, `audit_m0.py`, `audit_no_runtime_ai.py`, clean `git diff --check`, independent raw K/P/F/C calculations and method-excerpt SHA checks for the 14 candidates.
-- **Android build/emulator:** pending on GitHub Actions. This Cloud shell has no local Gradle wrapper/system Gradle/Android SDK; local static checks are not an Android build claim.
-- **M2 release gate:** remains OPEN; 150 physical cooking trials are not required. M3 full-week nutrition adequacy, M4 reliable selected-chain whole-pack coverage, M5 physical-phone QA and signed/public M6 APK remain separate open release criteria.
-
-
+- **Current local PASS:** 136 Python tests, `audit_m0.py`, `audit_no_runtime_ai.py`, and `git diff --check`. Eighth-batch Kotlin fingerprints, excerpt hashes and nutrient arithmetic await the exact Android workflow.
+- **Eighth YAR-6 batch:** 25 pending recipes examined; 13 are proposed from published method comparisons and 12 remain excluded. On exact CI PASS the total becomes 118/150 with 32 authored drafts still open. Details: [M2_YAR6_BULK25_EIGHTH_20261205.md](M2_YAR6_BULK25_EIGHTH_20261205.md).
+- **M3 export:** confirmed 7 days / 21 meals / 33 ingredients at CI #47563256469; nutrition adequacy and full-budget acceptance remain open.
+- **M4 public source:** [run #47563256463](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47563256463) PASS for the limited public observation gate on SHA `323d5650`. The real week has 28/33 complete package-price rows and a known subtotal of 5,188.58 RUB. `banana`, `chickpeas`, `egg`, `oil` and `salmon` remain UNKNOWN; whole-week total and budget fit remain unknown.
+- **M5/M6:** emulator OS cold-relaunch and debug APK build passed in #47563256469. Physical-device QA, permanent release signing and a user-ready signed APK remain open.
+- **Release gate:** OPEN. No physical cooking of all 150 recipes is required; raw-input arithmetic is not cooked nutrition, measured yield or package-label/allergen clearance.
 
 ## M2 Gauntlet 21 October 2026: 150 authored drafts, 0 accepted recipes
 

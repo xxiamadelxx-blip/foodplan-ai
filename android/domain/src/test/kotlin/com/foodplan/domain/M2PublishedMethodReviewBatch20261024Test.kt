@@ -35,7 +35,7 @@ class M2PublishedMethodReviewBatch20261024Test {
         assertEquals(4, M2PublishedMethodReviewBatch20261024.reviews.size)
         val ids = expected.map { it.id }
         assertEquals(4, ids.toSet().size)
-        assertEquals(105, M2PublishedMethodReviews.reviews.size)
+        assertEquals(118, M2PublishedMethodReviews.reviews.size)
         for (check in expected) {
             val recipe = OfflineRecipes.curatedDrafts.single { it.id == check.id }
             val review = M2PublishedMethodReviews.reviews.getValue(check.id)
@@ -92,7 +92,7 @@ class M2PublishedMethodReviewBatch20261024Test {
         val report = RecipeEvidenceAudit.report()
         assertEquals(150, report.distinctDrafts)
         assertEquals(200, report.generatedTemplates)
-        assertEquals(105, report.documentedReviewed)
+        assertEquals(118, report.documentedReviewed)
         assertEquals(0, report.skuLabelsClearedByRecipes)
         assertFalse(report.meetsM2Gate)
         val outstanding = OfflineRecipes.curatedDrafts
