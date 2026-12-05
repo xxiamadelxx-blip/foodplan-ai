@@ -56,9 +56,9 @@ class M2PublishedMethodReviewsTest {
         assertFalse(invalid.documentedReady)
     }
 
-    @Test fun catalogStillRequires75AdditionalDocumentaryReviews() {
+    @Test fun catalogStillRequiresSevenAdditionalDocumentaryReviews() {
         val audit = RecipeEvidenceAudit.report()
-        assertEquals(139,audit.documentedReviewed)
+        assertEquals(143,audit.documentedReviewed)
         assertEquals(150, audit.distinctDrafts)
         assertEquals(200, audit.generatedTemplates)
         assertEquals(0, audit.skuLabelsClearedByRecipes)

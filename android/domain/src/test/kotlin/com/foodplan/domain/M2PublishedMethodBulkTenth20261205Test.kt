@@ -24,26 +24,24 @@ class M2PublishedMethodBulkTenth20261205Test {
         Frozen("b4_egg_cucumber_buckwheat_breakfast", "6532cb7bb1bbb393fcb5cc42dd8a8c519866e49471f0c3ad5f546a4c813b02f8", "62d0d1b69f112c620b2faa647f3123b33c43b62087039e306107c7362bead4ee", 452.2705, 24.461, 14.7265, 59.9845)
     )
 
-    private val pending = setOf(
+    private val currentPendingAfterEleventhBatch = setOf(
         "b4_beef_broccoli_patties", "b4_cod_broccoli_yogurt_bake",
-        "b4_pork_potato_roast_lemon", "b5_beef_millet_tomato_bake",
-        "cur_beef_zucchini_rice", "cur_cottage_banana_bowl",
-        "cur_lemon_chicken_rice", "cur_lemon_cod_millet_broccoli",
+        "b5_beef_millet_tomato_bake", "cur_beef_zucchini_rice",
         "cur_pork_buckwheat", "cur_pork_millet_carrot_ragout",
         "cur_turkey_potato_cheese_bake"
     )
 
-    @Test fun sixReviewsAreDistinctAndElevenRemainPending() {
+    @Test fun tenthBatchReviewsRemainDistinctAndCurrentQueueHasSevenPending() {
         assertEquals(6, admitted.size)
         assertEquals(6, admitted.map { it.id }.toSet().size)
         assertEquals(6, M2PublishedMethodBulkTenth20261205.reviews.size)
-        assertEquals(139, M2PublishedMethodReviews.reviews.size)
-        assertEquals(139, RecipeEvidenceAudit.report().documentedReviewed)
+        assertEquals(143, M2PublishedMethodReviews.reviews.size)
+        assertEquals(143, RecipeEvidenceAudit.report().documentedReviewed)
         val outstanding = OfflineRecipes.curatedDrafts
             .filterNot { it.id in M2PublishedMethodReviews.reviews }
             .map { it.id }.toSet()
-        assertEquals(11, outstanding.size)
-        assertEquals(pending, outstanding)
+        assertEquals(7, outstanding.size)
+        assertEquals(currentPendingAfterEleventhBatch, outstanding)
         assertFalse(RecipeEvidenceAudit.report().meetsM2Gate)
     }
 

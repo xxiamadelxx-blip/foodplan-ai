@@ -53,7 +53,7 @@ class M2PublishedMethodBulkSeventh20261205Test {
         assertEquals(14, admitted.map { it.id }.toSet().size)
         assertTrue(admitted.none { it.id in rejected })
         assertEquals(14, M2PublishedMethodBulkSeventh20261205.reviews.size)
-        assertEquals(139, M2PublishedMethodReviews.reviews.size)
+        assertEquals(143, M2PublishedMethodReviews.reviews.size)
         for (id in rejected) {
             assertFalse("Seventh-batch rejected recipe: $id",
                 M2PublishedMethodBulkSeventh20261205.reviews.containsKey(id))
@@ -123,12 +123,12 @@ class M2PublishedMethodBulkSeventh20261205Test {
             .methodApplicabilityNotes.contains("USDA FSIS"))
     }
 
-    @Test fun documentaryM2AdvancesToOneHundredFiveButRemainsOpen() {
+    @Test fun currentM2StatusIsOneHundredFortyThreeAndRemainsOpen() {
         val audit = RecipeEvidenceAudit.report()
         assertEquals(150, audit.distinctDrafts)
         assertEquals(200, audit.generatedTemplates)
-        assertEquals(139, audit.documentedReviewed)
-        assertEquals(11, OfflineRecipes.curatedDrafts.count { it.id !in M2PublishedMethodReviews.reviews })
+        assertEquals(143, audit.documentedReviewed)
+        assertEquals(7, OfflineRecipes.curatedDrafts.count { it.id !in M2PublishedMethodReviews.reviews })
         assertEquals(0, audit.skuLabelsClearedByRecipes)
         assertFalse(audit.meetsM2Gate)
     }

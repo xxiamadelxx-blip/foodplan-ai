@@ -34,7 +34,7 @@ class M2PublishedMethodBulk20261024Test {
     @Test fun bulkIntakeReviewsSeventeenDistinctRealMethodsWithoutPromotingRejected() {
         assertEquals(17, acceptedIds.distinct().size)
         assertEquals(17, M2PublishedMethodBulk20261024.reviews.size)
-        assertEquals(139,M2PublishedMethodReviews.reviews.size)
+        assertEquals(143,M2PublishedMethodReviews.reviews.size)
         assertTrue(rejectedIds.intersect(M2PublishedMethodBulk20261024.reviews.keys).isEmpty())
         assertEquals(17, frozenEvidence.size)
         for ((id, recipeSha, capturedSha) in frozenEvidence) {
@@ -86,12 +86,12 @@ class M2PublishedMethodBulk20261024Test {
         }
     }
 
-    @Test fun remainingOneHundredTwentyFiveAuthoredMethodsAreStillNotApproved() {
+    @Test fun remainingSevenAuthoredMethodsAreStillNotApproved() {
         val report = RecipeEvidenceAudit.report()
         assertEquals(150, report.distinctDrafts)
         assertEquals(200, report.generatedTemplates)
-        assertEquals(139,report.documentedReviewed)
-        assertEquals(11, OfflineRecipes.curatedDrafts.count {
+        assertEquals(143,report.documentedReviewed)
+        assertEquals(7, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
         assertFalse(report.meetsM2Gate)
