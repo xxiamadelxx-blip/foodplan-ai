@@ -48,7 +48,7 @@ class M2PublishedMethodBulkSixth20261026Test {
         assertTrue(admitted.none { it.id in rejected })
         assertEquals(12, M2PublishedMethodBulkSixth20261026.reviews.size)
         assertTrue(M2PublishedMethodBulkSixth20261026.reviews.keys.all { it.startsWith("b5_") })
-        assertEquals(118, M2PublishedMethodReviews.reviews.size)
+        assertEquals(133, M2PublishedMethodReviews.reviews.size)
         for (id in rejected) {
             assertFalse("Sixth-batch rejected recipe: $id",
                 M2PublishedMethodBulkSixth20261026.reviews.containsKey(id))
@@ -113,8 +113,8 @@ class M2PublishedMethodBulkSixth20261026Test {
         val report = RecipeEvidenceAudit.report()
         assertEquals(150, report.distinctDrafts)
         assertEquals(200, report.generatedTemplates)
-        assertEquals(118, report.documentedReviewed)
-        assertEquals(32, OfflineRecipes.curatedDrafts.count {
+        assertEquals(133, report.documentedReviewed)
+        assertEquals(17, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
         assertEquals(0, report.skuLabelsClearedByRecipes)

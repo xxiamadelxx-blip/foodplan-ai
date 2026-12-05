@@ -108,7 +108,13 @@ object M2PublishedMethodReviews {
                                                     require(accepted105.keys.intersect(eighth.keys).isEmpty()) {
                                                         "Eighth source-review batch cannot override accepted recipe evidence"
                                                     }
-                                                    accepted105 + eighth
+                                                    (accepted105 + eighth).let { accepted118 ->
+                                                        val ninth = M2PublishedMethodBulkNinth20261205.reviews
+                                                        require(accepted118.keys.intersect(ninth.keys).isEmpty()) {
+                                                            "Ninth source-review batch cannot override accepted recipe evidence"
+                                                        }
+                                                        accepted118 + ninth
+                                                    }
                                                 }
                                             }
                                         }

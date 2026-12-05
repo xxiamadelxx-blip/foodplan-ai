@@ -48,7 +48,7 @@ class M2ComposedMethodReviewTest {
 
     @Test fun twoIndependentlySourcedCompositionsNeedEveryPinnedPreparationStep() {
         assertEquals(2, M2PublishedMethodComposed20261026.reviews.size)
-        assertEquals(118, M2PublishedMethodReviews.reviews.size)
+        assertEquals(133, M2PublishedMethodReviews.reviews.size)
         for (id in ids) {
             val dish = OfflineRecipes.curatedDrafts.single { it.id == id }
             val review = M2PublishedMethodReviews.reviews.getValue(id)
@@ -160,10 +160,10 @@ class M2ComposedMethodReviewTest {
         val report = RecipeEvidenceAudit.report()
         assertEquals(150, report.distinctDrafts)
         assertEquals(200, report.generatedTemplates)
-        assertEquals(118, report.documentedReviewed)
+        assertEquals(133, report.documentedReviewed)
         assertEquals(0, report.skuLabelsClearedByRecipes)
         assertFalse(report.meetsM2Gate)
-        assertEquals(32, OfflineRecipes.curatedDrafts.count {
+        assertEquals(17, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
     }
