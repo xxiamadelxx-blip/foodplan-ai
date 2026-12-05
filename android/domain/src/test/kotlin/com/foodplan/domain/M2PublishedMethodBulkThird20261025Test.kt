@@ -117,7 +117,7 @@ class M2PublishedMethodBulkThird20261025Test {
         assertEquals(150, r.distinctDrafts)
         assertEquals(200, r.generatedTemplates)
         assertEquals(118, r.documentedReviewed)
-        assertEquals(45, OfflineRecipes.curatedDrafts.count {
+        assertEquals(32, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
         assertEquals(0, r.skuLabelsClearedByRecipes)

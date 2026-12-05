@@ -163,7 +163,7 @@ class M2ComposedMethodReviewTest {
         assertEquals(118, report.documentedReviewed)
         assertEquals(0, report.skuLabelsClearedByRecipes)
         assertFalse(report.meetsM2Gate)
-        assertEquals(45, OfflineRecipes.curatedDrafts.count {
+        assertEquals(32, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
     }

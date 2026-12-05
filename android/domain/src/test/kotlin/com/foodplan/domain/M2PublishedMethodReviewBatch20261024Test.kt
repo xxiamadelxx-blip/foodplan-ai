@@ -97,6 +97,6 @@ class M2PublishedMethodReviewBatch20261024Test {
         assertFalse(report.meetsM2Gate)
         val outstanding = OfflineRecipes.curatedDrafts
             .filterNot { it.id in M2PublishedMethodReviews.reviews }
-        assertEquals(45, outstanding.size)
+        assertEquals(32, outstanding.size)
     }
 }

@@ -128,7 +128,7 @@ class M2PublishedMethodBulkSeventh20261205Test {
         assertEquals(150, audit.distinctDrafts)
         assertEquals(200, audit.generatedTemplates)
         assertEquals(118, audit.documentedReviewed)
-        assertEquals(45, OfflineRecipes.curatedDrafts.count { it.id !in M2PublishedMethodReviews.reviews })
+        assertEquals(32, OfflineRecipes.curatedDrafts.count { it.id !in M2PublishedMethodReviews.reviews })
         assertEquals(0, audit.skuLabelsClearedByRecipes)
         assertFalse(audit.meetsM2Gate)
     }

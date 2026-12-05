@@ -81,15 +81,17 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         }
     }
 
-    @Test fun chickpeaLemonJuiceAndFastYogurtDraftsStayUnreviewed() {
-        for (id in listOf("cur_chickpea_salad", "cur_yogurt_berries_oat")) {
-            assertFalse(M2PublishedMethodReviews.reviews.containsKey(id))
-            val recipe = OfflineRecipes.curatedDrafts.single { it.id == id }
-            assertFalse(RecipeEvidenceAudit.inspect(recipe).documentedReady)
-        }
+    @Test fun chickpeaSaladStaysUnreviewedWhileYogurtBowlHasAReviewedMethod() {
+        assertFalse(M2PublishedMethodReviews.reviews.containsKey("cur_chickpea_salad"))
+        val chickpeaSalad = OfflineRecipes.curatedDrafts.single { it.id == "cur_chickpea_salad" }
+        assertFalse(RecipeEvidenceAudit.inspect(chickpeaSalad).documentedReady)
+        val yogurtBowl = OfflineRecipes.curatedDrafts.single { it.id == "cur_yogurt_berries_oat" }
+        assertTrue(M2PublishedMethodReviews.reviews.containsKey(yogurtBowl.id))
+        assertTrue(RecipeEvidenceAudit.inspect(yogurtBowl,
+            M2PublishedMethodReviews.reviews.getValue(yogurtBowl.id)).documentedReady)
         val report = RecipeEvidenceAudit.report()
         assertEquals(118,report.documentedReviewed)
-        assertEquals(45, OfflineRecipes.curatedDrafts.count {
+        assertEquals(32, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
         assertFalse(report.meetsM2Gate)

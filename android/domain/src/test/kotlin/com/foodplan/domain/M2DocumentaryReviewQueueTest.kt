@@ -19,7 +19,7 @@ class M2DocumentaryReviewQueueTest {
         assertTrue(content.contains("PENDING_DOCUMENTARY_REVIEW"))
         assertTrue(content.contains("DOCUMENTARY_REVIEWED"))
         assertTrue(content.contains("https://1000.menu/cooking/50028-omlet-s-pomidorami-na-skovorode"))
-        assertEquals(45,lines.drop(1).count { it.endsWith("\"PENDING_DOCUMENTARY_REVIEW\"") })
+        assertEquals(32,lines.drop(1).count { it.endsWith("\"PENDING_DOCUMENTARY_REVIEW\"") })
         assertEquals(118,lines.drop(1).count { it.endsWith("\"DOCUMENTARY_REVIEWED\"") })
         assertTrue(content.contains("RAW_EDIBLE_INPUT_ESTIMATE"))
         assertTrue(content.contains("COMPOSED_PUBLISHED_TECHNIQUES"))
