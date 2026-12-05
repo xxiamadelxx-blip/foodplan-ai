@@ -26,11 +26,11 @@
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
 ## Состояние рабочей ветки на 5 декабря 2026
-- Активная рабочая ветка — `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3); подтверждённая исходная точка — SHA `323d5650ce17fa74cf73d1f6ebaa85961c08f965`. Текущий пакет M2 готовится поверх этой точки и ещё ожидает точный Android CI.
-- M2: **105/150 документарных методов подтверждено** на точном CI [#47563256469](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47563256469). Восьмая партия проверила 25 кандидатов: 13 записей предложены к зачёту после exact CI, 12 не засчитаны; после PASS останутся 32 открытых рецепта. [QA report партии 8](docs/qa/M2_YAR6_BULK25_EIGHTH_20261205.md).
+- Активная рабочая ветка — `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3); точный code/test SHA `5677a3ace0aa2df42f062c0ee27d7c8f2ce081aa`. [Полный Android CI #47569470314](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47569470314) PASS; первый emulator attempt получил Maven Central HTTP 429 и был успешно повторён один раз.
+- M2: **118/150 документарных методов подтверждено**; независимая CSV очередь содержит 118 reviewed / 32 pending. Партия 8 проверила 25 кандидатов: 13 приняты, 12 остались pending. Следующий пакет — 20 других ранее не исследованных рецептов. [QA report партии 8](docs/qa/M2_YAR6_BULK25_EIGHTH_20261205.md).
 - M3 export subtask: подтверждена неделя **7 дней / 21 приём / 33 ингредиента**, но достаточность питания и бюджет не приняты.
-- M4: публичный прогон [#47563256463](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47563256463) подтвердил 28 полных строк цены/упаковки из 33; известная часть **5 188,58 ₽**. `banana`, `chickpeas`, `egg`, `oil`, `salmon` остаются UNKNOWN, поэтому недельная стоимость и бюджет UNKNOWN.
-- Эмуляторный force-stop/cold-relaunch PASS в CI; физический M5 остаётся открытым. Debug APK собирается, но подписанный пользовательский релиз ещё не готов.
+- M4: публичный прогон [#47569470334](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47569470334) прочитал 34/35 официальных страниц; 28/33 полных строк цены/упаковки, известная часть **5 188,58 ₽**. `banana`, `chickpeas`, `egg`, `oil`, `salmon` остаются UNKNOWN, поэтому недельная стоимость и бюджет UNKNOWN.
+- Эмуляторный force-stop/cold-relaunch PASS, 78/78 Android instrumentation tests. Физический M5 остаётся открытым. [Debug APK artifact](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47569470314/artifacts/15954200240) собран; постоянной подписи и пользовательского release APK нет.
 - M2 остаётся OPEN; физически готовить все 150 блюд не требуется. Сырьевой КБЖУ не является измеренной пищевой ценностью готового блюда или подтверждением аллергенов конкретных магазинных SKU.
 
 ## Историческая отправная точка · 20 октября 2026
