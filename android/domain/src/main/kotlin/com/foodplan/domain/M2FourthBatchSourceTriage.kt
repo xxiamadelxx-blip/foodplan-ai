@@ -24,7 +24,7 @@ object M2FourthBatchSourceTriage {
         Candidate("b4_banana_cottage_oven_pancakes", 7, Disposition.UNSEARCHED, null, "No exact oven baked cottage-cheese banana oatmeal fritter method independently inspected"),
         Candidate("b4_rice_tomato_breakfast_cakes", 8, Disposition.UNSEARCHED, null, "No independent source for rice and tomato breakfast patties"),
         Candidate("b4_millet_pear_pudding", 9, Disposition.UNSEARCHED, null, "No independently verified dry-millet-to-pear pudding technique"),
-        Candidate("b4_egg_cucumber_buckwheat_breakfast", 10, Disposition.UNSEARCHED, null, "Warm cooked buckwheat and raw cucumber/egg serving sequence needs publication"),
+        Candidate("b4_egg_cucumber_buckwheat_breakfast", 10, Disposition.METHOD_CANDIDATE, "https://shecanteatwhat.substack.com/p/tangy-tomato-and-egg-buckwheat-salad", "Named-author cold buckwheat and egg salad documented in the tenth batch after correcting the warm-service and lemon-juice basis"),
         Candidate("b4_rolled_cottage_omelette", 11, Disposition.UNSEARCHED, null, "Egg roll with cottage cheese filling needs separate published method"),
         Candidate("b4_oat_crepes_pear", 12, Disposition.UNSEARCHED, null, "Oat crepes and pear serving method not externally compared"),
         Candidate("b4_chicken_broccoli_oat_balls", 13, Disposition.UNSEARCHED, null, "Raw poultry oat broccoli balls require actual cooking-safety source"),

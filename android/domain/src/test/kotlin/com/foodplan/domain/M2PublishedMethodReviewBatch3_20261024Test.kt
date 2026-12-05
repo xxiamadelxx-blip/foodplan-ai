@@ -28,7 +28,7 @@ class M2PublishedMethodReviewBatch3_20261024Test {
 
     @Test fun threePublishedMethodsHaveFrozenRawArithmeticAndCapturedEvidence() {
         assertEquals(3, M2PublishedMethodReviewBatch3_20261024.reviews.size)
-        assertEquals(133,M2PublishedMethodReviews.reviews.size)
+        assertEquals(139,M2PublishedMethodReviews.reviews.size)
         assertEquals(3, checks.map { it.id }.distinct().size)
         for (expected in checks) {
             val recipe = OfflineRecipes.curatedDrafts.single { it.id == expected.id }
@@ -90,8 +90,8 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         assertTrue(RecipeEvidenceAudit.inspect(yogurtBowl,
             M2PublishedMethodReviews.reviews.getValue(yogurtBowl.id)).documentedReady)
         val report = RecipeEvidenceAudit.report()
-        assertEquals(133,report.documentedReviewed)
-        assertEquals(17, OfflineRecipes.curatedDrafts.count {
+        assertEquals(139,report.documentedReviewed)
+        assertEquals(11, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
         assertFalse(report.meetsM2Gate)

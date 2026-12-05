@@ -53,7 +53,7 @@ class M2PublishedMethodBulkEighth20261205Test {
         assertEquals(13, admitted.map { it.id }.toSet().size)
         assertTrue(admitted.none { it.id in rejected })
         assertEquals(13, M2PublishedMethodBulkEighth20261205.reviews.size)
-        assertEquals(133, M2PublishedMethodReviews.reviews.size)
+        assertEquals(139, M2PublishedMethodReviews.reviews.size)
         for (id in rejected) {
             assertFalse("Eighth-batch pending recipe: $id",
                 M2PublishedMethodBulkEighth20261205.reviews.containsKey(id))
@@ -130,12 +130,12 @@ class M2PublishedMethodBulkEighth20261205Test {
         assertTrue(cakes.steps.any { "74 °C" in it })
     }
 
-    @Test fun documentaryM2AdvancesToOneHundredEighteenButRemainsOpen() {
+    @Test fun documentaryM2AdvancesToOneHundredThirtyNineButRemainsOpen() {
         val audit = RecipeEvidenceAudit.report()
         assertEquals(150, audit.distinctDrafts)
         assertEquals(200, audit.generatedTemplates)
-        assertEquals(133, audit.documentedReviewed)
-        assertEquals(17, OfflineRecipes.curatedDrafts.count { it.id !in M2PublishedMethodReviews.reviews })
+        assertEquals(139, audit.documentedReviewed)
+        assertEquals(11, OfflineRecipes.curatedDrafts.count { it.id !in M2PublishedMethodReviews.reviews })
         assertEquals(0, audit.skuLabelsClearedByRecipes)
         assertFalse(audit.meetsM2Gate)
     }

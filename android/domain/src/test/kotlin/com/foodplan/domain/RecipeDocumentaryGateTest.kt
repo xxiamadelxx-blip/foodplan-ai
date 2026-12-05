@@ -164,11 +164,11 @@ class RecipeDocumentaryGateTest {
         ).documentedReviewed)
     }
 
-    @Test fun independentlyReviewedSixtySixMethodsDoNotPromoteRemaining75Drafts() {
+    @Test fun currentDocumentaryReviewsDoNotPromoteUnreviewedRecipes() {
         val report = RecipeEvidenceAudit.report()
         assertEquals(350, report.total)
         assertEquals(150, report.distinctDrafts)
-        assertEquals(133,report.documentedReviewed)
+        assertEquals(139,report.documentedReviewed)
         assertEquals(0, report.physicalTrialsRecorded)
         assertFalse(report.meetsM2Gate)
     }
