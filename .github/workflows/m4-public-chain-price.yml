@@ -33,7 +33,7 @@ jobs:
         run: python -m unittest discover -s tools -p "test_m4_live_pilot_basket.py" -v
       - name: Batch access-safety tests (one robots GET, host 403/429 quarantine)
         run: python -m unittest discover -s tools -p "test_m4_chain_price_batch.py" -v
-      - name: Read 33 official SKU pages with fail-closed source circuit breaker
+      - name: Read 35 official SKU pages with fail-closed source circuit breaker
         run: |
           python tools/m4_chain_price_batch.py \
             --output-dir m4-live-chain-price --delay 2

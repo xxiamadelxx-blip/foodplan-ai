@@ -14,6 +14,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import zlib
 from urllib import robotparser
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -308,14 +309,43 @@ def fetch_once(url):
         def redirect_request(self, request, fp, code, msg, headers, newurl):
             raise ValueError("REDIRECT_REFUSED")
     opener = build_opener(RefuseRedirect())
-    request = Request(url, headers={"User-Agent": AGENT})
+    request = Request(url, headers={
+        "User-Agent": AGENT,
+        "Accept-Encoding": "gzip",
+    })
     with opener.open(request, timeout=15) as response:
         if response.status != 200 or response.url != url:
             raise ValueError("UNEXPECTED_RESPONSE")
         raw = response.read(MAX_HTML + 1)
         if len(raw) > MAX_HTML:
             raise ValueError("OVERSIZED_RESPONSE")
+        return decode_content_body(raw, response.headers.get("Content-Encoding"))
+
+
+def decode_content_body(raw, content_encoding):
+    """Decode the HTTP content coding with a strict post-decode size limit."""
+    if not isinstance(raw, bytes) or len(raw) > MAX_HTML:
+        raise ValueError("EMPTY_OR_OVERSIZED_RESPONSE")
+    encoding = (content_encoding or "identity").strip().lower()
+    if encoding in {"", "identity"}:
         return raw
+    if encoding not in {"gzip", "x-gzip"}:
+        raise ValueError("UNSUPPORTED_CONTENT_ENCODING")
+
+    decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        body = decompressor.decompress(raw, MAX_HTML + 1)
+        if len(body) > MAX_HTML or decompressor.unconsumed_tail:
+            raise ValueError("OVERSIZED_DECOMPRESSED_RESPONSE")
+        remaining = MAX_HTML + 1 - len(body)
+        body += decompressor.flush(remaining)
+    except zlib.error as exc:
+        raise ValueError("INVALID_GZIP_RESPONSE") from exc
+    if len(body) > MAX_HTML:
+        raise ValueError("OVERSIZED_DECOMPRESSED_RESPONSE")
+    if not decompressor.eof or decompressor.unused_data:
+        raise ValueError("INVALID_GZIP_RESPONSE")
+    return body
 
 
 def probe(fetch=fetch_once, product="rice"):
@@ -341,6 +371,7 @@ def probe(fetch=fetch_once, product="rice"):
         raw = fetch(sku)
         parsed = parse_public_sku(raw, requested_url=sku)
         result.update(parsed)
+        # Hash the decoded HTTP entity bytes that the parser actually inspected.
         result["source_sha256"] = hashlib.sha256(raw).hexdigest()
         result["status"] = "VERIFIED_PUBLIC_CHAIN_PRICE"
     except (ValueError, UnicodeError, OSError, HTTPError, URLError) as e:

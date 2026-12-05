@@ -1,6 +1,10 @@
 """Offline negatives for the independent M4 public-chain price gate."""
+import gzip
 import unittest
-from m4_live_chain_price_probe import parse_public_sku, probe, ROOT, SKU, BUCKWHEAT_SKU
+from m4_live_chain_price_probe import (
+    BUCKWHEAT_SKU, MAX_HTML, ROOT, SKU, decode_content_body,
+    parse_public_sku, probe,
+)
 
 HTML = """<html><body>
 <section>49,99 ₽ unrelated banner</section>
@@ -13,6 +17,20 @@ HTML = """<html><body>
 
 
 class PriceProbeTest(unittest.TestCase):
+    def test_http_gzip_content_encoding_is_decoded_before_text_parsing(self):
+        compressed = gzip.compress(b"User-agent: *\nAllow: /product/\n")
+        decoded = decode_content_body(compressed, "gzip")
+        self.assertEqual(b"User-agent: *\nAllow: /product/\n", decoded)
+
+    def test_http_gzip_decompression_is_bounded_and_fail_closed(self):
+        oversized = gzip.compress(b"x" * (MAX_HTML + 1))
+        with self.assertRaisesRegex(ValueError, "OVERSIZED_DECOMPRESSED_RESPONSE"):
+            decode_content_body(oversized, "gzip")
+        with self.assertRaisesRegex(ValueError, "UNSUPPORTED_CONTENT_ENCODING"):
+            decode_content_body(b"data", "br")
+        with self.assertRaisesRegex(ValueError, "INVALID_GZIP_RESPONSE"):
+            decode_content_body(b"\x1f\x8bbroken", "gzip")
+
     def test_public_price_from_main_sku_heading_not_banner_old_price_or_related(self):
         result = parse_public_sku(HTML)
         self.assertEqual(4999, result["visible_price_kopeks"])
