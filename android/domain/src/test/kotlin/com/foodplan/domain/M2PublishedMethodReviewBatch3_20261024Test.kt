@@ -81,10 +81,10 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         }
     }
 
-    @Test fun chickpeaSaladStaysUnreviewedWhileYogurtBowlHasAReviewedMethod() {
-        assertFalse(M2PublishedMethodReviews.reviews.containsKey("cur_chickpea_salad"))
+    @Test fun chickpeaSaladAndYogurtBowlHaveReviewedMethods() {
         val chickpeaSalad = OfflineRecipes.curatedDrafts.single { it.id == "cur_chickpea_salad" }
-        assertFalse(RecipeEvidenceAudit.inspect(chickpeaSalad).documentedReady)
+        val saladReview = M2PublishedMethodReviews.reviews.getValue(chickpeaSalad.id)
+        assertTrue(RecipeEvidenceAudit.inspect(chickpeaSalad, saladReview).documentedReady)
         val yogurtBowl = OfflineRecipes.curatedDrafts.single { it.id == "cur_yogurt_berries_oat" }
         assertTrue(M2PublishedMethodReviews.reviews.containsKey(yogurtBowl.id))
         assertTrue(RecipeEvidenceAudit.inspect(yogurtBowl,
