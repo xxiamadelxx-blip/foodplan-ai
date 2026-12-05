@@ -1,8 +1,8 @@
 # M2 YAR-6 tenth documentary batch — 5 December 2026
 
-## State before exact CI
+## Exact-SHA result
 
-This candidate batch examined six of the 17 recipes still pending after the ninth batch. The Android domain record and tests now bind these candidates to exact recipe fingerprints, source-method excerpt hashes and independently recalculated raw-input K/P/F/C. **Do not add them to the M2 accepted total until the complete Android workflow passes on the exact pushed source/test SHA.** M2 remains open either way.
+This batch examined six of the 17 recipes pending after batch nine. The Android domain record and tests bind each candidate to its exact recipe fingerprint, source-method excerpt hash and independently recalculated raw-input K/P/F/C. All six were admitted only after the full workflow passed on the exact pushed source/test SHA below. M2 remains open.
 
 The six published recipe pages below were read directly on 5 December 2026. A captured excerpt is a concise factual paraphrase, not a copied full recipe. The runtime audit checks its SHA and exact recipe fingerprint; that local check does not authenticate the publisher's page.
 
@@ -24,8 +24,10 @@ The six published recipe pages below were read directly on 5 December 2026. A ca
 
 ## Candidate outcomes
 
-**Six proposed for documentary admission after exact CI:** `cur_chickpea_salad`, `cur_chickpea_broccoli_skilet`, `cur_chickpea_veg_patties`, `cur_lentil_cucumber_salad`, `cur_salmon_lentil_salad`, `b4_egg_cucumber_buckwheat_breakfast`.
+**Six admitted at exact CI PASS:** `cur_chickpea_salad`, `cur_chickpea_broccoli_skilet`, `cur_chickpea_veg_patties`, `cur_lentil_cucumber_salad`, `cur_salmon_lentil_salad`, `b4_egg_cucumber_buckwheat_breakfast`.
 
 **Remain pending:** `b4_beef_broccoli_patties`, `b4_cod_broccoli_yogurt_bake`, `b4_pork_potato_roast_lemon`, `b5_beef_millet_tomato_bake`, `cur_beef_zucchini_rice`, `cur_cottage_banana_bowl`, `cur_lemon_chicken_rice`, `cur_lemon_cod_millet_broccoli`, `cur_pork_buckwheat`, `cur_pork_millet_carrot_ragout`, `cur_turkey_potato_cheese_bake`.
 
-**Exact pushed source/test SHA:** pending. **Android CI link and final disposition:** pending.
+**Exact pushed source/test SHA:** `6822f86645296a4f63826c8c35ae715d55b531ec`. [Android CI #47579668778](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47579668778): both `static-and-unit` and `emulator-smoke` PASS; 357/357 JVM tests, debug APK/evidence exports, 78/78 Android instrumentation and 8/8 emulator OS force-stop→cold-relaunch. The resulting [150-row queue artifact #15958031576](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47579668778/artifacts/15958031576) was downloaded and independently parsed: **139 DOCUMENTARY_REVIEWED / 11 PENDING_DOCUMENTARY_REVIEW**.
+
+**Gauntlet correction:** first batch-ten SHA `66369df70c6922eee306c72dc244c6854aedc9d5` passed separate M4/M6 jobs but Android CI [#47579218110](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47579218110) exposed one stale historical assertion that `cur_chickpea_salad` was not reviewed. Updated that assertion to require the current review record and documented-ready audit; recipe/source/nutrition evidence did not change. Exact Android retry at `6822f86` passed.
