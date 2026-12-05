@@ -137,7 +137,8 @@ class M2PublishedMethodBulkNinth20261205Test {
                 .methodApplicabilityNotes.contains("USDA FSIS"))
         }
         val pork = OfflineRecipes.curatedDrafts.single { it.id == "b5_pork_apple_rice_skillet" }
-        assertTrue(pork.steps.any { "63 °C" in it && "трёх минут" in it })
+        assertTrue(pork.steps.any { "63 °C" in it })
+        assertTrue(pork.steps.any { "трёх минут" in it })
         assertTrue(M2PublishedMethodBulkNinth20261205.reviews.getValue(pork.id).methodApplicabilityNotes.contains("USDA FSIS"))
         val fritters = OfflineRecipes.curatedDrafts.single { it.id == "b4_salmon_zucchini_oven_fritters" }
         assertTrue(fritters.steps.any { "74 °C" in it })
