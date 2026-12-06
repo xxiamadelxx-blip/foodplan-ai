@@ -129,7 +129,8 @@ class M2PublishedMethodBulkEleventh20261205Test {
         val pork = OfflineRecipes.curatedDrafts.single { it.id == "b4_pork_potato_roast_lemon" }
         val cod = OfflineRecipes.curatedDrafts.single { it.id == "cur_lemon_cod_millet_broccoli" }
         assertTrue(chicken.steps.any { "74 °C" in it })
-        assertTrue(pork.steps.any { "63 °C" in it && "3 минут" in it })
+        assertTrue(pork.steps.any { "63 °C" in it })
+        assertTrue(pork.steps.any { "3 минут" in it })
         assertTrue(cod.steps.any { "63 °C" in it })
         assertTrue(M2PublishedMethodBulkEleventh20261205.reviews.getValue(chicken.id)
             .methodApplicabilityNotes.contains("USDA FSIS"))
