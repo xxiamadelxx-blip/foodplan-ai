@@ -6,6 +6,8 @@ object M2PublishedMethodBulkThirteenth20261206 {
         "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_YAR6_BULK20_THIRTEENTH_20261206.md"
     private const val riceYieldReviewRecord =
         "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_RICE_YIELD_SOURCE_CHECK_20261206.md"
+    private const val milletYieldSourceReview =
+        "https://doi.org/10.1002/cche.10227"
     private const val fsisTemperatures =
         "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart"
     private const val pwwbSteakBowl =
@@ -121,6 +123,23 @@ object M2PublishedMethodBulkThirteenth20261206 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw beef flank steak 205 g, dry millet 75 g, raw tomato 220 g, raw onion 70 g, raw egg edible portion 55 g, sunflower oil 8 g"),
             independentlyRecalculatedRawNutrition = Nutrition(805.92, 62.317, 30.0475, 70.2615),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "millet",
+                    coveredRecipeStepNumbers = setOf(1),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 2.0,
+                    sourceReference = milletYieldSourceReview,
+                    sourceRecordLocator = "Section 2.4 method and Results text, 100 g → 200 g boiled grain; docs/qa/M2_MILLET_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "Study pearl millet; FoodPlan uses generic raw millet, FDC 169702",
+                    cookingMethod = "Soak for 2 h, then pressure-cook for 15 min with two volumes of water",
+                    applicabilityNotes = "Approximate component analogue only: the study specifies pearl millet, while FoodPlan FDC 169702 does not pin a species. The study soaks and pressure-cooks; FoodPlan simmers without soaking. Do not infer an exact product match, beef yield, full dish mass, cooked nutrition, or retention.",
+                    sourceFactSnapshot = "Anitha, Govindaraj & Kane-Potaka (2019), §2.4 reports 100 g of pearl millet soaked for 2 h, pressure-cooked for 15 min with two volumes of water, then weighed. The results state that this processing yielded 200 g boiled pearl millet from 100 g input, a 2.0 cooked/input mass ratio.",
+                    sourceFactSha256 = "940adeb4221bbde96c8a4b4bc2002d1b47c80fc384317f045be14fba7a3b73f4",
+                    sourceNumericValue = 2.0,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            ),
             methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
             requiredCoreTemperatureC = 71,
             safeTemperatureSource = fsisTemperatures,
