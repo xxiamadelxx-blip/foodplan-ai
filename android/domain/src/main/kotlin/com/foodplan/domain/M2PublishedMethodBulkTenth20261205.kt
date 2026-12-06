@@ -73,7 +73,33 @@ object M2PublishedMethodBulkTenth20261205 {
                 "dry lentils 95 g, raw cucumber 180 g, raw tomato 130 g, sunflower oil 9 g",
                 "172420, 2346406, 170457, 171025"
             ),
-            independentlyRecalculatedRawNutrition = Nutrition(465.9935, 25.6675, 10.5865, 70.554)
+            independentlyRecalculatedRawNutrition = Nutrition(465.9935, 25.6675, 10.5865, 70.554),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "lentils",
+                    coveredRecipeStepNumbers = setOf(1),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 2.72,
+                    sourceReference = "https://doi.org/10.12957/demetra.2025.84700",
+                    sourceRecordLocator = "Table 2, p. 11, generic Lentil row, no soaking, boiling; " +
+                        "docs/qa/M2_LENTIL_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: generic raw/dry lentils (USDA FDC 172420); " +
+                        "study: raw dry net lentils, no soaking",
+                    cookingMethod = "Study: open-pot boiling over moderate heat, 100 g dry lentils with " +
+                        "1,000 mL water, then drained without broth",
+                    applicabilityNotes = "The study's unspecified generic Lentil row is a closer category " +
+                        "match than its separate red, black or green lentils. FoodPlan simmers on low heat " +
+                        "without a fixed water ratio, so 2.72 is an approximate lentil-component yield only. " +
+                        "Do not infer full salad mass, cooked nutrients, nutrient retention, oil uptake or SKU equivalence.",
+                    sourceFactSnapshot = "Table 2: unspecified lentils cooked without soaking by open-pot boiling: " +
+                        "conversion index 2.72 ± 0.01; 33.00 ± 2.89 min; al dente/soft. CI = cooked drained " +
+                        "weight ÷ net weight. Methods: 100 g dry net lentils; 1,000 mL water; no additives; " +
+                        "final weight measured without broth. Samples were cooked in duplicate or triplicate.",
+                    sourceFactSha256 = "95a8648e291ca646020eeee3c4702a337b9ed3c78ee92df561581e86a83abb25",
+                    sourceNumericValue = 2.72,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_salmon_lentil_salad",
