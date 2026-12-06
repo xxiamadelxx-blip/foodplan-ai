@@ -23,17 +23,15 @@ class M2PublishedMethodBulkEleventh20261205Test {
     )
 
     private val currentPending = setOf(
-        "b4_beef_broccoli_patties", "b4_cod_broccoli_yogurt_bake",
         "b5_beef_millet_tomato_bake", "cur_beef_zucchini_rice",
-        "cur_pork_buckwheat", "cur_pork_millet_carrot_ragout",
-        "cur_turkey_potato_cheese_bake"
+        "cur_pork_buckwheat", "cur_turkey_potato_cheese_bake"
     )
 
-    @Test fun fourMethodsArePinnedAndTheCurrentQueueHasSevenPendingRecipes() {
+    @Test fun fourMethodsArePinnedAndTheCurrentQueueHasFourPendingRecipes() {
         assertEquals(4, admitted.size)
         assertEquals(4, admitted.map { it.id }.toSet().size)
         assertEquals(4, M2PublishedMethodBulkEleventh20261205.reviews.size)
-        assertEquals(143, M2PublishedMethodReviews.reviews.size)
+        assertEquals(146, M2PublishedMethodReviews.reviews.size)
 
         for (f in admitted) {
             val recipe = OfflineRecipes.curatedDrafts.single { it.id == f.id }
@@ -67,7 +65,7 @@ class M2PublishedMethodBulkEleventh20261205Test {
         }
 
         val report = RecipeEvidenceAudit.report()
-        assertEquals(143, report.documentedReviewed)
+        assertEquals(146, report.documentedReviewed)
         assertEquals(150, report.distinctDrafts)
         assertEquals(200, report.generatedTemplates)
         assertEquals(currentPending, OfflineRecipes.curatedDrafts
