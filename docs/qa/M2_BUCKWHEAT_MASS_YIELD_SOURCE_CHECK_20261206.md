@@ -22,3 +22,7 @@ Do not apply the factor to pork, mushrooms, or the rest of the dish. It does not
 - The calculator returns 212.0 g for the approximate grain component and no estimate for pork or for the complete dish.
 - The audit leaves cooked nutrition, physical-trial evidence, SKU clearance, and the full-dish yield unknown.
 - `M2BuckwheatMassYieldSource20261206Test` checks the captured fact hash, table locator, method mismatch, numeric factor, and component-only scope.
+
+## Exact-source implementation check
+
+The component-only factor is present on exact source/test SHA `cef835c5a71d9b07b848d5379cd0b8be28d22ad1`. Android CI [#47634374357](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47634374357) passed the JVM suite, debug APK build, and Android instrumentation (81/81). The source regression and artifact are detailed in the [exact-SHA Gauntlet report](GAUNTLET_20261206_CEF835C.md). This implementation does not close full M2.
