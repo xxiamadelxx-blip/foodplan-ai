@@ -41,8 +41,25 @@ object M2PublishedMethodBulkSecond20261024 {
             reviewRecordReference =
                 "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_BULK20_SECOND_20261024.md",
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
-            nutritionCalculationNotes = "Independent raw edible input sum across cod 210g; tomato 210g; zucchini 210g; onion 65g; oil 12g, using exact FDC-pointer ingredient per-100g macro data. Oil provisional assumed fully retained; cooked yield, actual retention, and SKU allergy trace UNKNOWN.",
-            independentlyRecalculatedRawNutrition = Nutrition(344.14955, 38.848375, 14.55875, 20.771)
+            nutritionCalculationNotes = "Independent raw edible input sum across cod 210g; tomato 210g; zucchini 210g; onion 65g; oil 12g, using exact FDC-pointer ingredient per-100g macro data. Oil provisional assumed fully retained. A separate published 0.67 factor estimates only the stewed cod component (~140.7g); whole-dish yield, cooked nutrition/retention and SKU allergy trace remain UNKNOWN.",
+            independentlyRecalculatedRawNutrition = Nutrition(344.14955, 38.848375, 14.55875, 20.771),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "cod",
+                    coveredRecipeStepNumbers = setOf(4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.67,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Table 13, PDF p. 24, Cod fillet with sauce, stewed, fish part; source check M2_COD_TOMATO_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "Raw Atlantic cod edible flesh, wild-caught (USDA FDC 2684444); FoodPlan cooks bite-size cod in the tomato-zucchini mixture.",
+                    cookingMethod = "Covered stewing of cod fillet with the FoodPlan tomato-zucchini-onion sauce mixture.",
+                    applicabilityNotes = "Approximate component-only analogue. Bognár's cod fillet with sauce is the matching fish/method category, but its common German sauce differs from FoodPlan's tomato-zucchini mixture and the source row has n=2. It does not estimate sauce or full-recipe yield, cooked nutrition, nutrient retention, an exact batch or SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 13, PDF p. 24: Cod fillet, with sauce, stewed; raw state FR m.Z; cooking code c; edible-part yield of total dish 1.60 ± 0.03, n=2; fish component 0.67 ± 0.03; sauce component 0.93 ± 0.02. Legend: FR=fresh/raw; m.Z=prepared with ingredients from a common German recipe; c=stew, pressure stew or microwave stew.",
+                    sourceFactSha256 = "dff991cd145b268a7e5ade9666c1ad016c6905bf9206f661f6a942f781f07f0d",
+                    sourceNumericValue = 0.67,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_chicken_tomato_rice",
