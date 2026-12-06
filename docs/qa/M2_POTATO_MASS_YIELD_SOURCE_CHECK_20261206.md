@@ -18,6 +18,13 @@ The factor must not be applied to mushrooms, turkey, cheese, oil uptake or the c
 
 As context only, Galoburda, Murniece & Karklina (2013), [“The Amount of Fat Absorbed by Non-Stored and Stored Potatoes after Frying and Roasting”](https://doi.org/10.7763/IJBBB.2013.V3.228), reports 20–31% weight loss for freshly harvested peeled potato halves roasted at 210 ± 5 °C for 25 ± 1 minutes and 15–30% after storage. Those ranges reinforce cultivar/storage/method variability; they are not substituted for the Bognár table factor because the product and preparation differ.
 
-## Test-first implementation state
+## Test-first implementation and exact-source result
 
-The next test asserts the table locator, captured numeric fact, `0.81` approximate factor, potato-only scope, and absence of whole-dish yield or cooked-nutrition claims. A passing source regression does not close full M2.
+The regression `M2PotatoMassYieldSource20261206Test` checks the table locator, captured numeric fact and SHA-256, the `0.81` factor, applicability caveats, potato-only scope, and absence of whole-dish yield or cooked-nutrition claims. The test-first commit intentionally failed because the factor was not yet present; subsequent assertion wording was aligned to the captured source snapshot. The final implementation is at exact source/test SHA `c58510d3c791949301d6a7b2a025823259048726`.
+
+- Android CI [#47638161731](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47638161731): `static-and-unit` and `emulator-smoke` both **PASS**; debug APK assembled, JVM suite passed, and emulator UI smoke passed. M5 evidence is artifact [#15983002811](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47638161731/artifacts/15983002811); device type is emulator, not physical Android.
+- M4 [#47638161592](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47638161592) and M6 [#47638161449](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47638161449) passed on the same SHA. M4 remained partial and M6 remained unsigned; neither result closes its milestone.
+
+This source regression permits an **approximate cooked potato-component estimate only**. Full M2 remains open for other applicable evidence, independent review, and actual product label/trace evidence. See the [exact-SHA Gauntlet report](GAUNTLET_20261206_C58510D.md).
+
+A separate later source check added an approximate skin-on boiled/steamed potato-component factor for `cur_salmon_potato_salad`; it is documented in [M2_POTATO_BOILED_MASS_YIELD_SOURCE_CHECK_20261206.md](M2_POTATO_BOILED_MASS_YIELD_SOURCE_CHECK_20261206.md) and included in the exact-SHA report for `951d1f8`.
