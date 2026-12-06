@@ -130,6 +130,18 @@ class RussianRetailEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_public_page(wrong, item)
 
+    def test_composition_cannot_borrow_declared_text_from_later_review_widget(self):
+        item = next(p for p in self.items if p["retailer_product_id"] == "56104")
+        original = self.sample_page(item).decode("utf-8")
+        declared = ", ".join(item["composition"])
+        wrong = original.replace(
+            "<h4>Состав</h4><p>" + declared + "</p>",
+            "<h4>Состав</h4><p>рис длиннозерный шлифованный</p>" +
+            "<h3>Отзывы покупателей</h3><p>Покупателям нравится " + declared + "</p>"
+        ).encode("utf-8")
+        with self.assertRaises(ValueError):
+            verify_public_page(wrong, item)
+
     def test_wrong_nutrition_or_composition_does_not_pass(self):
         item = self.items[0]
         original = self.sample_page(item)
