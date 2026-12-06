@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-06T15:17:11.026957+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1042229921-muka_pshenichnaya_khlebopekarnaya_2kg",
+  "ingredient_id": "flour",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1042229921-muka_pshenichnaya_khlebopekarnaya_2kg",
+  "product_title": "Мука Пшеничная 2кг в ассортименте",
+  "pack_grams": 2000,
+  "visible_price_kopeks": 4999,
+  "allergens_verified": false,
+  "source_sha256": "a626149cb7e0bdcebce63b3b8c1cdd376b4878537ad8508d2714d5dcdc710861"
+}

@@ -119,7 +119,24 @@ object M2PublishedMethodBulk20261024 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently tabulated raw edible input contributions from pin-identified ingredients in OfflineRecipes: chickpeas:220g, zucchini:180g, tomato:170g, bell_pepper:110g, onion:60g, oil:10g. Four final totals = sum(grams * per100 / 100). Values are raw/dry as explicitly stated in ingredient definitions, oil is assumed fully retained provisionally. Finished cooked mass and nutrient retention UNKNOWN. Publication nutrition totals NOT copied.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(508.0, 20.933, 17.4, 74.014)
+                Nutrition(508.0, 20.933, 17.4, 74.014),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "zucchini",
+                    coveredRecipeStepNumbers = setOf(4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.73,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 19, PDF p. 30, row ‘Zucchini, stew’; docs/qa/M2_ZUCCHINI_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "fresh/raw zucchini (USDA FDC 169291)",
+                    cookingMethod = "Stew with tomato, pepper and drained chickpeas until the vegetables soften",
+                    applicabilityNotes = "Limited approximate component-only analogue: the Bognár category is zucchini stewed with ingredients from a common German recipe, while FoodPlan uses a different tomato-and-chickpea ratio and pan method. The sample is small (n=3); this factor does not estimate the complete dish, other ingredients, or cooked nutrition.",
+                    sourceFactSnapshot = "Bognár (2002), Table 19 PDF page 30: Zucchini, stew; raw state FR m.Z; cooking code c; edible-part yield 0.73 ± 0.03; n=3. Legend: FR=fresh/raw; m.Z=with ingredients from a common German recipe; c=stew, pressure stew, microwave stew.",
+                    sourceFactSha256 = "c026a16580fc6f7ee6c3af4ae01842ec42eb353db269577d72ae486b6dee1c25",
+                    sourceNumericValue = 0.73,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_zucchini_fritters",

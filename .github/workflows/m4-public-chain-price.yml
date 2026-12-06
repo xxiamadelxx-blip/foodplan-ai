@@ -33,7 +33,11 @@ jobs:
         run: python -m unittest discover -s tools -p "test_m4_live_pilot_basket.py" -v
       - name: Batch access-safety tests (one robots GET, host 403/429 quarantine)
         run: python -m unittest discover -s tools -p "test_m4_chain_price_batch.py" -v
+      - name: Explain manual-only public source reads
+        if: github.event_name == 'pull_request'
+        run: echo "::notice title=M4 live reads disabled::PRs run offline M4 checks only; public retailer pages are read only after explicit workflow dispatch."
       - name: Read 35 official SKU pages with fail-closed source circuit breaker
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python tools/m4_chain_price_batch.py \
             --output-dir m4-live-chain-price --delay 2
@@ -41,6 +45,7 @@ jobs:
       - name: Price-only two-ingredient basket cross-check
         # A blocked external site must not suppress evidence for the real week.
         # The independent public-price acceptance step still FAILS afterward.
+        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
           python tools/m4_live_pilot_basket.py \
@@ -63,6 +68,7 @@ jobs:
         working-directory: android
         run: gradle --no-daemon :domain:test --tests com.foodplan.domain.M4ActualWeekShoppingExportTest
       - name: Compare ACTUAL week with independently read public store prices
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python tools/m4_actual_week_coverage.py \
             --shopping android/domain/build/reports/m4-actual-week/shopping.json \
@@ -70,7 +76,7 @@ jobs:
             --budget-rub 356 \
             --output m4-live-chain-price/actual-week-coverage.json
       - name: Independently verify explicit egg-count and oil-volume public quotes
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           python - <<'PY'
           import json
@@ -103,6 +109,7 @@ jobs:
             android/domain/build/reports/m4-actual-week/shopping.json
           if-no-files-found: warn
       - name: Independent public price acceptance gate
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python - <<'PY'
           import json
