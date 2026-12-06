@@ -25,6 +25,10 @@ class M2ZucchiniStewedMassYieldSource20261206Test {
             "c026a16580fc6f7ee6c3af4ae01842ec42eb353db269577d72ae486b6dee1c25",
             factor.sourceFactSha256
         )
+        assertEquals(
+            "Bognár (2002), Table 19 PDF p. 30: Zucchini, stew; raw state FR m.Z; cooking code c; edible-part yield 0.73 ± 0.03; n=3. Legend: FR=fresh/raw; m.Z=with ingredients from common German recipe; c=stew, pressure stew, microwave stew.",
+            factor.sourceFactSnapshot
+        )
         assertEquals(factor.sourceFactSha256,
             RecipeEvidenceAudit.sha256Utf8(factor.sourceFactSnapshot))
         assertTrue(factor.sourceFactSnapshot.contains("Zucchini, stew"))
