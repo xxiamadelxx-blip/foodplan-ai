@@ -21,6 +21,7 @@ EXPECTED = {
     "56070": ("ROUND_GRAIN_PREMIXED_WITH_SUNFLOWER_OIL", 350, 7, 2, 74),
 }
 RETAIL_URL = "https://vkusvill.ru/goods/"
+HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
 
 class VisibleText(HTMLParser):
@@ -28,18 +29,49 @@ class VisibleText(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts = []
         self.hidden = 0
+        self.heading_sections = []
+        self._heading_tag = None
+        self._heading_parts = []
+        self._heading_offset = 0
+        self._active_section = None
+
+    def _finish_heading(self):
+        if self._heading_tag is None:
+            return
+        self._active_section = {
+            "heading": normalized(" ".join(self._heading_parts)),
+            "text_offset": self._heading_offset,
+            "body_parts": [],
+        }
+        self.heading_sections.append(self._active_section)
+        self._heading_tag = None
+        self._heading_parts = []
 
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
             self.hidden += 1
+        elif tag in HEADING_TAGS and not self.hidden:
+            # Fail closed on malformed nested heading markup while preserving
+            # every earlier visible section.
+            self._finish_heading()
+            current = normalized(" ".join(self.parts))
+            self._heading_offset = len(current) + (1 if current else 0)
+            self._heading_tag = tag
+            self._heading_parts = []
 
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
             self.hidden = max(0, self.hidden - 1)
+        elif tag == self._heading_tag:
+            self._finish_heading()
 
     def handle_data(self, data):
         if not self.hidden and data.strip():
             self.parts.append(data)
+            if self._heading_tag is not None:
+                self._heading_parts.append(data)
+            elif self._active_section is not None:
+                self._active_section["body_parts"].append(data)
 
 
 def normalized(value):
@@ -47,11 +79,23 @@ def normalized(value):
 
 
 def visible_text(html_bytes):
-    p = VisibleText()
-    p.feed(html_bytes.decode("utf-8"))
-    return normalized(" ".join(p.parts))
+    return parse_visible_page(html_bytes)[0]
 
 
+def parse_visible_page(html_bytes):
+    """Return normalized visible text and semantic heading sections."""
+    parser = VisibleText()
+    parser.feed(html_bytes.decode("utf-8"))
+    parser.close()
+    sections = [
+        {
+            "heading": section["heading"],
+            "text_offset": section["text_offset"],
+            "body": normalized(" ".join(section["body_parts"])),
+        }
+        for section in parser.heading_sections
+    ]
+    return normalized(" ".join(parser.parts)), sections
 
 
 def classify_public_response(page_bytes, expected_title):
@@ -159,13 +203,16 @@ def verify_public_page(page_bytes, item):
     Crucially, this deliberately DOES NOT verify actual package trace labels,
     physical stock, checkout price, GTIN, shelf date or food safety.
     """
-    text = visible_text(page_bytes)
+    text, heading_sections = parse_visible_page(page_bytes)
     if normalized(item["title"]) not in text:
         raise ValueError("Product title absent or wrong item ID: " + item["retailer_product_id"])
     start = text.find("пищевая и энергетическая ценность в 100 г")
     if start < 0:
         raise ValueError("No public nutritional panel")
-    end = text.find("вес/объем", start)
+    weight_markers = ("вес/объем", "вес / объем")
+    weight_positions = [text.find(marker, start) for marker in weight_markers]
+    weight_positions = [position for position in weight_positions if position >= 0]
+    end = min(weight_positions) if weight_positions else -1
     if end < 0 or end - start > 1100:
         raise ValueError("Nutrition section was incomplete or unexpectedly broad")
     nutrition = text[start:end]
@@ -176,22 +223,29 @@ def verify_public_page(page_bytes, item):
         not _macro_matches(nutrition, "углеводы", values["carbs_g"])):
         raise ValueError("Product-card macros do not match pinned record")
     # Pages can repeat a "Состав" heading (including sticky navigation).
-    # Compare declared values only inside a bounded actual composition section
-    # after the nutritional panel. Product titles/marketing copy are not labels.
-    after_nutrition = text[end:end + 6000]
-    section_starts = list(re.finditer(r"(?<!\\w)состав(?!\\w)", after_nutrition))
-    if not section_starts:
+    # Require an exact semantic HTML heading after the weight panel, then
+    # compare declared values only within that heading's bounded body.
+    weight_sections = [
+        index for index, section in enumerate(heading_sections)
+        if section["heading"] in weight_markers and section["text_offset"] >= end
+    ]
+    if not weight_sections:
         raise ValueError("No public composition panel")
     expected_parts = [normalized(part) for part in item["composition"]]
     valid_composition = False
-    for heading in section_starts:
-        candidate = after_nutrition[heading.end():heading.end() + 1250]
-        # The official ingredients section precedes review/customer widgets.
-        stop = re.search(r"(?<!\\w)(?:отзывы покупателей|наличие в магазинах)(?!\\w)", candidate)
-        if stop:
-            candidate = candidate[:stop.start()]
-        if all(part in candidate for part in expected_parts):
-            valid_composition = True
+    for weight_section in weight_sections:
+        for section in heading_sections[weight_section + 1:]:
+            if section["heading"] != "состав" or section["text_offset"] <= end:
+                continue
+            candidate = section["body"][:1250]
+            # The official ingredients section precedes review/customer widgets.
+            stop = re.search(r"(?<!\w)(?:отзывы покупателей|наличие в магазинах)(?!\w)", candidate)
+            if stop:
+                candidate = candidate[:stop.start()]
+            if all(part in candidate for part in expected_parts):
+                valid_composition = True
+                break
+        if valid_composition:
             break
     if not valid_composition:
         raise ValueError("Declared public composition mismatch: " +

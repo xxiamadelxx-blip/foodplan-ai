@@ -107,6 +107,29 @@ class RussianRetailEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_public_page(wrong, item)
 
+    def test_marketing_sentence_with_composition_word_cannot_substitute_for_heading(self):
+        item = next(p for p in self.items if p["retailer_product_id"] == "56104")
+        original = self.sample_page(item).decode("utf-8")
+        declared = ", ".join(item["composition"])
+        wrong = original.replace(
+            "<h4>Состав</h4><p>" + declared + "</p>",
+            "<p>Описание продукта, состав которого включает: " + declared + "</p>" +
+            "<h4>Состав</h4><p>совсем другой состав</p>"
+        ).encode("utf-8")
+        with self.assertRaises(ValueError):
+            verify_public_page(wrong, item)
+
+    def test_plain_text_composition_label_is_not_a_semantic_heading(self):
+        item = next(p for p in self.items if p["retailer_product_id"] == "56104")
+        original = self.sample_page(item).decode("utf-8")
+        declared = ", ".join(item["composition"])
+        wrong = original.replace(
+            "<h4>Состав</h4><p>" + declared + "</p>",
+            "<p>Состав</p><p>" + declared + "</p>"
+        ).encode("utf-8")
+        with self.assertRaises(ValueError):
+            verify_public_page(wrong, item)
+
     def test_wrong_nutrition_or_composition_does_not_pass(self):
         item = self.items[0]
         original = self.sample_page(item)
