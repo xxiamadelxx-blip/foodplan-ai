@@ -2,6 +2,7 @@ package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.foodplan.domain.FoodProfile
 import org.junit.Rule
@@ -22,5 +23,9 @@ class LimitedBudgetPanelTest {
         rule.onNodeWithText("Что доступно на мой бюджет").assertExists()
         rule.onNodeWithText("Оценка: 100.00 ₽ из 100.00 ₽").assertExists()
         rule.onNodeWithText("НЕ означает",substring=true).assertExists()
+        rule.onNodeWithText("В доступном наборе не представлены группы:").assertExists()
+        rule.onNodeWithText("продукты с белком").assertExists()
+        rule.onNodeWithText("овощи").assertExists()
+        rule.onNodeWithTag("limited-budget-missing-food-groups").assertExists()
     }
 }

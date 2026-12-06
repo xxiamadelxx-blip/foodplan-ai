@@ -16,7 +16,7 @@ class LimitedBudgetFoodPlannerTest {
             "https://magnit.ru/product/synthetic-$id",grams,price,timestamp,true,
             availability,null,null)
     private val potato=offer("potato",10_000L,2000,"Картофель 2 кг")
-    private val chicken=offer("chicken",11_000L,800,"Куриное мясо 800 г")
+    private val chicken=offer("chicken",11_000L,800,"Филе куриной грудки 800 г")
     @Test fun oneHundredRublesCanBuyOnlyAnActuallyPricedPackWithoutPretendingToFeedThreeDays() {
         val r=LimitedBudgetFoodPlanner.choose(profile(),"Магнит",
             listOf(potato,chicken),emptyMap(),110_000L,2000)
@@ -30,6 +30,8 @@ class LimitedBudgetFoodPlannerTest {
         assertEquals(349.8,r.totalNutritionEstimate.carbs,0.001)
         assertEquals(0.77,r.equivalentDaysByCalories!!,0.0001)
         assertEquals(12_460.0,r.remainingWeekEnergyGapKcal!!,0.0001)
+        assertEquals(setOf(LimitedFoodGroup.PROTEIN,LimitedFoodGroup.VEGETABLES),
+            r.missingFoodGroups)
         assertTrue(r.warnings.any { it.contains("не полноценный рацион") })
     }
     @Test fun unknownAndStalePricesNeverProduceInvented100RublePotatoes() {
@@ -137,5 +139,28 @@ class LimitedBudgetFoodPlannerTest {
                 availability=ListingAvailability.OUT_OF_STOCK)),emptyMap(),110_000L,2000)
         assertEquals(LimitedFoodStatus.NO_RELIABLE_PRICES,r.status)
         assertTrue(r.lines.isEmpty())
+    }
+
+    @Test fun coverageNamesOnlyGroupsAbsentFromActuallySelectedPricedPackages() {
+        val result=LimitedBudgetFoodPlanner.choose(profile("356"),"Магнит",
+            listOf(potato,chicken),emptyMap(),110_000L,2000)
+
+        assertEquals(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD,result.status)
+        assertTrue(result.lines.any { it.ingredientId == "potato" })
+        assertTrue(result.lines.any { it.ingredientId == "chicken" })
+        assertEquals(setOf(LimitedFoodGroup.VEGETABLES),result.missingFoodGroups)
+        assertTrue(result.warnings.any { it.contains("не полноценный рацион") })
+    }
+
+    @Test fun noCoverageGroupIsReportedWhenEveryListedGroupHasAnActuallyPricedPack() {
+        val carrot=offer("carrot",8_000L,500,"Морковь 500 г")
+        val result=LimitedBudgetFoodPlanner.choose(profile("356"),"Магнит",
+            listOf(potato,chicken,carrot),emptyMap(),110_000L,2000)
+
+        assertEquals(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD,result.status)
+        assertTrue(result.lines.any { it.ingredientId == "potato" })
+        assertTrue(result.lines.any { it.ingredientId == "chicken" })
+        assertTrue(result.lines.any { it.ingredientId == "carrot" })
+        assertTrue(result.missingFoodGroups.isEmpty())
     }
 }

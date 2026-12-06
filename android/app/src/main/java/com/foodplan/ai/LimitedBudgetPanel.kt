@@ -4,11 +4,28 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.foodplan.domain.*
 import kotlin.math.roundToInt
 
 /** Partial affordable-food basket, never a balanced weekly ration. */
+@Composable
+fun LimitedFoodCoverageSummary(basket: LimitedFoodBasket) {
+    if (basket.missingFoodGroups.isEmpty()) return
+    Column {
+        Text("В доступном наборе не представлены группы:",
+            style = MaterialTheme.typography.bodyMedium)
+        basket.missingFoodGroups.sortedBy { it.ordinal }.forEach { group ->
+            Text("• ${group.displayLabel}", style = MaterialTheme.typography.bodyMedium)
+        }
+        Text("Это описание выбранных упаковок, а не оценка полноценности питания.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("limited-budget-missing-food-groups"))
+    }
+}
+
 @Composable
 fun LimitedBudgetPanel(
     profile: FoodProfile,
@@ -57,6 +74,7 @@ fun LimitedBudgetPanel(
                     color=MaterialTheme.colorScheme.error,
                     style=MaterialTheme.typography.bodyMedium)
             }
+            LimitedFoodCoverageSummary(basket)
         }
         LimitedFoodStatus.NO_RELIABLE_PRICES -> {
             Text("Нет подходящих наблюдаемых или введённых вручную цен. " +

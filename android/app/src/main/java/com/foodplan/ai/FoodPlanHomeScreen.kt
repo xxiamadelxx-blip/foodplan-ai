@@ -978,6 +978,7 @@ private fun GroceriesHome(
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.testTag("home-limited-budget-energy-gap"))
                         }
+                        LimitedFoodCoverageSummary(fallback)
                         Text("Это частичный набор продуктов, не полноценный рацион на 7 дней.",
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall)

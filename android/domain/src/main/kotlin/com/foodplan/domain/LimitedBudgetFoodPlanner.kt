@@ -9,6 +9,11 @@ enum class LimitedFoodStatus {
     PARTIAL_AFFORDABLE_FOOD, NO_RELIABLE_PRICES, NOTHING_AFFORDABLE,
     BLOCKED_SAFETY_RESTRICTIONS
 }
+enum class LimitedFoodGroup(val displayLabel: String) {
+    MEAL_BASE("картофель, крупы, макароны или бобовые"),
+    PROTEIN("продукты с белком"),
+    VEGETABLES("овощи")
+}
 enum class LimitedPriceOrigin { OBSERVED_LISTING, MANUALLY_ENTERED }
 data class LimitedFoodLine(
     val ingredientId: String,
@@ -29,7 +34,9 @@ data class LimitedFoodBasket(
     /** Energy equivalent only: NOT a number of days a person can safely eat this food. */
     val equivalentDaysByCalories: Double?,
     val remainingWeekEnergyGapKcal: Double?,
-    val warnings: List<String>
+    val warnings: List<String>,
+    /** Product groups absent from selected, actually priced packages; not an adequacy result. */
+    val missingFoodGroups: Set<LimitedFoodGroup> = emptySet()
 )
 
 object LimitedBudgetFoodPlanner {
@@ -154,13 +161,19 @@ object LimitedBudgetFoodPlanner {
         val reference=calorieTargetPerPerson?.takeIf { it>0 }
         val days=reference?.let { total.kcal/it/persons }
         val gap=reference?.let { max(0.0,it.toDouble()*persons*7-total.kcal) }
+        val selectedIds = selected.map { it.id }.toSet()
+        val missingGroups = buildSet {
+            if (selectedIds.none { it in staples }) add(LimitedFoodGroup.MEAL_BASE)
+            if (selectedIds.none { it in proteins }) add(LimitedFoodGroup.PROTEIN)
+            if (selectedIds.none { it in vegetables }) add(LimitedFoodGroup.VEGETABLES)
+        }
         return LimitedFoodBasket(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD,budget,spent,lines,total,
             days,gap,listOf(
                 "Это доступные по указанным ценам продукты, а не полноценный рацион. Нельзя считать дефицит КБЖУ безопасным.",
                 "Число дней отражает только условный эквивалент калорий: не срок безопасного питания.",
                 "БЖУ рассчитаны для указанного сырья до возможных пищевых отходов и потерь при готовке.",
                 "Ручные цены, наличие, масса нетто и этикетки товаров требуют проверки перед покупкой."
-            ))
+            ), missingGroups)
     }
     private fun blocked(budget:Long,status:LimitedFoodStatus,reason:String) =
         LimitedFoodBasket(status,budget,0,emptyList(),Nutrition.ZERO,null,null,listOf(reason))
