@@ -61,6 +61,24 @@ class LimitedBudgetFoodPlannerTest {
         assertEquals(35_600L,r.budgetKopeks)
         assertTrue(r.spentKopeks<=35_600L)
     }
+
+    @Test fun partialBasketUsesRemainingBudgetForTheBestRawEnergyValue() {
+        val rice = offer("rice", 5_000L, 900, "Рис длиннозёрный 900 г")
+        val pasta = offer("pasta", 4_000L, 450, "Макароны 450 г")
+
+        val result = LimitedBudgetFoodPlanner.choose(
+            profile("100"), "Магнит", listOf(rice, pasta), emptyMap(),
+            110_000L, 2_000
+        )
+
+        assertEquals(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD, result.status)
+        assertEquals(10_000L, result.spentKopeks)
+        assertEquals(listOf("rice"), result.lines.map { it.ingredientId })
+        assertEquals(2, result.lines.single().packages)
+        assertEquals(6_456.69, result.totalNutritionEstimate.kcal, 0.001)
+        assertTrue(result.warnings.any { it.contains("не полноценный рацион") })
+    }
+
     @Test fun hundredRublesMustNotBuyConflictingSameSkuPrice() {
         val suspicious = potato.copy(priceKopeks = 100L, observedAtEpochMs = 105_000L)
         val result = LimitedBudgetFoodPlanner.choose(
