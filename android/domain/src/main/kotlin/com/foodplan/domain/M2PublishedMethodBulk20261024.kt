@@ -33,7 +33,24 @@ object M2PublishedMethodBulk20261024 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently tabulated raw edible input contributions from pin-identified ingredients in OfflineRecipes: tofu:200g, broccoli:180g, rice:75g, garlic:6g, oil:10g. Four final totals = sum(grams * per100 / 100). Values are raw/dry as explicitly stated in ingredient definitions, oil is assumed fully retained provisionally. Finished cooked mass and nutrient retention UNKNOWN. Publication nutrition totals NOT copied.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(579.60875, 28.3823375, 19.74955, 78.9488625)
+                Nutrition(579.60875, 28.3823375, 19.74955, 78.9488625),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "broccoli",
+                    coveredRecipeStepNumbers = setOf(3, 4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 1.02,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 19, PDF p. 30, row ‘Broccoli, stew’; docs/qa/M2_BROCCOLI_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "fresh/raw broccoli (USDA FDC 321900)",
+                    cookingMethod = "Stew with a little water in a covered skillet until broccoli softens",
+                    applicabilityNotes = "Limited approximate component-only analogue: FoodPlan adds a little water to broccoli until tender before heating tofu; the published method also uses a covered skillet. The source preparation m.S includes salt and spice, unlike the authored method, and its sample is small (n=3). This does not estimate the full tofu-rice dish or cooked nutrition.",
+                    sourceFactSnapshot = "Bognár (2002), Table 19 PDF page 30: Broccoli, stew; raw state FR m.S; cooking code c; edible-part yield 1.02 ± 0.02; n=3. Legend: m.S=with salt and spice; c=stew, pressure stew, microwave stew.",
+                    sourceFactSha256 = "204cf0528da012395619f79bc708eca14a7a0e62153621b2ed9ff1329ddd1677",
+                    sourceNumericValue = 1.02,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_chicken_mushroom_pasta",
