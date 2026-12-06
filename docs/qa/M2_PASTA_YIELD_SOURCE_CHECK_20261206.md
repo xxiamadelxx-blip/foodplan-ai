@@ -20,7 +20,11 @@ The study's products are commercial durum-wheat spaghetti, with producer identit
 
 The factor is attached only to the `pasta` ingredient at recipe step 1. It does **not** set measured `cookedYieldGrams`, does not create a complete `estimatedFinishedYieldGrams`, does not estimate the mushroom/tomato/sauce yield or full dish weight, and does not establish cooked K/P/F/C or nutrient retention. No physical cooking trial or SKU/allergen label review is claimed. The full recipe's finished mass remains **UNKNOWN**.
 
-The frozen fact snapshot SHA-256 in the Kotlin evidence record protects the captured text, not the publisher's article or its applicability. The previous source-method record and its original source excerpt remain unchanged; this is a supplemental published yield-source check.
+The exact captured fact used by the audit is 372 characters and has SHA-256 `2459133fe91eccfa6745de444c27a10bcca58ccbfa1437d8966be4123399af26`:
+
+> Carpentieri, Larrea-Wachtendorff & Ferrari (2024), §2.7 defines water absorption as cooked-vs-dry weight gain (%). Table 6, t=0 min (n=10), reports commercial durum spaghetti A/B/C means of 141 ± 8, 146 ± 13 and 148 ± 10 g gain/100 g dry pasta. Their mean is 145 g/100 g, so (100 + 145)/100 = 2.45 estimated cooked/dry component ratio. The results discuss a 2.4–2.6 ratio.
+
+The digest protects the captured text, not the publisher's article or its applicability. The previous source-method record and its original excerpt remain unchanged; this is a supplemental published yield-source check.
 
 ## Code and regression checks
 

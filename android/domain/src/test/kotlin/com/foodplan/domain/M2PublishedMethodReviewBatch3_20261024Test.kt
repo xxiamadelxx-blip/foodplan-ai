@@ -109,14 +109,16 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         assertEquals(PublishedCookingFactorUnit.RATIO, factor.sourceNumericUnit)
         assertTrue(factor.sourceReference.contains("10.3389/frfst.2024.1416654"))
         assertTrue(factor.sourceRecordLocator.contains("Table 6"))
-        assertEquals("020f78cc66c483eab2cf03b93cd59ad14b5874aebd560fa07a279f58daafc368",
+        assertEquals("2459133fe91eccfa6745de444c27a10bcca58ccbfa1437d8966be4123399af26",
             factor.sourceFactSha256)
+        assertTrue(factor.sourceFactSnapshot.length <= 500)
         assertEquals(factor.sourceFactSha256,
             RecipeEvidenceAudit.sha256Utf8(factor.sourceFactSnapshot))
         assertEquals(2.45, factor.sourceNumericValue, 0.000001)
         assertTrue(factor.applicabilityNotes.contains("durum"))
         assertTrue(factor.applicabilityNotes.contains("shape"))
-        assertTrue(review.reviewRecordReference.endsWith("M2_PASTA_YIELD_SOURCE_CHECK_20261206.md"))
+        assertTrue(review.reviewRecordReference.endsWith("M2_METHOD_BATCH3_20261024.md"))
+        assertTrue(factor.sourceRecordLocator.contains("M2_PASTA_YIELD_SOURCE_CHECK_20261206.md"))
         assertTrue(M2DocumentaryReviewQueue.generateCsv()
             .contains("pasta:steps=[1]:FINISHED_YIELD=2.45"))
         assertEquals(220.5, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
