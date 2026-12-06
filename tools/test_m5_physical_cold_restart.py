@@ -77,8 +77,15 @@ class PhysicalColdRestartTests(unittest.TestCase):
                                 for call in device.calls))
         self.assertFalse(any(call[:3] == ("shell", "pm", "clear")
                              for call in device.calls))
-        self.assertNotIn("174", (self.output / "evidence.json").read_text())
-        self.assertNotIn("1103", (self.output / "evidence.json").read_text())
+        evidence = json.loads((self.output / "evidence.json").read_text())
+        self.assertEqual({
+            "checked_at_utc", "device_type", "physical_android_verified",
+            "user_data_uploaded", "installed_app_data_cleared",
+            "synthetic_profile_seeded", "status", "steps",
+            "build_fingerprint_sha256", "shopping_demands_compared",
+            "distinct_pid_after_relaunch",
+        }, set(evidence))
+        self.assertEqual(3, evidence["shopping_demands_compared"])
 
     @patch("m5_physical_cold_restart.snapshot_prepared_week")
     def test_changed_demand_after_relaunch_cannot_pass(self, snapshot):
