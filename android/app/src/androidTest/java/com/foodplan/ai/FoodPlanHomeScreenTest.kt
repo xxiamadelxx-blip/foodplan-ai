@@ -335,7 +335,7 @@ class FoodPlanHomeScreenTest {
             substring = true).assertExists()
         rule.onNodeWithText("В доступном наборе не представлены группы:").assertExists()
         rule.onNodeWithText("продукты с белком", substring = true).assertExists()
-        rule.onNodeWithText("овощи").assertExists()
+        rule.onNodeWithText("овощи", substring = true).assertExists()
         rule.onNodeWithTag("limited-budget-missing-food-groups").assertExists()
         rule.onNodeWithText("Это частичный набор продуктов, не полноценный рацион на 7 дней.")
             .assertExists()
