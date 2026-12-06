@@ -89,7 +89,24 @@ object M2PublishedMethodBulk20261024 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently tabulated raw edible input contributions from pin-identified ingredients in OfflineRecipes: pork:180g, cabbage:250g, carrot:80g, onion:60g, oil:10g. Four final totals = sum(grams * per100 / 100). Values are raw/dry as explicitly stated in ingredient definitions, oil is assumed fully retained provisionally. Finished cooked mass and nutrient retention UNKNOWN. Publication nutrition totals NOT copied.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(580.16875, 39.339125, 33.46475, 29.227375)
+                Nutrition(580.16875, 39.339125, 33.46475, 29.227375),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "cabbage",
+                    coveredRecipeStepNumbers = setOf(3),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.93,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 18, PDF p. 29, row ‘White cabbage, stewed’; docs/qa/M2_CABBAGE_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "fresh/raw white cabbage (USDA FDC 2346407)",
+                    cookingMethod = "Stew under a lid with a little water while pork and other vegetables cook",
+                    applicabilityNotes = "Limited approximate component-only analogue: the Bognár row is plain fresh white cabbage without added ingredients; FoodPlan stews it together with pork, carrot, onion and oil, and its time is determined by the pork. The category match is broad and the published sample is small (n=3). The factor does not estimate the complete dish or cooked nutrition.",
+                    sourceFactSnapshot = "Bognár (2002), Table 18 PDF page 29: White cabbage, stewed; raw state FR o.Z; cooking code c; edible-part yield 0.93 ± 0.11; n=3. Legend: o.Z=without any ingredients; c=stew, pressure stew, microwave stew.",
+                    sourceFactSha256 = "4566830bb5766c7ef0da194e071a2a9558aa0f2bea2b646f3bfba88983f51730",
+                    sourceNumericValue = 0.93,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_vegetable_chickpea_stew",

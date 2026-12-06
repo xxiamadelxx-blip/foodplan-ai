@@ -18,7 +18,7 @@ class M2WhiteCabbageStewedMassYieldSource20261206Test {
         assertTrue(factor.sourceRecordLocator.contains("PDF p. 29"))
         assertTrue(factor.sourceRecordLocator.contains("M2_CABBAGE_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md"))
         assertEquals(
-            "TO_BE_FILLED",
+            "4566830bb5766c7ef0da194e071a2a9558aa0f2bea2b646f3bfba88983f51730",
             factor.sourceFactSha256
         )
         assertEquals(factor.sourceFactSha256,
