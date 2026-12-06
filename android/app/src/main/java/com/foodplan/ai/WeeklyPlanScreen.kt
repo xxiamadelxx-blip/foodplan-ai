@@ -125,7 +125,7 @@ fun WeeklyPlanScreen(
                             ) {
                                 Column(Modifier.padding(14.dp),
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text("Приём ${position + 1} · ${if (meal.recipe.type == MealType.BREAKFAST) "завтрак" else "основное блюдо"}",
+                                    Text(mealSlotTitle(position),
                                         style = MaterialTheme.typography.labelLarge)
                                     Text(meal.recipe.name, style = MaterialTheme.typography.titleMedium)
                                     Text("~${meal.nutrition.kcal.roundToInt()} ккал · " +
@@ -724,4 +724,11 @@ fun WeeklyPlanScreen(
             }
         )
     }
+}
+
+private fun mealSlotTitle(position: Int): String = when (position) {
+    0 -> "Завтрак"
+    1 -> "Обед"
+    2 -> "Ужин"
+    else -> "Приём ${position + 1}"
 }

@@ -69,6 +69,9 @@ class WeeklyPlanScreenTest {
         } }
         rule.onNodeWithText("Черновик меню на 7 дней").assertExists()
         rule.onNodeWithText("День 1").assertExists()
+        rule.onNodeWithText("Завтрак").assertExists()
+        rule.onNodeWithText("Обед").assertExists()
+        rule.onNodeWithText("Ужин").assertExists()
         rule.onNodeWithText("Корзина").performClick()
         rule.onNodeWithText("Общая корзина на 7 дней").assertExists()
         rule.onNodeWithText("Недельный лимит на всю корзину: 5000 ₽. Если товаров или подтверждения наличия нет, нельзя заявлять, что бюджет выполнен.").assertExists()
