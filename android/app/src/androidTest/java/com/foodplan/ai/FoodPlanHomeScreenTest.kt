@@ -301,6 +301,38 @@ class FoodPlanHomeScreenTest {
     }
 
 
+    @Test fun productsScreenExplainsUnknownNeedsAndEnergyGapForLimitedBudget() {
+        val lowBudgetProfile = profile.copy(
+            budgetRub = "100", stores = setOf("Магнит"))
+        val potatoOffer = com.foodplan.domain.RetailerOffer(
+            "potato", "Магнит", "Санкт-Петербург", "Картофель 1000г",
+            "https://magnit.ru/product/limited-budget-potato",
+            1000, 10_000L, System.currentTimeMillis(), true,
+            com.foodplan.domain.ListingAvailability.IN_STOCK, 4.5, 100
+        )
+        rule.setContent {
+            MaterialTheme {
+                FoodPlanHomeScreen(
+                    lowBudgetProfile, emptyMap(),
+                    retailerOffers = listOf(potatoOffer),
+                    automaticCatalogReadingEnabled = false
+                )
+            }
+        }
+
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        rule.onNodeWithTag("home-unknown-purchase-needs").assertExists()
+        rule.onNodeWithText("Не удалось подтвердить цену или фасовку для:",
+            substring = true).assertExists()
+        rule.onNodeWithText("Что можно купить в пределах бюджета").assertExists()
+        rule.onNodeWithTag("home-limited-budget-energy-gap").assertExists()
+        rule.onNodeWithText("По одной только энергии до расчётного ориентира",
+            substring = true).assertExists()
+        rule.onNodeWithText("Это частичный набор продуктов, не полноценный рацион на 7 дней.")
+            .assertExists()
+    }
+
+
     @Test fun actualProductsScreenAutomaticallyReadsPriceAndShowsPackCount() {
         // A full UI integration test: no tap-to-scan, no special catalog tab,
         // no AI and no live retailer dependency. The adapter parsing and

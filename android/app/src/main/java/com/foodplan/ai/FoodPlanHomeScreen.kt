@@ -840,6 +840,20 @@ private fun GroceriesHome(
                         "Стоимость всей корзины неизвестна.",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall)
+                    val unknownNeeds = quotes.lines.filter { it.costKopeks == null }
+                        .mapNotNull { line -> plan.shopping.firstOrNull {
+                            it.ingredient.id == line.ingredientId
+                        }?.ingredient?.id?.let(ShoppingDisplayNames::forIngredient) }
+                        .distinct()
+                    if (unknownNeeds.isNotEmpty()) {
+                        val visibleNeeds = unknownNeeds.take(3).joinToString(", ")
+                        val remainingNeeds = unknownNeeds.size - 3
+                        Text("Не удалось подтвердить цену или фасовку для: $visibleNeeds" +
+                            if (remainingNeeds > 0) " и ещё $remainingNeeds поз." else ".",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("home-unknown-purchase-needs"))
+                    }
                     if (quotes.knownSubtotalExceedsBudget)
                         Text("Даже известные цены уже превышают ваш бюджет.",
                             color = MaterialTheme.colorScheme.error,
@@ -942,6 +956,20 @@ private fun GroceriesHome(
                         fallback.lines.forEach { item ->
                             Text("• ${item.productName}: ${item.packages} уп. · " +
                                 "${ManualBasketPrices.formatKopeks(item.totalKopeks)} ₽")
+                        }
+                        fallback.remainingWeekEnergyGapKcal?.let { gap ->
+                            val energyStatus = if (gap > 0) {
+                                "По одной только энергии до расчётного ориентира на неделю " +
+                                    "не хватает ~${gap.roundToInt()} ккал (оценка по сырьевым данным). " +
+                                    "Белки, жиры, витамины и минералы также требуют оценки."
+                            } else {
+                                "Энергетический ориентир на неделю достигнут только по " +
+                                    "сырьевым калориям; белки, жиры, витамины и минералы не подтверждены."
+                            }
+                            Text(energyStatus,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.testTag("home-limited-budget-energy-gap"))
                         }
                         Text("Это частичный набор продуктов, не полноценный рацион на 7 дней.",
                             color = MaterialTheme.colorScheme.error,
