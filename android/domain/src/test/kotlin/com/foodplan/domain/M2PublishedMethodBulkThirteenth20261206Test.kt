@@ -84,10 +84,24 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertTrue(review.methodSnapshotText!!.contains("flank steak"))
     }
 
-    @Test fun mismatchedUsdaFlankYieldCandidateDoesNotChangeRecipeEvidence() {
+    @Test fun riceYieldEstimateIsComponentOnlyAndFlankYieldRemainsUnknown() {
         val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_beef_zucchini_rice" }
         val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
-        assertTrue(review.publishedCookingFactors.isEmpty())
+        val riceFactor = review.publishedCookingFactors.single()
+        assertEquals("rice", riceFactor.ingredientId)
+        assertEquals(setOf(1), riceFactor.coveredRecipeStepNumbers)
+        assertEquals(PublishedCookingFactorType.FINISHED_YIELD, riceFactor.factorType)
+        assertEquals(3.01, riceFactor.factorValue, 0.000001)
+        assertEquals(PublishedCookingFactorUnit.RATIO, riceFactor.sourceNumericUnit)
+        assertTrue(riceFactor.sourceReference.contains("10.1016/j.afres.2026.102104"))
+        assertTrue(riceFactor.applicabilityNotes.contains("Sri Lankan Indica"))
+        assertTrue(riceFactor.applicabilityNotes.contains("cultivar"))
+        assertEquals(255.85, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "rice", review.publishedCookingFactors
+        )!!, 0.000001)
+        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "beef", review.publishedCookingFactors
+        ))
         assertEquals(RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE, review.nutritionBasis)
         assertNull(review.estimatedFinishedYieldGrams)
         assertNull(review.estimatedYieldSourceReference)
@@ -95,6 +109,7 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertNull(recipe.cookedYieldGrams)
         val audit = RecipeEvidenceAudit.inspect(recipe, review)
         assertTrue(audit.issues.toString(), audit.documentedReady)
+        assertFalse(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
         assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
         assertFalse(M2DocumentaryReviewQueue.generateCsv()
             .contains("beef:steps=[3]:FINISHED_YIELD=0.81"))
