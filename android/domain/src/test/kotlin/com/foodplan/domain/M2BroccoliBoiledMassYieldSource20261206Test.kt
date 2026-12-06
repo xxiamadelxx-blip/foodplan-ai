@@ -26,7 +26,7 @@ class M2BroccoliBoiledMassYieldSource20261206Test {
         )
         assertEquals(factor.sourceFactSha256,
             RecipeEvidenceAudit.sha256Utf8(factor.sourceFactSnapshot))
-        assertTrue(factor.sourceFactSnapshot.contains("edible-part yield factor 1.11 ± 0.02"))
+        assertTrue(factor.sourceFactSnapshot.contains("Edible-part yield factor 1.11 ± 0.02"))
         assertTrue(factor.sourceFactSnapshot.contains("n=3"))
         assertTrue(factor.sourceFactSnapshot.contains("m.S as with salt and spice"))
         assertEquals(1.11, factor.sourceNumericValue, 0.000001)
