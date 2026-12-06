@@ -255,7 +255,24 @@ object M2PublishedMethodBulk20261024 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently tabulated raw edible input contributions from pin-identified ingredients in OfflineRecipes: lentils:100g, bell_pepper:170g, tomato:180g, onion:75g, garlic:7g, oil:10g. Four final totals = sum(grams * per100 / 100). Values are raw/dry as explicitly stated in ingredient definitions, oil is assumed fully retained provisionally. Finished cooked mass and nutrient retention UNKNOWN. Publication nutrition totals NOT copied.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(557.01, 29.1854, 12.0316, 89.582)
+                Nutrition(557.01, 29.1854, 12.0316, 89.582),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "lentils",
+                    coveredRecipeStepNumbers = setOf(4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 2.73,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 20, PDF p. 31, row ‘Lentils, boiled / stewed’; docs/qa/M2_LENTIL_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: dry lentils (USDA FDC 172420); source: dried lentils (TP)",
+                    cookingMethod = "Boil nearly tender, then simmer with tomato, bell pepper, onion, garlic and measured oil until soft and thick",
+                    applicabilityNotes = "Limited approximate component-only analogue: the source pools boiling and stewing of dried lentils prepared with salt and spice; FoodPlan boils the dry lentils nearly tender, then stews them in a tomato-and-vegetable mixture. The source does not specify lentil variety, FoodPlan water ratio, draining or this ingredient mix; n=6. Do not infer other ingredients, whole-dish yield, cooked nutrition, nutrient retention or retail SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 20 PDF p. 31: ‘Lentils, boiled / stewed’; raw state TP m.S; cooking codes a/c; edible-part yield 2.73 ± 0.06; n=6. Legend: TP=dried product; m.S=with salt and spice; a=boil, pressure boil; c=stew, pressure stew, microwave stew.",
+                    sourceFactSha256 = "2eb748dccf2babc2f9b81d6f2bb500b3f81a5f9584e6f61bfc247b36f42a71ff",
+                    sourceNumericValue = 2.73,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_tomato_lentil_pasta",
