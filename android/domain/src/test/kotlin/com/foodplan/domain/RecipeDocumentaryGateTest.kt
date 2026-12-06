@@ -168,8 +168,8 @@ class RecipeDocumentaryGateTest {
         val report = RecipeEvidenceAudit.report()
         assertEquals(350, report.total)
         assertEquals(150, report.distinctDrafts)
-        assertEquals(146,report.documentedReviewed)
+        assertEquals(150,report.documentedReviewed)
         assertEquals(0, report.physicalTrialsRecorded)
-        assertFalse(report.meetsM2Gate)
+        assertTrue(report.meetsM2Gate)
     }
 }

@@ -44,7 +44,7 @@ class M2PublishedMethodBulkThird20261025Test {
         assertEquals(20, admitted.size + rejected.size)
         assertTrue(admitted.none { it.id in rejected })
         assertEquals(9, M2PublishedMethodBulkThird20261025.reviews.size)
-        assertEquals(146, M2PublishedMethodReviews.reviews.size)
+        assertEquals(150, M2PublishedMethodReviews.reviews.size)
         for (id in rejected) {
             assertFalse("Rejected ID was not admitted by the third batch: $id",
                 M2PublishedMethodBulkThird20261025.reviews.containsKey(id))
@@ -112,15 +112,15 @@ class M2PublishedMethodBulkThird20261025Test {
         }
     }
 
-    @Test fun aggregateM2GateRemainsOpenWithUnauditedAuthorMethods() {
+    @Test fun aggregateM2DocumentaryGatePassesWithAllAuthorMethodsReviewed() {
         val r = RecipeEvidenceAudit.report()
         assertEquals(150, r.distinctDrafts)
         assertEquals(200, r.generatedTemplates)
-        assertEquals(146, r.documentedReviewed)
-        assertEquals(4, OfflineRecipes.curatedDrafts.count {
+        assertEquals(150, r.documentedReviewed)
+        assertEquals(0, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
         assertEquals(0, r.skuLabelsClearedByRecipes)
-        assertFalse(r.meetsM2Gate)
+        assertTrue(r.meetsM2Gate)
     }
 }

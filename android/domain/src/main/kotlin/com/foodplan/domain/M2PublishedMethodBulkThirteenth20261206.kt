@@ -1,0 +1,220 @@
+package com.foodplan.domain
+
+/** Thirteenth YAR-6 batch: four remaining authored dishes with direct or composed methods. */
+object M2PublishedMethodBulkThirteenth20261206 {
+    private const val reviewRecord =
+        "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_YAR6_BULK20_THIRTEENTH_20261206.md"
+    private const val fsisTemperatures =
+        "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart"
+    private const val pwwbSteakBowl =
+        "https://playswellwithbutter.com/grilled-chimichurri-steak-bowl-recipe/"
+    private const val tinaVesic = "https://www.tinavesic.com/2018/03/hearty-pork-stew.html"
+    private const val olgaBuckwheat = "https://www.olgainthekitchen.com/how-to-cook-buckwheat/"
+    private const val camilaBifeKoygua = "https://camilamade.com/steak-stew-bife-koygua/"
+    private const val marthaMillet = "https://www.marthastewart.com/1527703/how-cook-millet"
+    private const val apTurkeyCutlets = "https://www.post-gazette.com/life/food/2005/02/13/broiled-turkey-cutlets-are-low-fat-nutritious/stories/200502130214/"
+
+    private fun rawInputs(weights: String): String =
+        "Independent raw-edible input arithmetic from pinned per-100 g values in OfflineRecipes: $weights. K/P/F/C is Σ(ingredient grams × source value ÷ 100). Meat is raw edible input, grains are dry input, and listed oil is not measured uptake. Cooked retention and finished yield remain unknown."
+
+    val reviews: Map<String, RecipeDocumentaryReview> = listOf(
+        RecipeDocumentaryReview(
+            recipeId = "cur_beef_zucchini_rice",
+            recipeFingerprintSha256 = "12c633635066dfd698fac9a0f4b77397fdc267dcdf3518c2c3722aa02ce7174b",
+            publishedMethodSource = pwwbSteakBowl,
+            methodSnapshotSha256 = "cfaf0eb2a314bb1ad7117e980f40f67fc10f0fe6c7c888867f1e5fb088298350",
+            methodSnapshotText = "Source-checked 2026-12-06. Jess Larson's grilled steak bowls use flank steak grilled with zucchini and tomatoes, then sliced across the grain and served over rice. The author describes medium direct heat, about four minutes per side for the steak and roughly two to three minutes per side for the vegetables, with a five-to-ten-minute steak rest. FoodPlan omits corn, lemon rice, chimichurri and seasonings, uses plain rice and measured sunflower oil, and applies the USDA FSIS 63 °C plus three-minute rest safety endpoint: $fsisTemperatures.",
+            methodApplicabilityNotes = "The publication directly uses flank steak, grilled zucchini, tomatoes and rice in a home dinner bowl. FoodPlan uses its pinned raw flank ingredient, omits the optional corn and sauce, and substitutes plain rice and sunflower oil. It requires an electric grill and checks the steak to 63 °C with a three-minute rest under USDA FSIS guidance: $fsisTemperatures. Nutrition and cooked yield are not transferred.",
+            reviewRecordReference = reviewRecord,
+            nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
+            nutritionCalculationNotes = rawInputs("raw beef flank steak 190 g, raw zucchini 210 g, dry rice 85 g, raw tomato 140 g, sunflower oil 10 g"),
+            independentlyRecalculatedRawNutrition = Nutrition(737.29925, 51.0240225, 23.78105, 80.2431775)
+        ),
+        RecipeDocumentaryReview(
+            recipeId = "cur_pork_buckwheat",
+            recipeFingerprintSha256 = "f16394421b6d8ae36aab7e238e48e5d38723845359439cf95e2f34d55c69b0ba",
+            publishedMethodSource = tinaVesic,
+            methodSnapshotSha256 = "f4258230a04063d12026f716d749a4c3a331eee3f3c991aec7679dd1e7751709",
+            methodSnapshotText = "Source-checked 2026-12-06. Tina Vesić's pork-loin stew dries and sears bite-size pork in batches, cooks onion, carrot and mushrooms in sequence, then returns the pork with fresh tomatoes and stock for about an hour and a half until fork-tender. Olga Nagorna's home buckwheat kasha uses 1½ cups water per cup toasted groats, simmers covered for 13–15 minutes and rests covered off heat for 10 minutes. FoodPlan composes those methods, serves the stew over buckwheat and substitutes water for stock.",
+            methodApplicabilityNotes = "This is an explicitly composed home method, not a single publisher's complete dish: Tina Vesić supplies the pork-loin, mushroom, vegetable and tomato braise; Olga Nagorna supplies covered buckwheat kasha, which she lists as a side for pork dishes. FoodPlan scales the raw ingredients, replaces stock with water and omits garlic and spices. The largest pork piece is checked to a conservative 71 °C using USDA FSIS guidance: $fsisTemperatures. No published nutrition or yield is transferred.",
+            reviewRecordReference = reviewRecord,
+            nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
+            nutritionCalculationNotes = rawInputs("raw pork loin 180 g, dry buckwheat 80 g, raw mushrooms 120 g, raw onion 65 g, raw carrot 90 g, raw tomato 150 g, sunflower oil 9 g"),
+            independentlyRecalculatedRawNutrition = Nutrition(829.06, 51.496, 34.801, 84.4),
+            methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
+            requiredCoreTemperatureC = 71,
+            safeTemperatureSource = fsisTemperatures,
+            composedTechniqueSteps = listOf(
+                PublishedTechniqueStep(
+                    stepNumber = 1,
+                    authoredStepSha256 = "5507c09f0189ba318e67913e5b2fe748544d8cefbb7cd0a6634da9635d0ad293",
+                    publishedMethodSource = olgaBuckwheat,
+                    sourceMethodExcerpt = "Olga Nagorna rinses toasted buckwheat groats, brings water at a one-to-one-and-a-half volume ratio to a boil, then simmers the covered groats on low until the water is absorbed, about 13–15 minutes. She rests them covered off heat for 10 minutes and fluffs with a fork.",
+                    sourceExcerptSha256 = "2d4c9beda30d0c95102967d25bfbaec93a2767a1dc9cd9e446c46df3b460cc19",
+                    applicabilityNotes = "FoodPlan uses dry toasted buckwheat and the published water ratio, covered simmer and covered rest; water is not added to the nutrition calculation.",
+                    coveredIngredientIds = setOf("buckwheat")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 2,
+                    authoredStepSha256 = "fcdf357923533db266972ed9bae87eac60ab89e306440526f7b0cd5ffd382864",
+                    publishedMethodSource = tinaVesic,
+                    sourceMethodExcerpt = "Tina Vesić pats bite-size pork-loin cubes dry and sears them in several batches over medium-high heat for three to five minutes per batch, avoiding an overcrowded pot, then holds the browned meat warm.",
+                    sourceExcerptSha256 = "c79be44de8d34997db4ad8de9ffe786cf3fad85d7268a42014f6bccc419c301b",
+                    applicabilityNotes = "FoodPlan follows the same raw pork-loin cut, small pieces and batch sear, using only its measured sunflower oil and no added seasoning.",
+                    coveredIngredientIds = setOf("pork", "oil")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 3,
+                    authoredStepSha256 = "fca7c0dcf224d4153352250344ecd66b080a6eed05d7b4b05bb96dd44b7cfbba",
+                    publishedMethodSource = tinaVesic,
+                    sourceMethodExcerpt = "The published stew caramelizes finely diced onion, softens chopped carrots, then adds mushrooms and cooks until the liquid released by the mushrooms has evaporated before returning the pork.",
+                    sourceExcerptSha256 = "5d1e067f27fc7ebbb603074fe9111ea04f79d9bc9e6d6e4316e47d52372390f5",
+                    applicabilityNotes = "FoodPlan retains the source's onion, carrot and mushroom sequence, scales the amounts, and omits garlic and dry spices.",
+                    coveredIngredientIds = setOf("onion", "carrot", "mushroom", "oil")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 4,
+                    authoredStepSha256 = "d2989a46c22059bc02bfa84a29d48eb70adb7fd21d643f1d804fe438a54449c7",
+                    publishedMethodSource = tinaVesic,
+                    sourceMethodExcerpt = "Tina Vesić returns the seared pork to the pot, adds chopped fresh tomatoes and part of the stock, then simmers for about an hour and a half, adding more liquid as needed until the meat is fork-tender.",
+                    sourceExcerptSha256 = "e24ec687bd7ce011711514deac9228c406f11beee1eca2456c98de857d7900e8",
+                    applicabilityNotes = "FoodPlan keeps the pork-tomato braise and slow tenderizing process, uses water instead of stock, and verifies at least 71 °C at the centre of the largest pork piece.",
+                    coveredIngredientIds = setOf("pork", "tomato")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 5,
+                    authoredStepSha256 = "3a7b5d5200f9c16caafc1f045f16c6a365cd3040e3717e660ad42d75536d640a",
+                    publishedMethodSource = olgaBuckwheat,
+                    sourceMethodExcerpt = "Olga Nagorna presents buckwheat kasha as a savoury lunch or dinner side and names pork meatballs among the dishes it can accompany; she serves the cooked groats after the covered simmer and rest.",
+                    sourceExcerptSha256 = "ce223808667da360fa5c6313122b59619006038ba02c89edd4190edb8acf80ed",
+                    applicabilityNotes = "FoodPlan serves its hot pork-and-mushroom stew over this separately prepared buckwheat side, a documented grain-and-pork pairing rather than a claim that Olga published this full stew.",
+                    coveredIngredientIds = setOf("pork", "buckwheat")
+                )
+            )
+        ),
+        RecipeDocumentaryReview(
+            recipeId = "b5_beef_millet_tomato_bake",
+            recipeFingerprintSha256 = "424d60b2e0508097ef6f0b729667885f25e22d30537125a69291c6e88ef209d1",
+            publishedMethodSource = camilaBifeKoygua,
+            methodSnapshotSha256 = "0cc8dadeb6f52d02b016e6c025c44d94cc1818ed3854e5e0cf555f900fcd2b91",
+            methodSnapshotText = "Source-checked 2026-12-06. Camila Benitez's Paraguayan bife koygua places thin beef steak in a high-sided pan with onion and tomatoes, cooks the vegetables covered, then adds hot water and simmers until the beef and vegetables are tender. Eggs are cracked onto the stew and steamed covered; the author allows yolks to be cooked firm. Camila says potatoes and peppers may be omitted and serves the stew over rice. FoodPlan omits potatoes, peppers, garlic and bouillon, and composes the steak-and-egg stew with Martha Stewart's separately cooked covered millet method. Egg safety follows USDA FSIS: 71 °C for egg dishes: $fsisTemperatures.",
+            methodApplicabilityNotes = "This composed adaptation uses Camila Benitez's thin-steak, tomato-onion pan stew and covered egg finish with Martha Stewart's two-to-one water-to-millet side. Camila explicitly allows omission of potatoes and peppers and accepts any thin steak; FoodPlan uses its pinned raw flank steak and substitutes millet for rice. Both egg and meat are cooked to a conservative 71 °C endpoint under USDA FSIS guidance: $fsisTemperatures. No source nutrition or cooked yield is transferred.",
+            reviewRecordReference = reviewRecord,
+            nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
+            nutritionCalculationNotes = rawInputs("raw beef flank steak 205 g, dry millet 75 g, raw tomato 220 g, raw onion 70 g, raw egg edible portion 55 g, sunflower oil 8 g"),
+            independentlyRecalculatedRawNutrition = Nutrition(805.92, 62.317, 30.0475, 70.2615),
+            methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
+            requiredCoreTemperatureC = 71,
+            safeTemperatureSource = fsisTemperatures,
+            composedTechniqueSteps = listOf(
+                PublishedTechniqueStep(
+                    stepNumber = 1,
+                    authoredStepSha256 = "2bdba42fef310a009a6f4fad58bc96aa29a16d5d870217ce74ed99fe4e33c08e",
+                    publishedMethodSource = marthaMillet,
+                    sourceMethodExcerpt = "Martha Stewart Living combines one cup of millet with two cups of water, brings the saucepan to a simmer, covers it and cooks until tender for about 25 minutes, then rests it covered off heat for 10 minutes and fluffs it with a fork.",
+                    sourceExcerptSha256 = "090cc3cc83e558536759aed53b8252081852f65640b651fe9a4e8c705ce66408",
+                    applicabilityNotes = "FoodPlan follows the published dry-millet water ratio and covered simmer/rest; the separately cooked grain is not stirred into or counted as a cooked-yield measurement for the stew.",
+                    coveredIngredientIds = setOf("millet")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 2,
+                    authoredStepSha256 = "641fd06189ba24056e4a7329e039ae7f0e8e6123e7a97ab2b77f5b1e37714633",
+                    publishedMethodSource = camilaBifeKoygua,
+                    sourceMethodExcerpt = "Camila Benitez slices steak thinly, lays it in a wide high-sided pan with oil, onion and tomatoes, then covers the pan and cooks the vegetables and beef together for about 15 minutes, stirring occasionally.",
+                    sourceExcerptSha256 = "07cc7a27180b065ba3b1f4a4d6e19253f3202a1a2ea69b03d9acb851cd702f37",
+                    applicabilityNotes = "FoodPlan follows the thin-steak, onion and tomato pan method using its flank-steak ingredient; the source permits any thin steak and the recipe omits the optional garlic, peppers and added seasoning.",
+                    coveredIngredientIds = setOf("beef", "oil", "onion", "tomato")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 3,
+                    authoredStepSha256 = "185de89d78ffae52ccf9693807b9c33bb153f4d832eb57a581799e2150f9bb6a",
+                    publishedMethodSource = camilaBifeKoygua,
+                    sourceMethodExcerpt = "The published method adds hot water after the covered vegetable cook, brings the pan to a boil and simmers the stew until the beef is tender, replenishing water if the sauce begins to dry; its author says the potatoes may be omitted.",
+                    sourceExcerptSha256 = "e614b03eca76be853a75782d56a59be41d8b756a6597df6386f86b23719a3abe",
+                    applicabilityNotes = "FoodPlan omits the source's optional potatoes and therefore simmers until the thin flank strips are tender, adding water as needed to keep the tomato sauce moist.",
+                    coveredIngredientIds = setOf("beef", "tomato", "onion")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 4,
+                    authoredStepSha256 = "62c3985608d033bf135fadcb37bcdeb3d3f52fce5c5aa08aa6a394f1126e9f92",
+                    publishedMethodSource = camilaBifeKoygua,
+                    sourceMethodExcerpt = "Camila Benitez cracks eggs onto the hot stew, lowers the heat, covers the pan and cooks until the whites set; the author notes that the yolks can be cooked longer when a firm yolk is preferred.",
+                    sourceExcerptSha256 = "7889f98f171f64c5c48b0838dcfa5afe2017634efafda79c7074edb0a017d6fb",
+                    applicabilityNotes = "FoodPlan cooks both white and yolk fully and checks the egg-containing portion to at least 71 °C, the USDA FSIS minimum for egg dishes; Camila's runny-yolk preference is not copied.",
+                    coveredIngredientIds = setOf("egg", "beef")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 5,
+                    authoredStepSha256 = "c84bfd4f49baf1b6aa2227f8d254a5ded452713b5e87e8db7a5fa77767e6116e",
+                    publishedMethodSource = marthaMillet,
+                    sourceMethodExcerpt = "Martha Stewart Living finishes the covered millet by resting it off heat for 10 minutes and fluffing it with a fork; Camila Benitez serves the completed steak-and-egg stew over a cooked grain side.",
+                    sourceExcerptSha256 = "569004741ae6d5f632683e568c6481c7b5fc60ae9cfa8fce85083233943ffe9f",
+                    applicabilityNotes = "The separate millet technique replaces the rice suggested with Camila's stew. This is a declared side-grain substitution, not an assertion that either publisher authored the full FoodPlan combination.",
+                    coveredIngredientIds = setOf("millet", "beef", "egg")
+                )
+            )
+        ),
+        RecipeDocumentaryReview(
+            recipeId = "cur_turkey_potato_cheese_bake",
+            recipeFingerprintSha256 = "39f69bc1d8a73697197539cc82c7c128044f79892816751ac7e22aee50949380",
+            publishedMethodSource = apTurkeyCutlets,
+            methodSnapshotSha256 = "1bee5126ad11dadd8016d8b97efbb8df920910511e938535777452b0ce9f6e0b",
+            methodSnapshotText = "Source-checked 2026-12-06. The Associated Press republishes an Everyday Food magazine recipe in which potato pieces and button mushrooms are broiled on a pan, turned every five to six minutes, until tender and browned. Raw turkey cutlets are topped with Parmesan and broiled for six to eight minutes until opaque. FoodPlan substitutes Gouda for Parmesan and measured sunflower oil for bacon, scales the ingredients independently, and follows USDA FSIS poultry guidance requiring 74 °C: $fsisTemperatures.",
+            methodApplicabilityNotes = "The Associated Press publication directly pairs raw turkey cutlets with potatoes, mushrooms and browned cheese under an oven broiler. FoodPlan follows that sequence, replaces Parmesan with Gouda, replaces bacon fat with measured sunflower oil, and scales the ingredients independently. The source's time is a guide only; USDA FSIS requires turkey to reach 74 °C at its thickest point: $fsisTemperatures.",
+            reviewRecordReference = reviewRecord,
+            nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
+            nutritionCalculationNotes = rawInputs("raw potato 115 g, raw white button mushrooms 170 g, raw skinless turkey breast 170 g, Gouda cheese 15 g, sunflower oil 5 g"),
+            independentlyRecalculatedRawNutrition = Nutrition(417.35, 51.5735, 12.3135, 26.2265),
+            methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
+            requiredCoreTemperatureC = 74,
+            safeTemperatureSource = fsisTemperatures,
+            composedTechniqueSteps = listOf(
+                PublishedTechniqueStep(
+                    stepNumber = 1,
+                    authoredStepSha256 = "8d9aa02e9e876a68b5f4bb208ac9e4c08cf0790e2349151dab143a917b118e94",
+                    publishedMethodSource = apTurkeyCutlets,
+                    sourceMethodExcerpt = "The published recipe arranges red potato pieces and small white button mushrooms in a single layer on a broiler-safe pan, then seasons them with bacon, dried sage, salt and pepper.",
+                    sourceExcerptSha256 = "1215b0d3843ad01e9b890fb5860b74e915a11733b49184c07873cb4fab182bc7",
+                    applicabilityNotes = "FoodPlan keeps the potato-and-mushroom pan preparation, omits bacon and seasonings, and substitutes its measured sunflower oil.",
+                    coveredIngredientIds = setOf("potato", "mushroom", "oil")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 2,
+                    authoredStepSha256 = "26d8ecd421a8a26a4e981c196b98d4e4d549d135f509b5dc0d52d0ded22ff9bd",
+                    publishedMethodSource = apTurkeyCutlets,
+                    sourceMethodExcerpt = "The Everyday Food method broils the potatoes and mushrooms, turning them every five to six minutes, until the potatoes are tender and browned, about 20 to 25 minutes.",
+                    sourceExcerptSha256 = "a96106129a330be003dd6464563b81b8b824566197e74892ec4692ca9b2ae733",
+                    applicabilityNotes = "FoodPlan follows the same broiler, single-layer and turning method; the published range remains approximate and tenderness is the cue.",
+                    coveredIngredientIds = setOf("potato", "mushroom")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 3,
+                    authoredStepSha256 = "65e75030c8c609211e5b06ae25fd599644ae2f5b074a1b409e1bc84ea5528b55",
+                    publishedMethodSource = apTurkeyCutlets,
+                    sourceMethodExcerpt = "The recipe places raw turkey cutlets on the pan, seasons them, sprinkles grated Parmesan over the pieces, and broils until the cheese is golden and the turkey is opaque throughout, about six to eight minutes.",
+                    sourceExcerptSha256 = "e6c27bcf1f8d5c9419665c8e0d866f677a095766f8332e61ee72cdccaad43f86",
+                    applicabilityNotes = "FoodPlan follows the raw-cutlet and cheese-under-broiler method, using Gouda in place of the published Parmesan.",
+                    coveredIngredientIds = setOf("turkey", "cheese")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 4,
+                    authoredStepSha256 = "02770e12ccefaa4b408a9d602bc0e2864e2332a6f91caefce904156e0374fabe",
+                    publishedMethodSource = fsisTemperatures,
+                    sourceMethodExcerpt = "USDA FSIS says all poultry, including turkey breasts, should reach at least 165 °F (73.9 °C), checked with a food thermometer before removal from heat.",
+                    sourceExcerptSha256 = "3af7533ff587f69e477dafc1774ad95406d3f151864f65b7ec74695409bbec11",
+                    applicabilityNotes = "FoodPlan rounds the USDA endpoint to 74 °C and requires a check in the thickest turkey piece; the published clock time alone does not establish a safe temperature.",
+                    coveredIngredientIds = setOf("turkey")
+                ),
+                PublishedTechniqueStep(
+                    stepNumber = 5,
+                    authoredStepSha256 = "1fc0ed681355b6068e210d3e05c1e4ba8dad5f012f066623f73fe2f32a7423bf",
+                    publishedMethodSource = apTurkeyCutlets,
+                    sourceMethodExcerpt = "The recipe transfers the cooked potato and mushrooms to a serving bowl, holds them warm, and serves them with the broiled turkey cutlets, alongside a mustard condiment.",
+                    sourceExcerptSha256 = "84abe318918fd3523e5e63ff4e9dfc2f64c32d65f296102330b63f23aa1fc8c5",
+                    applicabilityNotes = "FoodPlan follows the published side-and-cutlet serving arrangement and omits the optional mustard; it does not claim a measured cooked yield.",
+                    coveredIngredientIds = setOf("potato", "mushroom", "turkey", "cheese")
+                )
+            )
+        )
+    ).associateBy { it.recipeId }
+}

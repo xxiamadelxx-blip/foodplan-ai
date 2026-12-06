@@ -56,17 +56,18 @@ class M2PublishedMethodReviewsTest {
         assertFalse(invalid.documentedReady)
     }
 
-    @Test fun catalogStillRequiresSevenAdditionalDocumentaryReviews() {
+    @Test fun catalogHasAllOneHundredFiftyDocumentaryReviews() {
         val audit = RecipeEvidenceAudit.report()
-        assertEquals(146,audit.documentedReviewed)
+        assertEquals(150,audit.documentedReviewed)
         assertEquals(150, audit.distinctDrafts)
         assertEquals(200, audit.generatedTemplates)
         assertEquals(0, audit.skuLabelsClearedByRecipes)
-        assertFalse(audit.meetsM2Gate)
-        val other = OfflineRecipes.curatedDrafts.first {
-            it.id !in M2PublishedMethodReviews.reviews
-        }
-        assertTrue(RecipeAuditIssue.DOCUMENTARY_REVIEW_MISSING in
-            RecipeEvidenceAudit.inspect(other).issues)
+        assertTrue(audit.meetsM2Gate)
+        assertEquals(OfflineRecipes.curatedDrafts.map { it.id }.toSet(),
+            M2PublishedMethodReviews.reviews.keys)
+        assertTrue(OfflineRecipes.curatedDrafts.all { recipe ->
+            RecipeEvidenceAudit.inspect(recipe,
+                M2PublishedMethodReviews.reviews[recipe.id]).documentedReady
+        })
     }
 }

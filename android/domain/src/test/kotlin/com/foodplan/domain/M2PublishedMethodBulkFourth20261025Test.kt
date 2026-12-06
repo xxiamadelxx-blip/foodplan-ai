@@ -52,7 +52,7 @@ class M2PublishedMethodBulkFourth20261025Test {
         assertEquals(18, frozen.map { it.id }.toSet().size)
         assertTrue(frozen.none { it.id in rejected })
         assertEquals(18, M2PublishedMethodBulkFourth20261025.reviews.size)
-        assertEquals(146, M2PublishedMethodReviews.reviews.size)
+        assertEquals(150, M2PublishedMethodReviews.reviews.size)
         for (id in rejected) {
             assertFalse("Rejected candidate must be absent from this batch: $id",
                 M2PublishedMethodBulkFourth20261025.reviews.containsKey(id))
@@ -120,12 +120,12 @@ class M2PublishedMethodBulkFourth20261025Test {
         assertEquals(350, report.total)
         assertEquals(150, report.distinctDrafts)
         assertEquals(200, report.generatedTemplates)
-        assertEquals(146, report.documentedReviewed)
-        assertEquals(4, OfflineRecipes.curatedDrafts.count {
+        assertEquals(150, report.documentedReviewed)
+        assertEquals(0, OfflineRecipes.curatedDrafts.count {
             it.id !in M2PublishedMethodReviews.reviews
         })
         assertEquals(0, report.skuLabelsClearedByRecipes)
-        assertFalse(report.meetsM2Gate)
+        assertTrue(report.meetsM2Gate)
         for (id in rejected) {
             val current = OfflineRecipes.curatedDrafts.single { it.id == id }
             assertFalse(RecipeEvidenceAudit.inspect(current).documentedReady)

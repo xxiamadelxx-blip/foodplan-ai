@@ -2,10 +2,10 @@ package com.foodplan.domain
 
 /**
  * Twenty-four individually authored cooking drafts from ingredient-level source data.
- * Quantities represent input mass in IngredientWeightBasisRegistry, NOT weighed
- * finished yield. These recipes have NOT been independently validated for cooking
- * temperature, actual net yield, Russian SKU labeling or exact KБЖУ.
- * The M2 recipe acceptance gate MUST count them as zero verified.
+ * Documentary method and raw-input nutrition reviews are maintained separately in
+ * M2PublishedMethodReviews, so review status must be read from that registry. Quantities
+ * represent input mass, not weighed cooked yield; source review does not clear retail SKU
+ * labels, cross-contact traces or laboratory nutrition values.
  */
 object CuratedRecipeBatch3 {
     private fun g(id: String, grams: Int) = RecipeIngredient(id, grams)
@@ -150,16 +150,17 @@ object CuratedRecipeBatch3 {
             ),
             setOf("Плита", "Кастрюля"),
             25, 60, 4, 3, setOf("голубцы", "чечевица", "рис", "веганская")),
-        d("cur_turkey_potato_cheese_bake", "Картофельная запеканка с индейкой и сыром", MealType.MAIN,
-            listOf(g("potato",265), g("turkey",165), g("cheese",45), g("onion",75), g("yogurt",65)),
+        d("cur_turkey_potato_cheese_bake", "Индейка с сыром, картофелем и шампиньонами", MealType.MAIN,
+            listOf(g("potato",115), g("mushroom",170), g("turkey",170), g("cheese",15), g("oil",5)),
             listOf(
-                "Нарежьте грудку индейки тонкими кусочками, а картофель мелкими ломтиками.",
-                "Смешайте йогурт с нарезанным луком, распределите часть смеси по дну формы.",
-                "Выложите слоями картофель и индейку, промазывая небольшим количеством соуса.",
-                "Накройте форму и запекайте до готовности птицы и мягкости картофеля, затем добавьте сыр."
+                "Включите верхний гриль духовки и поставьте решётку примерно в 10 см от нагревателя; нарежьте картофель кусочками около 2,5 см, очистите шампиньоны и перемешайте их с маслом.",
+                "Разложите картофель и шампиньоны на противне одним слоем и готовьте под грилем, переворачивая каждые 5–6 минут, примерно 20–25 минут до мягкости картофеля и румяных краёв.",
+                "Переложите овощи на тарелку. Нарежьте сырую грудку индейки поперёк волокон на тонкие одинаковые кусочки, разложите на противне и посыпьте тёртым сыром Гауда.",
+                "Готовьте индейку под верхним грилем около 6–8 минут до румяного сыра, затем термометром проверьте центр самого толстого кусочка: нужно не менее 74 °C; если ниже, готовьте короткими интервалами и проверяйте снова.",
+                "Подавайте горячие кусочки индейки с запечёнными картофелем и шампиньонами."
             ),
             setOf("Духовка"),
-            24, 70, 3, 3, setOf("индейка", "картофель", "запеканка", "сыр")),
+            25, 55, 3, 2, setOf("индейка", "картофель", "шампиньоны", "сыр")),
         d("cur_lemon_cod_millet_broccoli", "Треска с пшеном и запечённой брокколи", MealType.MAIN,
             listOf(g("cod",220), g("millet",80), g("broccoli",160), g("oil",8)),
             listOf(

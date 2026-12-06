@@ -23,8 +23,8 @@ class M2FourthBatchSourceTriageTest {
     }
 
     @Test fun searchLeadsDoNotSilentlyPromoteM2AcceptedCount() {
-        assertEquals(146, M2PublishedMethodReviews.reviews.size)
-        assertEquals(146, RecipeEvidenceAudit.report().documentedReviewed)
+        assertEquals(150, M2PublishedMethodReviews.reviews.size)
+        assertEquals(150, RecipeEvidenceAudit.report().documentedReviewed)
         for (candidate in M2FourthBatchSourceTriage.candidates) {
             val recipe = OfflineRecipes.curatedDrafts.single { it.id == candidate.recipeId }
             assertEquals(
