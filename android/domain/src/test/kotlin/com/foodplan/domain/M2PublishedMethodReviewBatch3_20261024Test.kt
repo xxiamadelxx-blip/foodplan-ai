@@ -116,6 +116,9 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         assertEquals(2.45, factor.sourceNumericValue, 0.000001)
         assertTrue(factor.applicabilityNotes.contains("durum"))
         assertTrue(factor.applicabilityNotes.contains("shape"))
+        assertTrue(review.reviewRecordReference.endsWith("M2_PASTA_YIELD_SOURCE_CHECK_20261206.md"))
+        assertTrue(M2DocumentaryReviewQueue.generateCsv()
+            .contains("pasta:steps=[1]:FINISHED_YIELD=2.45"))
         assertEquals(220.5, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "pasta", review.publishedCookingFactors
         )!!, 0.000001)

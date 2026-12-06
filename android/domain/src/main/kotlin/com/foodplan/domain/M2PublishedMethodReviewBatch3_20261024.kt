@@ -8,6 +8,13 @@ package com.foodplan.domain
  * No SKU allergy clearance, cooked yield or nutritional sufficiency implied.
  */
 object M2PublishedMethodReviewBatch3_20261024 {
+    private const val pastaYieldReviewRecord =
+        "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_PASTA_YIELD_SOURCE_CHECK_20261206.md"
+    private const val pastaYieldFact =
+        "Carpentieri, Larrea-Wachtendorff and Ferrari (2024), section 2.7, define water absorption as the weight increase of pasta before and after cooking, expressed as percent weight gain relative to uncooked pasta. Table 6 reports the t=0 min mean water absorption as 141 ± 8, 146 ± 13 and 148 ± 10 g/100 g dry pasta for commercial durum-wheat spaghetti A, B and C. The arithmetic mean of those three printed sample means is 145 g/100 g; normalizing dry input to 100 g gives a component-yield estimate (100 + 145)/100 = 2.45. The results discussion reports cooked-to-dry pasta weight ratios of 2.4–2.6."
+    private const val pastaYieldFactSha256 =
+        "020f78cc66c483eab2cf03b93cd59ad14b5874aebd560fa07a279f58daafc368"
+
     val reviews: Map<String, RecipeDocumentaryReview> = listOf(
         RecipeDocumentaryReview(
             recipeId = "cur_oat_pancakes",
@@ -31,9 +38,26 @@ object M2PublishedMethodReviewBatch3_20261024 {
             methodSnapshotText = "Source checked 2026-10-24: An Italian in my Kitchen Fresh Tomatoes and Mushroom Fusilli sautes sliced mushrooms with olive oil and garlic until tender, mixes in chopped fresh tomatoes and cooks until the sauce thickens, then tosses with separately cooked fusilli. FoodPlan follows these stages but uses sunflower oil and excludes herbs and parmesan.",
             methodApplicabilityNotes = "Both boil pasta separately, saute sliced raw mushrooms and fresh garlic, cook fresh tomatoes until saucy and combine cooked pasta. Source uses olive oil, basil, parsley, oregano and optional parmesan; FoodPlan omits garnishes and uses sunflower oil, dry pasta 90g (not 90g cooked), raw tomato/mushroom 180g each and 30-minute total.",
             reviewRecordReference =
-                "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_METHOD_BATCH3_20261024.md",
+                pastaYieldReviewRecord,
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independent decimal reconstruction from 90g DRY pasta FDC 168927, 180g raw white button mushrooms FDC 169251, 180g raw red tomato FDC 170457, 7g raw garlic FDC 1104647 and 10g sunflower oil FDC 171025. No source cooked-pasta serving or per-100g values substituted.",
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "pasta",
+                    coveredRecipeStepNumbers = setOf(1),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 2.45,
+                    sourceReference = "https://doi.org/10.3389/frfst.2024.1416654",
+                    sourceRecordLocator = "Section 2.7 and Table 6, t=0 min mean water-absorption column; results discussion",
+                    ingredientState = "FoodPlan: dry unenriched wheat pasta, FDC 168927; study: commercial durum-wheat spaghetti A–C; FoodPlan shape unspecified",
+                    cookingMethod = "Water absorption measured as weight gain versus dry pasta; cooking properties measured at spaghetti optimum time per AACC 66.50",
+                    applicabilityNotes = "Approximate component factor 2.45 is the arithmetic-mean estimate from three published spaghetti sample means at t=0, not the exact FoodPlan product. Study samples are commercial durum-wheat spaghetti; FoodPlan FDC 168927 is generic dry pasta and recipe step 1 does not name shape or brand. Do not infer sauce or full-dish yield, nutrient retention, exact product equivalence, or measured recipe-batch weight.",
+                    sourceFactSnapshot = pastaYieldFact,
+                    sourceFactSha256 = pastaYieldFactSha256,
+                    sourceNumericValue = 2.45,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            ),
             independentlyRecalculatedRawNutrition =
                 Nutrition(504.31, 19.3454, 12.3576, 82.047)
         ),
