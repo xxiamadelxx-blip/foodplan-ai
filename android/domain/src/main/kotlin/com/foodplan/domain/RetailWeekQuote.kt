@@ -17,7 +17,9 @@ data class RetailWeekQuoteLine(
     /** Observed physical units even when edible-gram conversion is UNKNOWN. */
     val observedPack: PurchasePack? = null,
     /** Price for ONE published physical package, never inferred week cost. */
-    val observedPackPriceKopeks: Long? = null
+    val observedPackPriceKopeks: Long? = null,
+    /** Separate population-level estimate; never counted as verified coverage. */
+    val modeledPurchaseConversion: ApproximatePurchaseConversion? = null
 )
 
 data class RetailWeekQuote(
@@ -122,9 +124,15 @@ object RetailWeekQuoter {
             val unknownCount = if (pack != null)
                 VerifiedPurchaseUnits.packs(need.requiredGrams, pack)
             else null
+            val modeledConversion = if (packOnly != null && pack != null)
+                ApproximatePurchaseConversions.estimate(
+                    need.ingredientId, need.requiredGrams, pack,
+                    packOnly.product.priceKopeks
+                )
+            else null
             // Unit conversion is not independently certified, so count
-            // intentionally stays null. A known single-pack price is useful,
-            // but NOT a full-week shopping quote.
+            // intentionally stays null. A modeled estimate is shown
+            // separately and does not become verified coverage or cost.
             RetailWeekQuoteLine(
                 need.ingredientId, need.genericName, need.requiredGrams,
                 best?.first?.productName ?: packOnly?.product?.productName,
@@ -133,13 +141,16 @@ object RetailWeekQuoter {
                 when {
                     best != null ->
                         "Примерная цена сети; состав и аллергены этим не подтверждаются"
+                    modeledConversion != null ->
+                        "Ориентир по опубликованной модели выхода; количество и стоимость не подтверждены для конкретной партии"
                     packOnly != null ->
                         "Цена одной упаковки известна, количество упаковок за неделю неизвестно без проверенного пересчёта единиц"
                     else ->
                         "У сети нет подходящего предложения с читаемой ценой и фасовкой"
                 },
                 observedPack = pack,
-                observedPackPriceKopeks = packOnly?.product?.priceKopeks
+                observedPackPriceKopeks = packOnly?.product?.priceKopeks,
+                modeledPurchaseConversion = modeledConversion
             )
         }
 
@@ -155,6 +166,7 @@ object RetailWeekQuoter {
                     skuName = null, skuUrl = null, packages = null,
                     estimatedCostKopeks = null,
                     observedPack = null, observedPackPriceKopeks = null,
+                    modeledPurchaseConversion = null,
                     explanation = "Один SKU неоднозначно сопоставлен разным продуктам"
                 )
             else line

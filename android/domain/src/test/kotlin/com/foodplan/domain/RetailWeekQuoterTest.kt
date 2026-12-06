@@ -37,6 +37,16 @@ class RetailWeekQuoterTest {
         strictAllergenVerification = strict
     )
 
+    private fun quoteUnitNeed(
+        ingredientId: String, requiredGrams: Int, evidence: RetailProductEvidence,
+        budget: Long = 100000L
+    ) = RetailWeekQuoter.build(
+        AnonymousRetailPlanner.build(listOf(ShoppingNeed(
+            OfflineRecipes.ingredients.getValue(ingredientId), requiredGrams, 1
+        ))),
+        listOf(evidence), "Магнит", "Санкт-Петербург", budget, now
+    )
+
     @Test fun realWholePackCostsAndOneRubleBudgetAccuracy() {
         // 900g rice requires 1kg bag (120 RUB); 900g breast needs two
         // 500g packs (2*250 RUB). Total published estimate = 620 RUB.
@@ -233,5 +243,55 @@ class RetailWeekQuoterTest {
             productName = "Бананы 2кг"))
         assertNull(quote(63218L, listOf(wrong), "banana")
             .lines.single().observedPackPriceKopeks)
+    }
+
+    @Test fun referenceYieldAndDensityModelsAreVisibleButNeverBecomeVerifiedQuote() {
+        val banana = quoteUnitNeed("banana", 142,
+            officialCountOrVolume("banana", "Бананы 1кг", 15999L))
+        val bananaLine = banana.lines.single()
+        val bananaModel = requireNotNull(bananaLine.modeledPurchaseConversion)
+        assertEquals(ApproximatePurchaseConversions.BANANA_MODEL, bananaModel.modelId)
+        assertEquals(222, bananaModel.approximateRetailGrams)
+        assertEquals(3552L, bananaModel.minimumCostKopeks)
+        assertEquals(3552L, bananaModel.maximumCostKopeks)
+        assertNull(bananaLine.packages)
+        assertNull(bananaLine.estimatedCostKopeks)
+        assertNull(banana.completeEstimateKopeks)
+        assertNull(banana.estimatedWithinBudget)
+        assertEquals(0, banana.pricedIngredientCount)
+
+        val egg = quoteUnitNeed("egg", 717,
+            officialCountOrVolume("egg", "Куриное яйцо C1 10шт", 9999L))
+        val eggLine = egg.lines.single()
+        val eggModel = requireNotNull(eggLine.modeledPurchaseConversion)
+        assertEquals(2L, eggModel.minimumWholePackages)
+        assertEquals(2L, eggModel.maximumWholePackages)
+        assertEquals(19998L, eggModel.minimumCostKopeks)
+        assertEquals(19998L, eggModel.maximumCostKopeks)
+        assertNull(eggLine.packages)
+        assertNull(eggLine.estimatedCostKopeks)
+
+        // A need near the model boundary retains its range instead of picking
+        // the convenient answer from the high-yield end of the population.
+        val boundaryEgg = quoteUnitNeed("egg", 1000,
+            officialCountOrVolume("egg", "Куриное яйцо C1 10шт", 9999L))
+            .lines.single().modeledPurchaseConversion!!
+        assertEquals(2L, boundaryEgg.minimumWholePackages)
+        assertEquals(3L, boundaryEgg.maximumWholePackages)
+
+        val oil = quoteUnitNeed("oil", 119,
+            officialCountOrVolume("oil", "Масло подсолнечное 900мл", 9999L))
+        val oilLine = oil.lines.single()
+        val oilModel = requireNotNull(oilLine.modeledPurchaseConversion)
+        assertEquals(1L, oilModel.minimumWholePackages)
+        assertEquals(1L, oilModel.maximumWholePackages)
+        assertEquals(9999L, oilModel.minimumCostKopeks)
+        assertEquals(9999L, oilModel.maximumCostKopeks)
+        assertNull(oilLine.packages)
+        assertNull(oilLine.estimatedCostKopeks)
+        assertFalse(oil.hasCompleteQuotedWeek)
+        assertTrue(listOf(bananaModel, eggModel, oilModel).all {
+            it.sourceUrls.isNotEmpty() && it.methodSummary.isNotBlank()
+        })
     }
 }

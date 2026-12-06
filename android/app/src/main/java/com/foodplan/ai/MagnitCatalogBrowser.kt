@@ -292,6 +292,16 @@ fun MagnitCatalogBrowser(
                             "${line.packages} уп. · ~" +
                             ManualBasketPrices.formatKopeks(cost) + " ₽",
                             style = MaterialTheme.typography.bodySmall)
+                    } else if (line.modeledPurchaseConversion != null && observedPack != null) {
+                        val estimate = line.modeledPurchaseConversion
+                        val quantity = approximatePurchaseQuantityText(estimate, observedPack)
+                        val modeledCost = approximatePurchaseCostText(estimate)
+                        Text("${line.ingredientName}: $quantity" +
+                            (modeledCost?.let { " · ориентир ~${it} ₽" } ?: ""),
+                            style = MaterialTheme.typography.bodySmall)
+                        Text("Ориентировочно; фактическое количество может отличаться. " +
+                            estimate.userCaveat,
+                            style = MaterialTheme.typography.bodySmall)
                     } else if (observedPack != null && observedUnitPrice != null) {
                         val pack = observedPack
                         val readableName = ShoppingDisplayNames.forIngredient(

@@ -99,8 +99,19 @@ class WholeWeekPriceCoverageTest(unittest.TestCase):
             self.assertIsNone(row["estimated_cost_kopeks"])
             self.assertIsNone(row["packages"])
             self.assertGreater(row["price_per_package_kopeks"], 0)
+            self.assertIsNotNone(row["modeled_conversion"])
         self.assertEqual("piece", quote["lines"][1]["retailer_pack_unit"])
         self.assertEqual("ml", quote["lines"][2]["retailer_pack_unit"])
+        egg_model = quote["lines"][1]["modeled_conversion"]
+        oil_model = quote["lines"][2]["modeled_conversion"]
+        self.assertEqual((1, 1), (egg_model["minimum_packages"],
+                                  egg_model["maximum_packages"]))
+        self.assertEqual((8539, 8539), (egg_model["minimum_cost_kopeks"],
+                                        egg_model["maximum_cost_kopeks"]))
+        self.assertEqual((1, 1), (oil_model["minimum_packages"],
+                                  oil_model["maximum_packages"]))
+        self.assertTrue(quote["modeled_partial_cost_range_kopeks"])
+        self.assertEqual("PARTIAL_FULL_WEEK_PRICE_UNKNOWN", quote["status"])
 
     def test_unit_evidence_must_not_be_mislabeled_as_grams(self):
         mixed = dict(WEEK, ingredient_count=3, ingredients=[
@@ -207,6 +218,13 @@ class WholeWeekPriceCoverageTest(unittest.TestCase):
         self.assertEqual([14999, 5999], [
             actual["lines"][1]["price_per_package_kopeks"],
             actual["lines"][2]["price_per_package_kopeks"]])
+        banana_model = actual["lines"][1]["modeled_conversion"]
+        self.assertEqual("USDA_SR28_BANANA_36_PERCENT_PEEL",
+                         banana_model["model_id"])
+        self.assertEqual(329, banana_model["approximate_retail_grams"])
+        self.assertEqual(4935, banana_model["minimum_cost_kopeks"])
+        self.assertIsNone(actual["lines"][2]["modeled_conversion"])
+        self.assertEqual(1, actual["modeled_conversion_count"])
 
         # A 400 g canned chickpea pack is NOT 400 g drained chickpeas.
         bogus = dict(chickpeas, pack_grams=400)
@@ -218,6 +236,50 @@ class WholeWeekPriceCoverageTest(unittest.TestCase):
         wrong_qty = dict(banana, pack_quantity=1500)
         unsafe = week_price_coverage(mixed, {"banana": wrong_qty}, 100000, NOW)
         self.assertEqual("PRICE_UNKNOWN", unsafe["lines"][1]["status"])
+
+    def test_egg_model_keeps_range_when_c1_scenario_boundary_is_crossed(self):
+        mixed = dict(WEEK, ingredient_count=1, ingredients=[
+            {"ingredient_id": "egg", "required_grams": 1000,
+             "pantry_used_grams": 0},
+        ])
+        egg = source("egg", 600, 9999)
+        del egg["pack_grams"]
+        egg.update(pack_unit="piece", pack_quantity=10,
+                   purchase_count_from_grams_proven=False)
+        result = week_price_coverage(mixed, {"egg": egg}, 100000, NOW)
+        row = result["lines"][0]
+        self.assertEqual("PURCHASE_UNIT_CONVERSION_UNKNOWN", row["status"])
+        self.assertIsNone(row["packages"])
+        self.assertIsNone(row["estimated_cost_kopeks"])
+        estimate = row["modeled_conversion"]
+        self.assertEqual((2, 3), (estimate["minimum_packages"],
+                                  estimate["maximum_packages"]))
+        self.assertEqual((19998, 29997), (estimate["minimum_cost_kopeks"],
+                                          estimate["maximum_cost_kopeks"]))
+        self.assertIsNone(result["full_week_total_kopeks"])
+        self.assertIsNone(result["full_week_within_budget"])
+
+    def test_no_model_is_applied_to_unvalidated_brine_or_wrong_pack_size(self):
+        mixed = dict(WEEK, ingredient_count=2, ingredients=[
+            {"ingredient_id": "banana", "required_grams": 142,
+             "pantry_used_grams": 0},
+            {"ingredient_id": "chickpeas", "required_grams": 250,
+             "pantry_used_grams": 0},
+        ])
+        banana = source("banana", 1000, 14999)
+        del banana["pack_grams"]
+        banana.update(pack_unit="unpeeled_g", pack_quantity=1500,
+                      purchase_count_from_grams_proven=False)
+        chickpeas = source("chickpeas", 400, 5999)
+        del chickpeas["pack_grams"]
+        chickpeas.update(pack_unit="net_with_liquid_g", pack_quantity=400,
+                         purchase_count_from_grams_proven=False)
+        result = week_price_coverage(mixed, {
+            "banana": banana, "chickpeas": chickpeas,
+        }, 100000, NOW)
+        self.assertTrue(all(row["modeled_conversion"] is None
+                            for row in result["lines"]))
+        self.assertIsNone(result["modeled_partial_cost_range_kopeks"])
 
 
 if __name__ == "__main__":

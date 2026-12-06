@@ -867,6 +867,7 @@ private fun GroceriesHome(
                     }
                     val physicalPack = unitQuote?.observedPack
                     val physicalPackPrice = unitQuote?.observedPackPriceKopeks
+                    val modeledPurchase = unitQuote?.modeledPurchaseConversion
                     val pricedLine = line?.costKopeks
                     val verifiedPackGrams = line?.chosenPackGrams
                     val verifiedPackCount = line?.packages
@@ -876,6 +877,15 @@ private fun GroceriesHome(
                         Text("${verifiedPackCount} уп. по ${verifiedPackGrams} г · " +
                             "~${ManualBasketPrices.formatKopeks(pricedLine)} ₽",
                             style = MaterialTheme.typography.titleMedium)
+                    } else if (modeledPurchase != null && physicalPack != null) {
+                        val quantity = approximatePurchaseQuantityText(
+                            modeledPurchase, physicalPack)
+                        val modeledCost = approximatePurchaseCostText(modeledPurchase)
+                        Text(quantity + (modeledCost?.let { " · ~${it} ₽ по модели" } ?: ""),
+                            style = MaterialTheme.typography.titleMedium)
+                        Text("Ориентировочно; фактическое количество может отличаться. " +
+                            modeledPurchase.userCaveat,
+                            style = MaterialTheme.typography.bodySmall)
                     } else if (physicalPack != null && physicalPackPrice != null) {
                         val (quantity, type) = when (physicalPack.unit) {
                             PurchaseUnit.PIECE -> "${physicalPack.quantity} шт." to "коробку"
