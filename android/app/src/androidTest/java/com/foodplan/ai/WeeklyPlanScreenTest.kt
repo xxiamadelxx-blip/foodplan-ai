@@ -30,8 +30,10 @@ class WeeklyPlanScreenTest {
         rule.onNodeWithText("Ниточки от продуктов к рецептам").assertExists()
         rule.onNodeWithText("Есть дома").assertExists()
         rule.onNodeWithText("Отмечено продуктов: 0 · показываются все").assertExists()
-        rule.onNodeWithText("Рис сухой").performClick()
-        rule.onNodeWithText("Куриное филе сырое").performClick()
+        rule.onNodeWithText("Рис").performClick()
+        rule.onNodeWithText("Куриное филе").performClick()
+        rule.onNodeWithText("Рис сухой").assertDoesNotExist()
+        rule.onNodeWithText("Куриное филе сырое").assertDoesNotExist()
         rule.onNodeWithText("Отмечено продуктов: 2").assertExists()
         rule.onNodeWithText("Из плана покупок").performClick()
         rule.onNodeWithText("Это продукты, запланированные для покупки, а не подтверждённые покупки или наличие в магазине.").assertExists()
@@ -57,8 +59,10 @@ class WeeklyPlanScreenTest {
         rule.onNodeWithText(
             "Найденные на сайте товары · не куплены · состав упаковки и наличие по адресу не подтверждены."
         ).assertExists()
-        rule.onNodeWithText("Рис сухой").assertExists()
-        rule.onNodeWithText("Куриное филе сырое").assertExists()
+        rule.onNodeWithText("Рис").assertExists()
+        rule.onNodeWithText("Куриное филе").assertExists()
+        rule.onNodeWithText("Рис сухой").assertDoesNotExist()
+        rule.onNodeWithText("Куриное филе сырое").assertDoesNotExist()
         rule.onAllNodesWithText("Наличие всех товаров по адресу не подтверждено.",
             substring = true).onFirst().assertExists()
     }
