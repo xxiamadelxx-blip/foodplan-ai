@@ -28,7 +28,7 @@ class M2LentilBoilingYieldSource20261206Test {
         assertTrue(factor.ingredientState.contains("generic"))
         assertTrue(factor.cookingMethod.contains("boil"))
         assertTrue(factor.applicabilityNotes.contains("approximate"))
-        assertTrue(factor.applicabilityNotes.contains("component only"))
+        assertTrue(factor.applicabilityNotes.contains("lentil component only"))
 
         assertTrue(M2DocumentaryReviewQueue.generateCsv()
             .contains("lentils:steps=[1]:FINISHED_YIELD=2.72"))

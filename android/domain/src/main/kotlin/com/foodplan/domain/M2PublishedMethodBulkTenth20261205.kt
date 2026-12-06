@@ -89,7 +89,7 @@ object M2PublishedMethodBulkTenth20261205 {
                         "1,000 mL water, then drained without broth",
                     applicabilityNotes = "The study's unspecified generic Lentil row is a closer category " +
                         "match than its separate red, black or green lentils. FoodPlan simmers on low heat " +
-                        "without a fixed water ratio, so 2.72 is an approximate lentil-component yield only. " +
+                        "without a fixed water ratio, so 2.72 is an approximate yield for the lentil component only. " +
                         "Do not infer full salad mass, cooked nutrients, nutrient retention, oil uptake or SKU equivalence.",
                     sourceFactSnapshot = "Table 2: unspecified lentils cooked without soaking by open-pot boiling: " +
                         "conversion index 2.72 ± 0.01; 33.00 ± 2.89 min; al dente/soft. CI = cooked drained " +
