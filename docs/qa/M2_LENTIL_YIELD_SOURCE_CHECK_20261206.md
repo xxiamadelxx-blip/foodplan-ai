@@ -14,4 +14,10 @@ The selected FoodPlan item is `cur_lentil_cucumber_salad`. It starts with 95 g d
 
 The study's open moderate-heat boil and 1,000 mL-per-100 g ratio do not exactly match FoodPlan's low simmer with no fixed water ratio. Applying the reported mean is therefore an **approximate yield for the lentil component only**: 95 g × 2.72 = **258.4 g drained cooked lentils**. It is not a measurement of this recipe or a guarantee for a retail package.
 
+## Independent published cross-check
+
+The same Bognár report used elsewhere in the M2 review was downloaded again on 2026-12-06; its SHA-256 is `0d7b7fbc2326b74ac67122f00abc949a1a594a17dbd7e0ec588f45f5f709e491`. Table 20 (PDF p. 31) separately lists dry lentils, boiled/stewed with salt and spice (`TP m.S`, cooking `a/c`), at **2.73 ± 0.06**, `n=6`. This independently supports a similar approximate yield for boiled dry lentils, although the Bognár preparation includes salt/spice and groups boiling with stewing. For 95 g input it gives **259.35 g**, 0.95 g above the primary study's 258.4 g nominal estimate. The app keeps the closer Dias et al. coefficient; this cross-check does not add a duplicate competing factor.
+
+Table 20 also lists **“Lentils, stew”** (`TP m.Z`, cooking `c`) at **2.81**, `n=1`, with no confidence interval. Because `m.Z` is a lentil dish cooked with ingredients from a common German recipe, that value is not an isolated lentil-component factor and its ingredient denominator is not specified for FoodPlan. It was reviewed and rejected for component transfer. Both Bognár rows and their locators are pinned in `M2BognarLentilYieldCrossCheck20261206Test`.
+
 Do not use this factor to infer the full salad's cooked mass, cooked nutrient values, nutrient retention, oil uptake, finished serving weight or SKU-specific equivalence. FoodPlan's raw-input nutrition basis and unknown full-recipe finished yield remain unchanged. The evidence is pinned by `M2LentilBoilingYieldSource20261206Test` and embedded in the review for `cur_lentil_cucumber_salad`.
