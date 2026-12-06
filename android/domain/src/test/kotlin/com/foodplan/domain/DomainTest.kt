@@ -51,7 +51,7 @@ class DomainTest {
         assertTrue(errors.any { it.contains("магазин") })
     }
     @Test fun budgetSliderBoundsAndPreciseUserAmountsAreAccepted() {
-        for(value in listOf("100","356","63218","100000")) {
+        for(value in listOf("100","356","2500","5000","63218","100000")) {
             assertEquals(value.toInt(),WeeklyBudget.parse(value))
             assertTrue(ProfileValidator.errors(valid().copy(budgetRub=value)).none {
                 it.contains("Бюджет")
@@ -62,6 +62,24 @@ class DomainTest {
             assertTrue(ProfileValidator.errors(valid().copy(budgetRub=value)).any {
                 it.contains("Бюджет")
             })
+        }
+    }
+    @Test fun localizedThousandsSeparatorsAreAcceptedWithoutAcceptingMalformedGroups() {
+        val groupedAmounts = mapOf(
+            "5 000" to 5_000,
+            "63 218" to 63_218,
+            "100 000" to 100_000,
+            "63\u00a0218" to 63_218,
+            "63\u202f218" to 63_218
+        )
+        for ((raw, expected) in groupedAmounts) {
+            assertEquals(raw, expected, WeeklyBudget.parse(raw))
+            assertTrue(ProfileValidator.errors(valid().copy(budgetRub=raw)).none {
+                it.contains("Бюджет")
+            })
+        }
+        for (malformed in listOf("5 00", "63 21", "63 218 0")) {
+            assertNull(malformed, WeeklyBudget.parse(malformed))
         }
     }
     @Test fun minorNotAllowedWeightChange() {

@@ -191,9 +191,10 @@ class FoodPlanHomeScreenTest {
         rule.setContent { MaterialTheme { FoodPlanHomeScreen(profile,emptyMap()) } }
         rule.onNodeWithTag("home-edit-shopping").performClick()
         val field=rule.onNodeWithTag("home-weekly-budget-exact-input")
-        for (value in listOf("100","356","63218","100000")) {
+        for (value in listOf("100","356","2500","5000","63 218","100000")) {
             field.performTextReplacement(value)
-            rule.onAllNodesWithText("$value ₽").onFirst().assertExists()
+            val expectedDisplay = value.replace(" ", "")
+            rule.onAllNodesWithText("$expectedDisplay ₽").onFirst().assertExists()
         }
         rule.onNodeWithTag("home-weekly-budget-slider").assertExists()
         rule.onNodeWithText("Магазин").assertExists()

@@ -22,7 +22,7 @@ class CoreUserJourneyTest {
             ?: error("Valid adult profile must produce an offline week")
 
     @Test fun fullWeekRecipesAndShoppingDoNotNeedStoreConnectionOrPriceEvidence() {
-        for (budget in listOf("100", "356", "63218", "100000")) {
+        for (budget in listOf("100", "356", "2500", "5000", "63 218", "100000")) {
             val p = profile(budget).copy(
                 city = "Санкт-Петербург", stores = setOf("Пятёрочка"))
             val result = week(p)

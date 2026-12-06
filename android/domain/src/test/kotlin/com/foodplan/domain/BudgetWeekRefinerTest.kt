@@ -41,6 +41,19 @@ class BudgetWeekRefinerTest {
         assertEquals(0,result.numberOfMealChanges)
     }
 
+    @Test fun groupedExactBudgetFlowsThroughThePricedWeekRefiner() {
+        val p=profile("63 218")
+        val initial=SevenDayPlanner.plan(p) as PlanningResult.Success
+        val result=BudgetWeekRefiner.refine(initial,p,emptyMap(),syntheticCatalog(),
+            "Магнит",110000L)
+
+        assertTrue(result.basket.complete)
+        assertEquals(6_321_800L,result.basket.budgetKopeks)
+        assertNotNull(result.basket.fitsBudget)
+        assertEquals(result.basket.fitsBudget == true,
+            result.status == BudgetWeekStatus.WITHIN_BUDGET)
+    }
+
     @Test fun budgetNeverExceededWhenDeclaredAffordable() {
         val p=profile("25000")
         val initial=SevenDayPlanner.plan(p) as PlanningResult.Success
