@@ -105,8 +105,10 @@ object LimitedBudgetFoodPlanner {
         val selected=mutableListOf<Candidate>()
         var spent=0L
         // Only priced full packages are purchased. No fractional package or free food.
-        // Select one staple first, then diversify into protein and vegetables if
-        // affordable; afterward prefer energy coverage and additional distinct foods.
+        // Cover an affordable staple, protein, and vegetable first. Within each
+        // stage, prefer the pack with the highest raw-energy estimate per ruble.
+        // Once the available groups are represented, continue with the best
+        // energy value; ingredient diversity breaks exact ties.
         repeat(30) {
             val affordable=candidates.filter { it.price<=budget-spent }
             if (affordable.isEmpty()) return@repeat
@@ -123,9 +125,11 @@ object LimitedBudgetFoodPlanner {
                 else -> affordable
             }
             val best=options.minWithOrNull(
-                compareBy<Candidate> { it.id in purchasedIds }
-                    .thenBy { it.price }
-                    .thenByDescending { OfflineRecipes.ingredients.getValue(it.id).kcal100*it.grams/100.0 }
+                compareByDescending<Candidate> {
+                    OfflineRecipes.ingredients.getValue(it.id).kcal100 *
+                        it.grams / 100.0 / it.price
+                }
+                    .thenBy { it.id in purchasedIds }
                     .thenBy { it.id }
             ) ?: return@repeat
             selected+=best
