@@ -135,6 +135,21 @@ object M2PublishedMethodBulk20261024 {
                     sourceFactSha256 = "c026a16580fc6f7ee6c3af4ae01842ec42eb353db269577d72ae486b6dee1c25",
                     sourceNumericValue = 0.73,
                     sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                ),
+                PublishedCookingFactorEvidence(
+                    ingredientId = "bell_pepper",
+                    coveredRecipeStepNumbers = setOf(4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.74,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 19, PDF p. 30, row ‘Paprika, stew’; docs/qa/M2_BELL_PEPPER_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: raw red sweet bell pepper (USDA FDC 170108); source: fresh/raw paprika",
+                    cookingMethod = "Stew with zucchini, tomato, drained chickpeas, onion and measured oil until vegetables soften",
+                    applicabilityNotes = "Limited approximate component-only analogue: the source's paprika row is a common German recipe category, while FoodPlan uses a different tomato-and-chickpea stew and ingredient ratios. The category does not specify pepper color/cultivar or this pan method; sample n=3. Do not infer other ingredient weights, the whole-dish yield, cooked nutrition, nutrient retention or retail SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 19 PDF p. 30: “Paprika, stew”; raw state FR m.Z; cooking code c; edible-part yield 0.74 ± 0.03; n=3. Legend: FR=fresh/raw; m.Z=with ingredients from common German recipe; c=stew, pressure stew, microwave stew.",
+                    sourceFactSha256 = "9d012b5621772e5270856d2e71418fc778a46952eb3beb7ec9ecbdd74809557a",
+                    sourceNumericValue = 0.74,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
                 )
             )
         ),
