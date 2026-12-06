@@ -97,7 +97,7 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         assertTrue(report.meetsM2Gate)
     }
 
-    @Test fun durumSpaghettiStudySupportsOnlyAnApproximatePastaComponentYield() {
+    @Test fun durumSpaghettiStudySupportsAnApproximatePastaComponentYield() {
         val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_mushroom_pasta" }
         val review = M2PublishedMethodReviews.reviews.getValue(recipe.id)
         val factor = review.publishedCookingFactors.single { it.ingredientId == "pasta" }
@@ -124,9 +124,9 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         assertEquals(220.5, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "pasta", review.publishedCookingFactors
         )!!, 0.000001)
-        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+        assertEquals(98.46, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "mushroom", review.publishedCookingFactors
-        ))
+        )!!, 0.000001)
         assertNull(RecipeCookingFactorCalculator.estimateFinishedYieldGrams(
             recipe, review.publishedCookingFactors
         ))
