@@ -20,4 +20,10 @@ This factor applies only to onion in step 3. It does not estimate carrot, absorb
 
 `M2OnionPanFriedMassYieldSource20261206Test` pins the row and source snapshot hash, limits the factor to onion/step 3, checks the 53.95 g component arithmetic and review-queue export, and confirms that whole-soup yield/cooked nutrition remain absent. The source supports only an approximate component calculation; it is not a measured FoodPlan trial, an external recipe approval, product-label clearance, or completion of M2 overall acceptance.
 
-The test and implementation are being checked separately through the Android workflow. Exact source/test SHA and results will be appended after the implementation Gauntlet completes.
+## Test-first implementation record
+
+Test-only commit 9cf45500b272727e825e9aab6644d9d26e57c0ee added the regression before the factor existed. Android CI [#47660795417](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47660795417) produced the expected red result: 389 JVM tests completed and the new onion-factor assertion failed because no factor was present.
+
+Implementation commit 6be6e1aac03610655f8c5b0644046bbe04bbebd9 on the isolated TDD branch passed Android CI [#47661307311](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661307311), including the domain/JVM suite, debug APK, emulator UI suite, and M5 ADB cold-restart evidence. The same source tree was cherry-picked into PR commit 18c1a894083761d9e8c0cd6d0a628e220f51ba3c. Exact PR Android CI [#47661836230](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230) passed JVM/APK and **81/81** emulator instrumentation tests, 0 failed/0 skipped; the M5 ADB force-stop/cold-relaunch check passed **8/8**. Artifact IDs and remaining gates are recorded in the [exact-SHA Gauntlet](GAUNTLET_20261206_18C1A89.md).
+
+M4 run [#47661836267](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836267) is a separate fail-closed external-source result, not a code-test failure: the host's robots check returned ROBOTS_UNAVAILABLE, leaving 0/35 current product prices verified. No repeat request was made. M6 unsigned packaging passed; this does not sign or release the APK.

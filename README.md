@@ -19,7 +19,16 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Состояние рабочей ветки на 6 декабря 2026 · exact-SHA Gauntlet PASS
+## Текущая рабочая ветка · 6 декабря 2026 · source/test SHA 18c1a89
+
+- Ветка m4/integrated-retail-20261022, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3). Android CI [#47661836230](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230) прошёл: JVM/domain, debug APK, эмуляторный UI smoke **81/81** без skipped/failed, M5 cold restart **8/8** на эмуляторе. Физический телефон не проверялся.
+- M2 documentary method queue: **150/150**; independent intake: **150 черновиков / 0 сертифицировано**. Для cur_beef_cabbage_shchi добавлена ограниченная оценка компонента сырого лука: 65 г × 0.83 ≈ **53.95 г** после сковороды. Она не оценивает весь суп или готовое КБЖУ. [Источник](docs/qa/M2_ONION_PAN_FRY_MASS_YIELD_SOURCE_CHECK_20261206.md); [intake artifact #15992463105](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230/artifacts/15992463105).
+- M3 production export [#15992946353](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230/artifacts/15992946353): 7 дней / 21 приём / 31 продукт. Предварительные макродоли в референсных диапазонах для 7/7 дней; это не подтверждает достаточность питания, а цены и доступность недели по бюджету остаются UNKNOWN.
+- M4 текущая проверка [#47661836267](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836267) остановилась fail-closed: robots unavailable, 0/35 текущих цен подтверждено. Артефакт [#15992922478](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836267/artifacts/15992922478). Предыдущий успешный прогон на docs SHA 857bdc9 — историческое свидетельство и не заменяет этот результат.
+- M6 упаковка [#47661836255](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836255) прошла, но APK [#15993296594](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836255/artifacts/15993296594) unsigned/non-installable. Debug APK [#15993076060](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230/artifacts/15993076060), SHA-256 6b3fb93df4cfb17091f3c4b7045d68f4a88aafc9a76cbc6b9442ea14d404b36e.
+- Полный точный отчёт: [docs/qa/GAUNTLET_20261206_18C1A89.md](docs/qa/GAUNTLET_20261206_18C1A89.md). M2 overall, M3 достаточность/полная стоимость, M4 текущий доступ к ценам, физический M5 и подписанный релиз/update compatibility остаются открыты.
+
+## Предыдущий checkpoint · source/test SHA 911aeb4
 
 - Рабочая ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3); проверенный source/test SHA `911aeb46ac9d9b6a6a62f4f1c025cd7fe5e09475`. Android CI [#47657817298](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817298), M4 [#47657817231](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817231), M6 [#47657817195](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817195) прошли. Android CI потребовала повторения после первой ошибки Maven Central HTTP 429.
 - JVM/domain и debug APK build PASS; Android emulator smoke — **81/81** instrumentation, **0** skipped/failed; M5 ADB cold restart — **8/8**. Физический телефон не тестировался. [M5 evidence #15991811347](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817298/artifacts/15991811347).

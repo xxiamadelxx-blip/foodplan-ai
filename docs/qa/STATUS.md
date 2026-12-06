@@ -1,6 +1,17 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 06 December 2026 · exact-SHA Gauntlet PASS
+## Current PR branch checkpoint · 06 December 2026 · source/test SHA 18c1a89
+
+Exact branch m4/integrated-retail-20261022, open draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), source/test SHA 18c1a894083761d9e8c0cd6d0a628e220f51ba3c. See the [exact-SHA Gauntlet](GAUNTLET_20261206_18C1A89.md).
+
+- Android CI [#47661836230](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230) passed JVM/domain, debug APK, emulator UI **81/81** with 0 skipped/failed, and M5 ADB force-stop/cold restart **8/8**. Emulator evidence only; no physical handset test.
+- M2 documentary method queue is 150/150; exact intake [#15992463105](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230/artifacts/15992463105) is **150 authored drafts / 0 independently certified**. A limited pan-fried onion component estimate (53.95 g nominal) was added to cur_beef_cabbage_shchi; whole-recipe yield and cooked nutrition remain UNKNOWN.
+- M3 production export [#15992946353](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230/artifacts/15992946353) is PASS_AGGREGATION_ONLY for 7 days / 21 meals / 31 ingredients. Preliminary raw-input macro shares are in the adult reference ranges on 7/7 days; this does not establish dietary adequacy. All prices and whole-week affordability are UNKNOWN.
+- Current M4 [#47661836267](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836267) is FAIL-CLOSED: shared robots access is ROBOTS_UNAVAILABLE; 0/35 current product prices verified and no product pages read. [Evidence #15992922478](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836267/artifacts/15992922478). No repeat request was made.
+- M6 packaging [#47661836255](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836255) passed; artifact [#15993296594](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836255/artifacts/15993296594) is unsigned and non-installable. Debug APK [#15993076060](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836230/artifacts/15993076060) is available, but persistent release signing and installed-version update compatibility are open.
+- M2 live workflow [#47661836363](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47661836363) was skipped because live reads run only on explicit workflow_dispatch. Offline source verifier regressions ran with Android CI.
+
+## Previous PR branch checkpoint · source/test SHA 911aeb4
 
 Current branch `m4/integrated-retail-20261022`, open draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3). Exact source/test SHA `911aeb46ac9d9b6a6a62f4f1c025cd7fe5e09475`. Android CI [#47657817298](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817298) passed on rerun after its first attempt failed resolving Maven Central dependencies with HTTP 429; M4 [#47657817231](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817231) and M6 [#47657817195](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817195) passed.
 
