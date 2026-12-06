@@ -1,0 +1,18 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-06T15:21:49.820328+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/9072651501-banany",
+  "ingredient_id": "banana",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/9072651501-banany",
+  "product_title": "Бананы 1кг",
+  "pack_unit": "unpeeled_g",
+  "pack_quantity": 1000,
+  "purchase_count_from_grams_proven": false,
+  "visible_price_kopeks": 15999,
+  "allergens_verified": false,
+  "source_sha256": "63b0a3e20c591d5bb383690d4a1eed1f032b63f62c9e1318cfda06794c22f589"
+}

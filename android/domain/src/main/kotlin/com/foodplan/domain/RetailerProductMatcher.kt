@@ -17,7 +17,10 @@ object RetailerProductMatcher {
         "beef" to listOf("говядина","говяж"),
         "pork" to listOf("свинина","свин"),
         "cod" to listOf("треска","трески"),
-        "salmon" to listOf("лосось","семга","сёмга"),
+        // Retail titles commonly use genitive forms (e.g. "филе лосося").
+        // ё is normalized below, so both displayed spellings are covered.
+        "salmon" to listOf("лосось", "лосося", "лососю", "лососем", "лососе",
+            "семга", "семги", "семгу", "семгой", "семге"),
         "tofu" to listOf("тофу"),"chickpeas" to listOf("нут"),
         "broccoli" to listOf("брокколи"),"carrot" to listOf("морковь","морков"),
         "zucchini" to listOf("кабачок","кабачки"),

@@ -27,11 +27,14 @@ class WeeklyPlanScreenTest {
                 pantryGrams = mapOf("rice" to 500, "chicken" to 500), onClose = {})
         } }
         rule.onNodeWithText("Из продуктов").performClick()
-        rule.onNodeWithText("Ниточки от продуктов к рецептам").assertExists()
+        rule.onNodeWithText("Рецепты из доступных продуктов").assertExists()
+        rule.onNodeWithText("Ниточки от продуктов к рецептам").assertDoesNotExist()
         rule.onNodeWithText("Есть дома").assertExists()
         rule.onNodeWithText("Отмечено продуктов: 0 · показываются все").assertExists()
-        rule.onNodeWithText("Рис сухой").performClick()
-        rule.onNodeWithText("Куриное филе сырое").performClick()
+        rule.onNodeWithText("Рис").performClick()
+        rule.onNodeWithText("Куриное филе").performClick()
+        rule.onNodeWithText("Рис сухой").assertDoesNotExist()
+        rule.onNodeWithText("Куриное филе сырое").assertDoesNotExist()
         rule.onNodeWithText("Отмечено продуктов: 2").assertExists()
         rule.onNodeWithText("Из плана покупок").performClick()
         rule.onNodeWithText("Это продукты, запланированные для покупки, а не подтверждённые покупки или наличие в магазине.").assertExists()
@@ -57,8 +60,14 @@ class WeeklyPlanScreenTest {
         rule.onNodeWithText(
             "Найденные на сайте товары · не куплены · состав упаковки и наличие по адресу не подтверждены."
         ).assertExists()
-        rule.onNodeWithText("Рис сухой").assertExists()
-        rule.onNodeWithText("Куриное филе сырое").assertExists()
+        rule.onAllNodesWithText("Название товара в каталоге не подтверждает его состав, безопасность или наличие.",
+            substring = true).onFirst().assertExists()
+        rule.onNodeWithText("SKU", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("M2", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Рис").assertExists()
+        rule.onNodeWithText("Куриное филе").assertExists()
+        rule.onNodeWithText("Рис сухой").assertDoesNotExist()
+        rule.onNodeWithText("Куриное филе сырое").assertDoesNotExist()
         rule.onAllNodesWithText("Наличие всех товаров по адресу не подтверждено.",
             substring = true).onFirst().assertExists()
     }
@@ -69,8 +78,35 @@ class WeeklyPlanScreenTest {
         } }
         rule.onNodeWithText("Черновик меню на 7 дней").assertExists()
         rule.onNodeWithText("День 1").assertExists()
+        rule.onNodeWithText("Завтрак").assertExists()
+        rule.onNodeWithText("Обед").assertExists()
+        rule.onNodeWithText("Ужин").assertExists()
         rule.onNodeWithText("Корзина").performClick()
         rule.onNodeWithText("Общая корзина на 7 дней").assertExists()
+        rule.onNodeWithText("Яйца").assertExists()
+        rule.onNodeWithText("Куриное яйцо (съедобная часть)").assertDoesNotExist()
         rule.onNodeWithText("Недельный лимит на всю корзину: 5000 ₽. Если товаров или подтверждения наличия нет, нельзя заявлять, что бюджет выполнен.").assertExists()
     }
+    @Test fun replacementDialogOffersProductFirstControlsAndNoFakeBudgetApproval() {
+        rule.setContent { MaterialTheme {
+            WeeklyPlanScreen(profile, emptyMap(), onClose = {})
+        } }
+        rule.onAllNodesWithText("Нажмите, чтобы открыть граммовки и рецепт")
+            .onFirst().performClick()
+        rule.onNodeWithText("Куриное яйцо (съедобная часть)").assertDoesNotExist()
+        rule.onNodeWithText("Заменить блюдо").performClick()
+        rule.onNodeWithText("Замена из продуктов").assertExists()
+        rule.onNodeWithText("На сколько дней готовить").assertExists()
+        rule.onNodeWithText("Минимум усилий").assertExists()
+        rule.onNodeWithText("Обычная готовка").assertExists()
+        rule.onNodeWithText("Сложная готовка").assertExists()
+        rule.onNodeWithText("FAST").assertDoesNotExist()
+        rule.onNodeWithText("INVOLVED").assertDoesNotExist()
+        rule.onNodeWithText("ALL_OUT").assertDoesNotExist()
+        rule.onNodeWithText("Продукты для подбора").assertExists()
+        rule.onNodeWithText("Используется список покупок и продуктов дома.").assertExists()
+        rule.onAllNodesWithText("Стоимость полной корзины пока неизвестна")
+            .onFirst().assertExists()
+    }
+
 }

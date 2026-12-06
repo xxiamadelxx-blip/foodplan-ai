@@ -42,6 +42,10 @@ fun WeeklyPlanScreen(
     var selectedMeal by remember { mutableStateOf<PlannedMeal?>(null) }
     var selectedMealIndex by remember { mutableIntStateOf(0) }
     var showAlternatives by remember { mutableStateOf(false) }
+    var replacementEffort by remember { mutableStateOf(profile.cookingEffort) }
+    var replacementCookingDays by remember { mutableIntStateOf(1) }
+    var replacementSelectedProducts by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var favoriteRecipeIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showCatalogBrowser by remember { mutableStateOf(false) }
 
     var chosenStore by remember(profile.stores) { mutableStateOf(profile.stores.sorted().firstOrNull() ?: "") }
@@ -57,7 +61,8 @@ fun WeeklyPlanScreen(
             city = profile.city,
             budgetRub = profile.budgetRub.toLongOrNull() ?: 0L,
             onCaptured = onSaveRetailerOffer,
-            onClose = { showCatalogBrowser = false }
+            onClose = { showCatalogBrowser = false },
+            strictAllergenVerification = profile.allergens.isNotBlank()
         )
         return
     }
@@ -120,7 +125,7 @@ fun WeeklyPlanScreen(
                             ) {
                                 Column(Modifier.padding(14.dp),
                                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text("Приём ${position + 1} · ${if (meal.recipe.type == MealType.BREAKFAST) "завтрак" else "основное блюдо"}",
+                                    Text(mealSlotTitle(position),
                                         style = MaterialTheme.typography.labelLarge)
                                     Text(meal.recipe.name, style = MaterialTheme.typography.titleMedium)
                                     Text("~${meal.nutrition.kcal.roundToInt()} ккал · " +
@@ -289,7 +294,8 @@ fun WeeklyPlanScreen(
                             style = MaterialTheme.typography.bodySmall)
                         screenResult.shopping.forEach { need ->
                             HorizontalDivider()
-                            Text(need.ingredient.name, style = MaterialTheme.typography.titleSmall)
+                            Text(ShoppingDisplayNames.forIngredient(need.ingredient.id),
+                                style = MaterialTheme.typography.titleSmall)
                             Text("Нужно всего: ${need.requiredGrams} г · дома: ${need.pantryUsed} г · докупить: ${need.grams} г",
                                 style = MaterialTheme.typography.bodyMedium)
                             Text("Ориентир покупки: ${need.packsToBuy} уп. по ${need.ingredient.packGrams} г",
@@ -362,10 +368,10 @@ fun WeeklyPlanScreen(
                         ) else emptyList()
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Ниточки от продуктов к рецептам",
+                        Text("Рецепты из доступных продуктов",
                             style = MaterialTheme.typography.titleMedium)
-                        Text("Чем больше подходящих продуктов ведёт к блюду, тем выше оно в рекомендациях. " +
-                            "Вкусы, ограничения и сложность приготовления тоже учитываются.",
+                        Text("Выберите продукты, которые хотите использовать, чтобы увидеть подходящие блюда. " +
+                            "Варианты учитывают вкусы, ограничения и сложность приготовления.",
                             style = MaterialTheme.typography.bodySmall)
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -408,8 +414,8 @@ fun WeeklyPlanScreen(
                         val connectedProducts = sourceIngredients.filterValues { it > 0 }.keys.sorted()
                         if (connectedProducts.isNotEmpty()) {
                             Text(if (networkSource == 2)
-                                "Выберите найденные магазинные продукты, от которых строить связи с рецептами."
-                                else "Отметьте один или несколько продуктов: найденные рецепты получат больше связей.",
+                                "Отметьте товары из каталога, чтобы увидеть блюда, в которых они используются."
+                                else "Отметьте продукты, которые хотите использовать, и посмотрите подходящие блюда.",
                                 style = MaterialTheme.typography.bodySmall)
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -421,7 +427,7 @@ fun WeeklyPlanScreen(
                                                 selectedNetworkProducts - ingredientId
                                             else selectedNetworkProducts + ingredientId
                                         },
-                                        label = { Text(OfflineRecipes.ingredients[ingredientId]?.name ?: ingredientId) }
+                                        label = { Text(ShoppingDisplayNames.forIngredient(ingredientId)) }
                                     )
                                 }
                             }
@@ -454,7 +460,7 @@ fun WeeklyPlanScreen(
                                         if (suggestion.missingIngredientIds.isNotEmpty()) {
                                             Text("Товары не найдены: " + suggestion.missingIngredientIds.sorted()
                                                 .joinToString(", ") { id ->
-                                                    OfflineRecipes.ingredients[id]?.name ?: id
+                                                    ShoppingDisplayNames.forIngredient(id)
                                                 }, style = MaterialTheme.typography.bodySmall)
                                         }
                                         val full = suggestion.estimatedRecipeCostKopeks
@@ -477,7 +483,7 @@ fun WeeklyPlanScreen(
                                             "Свернуть рецепт" else "Посмотреть рецепт") }
                                         if (expandedNetworkRecipe == suggestion.recipe.id) {
                                             suggestion.recipe.ingredients.forEach { part ->
-                                                Text("• ${OfflineRecipes.ingredients[part.id]?.name ?: part.id}: ${part.grams} г",
+                                                Text("• ${ShoppingDisplayNames.forIngredient(part.id)}: ${part.grams} г",
                                                     style = MaterialTheme.typography.bodySmall)
                                             }
                                             suggestion.recipe.steps.forEachIndexed { index, step ->
@@ -490,7 +496,7 @@ fun WeeklyPlanScreen(
                         } else {
                             if (suggestions.isEmpty()) {
                                 Text(if (networkSource == 0)
-                                    "Добавьте продукты и их количество в разделе «Корзина», чтобы увидеть связанные рецепты."
+                                    "Добавьте продукты и их количество в разделе «Корзина», чтобы посмотреть блюда для вашего списка."
                                     else "Пока нет рецептов с подходящими продуктами.",
                                     style = MaterialTheme.typography.bodyMedium)
                             }
@@ -503,9 +509,8 @@ fun WeeklyPlanScreen(
                                     Text("Совпадений: ${suggestion.linkedProducts.size} из " +
                                         "${suggestion.recipe.ingredients.map { it.id }.distinct().size}",
                                         style = MaterialTheme.typography.labelLarge)
-                                    val linkedNames = suggestion.linkedProducts.sorted().mapNotNull { id ->
-                                        OfflineRecipes.ingredients[id]?.name
-                                    }
+                                    val linkedNames = suggestion.linkedProducts.sorted()
+                                        .map(ShoppingDisplayNames::forIngredient)
                                     Text("Связанные продукты: ${linkedNames.joinToString(", ")}",
                                         style = MaterialTheme.typography.bodySmall)
                                     val missing = suggestion.recipe.ingredients.groupBy { it.id }
@@ -516,7 +521,7 @@ fun WeeklyPlanScreen(
                                     if (missing.isNotEmpty()) {
                                         Text("Нужно добавить: " + missing.entries.joinToString(", ") { (id, grams) ->
                                             val missingGrams = (grams - (availableIngredients[id] ?: 0)).coerceAtLeast(0)
-                                            "${OfflineRecipes.ingredients[id]?.name ?: id} ${missingGrams} г"
+                                            "${ShoppingDisplayNames.forIngredient(id)} ${missingGrams} г"
                                         }, style = MaterialTheme.typography.bodySmall)
                                     } else {
                                         Text("Все ингредиенты для одной порции присутствуют в выбранном списке.",
@@ -529,7 +534,7 @@ fun WeeklyPlanScreen(
                                         "Свернуть рецепт" else "Посмотреть рецепт") }
                                     if (expandedNetworkRecipe == suggestion.recipe.id) {
                                         suggestion.recipe.ingredients.forEach { ingredient ->
-                                            Text("• ${OfflineRecipes.ingredients[ingredient.id]?.name ?: ingredient.id}: ${ingredient.grams} г",
+                                            Text("• ${ShoppingDisplayNames.forIngredient(ingredient.id)}: ${ingredient.grams} г",
                                                 style = MaterialTheme.typography.bodySmall)
                                         }
                                         suggestion.recipe.steps.forEachIndexed { index, step ->
@@ -540,7 +545,7 @@ fun WeeklyPlanScreen(
                             }
                         }
                         }
-                        Text("Совпадение ингредиентов не подтверждает качество, пищевую безопасность или доступность товарных SKU. Рецепты пока проходят проверку M2.",
+                        Text("Название товара в каталоге не подтверждает его состав, безопасность или наличие. При ограничениях проверяйте этикетку упаковки.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error)
                     }
@@ -558,11 +563,10 @@ fun WeeklyPlanScreen(
                     Text("Состав (масса до приготовления, примерные количества)",
                         style = MaterialTheme.typography.titleSmall)
                     meal.recipe.ingredients.forEach { part ->
-                        val ingredient = OfflineRecipes.ingredients.getValue(part.id)
                         val basis = IngredientWeightBasisRegistry.basisFor(part.id)
                         val label = basis?.let { IngredientWeightBasisRegistry.russianLabel(it) }
                             ?: "состояние ингредиента не уточнено"
-                        Text("• ${ingredient.name}: " +
+                        Text("• ${ShoppingDisplayNames.forIngredient(part.id)}: " +
                             "${(part.grams * meal.servings).roundToInt()} г ($label)")
                     }
                     Text("Как приготовить", style = MaterialTheme.typography.titleSmall)
@@ -575,6 +579,9 @@ fun WeeklyPlanScreen(
             confirmButton = {
                 TextButton(onClick = {
                     selectedMeal = null
+                    replacementEffort = profile.cookingEffort
+                    replacementCookingDays = 1
+                    replacementSelectedProducts = emptySet()
                     showAlternatives = true
                 }) { Text("Заменить блюдо") }
                 TextButton(onClick = { selectedMeal = null }) { Text("Закрыть") }
@@ -583,29 +590,144 @@ fun WeeklyPlanScreen(
     }
     if (showAlternatives && result is PlanningResult.Success) {
         val current = result as PlanningResult.Success
-        val choices = remember(profile, votes, dayIndex, selectedMealIndex, current) {
-            MealReplacement.alternatives(profile,votes,current,dayIndex,selectedMealIndex)
+        val original = current.days.getOrNull(dayIndex)?.meals?.getOrNull(selectedMealIndex)
+        val shoppingProductIds = current.shopping.filter { it.requiredGrams > 0 }
+            .map { it.ingredient.id }.toSet()
+        val sourceGoods = (shoppingProductIds +
+            pantryGrams.filterValues { it > 0 }.keys).sorted()
+        val preview = remember(
+            profile, votes, current, dayIndex, selectedMealIndex,
+            replacementEffort, replacementCookingDays, replacementSelectedProducts,
+            favoriteRecipeIds, pantryGrams, retailerOffers
+        ) {
+            RecipeConstructor.suggestReplacements(
+                profile = profile, votes = votes, current = current,
+                day = dayIndex, meal = selectedMealIndex,
+                effort = replacementEffort, cookingDays = replacementCookingDays,
+                pantryGrams = pantryGrams, offers = retailerOffers,
+                nowEpochMs = System.currentTimeMillis(),
+                maxResults = 12,
+                selectedIngredientIds = replacementSelectedProducts,
+                favoriteRecipeIds = favoriteRecipeIds
+            )
         }
         AlertDialog(
             onDismissRequest = { showAlternatives = false },
-            title = { Text("Выбрать другое блюдо") },
+            title = { Text("Замена из продуктов") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    choices.forEach { replacement ->
-                        TextButton(onClick = {
-                            result = MealReplacement.replace(
-                                profile,votes,current,dayIndex,selectedMealIndex,replacement.id,pantryGrams)
-                            showAlternatives = false
-                        }) {
-                            Text(replacement.name, style = MaterialTheme.typography.bodyMedium)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Подбор из списка продуктов на неделю с учётом диеты, вкусов, " +
+                        "техники, времени и бюджета.",
+                        style = MaterialTheme.typography.bodySmall)
+                    Text("На сколько дней готовить", style = MaterialTheme.typography.labelLarge)
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (1..(7 - dayIndex)).forEach { days ->
+                            FilterChip(selected = replacementCookingDays == days,
+                                onClick = { replacementCookingDays = days },
+                                label = { Text("$days") })
                         }
                     }
+                    Text("Сложность", style = MaterialTheme.typography.labelLarge)
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        CookingEffort.entries.forEach { effort ->
+                            FilterChip(selected = replacementEffort == effort,
+                                onClick = { replacementEffort = effort },
+                                label = { Text(effort.title) })
+                        }
+                    }
+                    Text("Продукты для подбора", style = MaterialTheme.typography.labelLarge)
+                    Row(Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        sourceGoods.forEach { id ->
+                            FilterChip(
+                                selected = id in replacementSelectedProducts,
+                                onClick = {
+                                    replacementSelectedProducts =
+                                        if (id in replacementSelectedProducts)
+                                            replacementSelectedProducts - id
+                                        else replacementSelectedProducts + id
+                                },
+                                label = {
+                                    Text(ShoppingDisplayNames.forIngredient(id) +
+                                        if (id !in shoppingProductIds) " · дома" else "")
+                                }
+                            )
+                        }
+                    }
+                    Text(if (replacementSelectedProducts.isEmpty())
+                        "Используется список покупок и продуктов дома."
+                        else "Учитываются отмеченные продукты.",
+                        style = MaterialTheme.typography.bodySmall)
+                    if (preview.isEmpty()) {
+                        Text("Подходящих замен нет. Измените продукты, сложность " +
+                            "или проверьте ограничения диеты.",
+                            color = MaterialTheme.colorScheme.error)
+                    }
+                    preview.forEach { choice ->
+                        OutlinedCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(choice.recipe.name,
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.titleSmall)
+                                    TextButton(onClick = {
+                                        favoriteRecipeIds = if (choice.recipe.id in favoriteRecipeIds)
+                                            favoriteRecipeIds - choice.recipe.id
+                                        else favoriteRecipeIds + choice.recipe.id
+                                    }) {
+                                        Text(if (choice.recipe.id in favoriteRecipeIds) "♥" else "♡")
+                                    }
+                                }
+                                Text("Из покупок: ${choice.reusedIngredientIds.size} продуктов · " +
+                                    "новых видов: ${choice.newIngredientIds.size}",
+                                    style = MaterialTheme.typography.bodySmall)
+                                if (choice.newIngredientIds.isNotEmpty()) {
+                                    Text("Добавятся: " + choice.newIngredientIds.sorted()
+                                        .joinToString(", ") { id ->
+                                            ShoppingDisplayNames.forIngredient(id)
+                                        }, style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text(when (choice.fitsBudget) {
+                                    true -> "Бюджет подтверждён по доступным ценам"
+                                    false -> "Корзина превышает бюджет"
+                                    null -> "Стоимость полной корзины пока неизвестна"
+                                }, style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error)
+                                Button(onClick = {
+                                    val changed = RecipeBatchPlanner.apply(
+                                        profile, votes, current, dayIndex, selectedMealIndex,
+                                        choice.recipe.id, replacementCookingDays,
+                                        replacementEffort, pantryGrams
+                                    )
+                                    if (changed is PlanningResult.Success) {
+                                        result = changed
+                                        showAlternatives = false
+                                    }
+                                }) { Text("Выбрать и пересчитать покупки") }
+                            }
+                        }
+                    }
+                    Text("Любимые блюда отмечаются сердцем. Они получают приоритет " +
+                        "только после обязательных фильтров безопасности. " +
+                        "Неизвестная цена не считается подтверждённым бюджетом.",
+                        style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAlternatives = false }) { Text("Отмена") }
+                TextButton(onClick = { showAlternatives = false }) { Text("Закрыть") }
             }
         )
     }
+}
+
+private fun mealSlotTitle(position: Int): String = when (position) {
+    0 -> "Завтрак"
+    1 -> "Обед"
+    2 -> "Ужин"
+    else -> "Приём ${position + 1}"
 }
