@@ -54,7 +54,7 @@ data class PublishedCookingFactorEvidence(
     val applicabilityNotes: String,
     val sourceFactSnapshot: String,
     val sourceFactSha256: String,
-    /** Number as printed by the source, before normalization to a ratio. */
+    /** Published or explicitly derived value and unit before normalization to a ratio. */
     val sourceNumericValue: Double = factorValue,
     val sourceNumericUnit: PublishedCookingFactorUnit = PublishedCookingFactorUnit.RATIO
 )

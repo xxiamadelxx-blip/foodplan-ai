@@ -24,6 +24,10 @@ class M2ChickenBreastOvenMassYieldSource20261206Test {
         assertEquals(PublishedCookingFactorUnit.PERCENT, factor.sourceNumericUnit)
         assertEquals(65.35, factor.sourceNumericValue, 0.000001)
         assertEquals("https://doi.org/10.3390/pr13051602", factor.sourceReference)
+        assertEquals(
+            "0615e838b712475477c03d5f62f6b62781aef0405193236c9e204125e9ce8050",
+            factor.sourceFactSha256
+        )
         assertTrue(factor.sourceRecordLocator.contains("Table 1"))
         assertTrue(factor.sourceRecordLocator.contains("200 °C"))
         assertTrue(factor.sourceRecordLocator.contains("M2_CHICKEN_BREAST_OVEN_MASS_YIELD_SOURCE_CHECK_20261206.md"))

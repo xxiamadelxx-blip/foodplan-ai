@@ -27,7 +27,7 @@ class M2PublishedMethodBulk20261024Test {
         Triple("cur_chickpea_pasta", "c583285df254fc883275e5bc80c10013f488748d9f4fbce78a7700efeb45bf7d", "c2f34fddfda84751f98992737cfe3049e9edd9c76f8ddbc1763718cb01003534"),
         Triple("cur_lentil_vegetable_curry", "cb4481dece66d363e35d84f33fbc3fdf96dfb9545398d5ddf5d40be597fde2a7", "20d201568f0122ae25f4f8ef0568e901cb70ccfe16ed1c7e5560692a55563f93"),
         Triple("cur_tomato_lentil_pasta", "7adf1f7eb2043b0927a96d466c297cb1005ea9db6038645296e0b0b84874c8a2", "612d189c123413da39a5c5a17745a5ea7137c508438b56dbc13d8fdd3d0354b5"),
-        Triple("cur_oven_chicken_vegetables", "2c2ce7b0f2424331e019ce4887d13b9c6a91d578d439d355ec50e7219e3599f0", "dc7a78c9ef052d91da39bbde867effd8a27c0bc8aa05120d29b57f04b84cfdbc"),
+        Triple("cur_oven_chicken_vegetables", "b0b186303a4be59cf54df32f5ecca685cc579ad15343deeb7addd53ec99d587f", "dc7a78c9ef052d91da39bbde867effd8a27c0bc8aa05120d29b57f04b84cfdbc"),
         Triple("cur_apple_cottage_cheese_bake", "6c098d9fee7c498a74dfa5931928d85edfb2da362e8b9ef4cb5334e838320cc0", "51450ea94cb71492a8ab267f5422ebbe0ad8a6c5f79c0b7d6d786367f98367e2")
     )
 

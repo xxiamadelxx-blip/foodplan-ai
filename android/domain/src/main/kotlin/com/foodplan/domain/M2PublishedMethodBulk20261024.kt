@@ -257,16 +257,33 @@ object M2PublishedMethodBulk20261024 {
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_oven_chicken_vegetables",
-            recipeFingerprintSha256 = "2c2ce7b0f2424331e019ce4887d13b9c6a91d578d439d355ec50e7219e3599f0",
+            recipeFingerprintSha256 = "b0b186303a4be59cf54df32f5ecca685cc579ad15343deeb7addd53ec99d587f",
             publishedMethodSource = "https://www.watchwhatueat.com/one-pan-baked-chicken-and-vegetables",
             methodSnapshotSha256 = "dc7a78c9ef052d91da39bbde867effd8a27c0bc8aa05120d29b57f04b84cfdbc",
             methodSnapshotText = "Watch What U Eat published One Pan Baked Chicken and Vegetables: preheat oven, cut chicken and vegetables including carrots and bell peppers, coat with oil, spread in one layer and roast until chicken is safely cooked and vegetables tender. FoodPlan replaces zucchini/onion with small potato wedges and uses sunflower oil, 50-minute total.",
-            methodApplicabilityNotes = "The original baking tray method establishes one-layer chicken and vegetable roasting; FoodPlan adds 250g raw potato needing full tenderness and uses chicken fillet rather than thighs. These adaptations change time and must not imply original cooktime.",
+            methodApplicabilityNotes = "The original baking tray method establishes one-layer chicken and vegetable roasting; FoodPlan adds 250g raw potato needing full tenderness and uses chicken fillet rather than thighs. These adaptations change time and must not imply original cooktime. For poultry safety, the recipe step requires 74 °C in the thickest part per USDA FSIS (165 °F / 73.9 °C; https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart); this is a safe endpoint, not evidence for bake time or yield.",
             reviewRecordReference = "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_BULK20_INTAKE_20261024.md",
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently tabulated raw edible input contributions from pin-identified ingredients in OfflineRecipes: chicken:200g, potato:250g, carrot:110g, bell_pepper:130g, oil:12g. Four final totals = sum(grams * per100 / 100). Values are raw/dry as explicitly stated in ingredient definitions, oil is assumed fully retained provisionally. Finished cooked mass and nutrient retention UNKNOWN. Publication nutrition totals NOT copied.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(589.548, 52.485, 16.747, 62.102)
+                Nutrition(589.548, 52.485, 16.747, 62.102),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "chicken",
+                    coveredRecipeStepNumbers = setOf(4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.6535,
+                    sourceReference = "https://doi.org/10.3390/pr13051602",
+                    sourceRecordLocator = "Table 1, 200 °C temperature marginal mean; §§2.3, 2.4.4, 2.4.8; docs/qa/M2_CHICKEN_BREAST_OVEN_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "Fresh/raw chilled chicken breast pectoralis major; source portions approximately 200 g; FoodPlan nutrient reference FDC 2646170.",
+                    cookingMethod = "Oven-baked plain chicken breast at 200 °C; study portions turned halfway through the fixed duration and weighed after cooling.",
+                    applicabilityNotes = "Approximate component-only analogue. The source's 200 °C cooking-loss mean is averaged across 16/24/32-minute durations, and cooking loss varies with time. Its approximately 200 g breast portions were cooked alone without additives and turned halfway; FoodPlan uses a mixed oil-coated tray with no chicken-only duration. Do not infer exact batch yield, whole-dish mass, cooked nutrition, or nutrient retention.",
+                    sourceFactSnapshot = "Savaş 2025 Table 1: chicken breast at 200 °C, cooking loss 34.65 ± 0.84%; derived cooled mass yield 65.35% = 100% - 34.65%. Temperature marginal mean across 16/24/32 min. Methods: raw pectoralis major portions ~200 g, no additives, turned halfway; weighed after cooling; three replications.",
+                    sourceFactSha256 = "0615e838b712475477c03d5f62f6b62781aef0405193236c9e204125e9ce8050",
+                    sourceNumericValue = 65.35,
+                    sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_apple_cottage_cheese_bake",
