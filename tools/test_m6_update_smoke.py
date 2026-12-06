@@ -1,0 +1,97 @@
+"""Tests for M6 baseline versioning and install-update preflight rules."""
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from m6_prepare_update_baseline import prepare_baseline
+from m6_installed_update_smoke import inspect_apk, validate_update_pair
+
+
+class M6UpdateSmokeTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.current = root / "current.gradle.kts"
+        self.baseline = root / "baseline.gradle.kts"
+        self.current.write_text(
+            'defaultConfig {\n        applicationId = "com.foodplan.ai"\n'
+            '        versionCode = 8\n    }\n', encoding="utf-8")
+        self.baseline.write_text(
+            'defaultConfig {\n        applicationId = "com.foodplan.ai"\n'
+            '        versionCode = 8\n    }\n', encoding="utf-8")
+        self.settings = Path(self.tmp.name) / "settings.gradle.kts"
+        self.settings.write_text(
+            'pluginManagement { repositories { mavenCentral() } }\n'
+            'dependencyResolutionManagement { repositories { mavenCentral() } }\n',
+            encoding="utf-8")
+        self.apk = root / "candidate.apk"
+        self.apk.write_bytes(b"x" * 1_100_000)
+
+    def test_baseline_only_gets_lower_version_in_temporary_source_tree(self):
+        before_current = self.current.read_text(encoding="utf-8")
+        evidence = prepare_baseline(self.current, self.baseline, "b" * 40,
+                                    self.settings)
+        self.assertEqual(7, evidence["baseline_version_code"])
+        self.assertEqual(8, evidence["current_version_code"])
+        self.assertTrue(evidence["baseline_version_code_is_test_override"])
+        self.assertTrue(evidence["baseline_google_maven_mirror_added_for_ci"])
+        self.assertEqual(2, self.settings.read_text(encoding="utf-8").count(
+            "maven-central.storage-download.googleapis.com/maven2"))
+        self.assertEqual(before_current, self.current.read_text(encoding="utf-8"))
+        self.assertIn("versionCode = 7", self.baseline.read_text(encoding="utf-8"))
+
+    def test_package_mismatch_fails_before_editing_baseline(self):
+        self.baseline.write_text(
+            'applicationId = "other.app"\nversionCode = 8\n', encoding="utf-8")
+        original = self.baseline.read_text(encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "BASELINE_APPLICATION_ID_MISMATCH"):
+            prepare_baseline(self.current, self.baseline, "b" * 40)
+        self.assertEqual(original, self.baseline.read_text(encoding="utf-8"))
+
+    @patch("m6_installed_update_smoke._run")
+    def test_release_apk_metadata_is_independently_read(self, run):
+        run.side_effect = [
+            "package: name='com.foodplan.ai' versionCode='7' versionName='old'\n"
+            "launchable-activity: name='com.foodplan.ai.MainActivity'\n",
+            "Verifies\nSigner #1 certificate SHA-256 digest: " + "a" * 64 + "\n",
+        ]
+        info = inspect_apk(self.apk, Path("/aapt"), Path("/apksigner"))
+        self.assertEqual("com.foodplan.ai", info["package_name"])
+        self.assertEqual(7, info["version_code"])
+        self.assertEqual("a" * 64, info["signer_sha256"])
+
+    def test_pair_requires_same_package_signer_and_increasing_version(self):
+        baseline = {"package_name": "com.foodplan.ai", "signer_sha256": "a" * 64,
+                    "version_code": 7}
+        current = {"package_name": "com.foodplan.ai", "signer_sha256": "a" * 64,
+                   "version_code": 8}
+        self.assertTrue(validate_update_pair(baseline, current))
+        with self.assertRaisesRegex(ValueError, "BASELINE_SIGNER_MISMATCH"):
+            validate_update_pair(baseline, {**current, "signer_sha256": "b" * 64})
+        with self.assertRaisesRegex(ValueError, "CURRENT_VERSION_CODE_NOT_NEWER"):
+            validate_update_pair(baseline, {**current, "version_code": 7})
+        with self.assertRaisesRegex(ValueError, "BASELINE_APPLICATION_ID_MISMATCH"):
+            validate_update_pair({**baseline, "package_name": "other.app"}, current)
+
+    def test_workflow_runs_update_only_on_ephemeral_emulator_and_does_not_upload_signatures(self):
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/m6-unsigned-release-candidate.yml").read_text(
+                        encoding="utf-8")
+        self.assertIn("git worktree add --detach", workflow)
+        self.assertIn("android-emulator-runner@v2", workflow)
+        self.assertIn("tools/m6_installed_update_smoke.py", workflow)
+        self.assertIn('name: Install previous APK, update in place and restore profile', workflow)
+        artifact = workflow.split(
+            "name: Archive technical evidence and unsigned non-installable artifact", 1
+        )[1].split("name: Release stays blocked", 1)[0]
+        self.assertIn("app-release-unsigned.apk", artifact)
+        self.assertIn("installed-update-smoke.json", artifact)
+        self.assertNotIn("signed-test-only.apk", artifact)
+        self.assertNotIn("baseline-signed.apk", artifact)
+        self.assertNotIn("test-only.p12", artifact)
+
+
+if __name__ == "__main__":
+    unittest.main()

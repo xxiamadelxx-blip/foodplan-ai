@@ -3,8 +3,8 @@
 # Neither the private key nor the signed test APK is uploaded as an artifact.
 set -euo pipefail
 
-if [[ "$#" -ne 3 ]]; then
-  echo "Usage: m6_ephemeral_sign_smoke.sh UNSIGNED_APK BUILD_TOOLS OUTPUT_JSON" >&2
+if [[ "$#" -ne 3 && "$#" -ne 6 ]]; then
+  echo "Usage: m6_ephemeral_sign_smoke.sh UNSIGNED_APK BUILD_TOOLS OUTPUT_JSON [BASELINE_UNSIGNED_APK UPDATE_OUTPUT_JSON BASELINE_SHA]" >&2
   exit 2
 fi
 
@@ -62,6 +62,34 @@ python tools/m6_signed_internal_gate.py \
   --apksigner "$build_tools/apksigner" \
   --expected-signer-sha256 "$pinned_sha256" \
   --output "$output_json"
+
+if [[ "$#" -eq 6 ]]; then
+  baseline_unsigned_apk="$4"
+  update_output_json="$5"
+  baseline_sha="$6"
+  test -s "$baseline_unsigned_apk"
+  test -n "$baseline_sha"
+  "$build_tools/zipalign" -f -p 4 "$baseline_unsigned_apk" "$private_dir/baseline-aligned.apk"
+  "$build_tools/apksigner" sign \
+    --ks "$private_dir/test-only.p12" \
+    --ks-key-alias foodplan-disposable-test \
+    --ks-pass env:FOODPLAN_EPHEMERAL_PASS \
+    --key-pass env:FOODPLAN_EPHEMERAL_PASS \
+    --out "$private_dir/baseline-signed.apk" "$private_dir/baseline-aligned.apk"
+  python tools/m6_signed_internal_gate.py \
+    --apk "$private_dir/baseline-signed.apk" \
+    --aapt "$build_tools/aapt" \
+    --apksigner "$build_tools/apksigner" \
+    --expected-signer-sha256 "$pinned_sha256" \
+    --output "$private_dir/baseline-signature-check.json"
+  python tools/m6_installed_update_smoke.py \
+    --baseline-apk "$private_dir/baseline-signed.apk" \
+    --current-apk "$private_dir/signed-test-only.apk" \
+    --aapt "$build_tools/aapt" \
+    --apksigner "$build_tools/apksigner" \
+    --baseline-sha "$baseline_sha" \
+    --output "$update_output_json"
+fi
 
 python - "$output_json" <<'PY'
 import json

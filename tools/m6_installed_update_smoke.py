@@ -1,0 +1,231 @@
+"""Install a real baseline APK, update it in-place, and verify the saved profile.
+
+Both APKs are signed with a disposable per-run CI key. They are installed only
+on the explicitly verified GitHub Actions emulator and never uploaded.
+"""
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+
+PACKAGE = "com.foodplan.ai"
+ACTIVITY = "com.foodplan.ai/.MainActivity"
+
+
+def _run(argv, timeout=60):
+    result = subprocess.run(argv, capture_output=True, text=True,
+                           timeout=timeout, check=False)
+    if result.returncode != 0:
+        raise ValueError("COMMAND_FAILED: " + " ".join(map(str, argv)) +
+                         ": " + (result.stderr or result.stdout)[-1200:])
+    return result.stdout
+
+
+def inspect_apk(apk: Path, aapt: Path, apksigner: Path):
+    if not apk.is_file() or apk.stat().st_size < 1_000_000:
+        raise ValueError("MISSING_OR_SMALL_APK")
+    badging = _run([str(aapt), "dump", "badging", str(apk)], timeout=30)
+    package = re.search(
+        r"^package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']*)'",
+        badging, re.MULTILINE
+    )
+    activity = re.search(r"^launchable-activity: name='([^']+)'", badging,
+                         re.MULTILINE)
+    if package is None or activity is None:
+        raise ValueError("APK_IDENTITY_OR_LAUNCHER_MISSING")
+    if package.group(1) != PACKAGE:
+        raise ValueError("WRONG_PACKAGE_ID")
+    if re.search(r"^application-debuggable\b", badging, re.MULTILINE):
+        raise ValueError("DEBUGGABLE_RELEASE_APK")
+    signature = _run([
+        str(apksigner), "verify", "--verbose", "--print-certs", str(apk)
+    ], timeout=30)
+    signers = re.findall(
+        r"^Signer #([0-9]+) certificate SHA-256 digest:\s*([0-9a-fA-F:]{64,95})\s*$",
+        signature, re.MULTILINE
+    )
+    if len(signers) != 1 or signers[0][0] != "1":
+        raise ValueError("UNEXPECTED_SIGNER_SET")
+    return {
+        "package_name": package.group(1),
+        "version_code": int(package.group(2)),
+        "version_name": package.group(3),
+        "launchable_activity": activity.group(1),
+        "signer_sha256": signers[0][1].lower().replace(":", ""),
+        "sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
+        "bytes": apk.stat().st_size,
+    }
+
+
+def validate_update_pair(baseline, current):
+    if baseline["package_name"] != current["package_name"]:
+        raise ValueError("BASELINE_APPLICATION_ID_MISMATCH")
+    if baseline["signer_sha256"] != current["signer_sha256"]:
+        raise ValueError("BASELINE_SIGNER_MISMATCH")
+    if baseline["version_code"] >= current["version_code"]:
+        raise ValueError("CURRENT_VERSION_CODE_NOT_NEWER")
+    return True
+
+
+def _adb(*args, timeout=60, check=True):
+    cmd = ["adb", *map(str, args)]
+    result = subprocess.run(cmd, capture_output=True, text=True,
+                            timeout=timeout, check=False)
+    if check and result.returncode != 0:
+        raise RuntimeError("ADB_FAILED: " + " ".join(cmd[1:]) + ": " +
+                           (result.stderr or result.stdout)[-1200:])
+    return (result.stdout + result.stderr).strip()
+
+
+def _read_ui():
+    _adb("shell", "uiautomator", "dump", "/sdcard/foodplan-m6-ui.xml",
+         timeout=45)
+    xml = _adb("exec-out", "cat", "/sdcard/foodplan-m6-ui.xml", timeout=20)
+    return xml, [node.attrib for node in ET.fromstring(xml).iter("node")]
+
+
+def _matches(node, text):
+    return any(text in node.get(key, "") for key in ("text", "content-desc"))
+
+
+def _await_text(text, seconds=45):
+    deadline = time.monotonic() + seconds
+    last = ""
+    while time.monotonic() < deadline:
+        try:
+            last, nodes = _read_ui()
+            if any(_matches(node, text) for node in nodes):
+                return nodes
+        except (RuntimeError, ET.ParseError):
+            pass
+        time.sleep(1)
+    raise RuntimeError("UI_TEXT_NOT_FOUND: " + text + "; " + last[-900:])
+
+
+def _center(bounds):
+    m = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+    if m is None:
+        raise RuntimeError("UI_CONTROL_HAS_INVALID_BOUNDS")
+    x1, y1, x2, y2 = map(int, m.groups())
+    if x2 <= x1 or y2 <= y1:
+        raise RuntimeError("UI_CONTROL_HAS_EMPTY_BOUNDS")
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def _tap(nodes, text):
+    exact = [node for node in nodes
+             if text in (node.get("text"), node.get("content-desc"))]
+    candidates = exact or [node for node in nodes if _matches(node, text)]
+    if not candidates:
+        raise RuntimeError("UI_CONTROL_NOT_FOUND: " + text)
+    x, y = _center(candidates[-1].get("bounds", ""))
+    _adb("shell", "input", "tap", str(x), str(y))
+
+
+def _enter_field(label, value):
+    nodes = _await_text(label)
+    _tap(nodes, label)
+    _adb("shell", "input", "text", value)
+    _adb("shell", "input", "keyevent", "4")
+    _await_text(label)
+
+
+def _save_baseline_profile():
+    _adb("shell", "am", "start", "-W", "-n", ACTIVITY, timeout=60)
+    nodes = _await_text("Шаг 1 из 5")
+    _enter_field("Возраст, лет", "30")
+    _enter_field("Рост, см", "175")
+    _enter_field("Вес, кг", "75")
+    for _ in range(2):
+        nodes = _await_text("Далее")
+        _tap(nodes, "Далее")
+    _enter_field("Бюджет на 7 дней, ₽", "356")
+    nodes = _await_text("Далее")
+    _tap(nodes, "Далее")
+    nodes = _await_text("Далее")
+    _tap(nodes, "Далее")
+    nodes = _await_text("Сохранить профиль")
+    _tap(nodes, "Сохранить профиль")
+    _await_text("Анкета сохранена на этом устройстве")
+
+
+def run_update_smoke(baseline_apk: Path, current_apk: Path,
+                     aapt: Path, apksigner: Path, baseline_sha: str):
+    baseline = inspect_apk(baseline_apk, aapt, apksigner)
+    current = inspect_apk(current_apk, aapt, apksigner)
+    validate_update_pair(baseline, current)
+
+    emulated = [_adb("shell", "getprop", prop).strip()
+                for prop in ("ro.kernel.qemu", "ro.boot.qemu")]
+    if "1" not in emulated:
+        raise RuntimeError("REFUSE_TO_INSTALL_APKS_OUTSIDE_EMULATOR")
+    _adb("wait-for-device", timeout=90)
+    _adb("uninstall", PACKAGE, timeout=90, check=False)
+    old_install = _adb("install", str(baseline_apk), timeout=180)
+    if "Success" not in old_install:
+        raise RuntimeError("BASELINE_INSTALL_FAILED: " + old_install)
+    _save_baseline_profile()
+
+    _adb("shell", "am", "force-stop", PACKAGE)
+    update_result = _adb("install", "-r", str(current_apk), timeout=180)
+    if "Success" not in update_result:
+        raise RuntimeError("IN_PLACE_UPDATE_FAILED: " + update_result)
+    _adb("shell", "am", "start", "-W", "-n", ACTIVITY, timeout=60)
+    nodes = _await_text("Продукты")
+    _tap(nodes, "Настройки")
+    nodes = _await_text("Цель: Поддержание")
+    if any(_matches(node, "Шаг 1 из 4") or
+           _matches(node, "Настроим питание один раз") for node in nodes):
+        raise RuntimeError("SAVED_PROFILE_NOT_RESTORED_AFTER_UPDATE")
+
+    return {
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        "status": "PASS_EMULATOR_INSTALLED_VERSION_UPDATE_AND_PROFILE_RESTORE",
+        "device_type": "EMULATOR",
+        "physical_device_verified": False,
+        "package_name": PACKAGE,
+        "baseline_source_sha": baseline_sha,
+        "baseline_version_code": baseline["version_code"],
+        "updated_version_code": current["version_code"],
+        "baseline_version_code_test_override": True,
+        "baseline_apk_sha256": baseline["sha256"],
+        "updated_apk_sha256": current["sha256"],
+        "ephemeral_signer_sha256": current["signer_sha256"],
+        "signer_scope": "EPHEMERAL_PER_CI_RUN",
+        "same_signer_verified": True,
+        "adb_install_replace_succeeded": True,
+        "saved_profile_restored_after_update": True,
+        "synthetic_profile_fixture_used": True,
+        "persistent_release_signer_verified": False,
+        "public_release_gate": "BLOCKED",
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--baseline-apk", required=True)
+    parser.add_argument("--current-apk", required=True)
+    parser.add_argument("--aapt", required=True)
+    parser.add_argument("--apksigner", required=True)
+    parser.add_argument("--baseline-sha", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    evidence = run_update_smoke(
+        Path(args.baseline_apk), Path(args.current_apk),
+        Path(args.aapt), Path(args.apksigner), args.baseline_sha
+    )
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    print("M6 installed update:", evidence["status"],
+          "; profile restored:", evidence["saved_profile_restored_after_update"])
+
+
+if __name__ == "__main__":
+    main()

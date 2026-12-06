@@ -1,6 +1,19 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 06 December 2026 · source/test SHA 80bb286
+## Current PR branch checkpoint · 06 December 2026 · source/test SHA fa21410
+
+Exact branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), source/test SHA `fa2141077b5f267d353c34d78e4d8d1b3f9caf38`. See the [exact-SHA Gauntlet](GAUNTLET_20261206_FA21410.md).
+
+- Android CI [#47705432851](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851) passed both jobs: static/JVM/APK and **83/83** emulator instrumentation; M5 force-stop/cold relaunch **8/8**. [M5 evidence #16011631558](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851/artifacts/16011631558) records `device_type=EMULATOR`, `physical_android_verified=false`.
+- Local suites: Kotlin/domain **400/400 PASS**, Python unittest **148/148 PASS**. M2 documentary-method gate **150/150**, 0 pending/invalid; full M2 remains OPEN. Gate artifact [#16010713514](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851/artifacts/16010713514).
+- M2 cod component estimate: 210 g raw cod × 0.67 ≈ **140.7 g stewed fish component**. Whole-recipe yield, cooked nutrition, retention, SKU equivalence and physical result remain UNKNOWN. [Source check](M2_COD_TOMATO_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md).
+- M3 export [#16011425866](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851/artifacts/16011425866): 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`; no adequacy or full-week affordability claim.
+- M4 [#47705432886](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432886) passed offline. Live SKU reads and basket acceptance were skipped by PR guards. Saved snapshot: 35/35 observations, 28/31 exact week packs, 7,802.96 ₽ known subtotal; modeled estimate 8,138.45 ₽; exact total and budget result remain null.
+- M6 [#47705433444](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705433444) passed packaging and ephemeral signing verification; artifact [#16010488120](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705433444/artifacts/16010488120) remains unsigned/non-installable. QA debug APK [#16010863214](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851/artifacts/16010863214) is development-only. Persistent signing and installed-version update compatibility remain unverified.
+
+Open gates: overall M2 evidence; M3 personalized adequacy and full-week affordability; exact M4 week price; physical-device M5; persistent release signing and installed-version update compatibility.
+
+## Previous PR branch checkpoint · source/test SHA 80bb286
 
 Exact branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), code/test SHA `80bb2860c828e43af0c372ad78335f8aac89b5d5`. See the [exact-SHA Gauntlet](GAUNTLET_20261206_80BB286.md).
 

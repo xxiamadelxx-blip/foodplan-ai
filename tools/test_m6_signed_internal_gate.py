@@ -110,7 +110,7 @@ class SignedInternalGateTests(unittest.TestCase):
         # No CI test key, signed QA APK or permanent-secret input is archived.
         artifact = workflow.split(
             "name: Archive technical evidence and unsigned non-installable artifact", 1
-        )[1].split("name: Do NOT publish/tag/install release", 1)[0]
+        )[1].split("name: Release stays blocked", 1)[0]
         self.assertNotIn("signed-test-only.apk", artifact)
         self.assertNotIn("test-only.p12", artifact)
         self.assertNotIn("FOODPLAN_RELEASE_KEYSTORE_BASE64", workflow)

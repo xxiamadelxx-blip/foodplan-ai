@@ -19,3 +19,8 @@ The factor does not estimate vegetables/sauce, whole-recipe finished mass, cooke
 ## Regression coverage
 
 `M2CodStewedMassYieldSource20261206Test` pins the source fact and hash, source locator, raw ingredient reference, recipe step, method scope and 140.7 g calculation. It confirms that the unrelated ingredients and full dish have no estimated cooked mass or cooked nutrition, and that physical-trial and SKU-label evidence remain absent.
+
+
+## Exact verification
+
+On source/test SHA `fa2141077b5f267d353c34d78e4d8d1b3f9caf38`, local Kotlin/domain passed **400/400** tests and Python unittest passed **148/148**. Android CI [#47705432851](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851) passed static/JVM/APK and emulator jobs; the M2 documentary-method artifact [#16010713514](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851/artifacts/16010713514) reports **150/150**, 0 pending and 0 invalid. Android UI instrumentation passed **83/83**; M5 force-stop/cold relaunch passed **8/8 on an emulator only** [#16011631558](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851/artifacts/16011631558). These checks validate the implementation and report consistency; they do not expand the component-only source scope above or close overall M2.

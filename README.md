@@ -19,7 +19,17 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Текущая рабочая ветка · 6 декабря 2026 · source/test SHA 80bb286
+## Текущая рабочая ветка · 6 декабря 2026 · source/test SHA fa21410
+
+- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), source/test SHA `fa2141077b5f267d353c34d78e4d8d1b3f9caf38`. Android CI [#47705432851](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851) прошёл обе job: static/JVM/APK, Android UI **83/83**, M5 cold restart **8/8** на эмуляторе. Физический телефон не проверялся.
+- Локально: Kotlin/domain **400/400**, Python unittest **148/148**. M2 documentary-method gate **150/150**, 0 pending/invalid; full M2 остаётся OPEN.
+- M2: треска в `cur_cod_tomato_pan` — только компонентная оценка **140,7 г** из 210 г сырой рыбы по коэффициенту Bognár 0.67. Это не выход блюда, retention, cooked nutrition или SKU-эквивалентность. [Источник и ограничения](docs/qa/M2_COD_TOMATO_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md).
+- M3 export [#16011425866](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851/artifacts/16011425866): 7 дней / 21 блюдо / 31 продукт, `PASS_AGGREGATION_ONLY`; достаточность питания и полный недельный бюджет не доказаны.
+- M4 run [#47705432886](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432886) прошёл offline; live reads пропущены guard. Снимок: 35/35 observations, 28/31 exact packs, известная часть 7 802,96 ₽; модельная оценка недели 8 138,45 ₽, точный total и budget status остаются null.
+- M6 run [#47705433444](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705433444) прошёл packaging и временный signing smoke. Артефакт #16010488120 unsigned/non-installable. QA debug APK [#16010863214](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47705432851/artifacts/16010863214) не является релизом.
+- Точный отчёт: [Gauntlet fa21410](docs/qa/GAUNTLET_20261206_FA21410.md). Открыты M2 overall, M3 adequacy/full affordability, точный M4 total, физический M5, постоянная подпись и installed-version update compatibility.
+
+## Предыдущий checkpoint · source/test SHA 80bb286
 
 - Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), source/test SHA `80bb2860c828e43af0c372ad78335f8aac89b5d5`. Android CI [#47698669337](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669337) прошёл: обе jobs, Android UI **81/81**, M5 cold restart **8/8** на эмуляторе. Физическое устройство не проверялось.
 - Локально: Kotlin/domain **397/397**, Python unittest **146/146**. M2 documentary-method gate **150/150**, 0 pending/invalid; full M2 остаётся OPEN.
