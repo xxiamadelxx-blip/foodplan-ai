@@ -89,6 +89,10 @@ class RetailerCatalogTest {
         assertTrue(RetailerProductMatcher.matchesIngredient(
             "salmon", "Филе лосося с кожей 700г"))
         assertTrue(RetailerProductMatcher.matchesIngredient(
+            "salmon", "Филе сёмги охлажденное 400г"))
+        // The pinned nutrition basis is raw; the catalog must not silently
+        // promote a generic frozen product to nutritional equivalence.
+        assertFalse(RetailerProductMatcher.matchesIngredient(
             "salmon", "Филе сёмги замороженное 400г"))
         assertFalse(RetailerProductMatcher.matchesIngredient(
             "salmon", "Филе минтая 700г"))
