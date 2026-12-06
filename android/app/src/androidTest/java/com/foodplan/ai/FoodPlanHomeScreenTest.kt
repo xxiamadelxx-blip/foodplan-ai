@@ -262,8 +262,7 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Обед").assertExists()
         rule.onNodeWithText("Ужин").assertExists()
         rule.onNodeWithText(
-            "КБЖУ — примерная оценка по продуктам до приготовления; " +
-                "полноценность недели не подтверждена.",
+            "Пищевая ценность рассчитана по продуктам до приготовления и может отличаться.",
             substring = true
         ).assertExists()
         rule.onNodeWithTag("home-meal-0").performClick()
