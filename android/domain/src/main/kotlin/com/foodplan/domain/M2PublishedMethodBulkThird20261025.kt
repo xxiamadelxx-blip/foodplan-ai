@@ -19,7 +19,24 @@ object M2PublishedMethodBulkThird20261025 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently tabulated raw edible input: turkey=180g, buckwheat=85g, carrot=140g, onion=50g, oil=8g. Multiply pinned OfflineRecipes FoodData Central per-100g nutrient constants for turkey, buckwheat, carrot, onion, oil by each raw ingredient weight /100; sum kcal/P/F/C. Dry grains stay dry, meat and vegetables raw, no calculated cooked mass or retention. Actual oil absorption and SKU allergens UNKNOWN.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(647.42, 54.4105, 13.3535, 82.0415)
+                Nutrition(647.42, 54.4105, 13.3535, 82.0415),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "carrot",
+                    coveredRecipeStepNumbers = setOf(3),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.96,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 17, PDF p. 28, row ‘Carrot, stewed’; docs/qa/M2_CARROT_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "fresh/raw carrot (USDA FDC 170393)",
+                    cookingMethod = "Sauté carrot with turkey and onion in sunflower oil, then stew with added water until fully cooked",
+                    applicabilityNotes = "Limited approximate component-only analogue: selects the isolated ‘Carrot, stewed’ FR m.S row (with salt and spice), not the separate ‘Carrot, stew’ m.Z common-recipe row. FoodPlan first sautés carrot with turkey and onion in oil before stewing; source does not document this mixed recipe or oil uptake, and FoodPlan has no salt/spice. The factor applies only to carrot in step 3; no whole-dish yield or cooked nutrition is inferred.",
+                    sourceFactSnapshot = "Bognár (2002), Table 17 PDF page 28: Carrot, stewed; raw state FR m.S; cooking code c; edible-part yield 0.96 ± 0.01; n=18. Legend: FR=fresh/raw; m.S=with salt and spice; c=stew, pressure stew, microwave stew.",
+                    sourceFactSha256 = "19292f96e5449f690f14523e3dedb08e8fc5052899f01b9bfefab8a59f1c78ee",
+                    sourceNumericValue = 0.96,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_baked_potato_chickpeas",
