@@ -85,6 +85,15 @@ class RetailerCatalogTest {
         assertTrue(RetailerProductMatcher.matchesIngredient("buckwheat","Гречка ядрица 900г"))
     }
 
+    @Test fun salmonMatcherAcceptsInflectedOfficialRawFilletTitle() {
+        assertTrue(RetailerProductMatcher.matchesIngredient(
+            "salmon", "Филе лосося с кожей 700г"))
+        assertTrue(RetailerProductMatcher.matchesIngredient(
+            "salmon", "Филе сёмги замороженное 400г"))
+        assertFalse(RetailerProductMatcher.matchesIngredient(
+            "salmon", "Филе минтая 700г"))
+    }
+
     @Test fun mismatchedProductNamesNeverConvertPotatoOrSodaPriceToRice() {
         val counterfeit=offer(price=100L).copy(productName="Сода пищевая 800г")
         val quote=RetailerBasketPricing.estimate(shopping,listOf(counterfeit),

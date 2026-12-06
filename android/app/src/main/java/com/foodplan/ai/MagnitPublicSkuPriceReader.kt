@@ -23,7 +23,7 @@ internal object MagnitPublicSkuPriceReader {
           if (!h1 || h1.getClientRects().length === 0)
             return JSON.stringify({error:'title'});
           const title = (h1.innerText || '').trim();
-          const pricePattern = /^\s*\d{1,7}(?:[,.]\d{1,2})?\s*₽\s*$/;
+          const pricePattern = /^\s*(?:(?:\d{1,3}(?:[\s\u00a0\u2009\u202f]\d{3})+)|\d{1,7})(?:[,.]\d{1,2})?\s*₽\s*$/;
           const follows = (a,b) => Boolean(a.compareDocumentPosition(b) & 4);
           const stop = Array.from(document.querySelectorAll('h2,h3'))
               .find(el => follows(h1, el) &&

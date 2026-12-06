@@ -79,6 +79,46 @@ class MagnitPublicSkuPriceReaderTest {
         }
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
+    @Test fun directSalmonWebViewReadsVisibleGroupedThousandsPrice() {
+        val salmonUrl = "https://magnit.ru/product/1000128708-pf_iz_ryby_file_lososya_s_kozhey_izgot_iz_morozh_syrya_sp_gm"
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val done = CountDownLatch(1)
+        val raw = AtomicReference<String?>()
+        val viewHolder = AtomicReference<WebView>()
+        val html = """
+            <html><body>
+              <h1>Филе лосося с кожей 700г</h1>
+              <div><span>2 099,99 ₽</span></div>
+              <del><span>2 999,99 ₽/1кг</span></del>
+              <h2>Похожие</h2><div><span>1,00 ₽</span></div>
+            </body></html>
+        """.trimIndent()
+        instrumentation.runOnMainSync {
+            val view = WebView(instrumentation.targetContext)
+            viewHolder.set(view)
+            view.settings.javaScriptEnabled = true
+            view.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    view?.evaluateJavascript(MagnitPublicSkuPriceReader.SCRIPT) {
+                        raw.set(it)
+                        done.countDown()
+                    }
+                }
+            }
+            view.loadDataWithBaseURL(salmonUrl,html,"text/html","UTF-8",null)
+        }
+        try {
+            assertTrue("Salmon WebView direct SKU timeout", done.await(15,TimeUnit.SECONDS))
+            val parsed = MagnitPublicSkuPriceReader.parseResult(raw.get(),salmonUrl)
+            assertNotNull(parsed)
+            assertEquals(209_999L,parsed!!.priceKopeks)
+            assertEquals(700,parsed.packGrams)
+        } finally {
+            instrumentation.runOnMainSync { viewHolder.get()?.destroy() }
+        }
+    }
+
     @Test fun countAndVolumePublicCardsReadPriceWithoutInventingEdibleGrams() {
         fun wrap(url: String, title: String, price: String) =
             JSONObject.quote(JSONObject().put("page", url)
