@@ -25,17 +25,34 @@ object M2PublishedMethodBulkFourth20261025 {
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_chicken_rice_soup",
-            recipeFingerprintSha256 = "8fdb2e7680370d4b4508e7bb3ca37d7870fcb037efec5bc5c05ab1895affccd2",
+            recipeFingerprintSha256 = "471f583dccaba45440653a9cf626206dc9773b7d7ff0bf0f837cbc29f95a793a",
             publishedMethodSource = "https://kamelena.com/en/recipe/Chicken-Soup-with-Rice",
             methodSnapshotSha256 = "334d4dcd348864ad7c37909e9e03a8934693aee06c8cbcbb91b862c8aa425298",
             methodSnapshotText = "Source inspected on 2026-10-25: Published chicken rice soup simmers chicken pieces in water first, then uses fresh chopped carrots, onion, potatoes and rinsed dry rice in the same broth until grain and vegetable soften.",
-            methodApplicabilityNotes = "The source begins with bone-in chicken and removes the bones before serving, FoodPlan starts with raw boneless sliced chicken breast and leaves it in the pot. Published garnish is omitted. Same chicken-first, vegetables-then-dry-rice soup technique; no direct timing transfer.",
+            methodApplicabilityNotes = "The source begins with bone-in chicken and removes the bones before serving, FoodPlan starts with raw boneless sliced chicken breast and leaves it in the pot. Published garnish is omitted. Same chicken-first, vegetables-then-dry-rice soup technique; no direct timing transfer. The 74 °C poultry endpoint added to the FoodPlan step comes separately from USDA FSIS (https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart), not the method or yield paper.",
             reviewRecordReference =
                 "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_BULK25_FOURTH_20261025.md",
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently recomputed edible-raw food totals, kcal, protein, fat and carbohydrate from the fixed FoodData Central/producer ingredient reference per 100g in OfflineRecipes.ingredients: chicken 155g; rice 60g; carrot 95g; onion 60g; potato 150g. Dry grains remain dry, meat raw, eggs exclude shell, oil entered at full recipe-input weight; no post-cooking yield or individual SKU allergen certification.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(558.0257, 43.75556, 4.0405, 89.12789)
+                Nutrition(558.0257, 43.75556, 4.0405, 89.12789),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "chicken",
+                    coveredRecipeStepNumbers = setOf(2, 3, 4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.6949,
+                    sourceReference = "https://doi.org/10.3390/su12187606",
+                    sourceRecordLocator = "Table 1, Yield row, boiling (BP 100); Methods §§2.1–2.2; see docs/qa/M2_CHICKEN_RICE_SOUP_BOILED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: skinless chicken breast, FDC 2646170; study: boneless, skinless Ross 308 breast portions, 262 ± 10 g; no FDC equivalence is claimed.",
+                    cookingMethod = "Covered-pot boiling in hot water to 70 °C core (20 ± 2.5 min in study); FoodPlan breast pieces simmer in soup through steps 2–4.",
+                    applicabilityNotes = "Approximate component-only analogue for the 155 g chicken in this soup. The study boiled intact 262 ± 10 g skinless breast portions alone in 750 mL water; FoodPlan uses smaller diced pieces co-cooked with vegetables and dry rice. Piece surface area, broth contact, load and cooking time differ, and the source does not provide a yield specific to these conditions. The study's 70 °C endpoint is not an app safety instruction; USDA FSIS 74 °C guidance is separate. This factor estimates about 107.71 g chicken component only. Broth transfer, whole-soup finished yield, cooked nutrition (K/P/F/C) and nutrient retention remain UNKNOWN.",
+                    sourceFactSnapshot = "Głuchowski et al. (2020), Table 1: boiled boneless, skinless chicken breast yield 69.49%; table SEM for the yield row is 0.71. Yield = cooked/raw weight × 100. Methods: 262 ± 10 g portions in a covered 14 cm pot with 750 mL hot water, until 70 °C core (20 ± 2.5 min). Yield-specific ± and sample n are not stated.",
+                    sourceFactSha256 = "f7285a59a25c2ac46593795f2116ff98864e43507f880734ef799695cbd83830",
+                    sourceNumericValue = 69.49,
+                    sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_broccoli_cheese_puree",
