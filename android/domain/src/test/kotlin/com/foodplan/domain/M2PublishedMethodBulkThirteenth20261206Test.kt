@@ -84,6 +84,22 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertTrue(review.methodSnapshotText!!.contains("flank steak"))
     }
 
+    @Test fun mismatchedUsdaFlankYieldCandidateDoesNotChangeRecipeEvidence() {
+        val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_beef_zucchini_rice" }
+        val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
+        assertTrue(review.publishedCookingFactors.isEmpty())
+        assertEquals(RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE, review.nutritionBasis)
+        assertNull(review.estimatedFinishedYieldGrams)
+        assertNull(review.estimatedYieldSourceReference)
+        assertNull(review.estimatedYieldEvidence)
+        assertNull(recipe.cookedYieldGrams)
+        val audit = RecipeEvidenceAudit.inspect(recipe, review)
+        assertTrue(audit.issues.toString(), audit.documentedReady)
+        assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
+        assertFalse(M2DocumentaryReviewQueue.generateCsv()
+            .contains("beef:steps=[3]:FINISHED_YIELD=0.81"))
+    }
+
     @Test fun composedMethodsCoverEveryAuthoredStepAndEnforceTheirTemperatureEndpoints() {
         val cases = listOf(
             "cur_pork_buckwheat" to 71,

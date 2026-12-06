@@ -36,6 +36,7 @@ class RecipeDocumentaryGateTest {
             val snapshot = "Test factor row ${ingredient.id} ${type.name} $multiplier for boiled food."
             PublishedCookingFactorEvidence(
                 ingredientId = ingredient.id,
+                coveredRecipeStepNumbers = setOf(1),
                 factorType = type,
                 factorValue = multiplier,
                 sourceReference = "https://example.org/factors/${ingredient.id}/${type.name.lowercase()}",
@@ -47,6 +48,26 @@ class RecipeDocumentaryGateTest {
                 sourceFactSha256 = RecipeEvidenceAudit.sha256Utf8(snapshot)
             )
         }
+    }
+
+    private fun componentYieldFactors(
+        recipe: OfflineRecipe,
+        multiplier: Double = 0.75
+    ): List<PublishedCookingFactorEvidence> = recipe.ingredients.map { ingredient ->
+        val snapshot = "Synthetic table row ${ingredient.id}: component cooking yield $multiplier."
+        PublishedCookingFactorEvidence(
+            ingredientId = ingredient.id,
+            coveredRecipeStepNumbers = setOf(1),
+            factorType = PublishedCookingFactorType.FINISHED_YIELD,
+            factorValue = multiplier,
+            sourceReference = "https://example.org/yield/${ingredient.id}",
+            sourceRecordLocator = "Fixture yield row ${ingredient.id}",
+            ingredientState = "Synthetic raw edible ${ingredient.id}",
+            cookingMethod = "Synthetic fixture cooking method",
+            applicabilityNotes = "Synthetic unit-test data; not a real source applicability claim.",
+            sourceFactSnapshot = snapshot,
+            sourceFactSha256 = RecipeEvidenceAudit.sha256Utf8(snapshot)
+        )
     }
 
     @Test fun acceptedDocumentaryMethodNeedsNoRealCookedMeasurementOrSkuLabel() {
@@ -202,12 +223,40 @@ class RecipeDocumentaryGateTest {
         val tamperedSnapshot = factors.toMutableList().also {
             it[0] = it[0].copy(sourceFactSnapshot = "tampered factor source text")
         }
-        for (invalidFactors in listOf(badValue, tamperedSnapshot)) {
+        val mismatchedSourceNumber = factors.toMutableList().also {
+            it[0] = it[0].copy(sourceNumericValue = 0.8)
+        }
+        val unmappedStep = factors.toMutableList().also {
+            it[0] = it[0].copy(coveredRecipeStepNumbers = setOf(recipe.steps.size + 1))
+        }
+        for (invalidFactors in listOf(
+            badValue, tamperedSnapshot, mismatchedSourceNumber, unmappedStep
+        )) {
             val audit = RecipeEvidenceAudit.inspect(recipe,
                 validReview.copy(publishedCookingFactors = invalidFactors))
             assertTrue(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
             assertFalse(audit.documentedReady)
         }
+    }
+
+    @Test fun percentSourceNumbersMustNormalizeToTheCapturedRatio() {
+        val recipe = draft
+        val basis = example(recipe, RecipeNutritionBasis.INGREDIENT_SPECIFIC_PUBLISHED_FACTORS)
+        val factors = cookingFactors(recipe).toMutableList()
+        val sourceText = "Source row publishes ${factors[0].factorValue * 100}% retention."
+        factors[0] = factors[0].copy(
+            sourceFactSnapshot = sourceText,
+            sourceFactSha256 = RecipeEvidenceAudit.sha256Utf8(sourceText),
+            sourceNumericValue = factors[0].factorValue * 100,
+            sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
+        )
+        val estimate = RecipeCookingFactorCalculator.estimateCookedNutrition(recipe, factors)!!
+        val review = basis.copy(
+            publishedCookingFactors = factors,
+            independentlyRecalculatedCookedNutrition = estimate
+        )
+        assertTrue(RecipeEvidenceAudit.inspect(recipe, review).issues.toString(),
+            RecipeEvidenceAudit.inspect(recipe, review).documentedReady)
     }
 
     @Test fun independentArithmeticCannotBeReplacedByProseOrWrongNumbers() {
@@ -229,28 +278,37 @@ class RecipeDocumentaryGateTest {
         val invalid = example(recipe).copy(estimatedFinishedYieldGrams = 500)
         assertTrue(RecipeAuditIssue.INVALID_ESTIMATED_YIELD in
             RecipeEvidenceAudit.inspect(recipe, invalid).issues)
-        val estimate = example(recipe).copy(
-            estimatedFinishedYieldGrams = 500,
-            estimatedYieldSourceReference = "https://example.org/research/published-yields"
+        val factors = componentYieldFactors(recipe)
+        val calculatedGrams = RecipeCookingFactorCalculator
+            .estimateFinishedYieldGrams(recipe, factors)!!
+        val evidence = FinishedYieldCalculationEvidence(
+            includedIngredientIds = recipe.ingredients.map { it.id }.toSet(),
+            untrackedMassInputs = emptySet(),
+            calculationNotes = "Sum each listed ingredient's grams times its separately sourced component-yield factor."
+        )
+        val proseOnlyEstimate = example(recipe).copy(
+            estimatedFinishedYieldGrams = calculatedGrams,
+            estimatedYieldSourceReference = "https://example.org/research/published-yields",
+            estimatedYieldEvidence = evidence
         )
         assertTrue(RecipeAuditIssue.INVALID_ESTIMATED_YIELD in
-            RecipeEvidenceAudit.inspect(recipe, estimate).issues)
-        val snapshot = "Published source reports finished yield for this exact method and recipe."
-        val supportedEstimate = estimate.copy(
-            estimatedYieldEvidence = PublishedFinishedYieldEvidence(
-                sourceRecordLocator = "Fixture yield record 500 g",
-                sourceFactSnapshot = snapshot,
-                sourceFactSha256 = RecipeEvidenceAudit.sha256Utf8(snapshot),
-                calculationNotes = "The captured source states a 500 g finished yield for this method."
-            )
-        )
+            RecipeEvidenceAudit.inspect(recipe, proseOnlyEstimate).issues)
+
+        val supportedEstimate = proseOnlyEstimate.copy(publishedCookingFactors = factors)
         val tamperedEstimate = supportedEstimate.copy(
-            estimatedYieldEvidence = supportedEstimate.estimatedYieldEvidence!!.copy(
-                sourceFactSnapshot = "Changed source value"
-            )
+            estimatedFinishedYieldGrams = calculatedGrams + 1
         )
-        assertTrue(RecipeAuditIssue.INVALID_ESTIMATED_YIELD in
-            RecipeEvidenceAudit.inspect(recipe, tamperedEstimate).issues)
+        val incompleteEstimate = supportedEstimate.copy(
+            publishedCookingFactors = factors.dropLast(1)
+        )
+        val uncoveredMassEstimate = supportedEstimate.copy(
+            estimatedYieldEvidence = evidence.copy(untrackedMassInputs = setOf("added water"))
+        )
+        for (rejected in listOf(tamperedEstimate, incompleteEstimate, uncoveredMassEstimate)) {
+            assertTrue(RecipeAuditIssue.INVALID_ESTIMATED_YIELD in
+                RecipeEvidenceAudit.inspect(recipe, rejected).issues)
+        }
+
         val audited = RecipeEvidenceAudit.inspect(recipe, supportedEstimate)
         assertTrue(audited.documentedReady)
         assertNull(recipe.cookedYieldGrams)

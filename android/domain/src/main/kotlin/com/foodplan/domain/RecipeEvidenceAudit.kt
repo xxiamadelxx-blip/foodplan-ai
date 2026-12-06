@@ -15,9 +15,57 @@ import java.security.MessageDigest
 enum class RecipeNutritionBasis {
     /** Approximate input-edible-ingredient totals; NOT laboratory cooked values. */
     RAW_EDIBLE_INPUT_ESTIMATE,
-    /** Ingredient-specific published cooking/retention factors are documented. */
+    /** Estimated cooked macros calculated from numeric per-ingredient retention factors. */
     INGREDIENT_SPECIFIC_PUBLISHED_FACTORS
 }
+
+/** Published multipliers are normalized ratios, not percentages. */
+enum class PublishedCookingFactorType {
+    /** Cooked grams per gram of edible raw input; never a mixed-dish multiplier. */
+    FINISHED_YIELD,
+    ENERGY_RETENTION,
+    PROTEIN_RETENTION,
+    FAT_RETENTION,
+    CARBOHYDRATE_RETENTION;
+
+    companion object {
+        val nutrientRetentionTypes: List<PublishedCookingFactorType> = listOf(
+            ENERGY_RETENTION, PROTEIN_RETENTION, FAT_RETENTION, CARBOHYDRATE_RETENTION
+        )
+    }
+}
+
+enum class PublishedCookingFactorUnit { RATIO, PERCENT }
+
+/**
+ * Numeric, method-specific evidence with a locator and captured source fact.
+ * The SHA protects the captured text; it does not authenticate the publisher
+ * or establish that the source applies to the recipe.
+ */
+data class PublishedCookingFactorEvidence(
+    val ingredientId: String,
+    val coveredRecipeStepNumbers: Set<Int>,
+    val factorType: PublishedCookingFactorType,
+    val factorValue: Double,
+    val sourceReference: String,
+    val sourceRecordLocator: String,
+    val ingredientState: String,
+    val cookingMethod: String,
+    val applicabilityNotes: String,
+    val sourceFactSnapshot: String,
+    val sourceFactSha256: String,
+    /** Number as printed by the source, before normalization to a ratio. */
+    val sourceNumericValue: Double = factorValue,
+    val sourceNumericUnit: PublishedCookingFactorUnit = PublishedCookingFactorUnit.RATIO
+)
+
+/** Coverage and arithmetic declaration for a recipe-level finished-yield estimate. */
+data class FinishedYieldCalculationEvidence(
+    val includedIngredientIds: Set<String>,
+    /** Non-empty when a step adds mass not represented by recipe ingredients. */
+    val untrackedMassInputs: Set<String>,
+    val calculationNotes: String
+)
 
 /**
  * Existing M2 source review remains the default; composition is opt-in.
@@ -57,11 +105,16 @@ data class RecipeDocumentaryReview(
     val nutritionCalculationNotes: String,
     /** Independently recomputed edible-raw input totals; not laboratory cooked values. */
     val independentlyRecalculatedRawNutrition: Nutrition? = null,
-    /** Keys are ingredient IDs, never generic coefficients for a whole mixed dish. */
+    /** Legacy URL-only field; it cannot satisfy published-factor evidence. */
+    @Deprecated("URL-only factors are not evidence; use publishedCookingFactors")
     val publishedCookingFactorSources: Map<String, String> = emptyMap(),
+    val publishedCookingFactors: List<PublishedCookingFactorEvidence> = emptyList(),
+    /** Independent arithmetic using the numeric factors above. */
+    val independentlyRecalculatedCookedNutrition: Nutrition? = null,
     /** OPTIONAL documented estimate, never a measured physical cooked yield. */
     val estimatedFinishedYieldGrams: Int? = null,
     val estimatedYieldSourceReference: String? = null,
+    val estimatedYieldEvidence: FinishedYieldCalculationEvidence? = null,
     /** OPTIONAL genuine cooking-trial report; unrelated to release eligibility. */
     val physicalTrialSourceReference: String? = null,
     val methodBasis: RecipeMethodBasis = RecipeMethodBasis.SINGLE_PUBLISHED_METHOD,
@@ -78,7 +131,8 @@ enum class RecipeAuditIssue {
     DOCUMENTARY_REVIEW_MISSING, DOCUMENTARY_REVIEW_STALE,
     METHOD_SNAPSHOT_MISSING, METHOD_SNAPSHOT_MISMATCHED, METHOD_COMPARISON_MISSING,
     NUTRITION_CALCULATION_UNDOCUMENTED, NUTRITION_RECALCULATION_MISMATCHED,
-    COOKING_FACTORS_UNSOURCED,
+    COOKING_FACTORS_UNSOURCED, COOKING_FACTOR_EVIDENCE_INVALID,
+    COOKING_FACTOR_COVERAGE_INCOMPLETE, COOKED_NUTRITION_RECALCULATION_MISMATCHED,
     INVALID_ESTIMATED_YIELD, INVALID_PHYSICAL_TRIAL,
     UNVERIFIED_COOKED_YIELD,
     COMPOSED_TECHNIQUE_COVERAGE_MISSING,
@@ -164,6 +218,65 @@ object RecipeEvidenceAudit {
         } catch (_: Exception) { false }
     }
 
+    private fun validCapturedSourceFact(
+        locator: String,
+        snapshot: String,
+        snapshotSha256: String
+    ): Boolean = locator.trim() == locator && locator.length in 3..200 &&
+        snapshot.length in 20..500 && validSha(snapshotSha256) &&
+        sha256Utf8(snapshot).equals(snapshotSha256, ignoreCase = true)
+
+    private fun sourceSnapshotContainsNumericValue(
+        value: Double,
+        snapshot: String
+    ): Boolean {
+        if (!value.isFinite()) return false
+        val hasValue = Regex("[-+]?\\d+(?:[.,]\\d+)?")
+            .findAll(snapshot)
+            .mapNotNull { it.value.replace(',', '.').toDoubleOrNull() }
+            .any { kotlin.math.abs(it - value) <= 0.000001 }
+        return hasValue
+    }
+
+    private fun validCookingFactorEvidence(
+        evidence: PublishedCookingFactorEvidence,
+        recipe: OfflineRecipe
+    ): Boolean {
+        val normalizedSourceValue = when (evidence.sourceNumericUnit) {
+            PublishedCookingFactorUnit.RATIO -> evidence.sourceNumericValue
+            PublishedCookingFactorUnit.PERCENT -> evidence.sourceNumericValue / 100.0
+        }
+        val unitCaptured = evidence.sourceNumericUnit != PublishedCookingFactorUnit.PERCENT ||
+            Regex("%|\\bpercent(?:age)?\\b|\\bpct\\b", RegexOption.IGNORE_CASE)
+                .containsMatchIn(evidence.sourceFactSnapshot)
+        return evidence.ingredientId in recipe.ingredients.map { it.id }.toSet() &&
+        evidence.coveredRecipeStepNumbers.isNotEmpty() &&
+        evidence.coveredRecipeStepNumbers.all { it in 1..recipe.steps.size } &&
+        RecipeCookingFactorCalculator.isValidFactorValue(
+            evidence.factorType, evidence.factorValue
+        ) && normalizedSourceValue.isFinite() &&
+        kotlin.math.abs(normalizedSourceValue - evidence.factorValue) <= 0.000001 &&
+        sourceSnapshotContainsNumericValue(evidence.sourceNumericValue, evidence.sourceFactSnapshot) &&
+        unitCaptured && validEvidenceLink(evidence.sourceReference) &&
+        validCapturedSourceFact(
+            evidence.sourceRecordLocator,
+            evidence.sourceFactSnapshot,
+            evidence.sourceFactSha256
+        ) && evidence.ingredientState.trim() == evidence.ingredientState &&
+        evidence.ingredientState.length in 3..200 &&
+        evidence.cookingMethod.trim() == evidence.cookingMethod &&
+        evidence.cookingMethod.length in 3..200 &&
+        evidence.applicabilityNotes.trim().length >= 20
+    }
+
+    private fun validFinishedYieldEvidence(
+        evidence: FinishedYieldCalculationEvidence?,
+        recipe: OfflineRecipe
+    ): Boolean = evidence != null &&
+        evidence.includedIngredientIds == recipe.ingredients.map { it.id }.toSet() &&
+        evidence.untrackedMassInputs.isEmpty() &&
+        evidence.calculationNotes.trim().length >= 40
+
     /**
      * An arbitrary HTTPS page cannot claim to be authoritative cooking-safety
      * temperature guidance. This is a syntactic authority gate; source content
@@ -234,6 +347,15 @@ object RecipeEvidenceAudit {
             if (review.recipeId != recipe.id ||
                 review.recipeFingerprintSha256 != fingerprint(recipe))
                 issues += RecipeAuditIssue.DOCUMENTARY_REVIEW_STALE
+
+            val factorKeys = review.publishedCookingFactors.map {
+                it.ingredientId to it.factorType
+            }
+            if (review.publishedCookingFactors.any {
+                    !validCookingFactorEvidence(it, recipe)
+                } || factorKeys.distinct().size != factorKeys.size) {
+                issues += RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID
+            }
 
             if (!validEvidenceLink(review.publishedMethodSource) ||
                 !validEvidenceLink(review.reviewRecordReference))
@@ -348,29 +470,72 @@ object RecipeEvidenceAudit {
                 RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE ->
                     notices += RecipeAuditNotice.RAW_INPUT_NUTRITION_APPROXIMATE
                 RecipeNutritionBasis.INGREDIENT_SPECIFIC_PUBLISHED_FACTORS -> {
-                    val ingredientIds = recipe.ingredients.map { it.id }.toSet()
-                    if (review.publishedCookingFactorSources.isEmpty() ||
-                        review.publishedCookingFactorSources.keys.any { it !in ingredientIds } ||
-                        review.publishedCookingFactorSources.values.any { !validEvidenceLink(it) }) {
+                    if (review.publishedCookingFactors.isEmpty()) {
                         issues += RecipeAuditIssue.COOKING_FACTORS_UNSOURCED
+                    }
+                    val available = review.publishedCookingFactors
+                        .filter { validCookingFactorEvidence(it, recipe) }
+                        .map { it.ingredientId to it.factorType }
+                        .toSet()
+                    val required = recipe.ingredients.flatMap { ingredient ->
+                        PublishedCookingFactorType.nutrientRetentionTypes.map {
+                            ingredient.id to it
+                        }
+                    }.toSet()
+                    if (required.isEmpty() || !available.containsAll(required)) {
+                        issues += RecipeAuditIssue.COOKING_FACTOR_COVERAGE_INCOMPLETE
+                    }
+                    val cookedEstimate = RecipeCookingFactorCalculator
+                        .estimateCookedNutrition(recipe, review.publishedCookingFactors)
+                    if (cookedEstimate == null) {
+                        issues += RecipeAuditIssue.COOKING_FACTOR_COVERAGE_INCOMPLETE
+                    } else {
+                        val cookedChecked = review.independentlyRecalculatedCookedNutrition
+                        val expectedValues = listOf(
+                            cookedEstimate.kcal, cookedEstimate.protein,
+                            cookedEstimate.fat, cookedEstimate.carbs
+                        )
+                        val observedValues = cookedChecked?.let {
+                            listOf(it.kcal, it.protein, it.fat, it.carbs)
+                        }
+                        if (observedValues == null ||
+                            observedValues.any { !it.isFinite() || it < 0.0 } ||
+                            expectedValues.zip(observedValues).any { (expectedValue, observedValue) ->
+                                kotlin.math.abs(expectedValue - observedValue) > 0.001
+                            }) {
+                            issues += RecipeAuditIssue.COOKED_NUTRITION_RECALCULATION_MISMATCHED
+                        }
                     }
                 }
             }
             calculationDocumented =
                 RecipeAuditIssue.NUTRITION_CALCULATION_UNDOCUMENTED !in issues &&
                 RecipeAuditIssue.COOKING_FACTORS_UNSOURCED !in issues &&
+                RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID !in issues &&
+                RecipeAuditIssue.COOKING_FACTOR_COVERAGE_INCOMPLETE !in issues &&
+                RecipeAuditIssue.COOKED_NUTRITION_RECALCULATION_MISMATCHED !in issues &&
                 RecipeAuditIssue.NUTRITION_RECALCULATION_MISMATCHED !in issues &&
                 RecipeAuditIssue.DOCUMENTARY_REVIEW_STALE !in issues
 
             // An estimated result must NEVER be placed into the physical
-            // recipe.cookedYieldGrams field. Unknown estimated yield is fine.
+            // recipe.cookedYieldGrams field. A URL or prose claim alone is not
+            // a calculation: every recipe ingredient needs a numeric, sourced
+            // component factor, and the total must match their sum.
             if (review.estimatedFinishedYieldGrams == null &&
-                review.estimatedYieldSourceReference == null) {
+                review.estimatedYieldSourceReference == null &&
+                review.estimatedYieldEvidence == null) {
                 notices += RecipeAuditNotice.FINISHED_YIELD_UNKNOWN
-            } else if (review.estimatedFinishedYieldGrams == null ||
-                review.estimatedFinishedYieldGrams !in 1..15000 ||
-                !validEvidenceLink(review.estimatedYieldSourceReference)) {
-                issues += RecipeAuditIssue.INVALID_ESTIMATED_YIELD
+            } else {
+                val calculatedYield = RecipeCookingFactorCalculator
+                    .estimateFinishedYieldGrams(recipe, review.publishedCookingFactors)
+                if (review.estimatedFinishedYieldGrams == null ||
+                    review.estimatedFinishedYieldGrams !in 1..15000 ||
+                    (review.estimatedYieldSourceReference != null &&
+                        !validEvidenceLink(review.estimatedYieldSourceReference)) ||
+                    !validFinishedYieldEvidence(review.estimatedYieldEvidence, recipe) ||
+                    calculatedYield != review.estimatedFinishedYieldGrams) {
+                    issues += RecipeAuditIssue.INVALID_ESTIMATED_YIELD
+                }
             }
             if (review.physicalTrialSourceReference != null) {
                 if (validEvidenceLink(review.physicalTrialSourceReference))

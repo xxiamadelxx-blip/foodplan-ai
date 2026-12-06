@@ -21,7 +21,10 @@ object M2DocumentaryReviewQueue {
         "\"" + (value?.toString() ?: "").replace("\"", "\"\"")
             .replace("\r", " ").replace("\n", " ") + "\""
 
-    fun generateCsv(curated: List<OfflineRecipe> = OfflineRecipes.curatedDrafts): String {
+    fun generateCsv(
+        curated: List<OfflineRecipe> = OfflineRecipes.curatedDrafts,
+        documentaryReviews: Map<String, RecipeDocumentaryReview> = M2PublishedMethodReviews.reviews
+    ): String {
         require(curated.size == 150)
         require(curated.map { it.id }.distinct().size == 150)
         require(curated.all { it.evidenceStatus == RecipeEvidenceStatus.CURATED_DRAFT })
@@ -46,15 +49,23 @@ object M2DocumentaryReviewQueue {
             "independent_raw_protein_g",
             "independent_raw_fat_g",
             "independent_raw_carbs_g",
-            "published_ingredient_factor_sources",
+            "published_ingredient_factor_sources_legacy_url_only",
+            "published_ingredient_cooking_factor_evidence_optional",
+            "independent_cooked_kcal_optional",
+            "independent_cooked_protein_g_optional",
+            "independent_cooked_fat_g_optional",
+            "independent_cooked_carbs_g_optional",
             "estimated_finished_yield_grams_optional",
-            "estimated_yield_source_optional",
+            "estimated_yield_source_legacy_optional",
+            "estimated_yield_included_ingredient_ids_optional",
+            "estimated_yield_untracked_mass_inputs_optional",
+            "estimated_yield_calculation_notes_optional",
             "physical_cooking_trial_reference_optional",
             "documentary_review_status"
         )
         val lines = mutableListOf(header.joinToString(",") { csv(it) })
         for (recipe in curated.sortedBy { it.id }) {
-            val reviewed = M2PublishedMethodReviews.reviews[recipe.id]
+            val reviewed = documentaryReviews[recipe.id]
             val status = if (reviewed == null) "PENDING_DOCUMENTARY_REVIEW"
                 else if (RecipeEvidenceAudit.inspect(recipe, reviewed).documentedReady)
                     "DOCUMENTARY_REVIEWED"
@@ -92,8 +103,27 @@ object M2DocumentaryReviewQueue {
                 reviewed?.independentlyRecalculatedRawNutrition?.carbs ?: "",
                 reviewed?.publishedCookingFactorSources?.entries
                     ?.joinToString(" | ") { "${it.key}:${it.value}" } ?: "",
+                reviewed?.publishedCookingFactors?.joinToString(" | ") { factor ->
+                    "${factor.ingredientId}:steps=${factor.coveredRecipeStepNumbers.sorted()}:" +
+                        "${factor.factorType.name}=${factor.factorValue}; " +
+                        "source_value=${factor.sourceNumericValue} ${factor.sourceNumericUnit}; " +
+                        "${factor.sourceReference}; ${factor.sourceRecordLocator}; " +
+                        "state=${factor.ingredientState}; method=${factor.cookingMethod}; " +
+                        "applicability=${factor.applicabilityNotes}; " +
+                        "captured_fact=${factor.sourceFactSnapshot}; " +
+                        "fact_sha256=${factor.sourceFactSha256}"
+                } ?: "",
+                reviewed?.independentlyRecalculatedCookedNutrition?.kcal ?: "",
+                reviewed?.independentlyRecalculatedCookedNutrition?.protein ?: "",
+                reviewed?.independentlyRecalculatedCookedNutrition?.fat ?: "",
+                reviewed?.independentlyRecalculatedCookedNutrition?.carbs ?: "",
                 reviewed?.estimatedFinishedYieldGrams ?: "",
                 reviewed?.estimatedYieldSourceReference ?: "",
+                reviewed?.estimatedYieldEvidence?.includedIngredientIds
+                    ?.sorted()?.joinToString("|") ?: "",
+                reviewed?.estimatedYieldEvidence?.untrackedMassInputs
+                    ?.sorted()?.joinToString("|") ?: "",
+                reviewed?.estimatedYieldEvidence?.calculationNotes ?: "",
                 reviewed?.physicalTrialSourceReference ?: "",
                 status
             )

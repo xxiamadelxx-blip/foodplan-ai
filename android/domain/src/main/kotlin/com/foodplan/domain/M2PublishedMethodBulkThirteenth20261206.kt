@@ -13,7 +13,6 @@ object M2PublishedMethodBulkThirteenth20261206 {
     private const val camilaBifeKoygua = "https://camilamade.com/steak-stew-bife-koygua/"
     private const val marthaMillet = "https://www.marthastewart.com/1527703/how-cook-millet"
     private const val apTurkeyCutlets = "https://www.post-gazette.com/life/food/2005/02/13/broiled-turkey-cutlets-are-low-fat-nutritious/stories/200502130214/"
-
     private fun rawInputs(weights: String): String =
         "Independent raw-edible input arithmetic from pinned per-100 g values in OfflineRecipes: $weights. K/P/F/C is Σ(ingredient grams × source value ÷ 100). Meat is raw edible input, grains are dry input, and listed oil is not measured uptake. Cooked retention and finished yield remain unknown."
 

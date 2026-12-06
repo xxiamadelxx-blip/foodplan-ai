@@ -12,7 +12,13 @@ class M2DocumentaryReviewQueueTest {
         assertTrue(lines.first().contains("method_review_basis"))
         assertTrue(lines.first().contains("composed_published_step_count"))
         assertTrue(lines.first().contains("composed_published_step_source_links"))
+        assertTrue(lines.first().contains("published_ingredient_factor_sources_legacy_url_only"))
+        assertTrue(lines.first().contains("published_ingredient_cooking_factor_evidence_optional"))
+        assertTrue(lines.first().contains("independent_cooked_kcal_optional"))
         assertTrue(lines.first().contains("estimated_finished_yield_grams_optional"))
+        assertTrue(lines.first().contains("estimated_yield_included_ingredient_ids_optional"))
+        assertTrue(lines.first().contains("estimated_yield_untracked_mass_inputs_optional"))
+        assertTrue(lines.first().contains("estimated_yield_calculation_notes_optional"))
         assertTrue(lines.first().contains("physical_cooking_trial_reference_optional"))
         assertFalse(lines.first().contains("required_measured_cooked_yield"))
         val content = lines.drop(1).joinToString("\n")
@@ -54,5 +60,31 @@ class M2DocumentaryReviewQueueTest {
         } catch (_: IllegalArgumentException) {
             // Expected hard rejection.
         }
+    }
+
+    @Test fun exportIncludesNumericFactorSourceFactAndNormalization() {
+        val recipe = OfflineRecipes.curatedDrafts.first()
+        val ingredient = recipe.ingredients.first()
+        val snapshot = "Fixture row ${ingredient.id}: finished yield 1.0 ratio."
+        val factor = PublishedCookingFactorEvidence(
+            ingredientId = ingredient.id,
+            coveredRecipeStepNumbers = setOf(1),
+            factorType = PublishedCookingFactorType.FINISHED_YIELD,
+            factorValue = 1.0,
+            sourceReference = "https://example.org/yield/table",
+            sourceRecordLocator = "Fixture yield table row 1",
+            ingredientState = "Fixture raw edible ${ingredient.id}",
+            cookingMethod = "Fixture boiled method",
+            applicabilityNotes = "Synthetic fixture, not a reviewed real source.",
+            sourceFactSnapshot = snapshot,
+            sourceFactSha256 = RecipeEvidenceAudit.sha256Utf8(snapshot)
+        )
+        val reviews = M2PublishedMethodReviews.reviews.toMutableMap().apply {
+            this[recipe.id] = getValue(recipe.id).copy(publishedCookingFactors = listOf(factor))
+        }
+
+        val csv = M2DocumentaryReviewQueue.generateCsv(documentaryReviews = reviews)
+        assertTrue(csv.contains("source_value=1.0 RATIO"))
+        assertTrue(csv.contains("captured_fact=$snapshot"))
     }
 }
