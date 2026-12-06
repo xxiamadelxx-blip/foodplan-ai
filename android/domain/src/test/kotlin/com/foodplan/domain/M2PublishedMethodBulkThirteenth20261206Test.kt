@@ -174,10 +174,10 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         val buckwheatRecipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_pork_buckwheat" }
         val buckwheatReview = M2PublishedMethodBulkThirteenth20261206.reviews
             .getValue(buckwheatRecipe.id)
-        assertTrue(buckwheatReview.publishedCookingFactors.none { it.ingredientId == "buckwheat" })
-        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+        assertEquals("buckwheat", buckwheatReview.publishedCookingFactors.single().ingredientId)
+        assertEquals(212.0, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             buckwheatRecipe, "buckwheat", buckwheatReview.publishedCookingFactors
-        ))
+        )!!, 0.000001)
     }
 
     @Test fun composedMethodsCoverEveryAuthoredStepAndEnforceTheirTemperatureEndpoints() {
