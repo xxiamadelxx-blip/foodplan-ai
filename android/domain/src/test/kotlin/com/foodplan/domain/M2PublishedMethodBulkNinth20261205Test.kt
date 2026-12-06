@@ -25,7 +25,7 @@ class M2PublishedMethodBulkNinth20261205Test {
         Frozen("b5_pork_apple_rice_skillet", "48e07d34d7349948cb013da69ee91877bb0292c5e2f8684f5bb09a499280a5fa", "3bea19d017157d1e7d9827286bec1dd6bb1abf461b6ef17c6afc0273f9e0c413", 841.424, 43.32308, 33.4329, 92.19402),
         Frozen("b5_salmon_mushroom_rice_milk_soup", "5b8f74d5c3cca2947f1186eebb46f0a873ffcacc548761995c97485802489d77", "70a7b8dc682cf0785bd93cf9609f0c69f1a4f4e6e0442c00dd02179985c7109d", 758.908, 51.0555075, 29.4701, 76.508205),
         Frozen("b5_warm_chickpea_mushroom_broccoli_salad", "3acda3b61953d672744df1534efa4d2fd2965d26ac8066f880ba59326e98b39d", "31b306b599b2e2473b8878a1997c220a73e7e98667c8a4e1b294c423d42759ad", 528.3, 27.477, 17.845, 74.023),
-        Frozen("cur_salmon_potato_salad", "634607cde6fe947e8730b37f622340a505e60bd39bea69492d988827e54a642c", "dd7efe12e7acb1d0d1bc1675cdd3baca4899721e109f4179d704a178cd9f972f", 717.72515, 47.1536875, 35.84125, 54.32975),
+        Frozen("cur_salmon_potato_salad", "f138f1c0aba849afe20b0b270f6eddb7c1c88aa6d9362670bf917aa485188afc", "dd7efe12e7acb1d0d1bc1675cdd3baca4899721e109f4179d704a178cd9f972f", 717.72515, 47.1536875, 35.84125, 54.32975),
         Frozen("cur_salmon_tomato_millet_bake", "28b08cbdef460a75ce18c8a245387292a5b9daf16c63b1fdddf9bd4a9ceeab65", "3fa374b81ce004a5faf4e50a99472905ae4a83bc30d859cb80d77fe10e534e36", 777.8386, 49.313625, 35.715, 66.6435),
         Frozen("cur_salmon_zucchini_pasta", "7cb271dd120d9cdcf10a4901b5cc07c9a06ffb6e3bd8504e827735ea409596eb", "7ca0d292c289aaee1feaaf6b3b86b3ede89637bdab1e4e1e847e0383f6a764dc", 790.3492, 50.48775, 33.533, 72.801),
         Frozen("cur_tofu_garlic_rice_cucumber", "7cc19769754f47cac72c8cda1a7f98389cf5a5011728026ca6e410ddb34ca0e8", "319a7cbeb9a80c923e829ce9cb0f797143ec0e39287c38079ca69e439802cc8c", 567.876625, 25.5576725, 17.537525, 80.8118025),
@@ -142,6 +142,54 @@ class M2PublishedMethodBulkNinth20261205Test {
         assertTrue(M2PublishedMethodBulkNinth20261205.reviews.getValue(pork.id).methodApplicabilityNotes.contains("USDA FSIS"))
         val fritters = OfflineRecipes.curatedDrafts.single { it.id == "b4_salmon_zucchini_oven_fritters" }
         assertTrue(fritters.steps.any { "74 °C" in it })
+    }
+
+    @Test fun publishedBoiledPotatoYieldIsLimitedToTheSkinOnComponent() {
+        val recipe = OfflineRecipes.curatedDrafts.single {
+            it.id == "cur_salmon_potato_salad"
+        }
+        val review = M2PublishedMethodBulkNinth20261205.reviews.getValue(recipe.id)
+        val factor = review.publishedCookingFactors.single()
+
+        assertTrue(recipe.steps.first().contains("Не очищая картофель"))
+        assertEquals("potato", factor.ingredientId)
+        assertEquals(setOf(1), factor.coveredRecipeStepNumbers)
+        assertEquals(PublishedCookingFactorType.FINISHED_YIELD, factor.factorType)
+        assertEquals(0.98, factor.factorValue, 0.000001)
+        assertEquals(PublishedCookingFactorUnit.RATIO, factor.sourceNumericUnit)
+        assertTrue(factor.sourceReference.contains("fao.org/uploads/media/bognar_bfe-r-02-03.pdf"))
+        assertTrue(factor.sourceRecordLocator.contains("Table 21"))
+        assertTrue(factor.sourceRecordLocator.contains("PDF p. 32"))
+        assertTrue(factor.sourceRecordLocator.contains("M2_POTATO_BOILED_MASS_YIELD_SOURCE_CHECK_20261206.md"))
+        assertEquals(
+            "1d2071e2451bc7c0523ff79e25af1013042aba0e7cb0d2ffeb783d3f07309fe0",
+            factor.sourceFactSha256
+        )
+        assertEquals(factor.sourceFactSha256, RecipeEvidenceAudit.sha256Utf8(factor.sourceFactSnapshot))
+        assertTrue(factor.sourceFactSnapshot.contains("0.98 ± 0.01"))
+        assertTrue(factor.sourceFactSnapshot.contains("n=86"))
+        assertTrue(factor.sourceFactSnapshot.contains("n=50"))
+        assertTrue(factor.applicabilityNotes.contains("not pooled"))
+        assertEquals(254.8, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "potato", review.publishedCookingFactors
+        )!!, 0.000001)
+        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "salmon", review.publishedCookingFactors
+        ))
+        assertNull(RecipeCookingFactorCalculator.estimateFinishedYieldGrams(
+            recipe, review.publishedCookingFactors
+        ))
+        assertNull(review.estimatedFinishedYieldGrams)
+        assertNull(review.estimatedYieldSourceReference)
+        assertNull(review.estimatedYieldEvidence)
+        assertNull(review.independentlyRecalculatedCookedNutrition)
+
+        val audit = RecipeEvidenceAudit.inspect(recipe, review)
+        assertTrue(audit.issues.toString(), audit.documentedReady)
+        assertFalse(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
+        assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
+        assertFalse(audit.physicalTrialDocumented)
+        assertFalse(audit.skuLabelCleared)
     }
 
     @Test fun currentM2StatusIsOneHundredFiftyAndPassesTheDocumentaryGate() {

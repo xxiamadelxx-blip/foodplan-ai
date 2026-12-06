@@ -163,15 +163,32 @@ object M2PublishedMethodBulkNinth20261205 {
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_salmon_potato_salad",
-            recipeFingerprintSha256 = "634607cde6fe947e8730b37f622340a505e60bd39bea69492d988827e54a642c",
+            recipeFingerprintSha256 = "f138f1c0aba849afe20b0b270f6eddb7c1c88aa6d9362670bf917aa485188afc",
             publishedMethodSource = "https://www.foodnetwork.com/recipes/warm-salmon-and-potato-salad-with-creamy-dill-dressing-4614477",
             methodSnapshotSha256 = "dd7efe12e7acb1d0d1bc1675cdd3baca4899721e109f4179d704a178cd9f972f",
             methodSnapshotText = "Source-checked 2026-12-05. Food Network bakes salmon, steams potatoes, flakes the cooked fish, and serves it with the potatoes and a yogurt dressing. FoodPlan follows the baked-salmon and warm-potato salad structure, adds cucumber, omits green beans, arugula, capers, mustard, dill and lemon, and uses USDA FSIS fish-temperature guidance.",
-            methodApplicabilityNotes = "The published recipe directly supports baked salmon with potatoes in a warm salad and a yogurt-based dressing. FoodPlan adds cucumber, omits the source's other vegetables, herbs, mustard and lemon, and reaches 63 °C at the thickest salmon point under USDA FSIS guidance: $fsisTemperatures. Its previous lemon juice instructions did not match the whole peeled lemon nutrient basis, so that ingredient was removed. Source nutrition and yield are not transferred.",
+            methodApplicabilityNotes = "The published recipe directly supports baked salmon with steamed potatoes in a warm salad and a yogurt-based dressing. FoodPlan adds cucumber, omits the source's other vegetables, herbs, mustard and lemon, keeps the potato skin to match its raw ingredient basis, and reaches 63 °C at the thickest salmon point under USDA FSIS guidance: $fsisTemperatures. Its previous lemon juice instructions did not match the whole peeled lemon nutrient basis, so that ingredient was removed. The Bognár factor is only an approximate potato-component mass estimate; source nutrition and full-recipe yield are not transferred.",
             reviewRecordReference = reviewRecord,
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw Atlantic salmon 185 g, raw potato 260 g, raw cucumber 150 g, plain yogurt 95 g, sunflower oil 8 g"),
-            independentlyRecalculatedRawNutrition = Nutrition(717.72515, 47.1536875, 35.84125, 54.32975)
+            independentlyRecalculatedRawNutrition = Nutrition(717.72515, 47.1536875, 35.84125, 54.32975),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "potato",
+                    coveredRecipeStepNumbers = setOf(1),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.98,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Table 21, PDF p. 32, potato with peel boiled (a) and steamed (b); docs/qa/M2_POTATO_BOILED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: raw skin-on potato FDC 170026; source: fresh raw potato with peel, FR o.Z/m.S",
+                    cookingMethod = "FoodPlan: boil cut skin-on potato or steam until tender; source reports separate boiled and steamed rows with the same mean factor",
+                    applicabilityNotes = "Approximate potato-component only. Bognár reports the boiled and steamed rows separately; they are not pooled. FoodPlan's ingredient basis includes skin and its preparation explicitly retains it. The table does not pin cultivar, chunk geometry, pot/steam conditions or the FoodPlan portion. Do not infer salmon, cucumber, yogurt, oil uptake, full-salad yield, cooked nutrition, retention or retail cultivar/SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 21, PDF p. 32: “Potato, with peel, boiled” (FR o.Z/m.S; cooking code a) and “Potato, with peel, steamed” (FR o.Z/m.S; cooking code b) each report a yield factor with waste of 0.98 ± 0.01 and an edible-part factor of 0.80 ± 0.02. The data are reported separately, not pooled: n=86 for boiled potato and n=50 for steamed potato. The report defines yield factor as cooked weight divided by ready-to-cook ingredient weight; cooking media are excluded from the input denominator.",
+                    sourceFactSha256 = "1d2071e2451bc7c0523ff79e25af1013042aba0e7cb0d2ffeb783d3f07309fe0",
+                    sourceNumericValue = 0.98,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_salmon_tomato_millet_bake",
