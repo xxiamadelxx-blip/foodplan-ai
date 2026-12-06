@@ -19,3 +19,7 @@ The factor applies only to cabbage in step 3. It does not estimate pork, carrot,
 ## Regression and acceptance boundary
 
 `M2WhiteCabbageStewedMassYieldSource20261206Test` checks the source row and frozen snapshot hash, factor type/value/step coverage, 232.5 g component arithmetic, review-queue export, fail-closed recipe audit, and continued absence of a whole-dish yield or cooked-nutrition claim. This published component analogue is not a measured FoodPlan cooking trial, product-label clearance, external recipe approval, or completion of M2 overall acceptance.
+
+## Exact source/test validation
+
+The latest source/test SHA is `911aeb46ac9d9b6a6a62f4f1c025cd7fe5e09475`. Android CI [#47657817298](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817298) passed after a retry, with JVM/domain, debug APK, **81/81** emulator instrumentation, and **8/8** force-stop/cold-relaunch checks. M4 [#47657817231](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817231) and M6 [#47657817195](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47657817195) also passed. The original component implementation's red test and wording correction are in the [40bd exact-SHA report](GAUNTLET_20261206_40BD08D.md); the latest full results and limitations are in [the 911 report](GAUNTLET_20261206_911AEB4.md).
