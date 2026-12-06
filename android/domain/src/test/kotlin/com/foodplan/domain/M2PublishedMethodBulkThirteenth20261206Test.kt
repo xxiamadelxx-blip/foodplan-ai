@@ -37,7 +37,11 @@ class M2PublishedMethodBulkThirteenth20261206Test {
                 RecipeEvidenceAudit.sha256Utf8(requireNotNull(review.methodSnapshotText)))
             assertTrue(review.publishedMethodSource.startsWith("https://"))
             assertTrue(review.methodApplicabilityNotes.length > 40)
-            assertTrue(review.reviewRecordReference.endsWith("M2_YAR6_BULK20_THIRTEENTH_20261206.md"))
+            if (f.id == "cur_beef_zucchini_rice") {
+                assertTrue(review.reviewRecordReference.endsWith("M2_RICE_YIELD_SOURCE_CHECK_20261206.md"))
+            } else {
+                assertTrue(review.reviewRecordReference.endsWith("M2_YAR6_BULK20_THIRTEENTH_20261206.md"))
+            }
             assertEquals(RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE, review.nutritionBasis)
 
             val raw = requireNotNull(review.independentlyRecalculatedRawNutrition)
@@ -94,6 +98,11 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertEquals(3.01, riceFactor.factorValue, 0.000001)
         assertEquals(PublishedCookingFactorUnit.RATIO, riceFactor.sourceNumericUnit)
         assertTrue(riceFactor.sourceReference.contains("10.1016/j.afres.2026.102104"))
+        assertEquals("48b6b8cdb85778f0c7c58cbf033de4439fb0ea9105b0fc3ffca2c04145fa2e64",
+            riceFactor.sourceFactSha256)
+        assertEquals(riceFactor.sourceFactSha256,
+            RecipeEvidenceAudit.sha256Utf8(riceFactor.sourceFactSnapshot))
+        assertEquals(3.01, riceFactor.sourceNumericValue, 0.000001)
         assertTrue(riceFactor.applicabilityNotes.contains("Sri Lankan Indica"))
         assertTrue(riceFactor.applicabilityNotes.contains("cultivar"))
         assertEquals(255.85, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(

@@ -4,6 +4,8 @@ package com.foodplan.domain
 object M2PublishedMethodBulkThirteenth20261206 {
     private const val reviewRecord =
         "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_YAR6_BULK20_THIRTEENTH_20261206.md"
+    private const val riceYieldReviewRecord =
+        "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_RICE_YIELD_SOURCE_CHECK_20261206.md"
     private const val fsisTemperatures =
         "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart"
     private const val pwwbSteakBowl =
@@ -27,7 +29,25 @@ object M2PublishedMethodBulkThirteenth20261206 {
             reviewRecordReference = reviewRecord,
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw beef flank steak 190 g, raw zucchini 210 g, dry rice 85 g, raw tomato 140 g, sunflower oil 10 g"),
-            independentlyRecalculatedRawNutrition = Nutrition(737.29925, 51.0240225, 23.78105, 80.2431775)
+            independentlyRecalculatedRawNutrition = Nutrition(737.29925, 51.0240225, 23.78105, 80.2431775),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "rice",
+                    coveredRecipeStepNumbers = setOf(1),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 3.01,
+                    sourceReference = "https://doi.org/10.1016/j.afres.2026.102104",
+                    sourceRecordLocator = "Article 102104, abstract: rice method and raw-to-cooked yield factor",
+                    ingredientState = "FoodPlan: dry white long-grain unenriched rice (USDA FDC 2512381); study: raw Sri Lankan Indica rice varieties",
+                    cookingMethod = "Boiling with complete water absorption; abstract reports a 1:2.25 rice-to-water ratio",
+                    applicabilityNotes = "This is an approximate rice-component estimate from 25 Sri Lankan Indica varieties, not a factor measured for FoodPlan's exact FDC rice cultivar or recipe batch. The abstract does not give the ratio measurement basis; FoodPlan step 1 says covered cooking until soft but has no water ratio. Do not infer beef yield, finished mixed-dish mass, nutrient retention, or SKU equivalence.",
+                    sourceFactSnapshot = "This study developed and validated a standardized domestic cooking procedure for 25 Sri Lankan Indica rice varieties to establish yield factors (YF). Rice samples underwent standardized cooking using a 1:2.25 rice-to-water ratio with complete water absorption. The yield factor was 3.01; 100 g raw Indica rice produced 301 ± 17 g cooked rice.",
+                    sourceFactSha256 = "48b6b8cdb85778f0c7c58cbf033de4439fb0ea9105b0fc3ffca2c04145fa2e64",
+                    sourceNumericValue = 3.01,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            ),
+            reviewRecordReference = riceYieldReviewRecord
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_pork_buckwheat",
