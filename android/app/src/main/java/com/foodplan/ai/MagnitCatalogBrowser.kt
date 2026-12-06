@@ -268,6 +268,11 @@ fun MagnitCatalogBrowser(
             Text("Примерные цены Магнита: $hasPrices из ${genericQueries.size} продуктов. " +
                 "Недельная сумма: $total.", style = MaterialTheme.typography.bodyMedium)
             if (quotation != null) {
+                if (quotation.completeEstimateKopeks == null) {
+                    quotation.modeledWeekCostRange?.let { range ->
+                        ModeledWeeklyCostSummary(range, "magnit-modeled-week-price-range")
+                    }
+                }
                 when (quotation.estimatedWithinBudget) {
                     true -> Text("По найденным ценам укладывается в бюджет.")
                     false -> Text("По найденным ценам превышает бюджет.")

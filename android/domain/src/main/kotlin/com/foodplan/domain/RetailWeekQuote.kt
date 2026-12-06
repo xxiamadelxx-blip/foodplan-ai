@@ -22,6 +22,17 @@ data class RetailWeekQuoteLine(
     val modeledPurchaseConversion: ApproximatePurchaseConversion? = null
 )
 
+/** Whole-week range combining observed pack prices with explicit sourced models. */
+data class ModeledWeeklyCostRange(
+    val minimumKopeks: Long,
+    val maximumKopeks: Long
+) {
+    init {
+        require(minimumKopeks >= 0)
+        require(maximumKopeks >= minimumKopeks)
+    }
+}
+
 data class RetailWeekQuote(
     val lines: List<RetailWeekQuoteLine>,
     val pricedIngredientCount: Int,
@@ -37,7 +48,9 @@ data class RetailWeekQuote(
     /** Merchant copy is not a physical package allergen trace check. */
     val physicalAllergenClearance: Boolean = false,
     /** A strict lower bound. Missing items can only ADD cost, not reduce it. */
-    val knownSubtotalExceedsBudget: Boolean = false
+    val knownSubtotalExceedsBudget: Boolean = false,
+    /** Separate advisory range; does not confirm exact cost, packs or budget fit. */
+    val modeledWeekCostRange: ModeledWeeklyCostRange? = null
 ) {
     val hasCompleteQuotedWeek: Boolean get() =
         requiredIngredientCount > 0 && missingIngredientIds.isEmpty() &&
@@ -178,12 +191,33 @@ object RetailWeekQuoter {
             .map { it.ingredientId }
         val complete = safeLines.isNotEmpty() && missing.isEmpty()
         val total = knownSubtotal.takeIf { complete }
+        val modeledWeekRange = modeledWeeklyCostRange(safeLines)
         val budgetKopeks = Math.multiplyExact(budgetRub, 100L)
         return RetailWeekQuote(
             safeLines, safeLines.size - missing.size, safeLines.size,
             knownSubtotal, total, missing,
             total?.let { it <= budgetKopeks },
-            knownSubtotalExceedsBudget = knownSubtotal > budgetKopeks
+            knownSubtotalExceedsBudget = knownSubtotal > budgetKopeks,
+            modeledWeekCostRange = modeledWeekRange
         )
+    }
+
+    private fun modeledWeeklyCostRange(
+        lines: List<RetailWeekQuoteLine>
+    ): ModeledWeeklyCostRange? {
+        if (lines.isEmpty() || lines.none { it.modeledPurchaseConversion != null })
+            return null
+        var minimum = 0L
+        var maximum = 0L
+        for (line in lines) {
+            val model = line.modeledPurchaseConversion
+            val minimumLineCost = line.estimatedCostKopeks
+                ?: model?.minimumCostKopeks ?: return null
+            val maximumLineCost = line.estimatedCostKopeks
+                ?: model?.maximumCostKopeks ?: return null
+            minimum = Math.addExact(minimum, minimumLineCost)
+            maximum = Math.addExact(maximum, maximumLineCost)
+        }
+        return ModeledWeeklyCostRange(minimum, maximum)
     }
 }

@@ -868,6 +868,12 @@ private fun GroceriesHome(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error)
                 }
+                if (quotes.missingLines > 0 &&
+                    autoQuote?.completeEstimateKopeks == null) {
+                    autoQuote?.modeledWeekCostRange?.let { range ->
+                        ModeledWeeklyCostSummary(range, "home-modeled-week-price-range")
+                    }
+                }
                 plan.shopping.filter { it.grams > 0 }.forEach { need ->
                     HorizontalDivider()
                     val line = quotes.lines.firstOrNull { it.ingredientId == need.ingredient.id }

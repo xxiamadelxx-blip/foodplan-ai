@@ -232,6 +232,17 @@ def week_price_coverage(week_json, observed_json, budget_rub, now=None):
                     if r.get("modeled_conversion") is not None]
     modeled_min = known_total + sum(x["minimum_cost_kopeks"] for x in modeled_rows)
     modeled_max = known_total + sum(x["maximum_cost_kopeks"] for x in modeled_rows)
+    modeled_week_has_all_costs = all(
+        row["estimated_cost_kopeks"] is not None or
+        (row.get("modeled_conversion") is not None and
+         row["modeled_conversion"].get("minimum_cost_kopeks") is not None and
+         row["modeled_conversion"].get("maximum_cost_kopeks") is not None)
+        for row in results
+    )
+    modeled_week_range = (
+        {"minimum": modeled_min, "maximum": modeled_max}
+        if modeled_rows and modeled_week_has_all_costs else None
+    )
     complete = len(missing) == 0
     return {
         "origin": "ACTUAL_7_DAY_PLANNER_WITH_INDEPENDENT_PUBLIC_PRICES",
@@ -253,6 +264,11 @@ def week_price_coverage(week_json, observed_json, budget_rub, now=None):
         "modeled_partial_cost_scope": (
             "ADDS_ONLY_SOURCED_MODEL_LINES_TO_EXACT_PRICED_LINES; "
             "EXCLUDES_UNPRICED_ITEMS_AND_IS_NOT_A_WEEK_TOTAL"
+        ),
+        "modeled_week_cost_range_kopeks": modeled_week_range,
+        "modeled_week_cost_scope": (
+            "COVERS_EVERY_ITEM_WITH_AN_OBSERVED_PRICE_AND_SOURCED_MODEL; "
+            "NOT_CHECKOUT_OR_BUDGET_VERIFIED"
         ),
         "full_week_total_kopeks": known_total if complete else None,
         "full_week_within_budget": known_total <= budget_rub*100 if complete else None,
@@ -295,6 +311,8 @@ def main():
           "status:", report["status"],
           "known_subtotal_kopeks:", report["known_subtotal_kopeks"],
           "week_total:", report["full_week_total_kopeks"],
+          "modeled_week_cost_range_kopeks:",
+          report["modeled_week_cost_range_kopeks"],
           "count_or_volume_without_mass_conversion:",
           report["unit_conversion_unknown_ids"])
 

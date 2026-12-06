@@ -110,6 +110,9 @@ class WholeWeekPriceCoverageTest(unittest.TestCase):
                                         egg_model["maximum_cost_kopeks"]))
         self.assertEqual((1, 1), (oil_model["minimum_packages"],
                                   oil_model["maximum_packages"]))
+        self.assertEqual(
+            {"minimum": 31136, "maximum": 31136},
+            quote["modeled_week_cost_range_kopeks"])
         self.assertTrue(quote["modeled_partial_cost_range_kopeks"])
         self.assertEqual("PARTIAL_FULL_WEEK_PRICE_UNKNOWN", quote["status"])
 
@@ -225,6 +228,9 @@ class WholeWeekPriceCoverageTest(unittest.TestCase):
         self.assertEqual(4935, banana_model["minimum_cost_kopeks"])
         self.assertIsNone(actual["lines"][2]["modeled_conversion"])
         self.assertEqual(1, actual["modeled_conversion_count"])
+        self.assertIsNone(actual["modeled_week_cost_range_kopeks"])
+        self.assertIsNone(actual["full_week_total_kopeks"])
+        self.assertIsNone(actual["full_week_within_budget"])
 
         # A 400 g canned chickpea pack is NOT 400 g drained chickpeas.
         bogus = dict(chickpeas, pack_grams=400)
@@ -256,6 +262,32 @@ class WholeWeekPriceCoverageTest(unittest.TestCase):
                                   estimate["maximum_packages"]))
         self.assertEqual((19998, 29997), (estimate["minimum_cost_kopeks"],
                                           estimate["maximum_cost_kopeks"]))
+        self.assertEqual(
+            {"minimum": 19998, "maximum": 29997},
+            result["modeled_week_cost_range_kopeks"])
+        self.assertIsNone(result["full_week_total_kopeks"])
+        self.assertIsNone(result["full_week_within_budget"])
+
+    def test_full_modeled_week_range_is_unknown_when_an_item_has_no_model(self):
+        mixed = dict(WEEK, ingredient_count=3, ingredients=[
+            {"ingredient_id": "rice", "required_grams": 900,
+             "pantry_used_grams": 0},
+            {"ingredient_id": "egg", "required_grams": 300,
+             "pantry_used_grams": 0},
+            {"ingredient_id": "chicken", "required_grams": 300,
+             "pantry_used_grams": 0},
+        ])
+        egg = source("egg", 600, 8539)
+        del egg["pack_grams"]
+        egg.update(pack_unit="piece", pack_quantity=10,
+                   purchase_count_from_grams_proven=False)
+        result = week_price_coverage(mixed, {
+            "rice": source("rice", 800, 4999), "egg": egg,
+        }, 63218, NOW)
+
+        self.assertEqual(["egg", "chicken"], result["missing_ingredient_ids"])
+        self.assertIsNotNone(result["modeled_partial_cost_range_kopeks"])
+        self.assertIsNone(result["modeled_week_cost_range_kopeks"])
         self.assertIsNone(result["full_week_total_kopeks"])
         self.assertIsNone(result["full_week_within_budget"])
 

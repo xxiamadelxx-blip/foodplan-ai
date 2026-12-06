@@ -57,6 +57,7 @@ class RetailWeekQuoterTest {
         assertEquals(62000L, under.completeEstimateKopeks)
         assertEquals(false, under.estimatedWithinBudget)
         assertEquals(2L, under.lines.first { it.ingredientId == "chicken" }.packages)
+        assertNull(under.modeledWeekCostRange)
         val justEnough = quote(620L, listOf(rice(), chicken()), "rice", "chicken")
         assertEquals(true, justEnough.estimatedWithinBudget)
         val larger = quote(63218L, listOf(rice(), chicken()), "rice", "chicken")
@@ -71,6 +72,7 @@ class RetailWeekQuoterTest {
         assertEquals(12000L, quote.knownSubtotalKopeks)
         assertNull(quote.completeEstimateKopeks)
         assertNull(quote.estimatedWithinBudget)
+        assertNull(quote.modeledWeekCostRange)
         assertFalse(quote.hasCompleteQuotedWeek)
     }
 
@@ -293,5 +295,50 @@ class RetailWeekQuoterTest {
         assertTrue(listOf(bananaModel, eggModel, oilModel).all {
             it.sourceUrls.isNotEmpty() && it.methodSummary.isNotBlank()
         })
+    }
+
+    @Test fun modeledWeeklyRangeCoversEveryLineWithoutCertifyingExactTotalOrBudget() {
+        val requests = AnonymousRetailPlanner.build(listOf(
+            ShoppingNeed(OfflineRecipes.ingredients.getValue("rice"), 900, 1),
+            ShoppingNeed(OfflineRecipes.ingredients.getValue("egg"), 1000, 1),
+            ShoppingNeed(OfflineRecipes.ingredients.getValue("oil"), 119, 1)
+        ))
+        val result = RetailWeekQuoter.build(
+            requests,
+            listOf(
+                rice(),
+                officialCountOrVolume("egg", "Куриное яйцо C1 10шт", 9999L),
+                officialCountOrVolume("oil", "Масло подсолнечное 900мл", 9999L)
+            ),
+            "Магнит", "Санкт-Петербург", 100000L, now
+        )
+
+        val modeled = requireNotNull(result.modeledWeekCostRange)
+        assertEquals(41997L, modeled.minimumKopeks)
+        assertEquals(51996L, modeled.maximumKopeks)
+        assertEquals(12000L, result.knownSubtotalKopeks)
+        assertEquals(listOf("egg", "oil"), result.missingIngredientIds)
+        assertNull(result.completeEstimateKopeks)
+        assertNull(result.estimatedWithinBudget)
+        assertFalse(result.hasCompleteQuotedWeek)
+    }
+
+    @Test fun modeledWeeklyRangeStaysUnknownWhenAnyLineHasNoPriceOrSourceModel() {
+        val requests = AnonymousRetailPlanner.build(listOf(
+            ShoppingNeed(OfflineRecipes.ingredients.getValue("rice"), 900, 1),
+            ShoppingNeed(OfflineRecipes.ingredients.getValue("egg"), 300, 1),
+            ShoppingNeed(OfflineRecipes.ingredients.getValue("chicken"), 300, 1)
+        ))
+        val result = RetailWeekQuoter.build(
+            requests,
+            listOf(rice(), officialCountOrVolume(
+                "egg", "Куриное яйцо C1 10шт", 9999L)),
+            "Магнит", "Санкт-Петербург", 63218L, now
+        )
+
+        assertEquals(setOf("egg", "chicken"), result.missingIngredientIds.toSet())
+        assertNull(result.modeledWeekCostRange)
+        assertNull(result.completeEstimateKopeks)
+        assertNull(result.estimatedWithinBudget)
     }
 }

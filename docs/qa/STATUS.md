@@ -1,6 +1,19 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 06 December 2026 · source/test SHA e092d8a
+## Current PR branch checkpoint · 06 December 2026 · source/test SHA 80bb286
+
+Exact branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), code/test SHA `80bb2860c828e43af0c372ad78335f8aac89b5d5`. See the [exact-SHA Gauntlet](GAUNTLET_20261206_80BB286.md).
+
+- Android CI [#47698669337](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669337) passed both jobs: domain/JVM/APK/static gates, **81/81** emulator instrumentation, and M5 ADB force-stop/cold relaunch **8/8**. [M5 evidence #16009130327](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669337/artifacts/16009130327) confirms `device_type=EMULATOR`, `physical_android_verified=false`. On parent `d860a47`, Maven Central returned HTTP 429 on the initial and retry runs; `80bb286` added Google's public mirror and passed exact-SHA CI.
+- Local suites: Kotlin/domain **397/397 PASS**, Python unittest **146/146 PASS**. M2 documentary-method gate: **150/150**, 0 pending/invalid; full M2 remains OPEN. Current artifact [#16008168267](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669337/artifacts/16008168267).
+- M2 applied component-only evidence: boiled, peeled potato approx. **208 g** from 260 g skin-on input; baked skin-on potato approx. **259.2 g** from 320 g input. A beef braise candidate was rejected and no yield factor applied. Whole-dish yields, cooked nutrition/retention, exact package identity and independent M2 approval remain UNKNOWN. See [potato salad](M2_POTATO_SALAD_BOILED_EDIBLE_MASS_SOURCE_CHECK_20261206.md), [baked potato](M2_JACKET_POTATO_BAKED_MASS_YIELD_SOURCE_CHECK_20261206.md), [beef candidate](M2_BEEF_CHICKPEA_BRAISE_YIELD_CANDIDATE_CHECK_20261206.md).
+- M3 production export [#16008198150](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669337/artifacts/16008198150): 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`; no dietary adequacy or full-week affordability claim.
+- M4 [#47698669338](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669338) passed offline checks; PR guards skipped live public-page reads. Saved snapshot: 35/35 observations, 28/31 exact week packs, 7,802.96 ₽ known subtotal; total remains UNKNOWN.
+- M6 [#47698669351](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669351) passed unsigned packaging; artifact [#16007694437](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669351/artifacts/16007694437) is non-installable. QA debug APK [#16008845557](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47698669337/artifacts/16008845557) is a development build only.
+
+Open gates: overall M2 evidence; M3 personalized adequacy and complete week affordability; complete M4 week price; physical-device M5; persistent release signing and installed-version update compatibility.
+
+## Previous PR branch checkpoint · source/test SHA e092d8a
 
 Exact branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), code/test SHA `e092d8a3ef75ba990bf5783a4d29c9de1eb7bca5`. See the [exact-SHA Gauntlet](GAUNTLET_20261206_E092D8A.md).
 

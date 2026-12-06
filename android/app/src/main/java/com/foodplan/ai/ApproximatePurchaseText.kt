@@ -2,6 +2,7 @@ package com.foodplan.ai
 
 import com.foodplan.domain.ApproximatePurchaseConversion
 import com.foodplan.domain.ManualBasketPrices
+import com.foodplan.domain.ModeledWeeklyCostRange
 import com.foodplan.domain.PurchasePack
 import com.foodplan.domain.PurchaseUnit
 
@@ -42,4 +43,11 @@ internal fun approximatePurchaseCostText(estimate: ApproximatePurchaseConversion
     val low = ManualBasketPrices.formatKopeks(minimum)
     return if (minimum == maximum) low
     else "$low–${ManualBasketPrices.formatKopeks(maximum)}"
+}
+
+internal fun modeledWeeklyCostRangeText(range: ModeledWeeklyCostRange): String {
+    val minimum = ManualBasketPrices.formatKopeks(range.minimumKopeks)
+    val maximum = ManualBasketPrices.formatKopeks(range.maximumKopeks)
+    return if (range.minimumKopeks == range.maximumKopeks) "$minimum ₽"
+    else "$minimum–$maximum ₽"
 }
