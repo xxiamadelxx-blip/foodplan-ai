@@ -27,7 +27,7 @@ class M2PotatoMassYieldSource20261206Test {
         assertTrue(factor.sourceFactSha256 ==
             RecipeEvidenceAudit.sha256Utf8(factor.sourceFactSnapshot))
         assertTrue(factor.sourceFactSnapshot.contains("including waste 0.81 ± 0.03"))
-        assertTrue(factor.sourceFactSnapshot.contains("0.68 ± 0.03 edible-part yield"))
+        assertTrue(factor.sourceFactSnapshot.contains("edible-part yield 0.68 ± 0.03"))
         assertTrue(factor.sourceFactSnapshot.contains("n=4"))
         assertEquals(0.81, factor.sourceNumericValue, 0.000001)
         assertTrue(factor.ingredientState.contains("raw skin-on potato"))
