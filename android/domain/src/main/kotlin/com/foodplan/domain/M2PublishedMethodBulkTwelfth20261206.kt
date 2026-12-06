@@ -39,7 +39,7 @@ object M2PublishedMethodBulkTwelfth20261206 {
             reviewRecordReference = reviewRecord,
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw Atlantic cod 210 g, raw broccoli 185 g, raw potato 190 g, sunflower oil 8 g"),
-            independentlyRecalculatedRawNutrition = Nutrition(344.06955, 42.393875, 2.20175, 44.8675)
+            independentlyRecalculatedRawNutrition = Nutrition(414.78955, 42.393875, 10.20175, 44.8675)
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_pork_millet_carrot_ragout",
