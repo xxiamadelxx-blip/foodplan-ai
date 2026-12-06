@@ -438,7 +438,7 @@ fun MagnitCatalogBrowser(
                     proposed.forEach { candidate ->
                         val product=candidate.product
                         Text(
-                            "${shopping.firstOrNull { it.ingredient.id==candidate.ingredientId }?.ingredient?.name} → " +
+                            "${ShoppingDisplayNames.forIngredient(candidate.ingredientId)} → " +
                             "${product.productName} · ${candidate.requiredPacks} уп. · " +
                             "${ManualBasketPrices.formatKopeks(candidate.approximateCostKopeks)} ₽ · " +
                             (product.ratingStars?.let { "★ $it (" + (product.reviewCount?.let { n -> "$n отзывов" } ?: "количество отзывов неизвестно") + ")" } ?: "Нет данных о рейтинге"),
