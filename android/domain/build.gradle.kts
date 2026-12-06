@@ -22,15 +22,6 @@ tasks.register<JavaExec>("exportM3ActualWeek") {
     )
 }
 
-tasks.register<JavaExec>("generateM2IndependentReviewQueue") {
-    group = "verification"
-    description = "Export 150 authored draft recipes with full methods and independent evidence gaps"
-    classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("com.foodplan.domain.M2IndependentRecipeReviewExport")
-    args(layout.buildDirectory.file("reports/m2/independent-review-queue.csv").get().asFile.absolutePath)
-}
-
-
 tasks.register<JavaExec>("generateM2DocumentaryReviewQueue") {
     group = "verification"
     description = "Export 150 authored recipes for sourced documentary method/nutrition checks, no physical cooking required"

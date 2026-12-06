@@ -66,6 +66,7 @@ object M2RecipeAuditExport {
         Files.writeString(target, generateCsv(), StandardCharsets.UTF_8)
         val report=RecipeEvidenceAudit.report()
         println("M2 REVIEW EXPORT: ${report.total} rows; generated ${report.generatedTemplates}; authored ${report.distinctDrafts}; documentary reviewed ${report.documentedReviewed}; optional physical trials ${report.physicalTrialsRecorded}.")
-        println("M2 RELEASE GATE: ${if (report.meetsM2Gate) "PASS" else "FAIL"}")
+        println("M2 DOCUMENTARY METHOD SUBGATE: ${if (report.meetsM2Gate) "PASS" else "OPEN"}")
+        println("Overall M2 acceptance: OPEN (not evaluated by this audit export).")
     }
 }

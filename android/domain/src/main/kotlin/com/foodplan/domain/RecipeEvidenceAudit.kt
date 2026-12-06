@@ -170,7 +170,7 @@ data class CatalogAudit(
     /** Historical physical/independently attested field; NOT the M2 gate. */
     val independentlyVerified: Int,
     val issues: Map<String, Set<RecipeAuditIssue>>,
-    /** Current M2 gate: documented and reviewed source/calculation for each dish. */
+    /** M2 documentary-method subgate only; this is NOT overall M2 acceptance. */
     val documentedReviewed: Int = 0,
     val physicalTrialsRecorded: Int = 0,
     val skuLabelsClearedByRecipes: Int = 0

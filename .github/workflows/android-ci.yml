@@ -24,8 +24,8 @@ on:
       - 'tools/test_verify_ru_retail_rice.py'
       - 'tools/verify_ru_supplier_variants.py'
       - 'tools/test_verify_ru_supplier_variants.py'
-      - 'tools/m2_review_intake.py'
-      - 'tools/test_m2_review_intake.py'
+      - 'tools/m2_documentary_queue_audit.py'
+      - 'tools/test_m2_documentary_queue_audit.py'
       - 'tools/m4_public_search_scan.py'
       - 'tools/test_m4_public_search_scan.py'
       - 'contracts/**'
@@ -38,8 +38,8 @@ on:
       - 'tools/test_m5_emulator_cold_restart.py'
       - 'tools/m5_physical_cold_restart.py'
       - 'tools/test_m5_physical_cold_restart.py'
-      - 'tools/m2_review_intake.py'
-      - 'tools/test_m2_review_intake.py'
+      - 'tools/m2_documentary_queue_audit.py'
+      - 'tools/test_m2_documentary_queue_audit.py'
       - 'tools/test_m6_signed_internal_gate.py'
       - '.github/workflows/m6-signed-internal-qa.yml'
       - 'tools/audit_m3_actual_week.py'
@@ -75,7 +75,7 @@ jobs:
           python -m unittest discover -s tools -p "test_m6_signed_internal_gate.py" -v
           python tools/audit_no_runtime_ai.py
           python -m unittest discover -s tools -p "test_m2_gap_manifest.py" -v
-          python -m unittest discover -s tools -p "test_m2_review_intake.py" -v
+          python -m unittest discover -s tools -p "test_m2_documentary_queue_audit.py" -v
           python -m unittest discover -s tools -p "test_audit_m3_actual_week.py" -v
           python -m unittest discover -s tools -p "test_m4_public_search_scan.py" -v
           python -m unittest discover -s tools -p "test_verify_ru_tvorog.py" -v
@@ -107,12 +107,11 @@ jobs:
       - name: Export 150 authored recipes for documentary method and approximate nutrition review
         working-directory: android
         run: gradle --no-daemon :domain:generateM2DocumentaryReviewQueue
-      - name: Export 150 authored recipes for independent review
-        working-directory: android
-        run: gradle --no-daemon :domain:generateM2IndependentReviewQueue
-      - name: Fail-closed audit of independent M2 review intake
+      - name: Independently audit the current M2 documentary method queue
         run: |
-          python tools/m2_review_intake.py android/domain/build/reports/m2/independent-review-queue.csv --output m2-independent-intake/validation.json
+          python tools/m2_documentary_queue_audit.py \
+            android/domain/build/reports/m2/documentary-review-queue.csv \
+            --output m2-documentary-audit/validation.json
       - name: Export real seven-day week from production planner
         working-directory: android
         run: gradle --no-daemon :domain:exportM3ActualWeek
@@ -130,11 +129,11 @@ jobs:
             android/domain/build/reports/m3/*.csv
             m3-actual-week-audit/*.json
           if-no-files-found: error
-      - name: Upload independent M2 intake gate
+      - name: Upload M2 documentary method gate
         uses: actions/upload-artifact@v4
         with:
-          name: m2-independent-review-intake-gate
-          path: m2-independent-intake/validation.json
+          name: m2-documentary-method-gate
+          path: m2-documentary-audit/validation.json
           if-no-files-found: error
       - name: Upload M2 ingredient gaps
         uses: actions/upload-artifact@v4
@@ -153,12 +152,6 @@ jobs:
         with:
           name: m2-documentary-review-queue
           path: android/domain/build/reports/m2/documentary-review-queue.csv
-          if-no-files-found: error
-      - name: Upload complete M2 authored-recipe external review queue
-        uses: actions/upload-artifact@v4
-        with:
-          name: m2-independent-recipe-review-queue
-          path: android/domain/build/reports/m2/independent-review-queue.csv
           if-no-files-found: error
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

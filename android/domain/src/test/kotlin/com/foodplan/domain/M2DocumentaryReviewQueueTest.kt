@@ -1,5 +1,9 @@
 package com.foodplan.domain
 
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -86,5 +90,40 @@ class M2DocumentaryReviewQueueTest {
         val csv = M2DocumentaryReviewQueue.generateCsv(documentaryReviews = reviews)
         assertTrue(csv.contains("source_value=1.0 RATIO"))
         assertTrue(csv.contains("captured_fact=$snapshot"))
+    }
+
+    @Test fun reportsNameTheDocumentarySubgateAndDoNotClaimOverallM2Pass() {
+        val queuePath = Files.createTempFile("foodplan-m2-documentary-", ".csv")
+        val auditPath = Files.createTempFile("foodplan-m2-audit-", ".csv")
+        try {
+            val queueOutput = captureStdout {
+                M2DocumentaryReviewQueue.main(arrayOf(queuePath.toString()))
+            }
+            val auditOutput = captureStdout {
+                M2RecipeAuditExport.main(arrayOf(auditPath.toString()))
+            }
+
+            assertTrue(queueOutput.contains("M2 documentary method subgate: PASS"))
+            assertTrue(auditOutput.contains("M2 DOCUMENTARY METHOD SUBGATE: PASS"))
+            assertTrue(queueOutput.contains("Overall M2 acceptance: OPEN"))
+            assertTrue(auditOutput.contains("Overall M2 acceptance: OPEN"))
+            assertFalse(queueOutput.contains("M2 RELEASE GATE: PASS"))
+            assertFalse(auditOutput.contains("M2 RELEASE GATE: PASS"))
+        } finally {
+            Files.deleteIfExists(queuePath)
+            Files.deleteIfExists(auditPath)
+        }
+    }
+
+    private fun captureStdout(block: () -> Unit): String {
+        val previous = System.out
+        val bytes = ByteArrayOutputStream()
+        return try {
+            System.setOut(PrintStream(bytes, true, StandardCharsets.UTF_8))
+            block()
+            bytes.toString(StandardCharsets.UTF_8)
+        } finally {
+            System.setOut(previous)
+        }
     }
 }

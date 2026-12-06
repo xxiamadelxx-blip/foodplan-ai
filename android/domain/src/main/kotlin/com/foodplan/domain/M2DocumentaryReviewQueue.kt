@@ -143,7 +143,8 @@ object M2DocumentaryReviewQueue {
         println("M2 documentary review queue: 150 authored recipes; " +
             "${current.documentedReviewed} source-reviewed, " +
             "${current.physicalTrialsRecorded} optional physical trials.")
-        println("M2 documentary release gate: " +
+        println("M2 documentary method subgate: " +
             if (current.meetsM2Gate) "PASS" else "OPEN")
+        println("Overall M2 acceptance: OPEN (not evaluated by this queue export).")
     }
 }
