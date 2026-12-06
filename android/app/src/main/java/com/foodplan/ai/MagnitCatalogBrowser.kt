@@ -287,13 +287,14 @@ fun MagnitCatalogBrowser(
                     val cost = line.estimatedCostKopeks
                     val observedPack = line.observedPack
                     val observedUnitPrice = line.observedPackPriceKopeks
+                    val modeledPurchase = line.modeledPurchaseConversion
                     if (cost != null) {
                         Text("${line.ingredientName}: ${line.skuName} · " +
                             "${line.packages} уп. · ~" +
                             ManualBasketPrices.formatKopeks(cost) + " ₽",
                             style = MaterialTheme.typography.bodySmall)
-                    } else if (line.modeledPurchaseConversion != null && observedPack != null) {
-                        val estimate = line.modeledPurchaseConversion
+                    } else if (modeledPurchase != null && observedPack != null) {
+                        val estimate = modeledPurchase
                         val quantity = approximatePurchaseQuantityText(estimate, observedPack)
                         val modeledCost = approximatePurchaseCostText(estimate)
                         Text("${line.ingredientName}: $quantity" +

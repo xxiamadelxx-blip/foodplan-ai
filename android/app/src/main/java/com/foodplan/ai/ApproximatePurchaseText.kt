@@ -1,6 +1,7 @@
 package com.foodplan.ai
 
 import com.foodplan.domain.ApproximatePurchaseConversion
+import com.foodplan.domain.ManualBasketPrices
 import com.foodplan.domain.PurchasePack
 import com.foodplan.domain.PurchaseUnit
 

@@ -881,7 +881,7 @@ private fun GroceriesHome(
                         val quantity = approximatePurchaseQuantityText(
                             modeledPurchase, physicalPack)
                         val modeledCost = approximatePurchaseCostText(modeledPurchase)
-                        Text(quantity + (modeledCost?.let { " · ~${it} ₽ по модели" } ?: ""),
+                        Text(quantity + (modeledCost?.let { " · ориентир ~${it} ₽" } ?: ""),
                             style = MaterialTheme.typography.titleMedium)
                         Text("Ориентировочно; фактическое количество может отличаться. " +
                             modeledPurchase.userCaveat,
