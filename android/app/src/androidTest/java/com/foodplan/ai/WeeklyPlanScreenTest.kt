@@ -2,7 +2,6 @@ package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -89,6 +88,12 @@ class WeeklyPlanScreenTest {
         rule.onNodeWithText("Заменить блюдо").performClick()
         rule.onNodeWithText("Замена из продуктов").assertExists()
         rule.onNodeWithText("На сколько дней готовить").assertExists()
+        rule.onNodeWithText("Минимум усилий").assertExists()
+        rule.onNodeWithText("Обычная готовка").assertExists()
+        rule.onNodeWithText("Сложная готовка").assertExists()
+        rule.onNodeWithText("FAST").assertDoesNotExist()
+        rule.onNodeWithText("INVOLVED").assertDoesNotExist()
+        rule.onNodeWithText("ALL_OUT").assertDoesNotExist()
         rule.onNodeWithText("Продукты для подбора").assertExists()
         rule.onNodeWithText("Используется список покупок и продуктов дома.").assertExists()
         rule.onAllNodesWithText("Стоимость полной корзины пока неизвестна")

@@ -635,7 +635,7 @@ fun WeeklyPlanScreen(
                         CookingEffort.entries.forEach { effort ->
                             FilterChip(selected = replacementEffort == effort,
                                 onClick = { replacementEffort = effort },
-                                label = { Text(effort.name) })
+                                label = { Text(effort.title) })
                         }
                     }
                     Text("Продукты для подбора", style = MaterialTheme.typography.labelLarge)
