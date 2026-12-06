@@ -27,7 +27,8 @@ class WeeklyPlanScreenTest {
                 pantryGrams = mapOf("rice" to 500, "chicken" to 500), onClose = {})
         } }
         rule.onNodeWithText("Из продуктов").performClick()
-        rule.onNodeWithText("Ниточки от продуктов к рецептам").assertExists()
+        rule.onNodeWithText("Рецепты из доступных продуктов").assertExists()
+        rule.onNodeWithText("Ниточки от продуктов к рецептам").assertDoesNotExist()
         rule.onNodeWithText("Есть дома").assertExists()
         rule.onNodeWithText("Отмечено продуктов: 0 · показываются все").assertExists()
         rule.onNodeWithText("Рис").performClick()
@@ -59,6 +60,10 @@ class WeeklyPlanScreenTest {
         rule.onNodeWithText(
             "Найденные на сайте товары · не куплены · состав упаковки и наличие по адресу не подтверждены."
         ).assertExists()
+        rule.onAllNodesWithText("Название товара в каталоге не подтверждает его состав, безопасность или наличие.",
+            substring = true).onFirst().assertExists()
+        rule.onNodeWithText("SKU", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("M2", substring = true).assertDoesNotExist()
         rule.onNodeWithText("Рис").assertExists()
         rule.onNodeWithText("Куриное филе").assertExists()
         rule.onNodeWithText("Рис сухой").assertDoesNotExist()

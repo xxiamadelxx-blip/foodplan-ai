@@ -42,7 +42,7 @@ class RecipeReplacementPantryAndroidTest {
         pantryChip.performScrollTo().performClick()
         pantryChip.assertIsSelected()
         rule.onNodeWithText(
-            "Подбираем только рецепты со связями с выбранными продуктами: 1."
+            "Показываем варианты с выбранными продуктами: 1."
         ).assertExists()
     }
 }

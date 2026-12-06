@@ -382,8 +382,8 @@ fun MagnitCatalogBrowser(
                     shopping,scanned,city,budgetRub,System.currentTimeMillis())
                 status="Подобрано: ${proposed.size} из ${shopping.count { it.grams>0 }}. Бюджет ${budgetRub} ₽ на всю неделю; неполный каталог не считается готовой корзиной."
             }) { Text("Подобрать варианты под бюджет") }
-            Text("Найдено альтернативных SKU: ${variants.size}. Бюджетный подбор " +
-                "сможет сравнить их после сохранения. Это примерные цены сети.",
+            Text("Найдено вариантов товаров: ${variants.size}. Приложение сравнит " +
+                "подходящие упаковки с недельным списком. Цены примерные.",
                 style=MaterialTheme.typography.bodySmall)
             if (variants.isNotEmpty()) {
                 Button(
@@ -466,7 +466,7 @@ fun MagnitCatalogBrowser(
                 OutlinedButton(onClick = { menuOpen = true }) {
                     Text(shopping.firstOrNull { it.ingredient.id==assigned }
                         ?.ingredient?.id?.let(ShoppingDisplayNames::forIngredient) ?:
-                        "Какой продукт из корзины сопоставить?")
+                        "Выберите продукт из списка, для которого проверяете цену.")
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest={ menuOpen=false }) {
                     shopping.filter { it.grams>0 }.forEach { need ->
@@ -477,7 +477,7 @@ fun MagnitCatalogBrowser(
                     }
                 }
             }
-            Text("Кнопка привязки активна только для товара, название которого совпадает с выбранным ингредиентом.",
+            Text("Цену можно сохранить только для товара, подходящего к выбранной позиции списка.",
                 style = MaterialTheme.typography.bodySmall)
             Column(Modifier.fillMaxWidth().heightIn(max=180.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -508,9 +508,9 @@ fun MagnitCatalogBrowser(
                                     grams,product.priceKopeks,System.currentTimeMillis(),false,
                                     product.availability,product.ratingStars,product.reviewCount
                                 ))
-                                status = "Добавлена цена: ${product.productName}. Можно сопоставить следующий продукт."
+                                status = "Сохранена примерная цена: ${product.productName}. Можно проверить ещё один товар."
                             }
-                        ) { Text("Связать") }
+                        ) { Text("Сохранить цену") }
                     }
                 }
             }

@@ -350,7 +350,7 @@ class MagnitScanCoordinator(
             if (token != serial || state != State.READING_DETAIL) return@evaluateJavascript
             val details = MagnitProductDetailReader.parseResult(response, product.productUrl)
             if (details == null)
-                recordFailure("${queries[cursor].genericName}: детали SKU не подтверждены [${product.productUrl}]")
+                recordFailure("${queries[cursor].genericName}: не удалось проверить сведения о товаре на сайте")
             accumulated += MagnitProductDetailReader.enrich(
                 product, details, "Магнит", city,
                 System.currentTimeMillis(), false)

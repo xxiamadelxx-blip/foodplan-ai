@@ -368,10 +368,10 @@ fun WeeklyPlanScreen(
                         ) else emptyList()
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Ниточки от продуктов к рецептам",
+                        Text("Рецепты из доступных продуктов",
                             style = MaterialTheme.typography.titleMedium)
-                        Text("Чем больше подходящих продуктов ведёт к блюду, тем выше оно в рекомендациях. " +
-                            "Вкусы, ограничения и сложность приготовления тоже учитываются.",
+                        Text("Выберите продукты, которые хотите использовать, чтобы увидеть подходящие блюда. " +
+                            "Варианты учитывают вкусы, ограничения и сложность приготовления.",
                             style = MaterialTheme.typography.bodySmall)
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -414,8 +414,8 @@ fun WeeklyPlanScreen(
                         val connectedProducts = sourceIngredients.filterValues { it > 0 }.keys.sorted()
                         if (connectedProducts.isNotEmpty()) {
                             Text(if (networkSource == 2)
-                                "Выберите найденные магазинные продукты, от которых строить связи с рецептами."
-                                else "Отметьте один или несколько продуктов: найденные рецепты получат больше связей.",
+                                "Отметьте товары из каталога, чтобы увидеть блюда, в которых они используются."
+                                else "Отметьте продукты, которые хотите использовать, и посмотрите подходящие блюда.",
                                 style = MaterialTheme.typography.bodySmall)
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -496,7 +496,7 @@ fun WeeklyPlanScreen(
                         } else {
                             if (suggestions.isEmpty()) {
                                 Text(if (networkSource == 0)
-                                    "Добавьте продукты и их количество в разделе «Корзина», чтобы увидеть связанные рецепты."
+                                    "Добавьте продукты и их количество в разделе «Корзина», чтобы посмотреть блюда для вашего списка."
                                     else "Пока нет рецептов с подходящими продуктами.",
                                     style = MaterialTheme.typography.bodyMedium)
                             }
@@ -545,7 +545,7 @@ fun WeeklyPlanScreen(
                             }
                         }
                         }
-                        Text("Совпадение ингредиентов не подтверждает качество, пищевую безопасность или доступность товарных SKU. Рецепты пока проходят проверку M2.",
+                        Text("Название товара в каталоге не подтверждает его состав, безопасность или наличие. При ограничениях проверяйте этикетку упаковки.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error)
                     }

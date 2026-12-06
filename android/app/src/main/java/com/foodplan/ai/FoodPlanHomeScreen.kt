@@ -511,7 +511,7 @@ fun FoodPlanHomeScreen(
                             ) { Text("Сбросить выбор продуктов") }
                             Text(if (selectedReplacementProducts.isEmpty())
                                 "Подбираем из недельных покупок и продуктов дома с учётом диеты, вкусов и новых покупок."
-                                else "Подбираем только рецепты со связями с выбранными продуктами: ${selectedReplacementProducts.size}.",
+                                else "Показываем варианты с выбранными продуктами: ${selectedReplacementProducts.size}.",
                                 style = MaterialTheme.typography.bodySmall)
                         }
                         Text("Сколько усилий хотите потратить?",
