@@ -61,6 +61,7 @@ class M2DocumentaryQueueAuditTests(unittest.TestCase):
         self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
         self.assertFalse(report["requirements"]["physical_trial_per_recipe"])
         self.assertFalse(report["requirements"]["sku_label_per_recipe"])
+        self.assertNotIn("independently recompute every macro", report["scope_limit"])
 
     def test_unreviewed_or_stale_rows_keep_documentary_gate_open(self):
         self.rows[1]["documentary_review_status"] = "PENDING_DOCUMENTARY_REVIEW"
