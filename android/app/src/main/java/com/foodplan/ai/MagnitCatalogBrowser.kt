@@ -464,13 +464,14 @@ fun MagnitCatalogBrowser(
             }
             Box {
                 OutlinedButton(onClick = { menuOpen = true }) {
-                    Text(shopping.firstOrNull { it.ingredient.id==assigned }?.ingredient?.name ?:
+                    Text(shopping.firstOrNull { it.ingredient.id==assigned }
+                        ?.ingredient?.id?.let(ShoppingDisplayNames::forIngredient) ?:
                         "Какой продукт из корзины сопоставить?")
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest={ menuOpen=false }) {
                     shopping.filter { it.grams>0 }.forEach { need ->
                         DropdownMenuItem(
-                            text = { Text(need.ingredient.name) },
+                            text = { Text(ShoppingDisplayNames.forIngredient(need.ingredient.id)) },
                             onClick = { assigned=need.ingredient.id;menuOpen=false }
                         )
                     }
