@@ -96,4 +96,45 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         })
         assertTrue(report.meetsM2Gate)
     }
+
+    @Test fun durumSpaghettiStudySupportsOnlyAnApproximatePastaComponentYield() {
+        val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_mushroom_pasta" }
+        val review = M2PublishedMethodReviews.reviews.getValue(recipe.id)
+        val factor = review.publishedCookingFactors.single()
+
+        assertEquals("pasta", factor.ingredientId)
+        assertEquals(setOf(1), factor.coveredRecipeStepNumbers)
+        assertEquals(PublishedCookingFactorType.FINISHED_YIELD, factor.factorType)
+        assertEquals(2.45, factor.factorValue, 0.000001)
+        assertEquals(PublishedCookingFactorUnit.RATIO, factor.sourceNumericUnit)
+        assertTrue(factor.sourceReference.contains("10.3389/frfst.2024.1416654"))
+        assertTrue(factor.sourceRecordLocator.contains("Table 6"))
+        assertEquals("020f78cc66c483eab2cf03b93cd59ad14b5874aebd560fa07a279f58daafc368",
+            factor.sourceFactSha256)
+        assertEquals(factor.sourceFactSha256,
+            RecipeEvidenceAudit.sha256Utf8(factor.sourceFactSnapshot))
+        assertEquals(2.45, factor.sourceNumericValue, 0.000001)
+        assertTrue(factor.applicabilityNotes.contains("durum"))
+        assertTrue(factor.applicabilityNotes.contains("shape"))
+        assertEquals(220.5, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "pasta", review.publishedCookingFactors
+        )!!, 0.000001)
+        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "mushroom", review.publishedCookingFactors
+        ))
+        assertNull(RecipeCookingFactorCalculator.estimateFinishedYieldGrams(
+            recipe, review.publishedCookingFactors
+        ))
+        assertNull(review.estimatedFinishedYieldGrams)
+        assertNull(review.estimatedYieldSourceReference)
+        assertNull(review.estimatedYieldEvidence)
+        assertNull(recipe.cookedYieldGrams)
+
+        val audit = RecipeEvidenceAudit.inspect(recipe, review)
+        assertTrue(audit.issues.toString(), audit.documentedReady)
+        assertFalse(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
+        assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
+        assertFalse(audit.physicalTrialDocumented)
+        assertFalse(audit.skuLabelCleared)
+    }
 }
