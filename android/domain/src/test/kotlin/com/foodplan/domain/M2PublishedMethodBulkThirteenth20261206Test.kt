@@ -124,6 +124,62 @@ class M2PublishedMethodBulkThirteenth20261206Test {
             .contains("beef:steps=[3]:FINISHED_YIELD=0.81"))
     }
 
+    @Test fun pearlMilletStudySupportsOnlyAnApproximateMilletComponentYield() {
+        val recipe = OfflineRecipes.curatedDrafts.single { it.id == "b5_beef_millet_tomato_bake" }
+        val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
+        val factor = review.publishedCookingFactors.single()
+
+        assertEquals("millet", factor.ingredientId)
+        assertEquals(setOf(1), factor.coveredRecipeStepNumbers)
+        assertEquals(PublishedCookingFactorType.FINISHED_YIELD, factor.factorType)
+        assertEquals(2.0, factor.factorValue, 0.000001)
+        assertEquals(PublishedCookingFactorUnit.RATIO, factor.sourceNumericUnit)
+        assertTrue(factor.sourceReference.contains("10.1002/cche.10227"))
+        assertTrue(factor.sourceRecordLocator.contains("Section 2.4"))
+        assertTrue(factor.sourceRecordLocator.contains("M2_MILLET_YIELD_SOURCE_CHECK_20261206.md"))
+        assertEquals("940adeb4221bbde96c8a4b4bc2002d1b47c80fc384317f045be14fba7a3b73f4",
+            factor.sourceFactSha256)
+        assertTrue(factor.sourceFactSnapshot.length <= 500)
+        assertEquals(factor.sourceFactSha256,
+            RecipeEvidenceAudit.sha256Utf8(factor.sourceFactSnapshot))
+        assertEquals(2.0, factor.sourceNumericValue, 0.000001)
+        assertTrue(factor.applicabilityNotes.contains("pearl millet"))
+        assertTrue(factor.applicabilityNotes.contains("generic"))
+        assertTrue(factor.cookingMethod.contains("pressure"))
+        assertTrue(M2DocumentaryReviewQueue.generateCsv()
+            .contains("millet:steps=[1]:FINISHED_YIELD=2.0"))
+        assertEquals(150.0, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "millet", review.publishedCookingFactors
+        )!!, 0.000001)
+        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "beef", review.publishedCookingFactors
+        ))
+        assertNull(RecipeCookingFactorCalculator.estimateFinishedYieldGrams(
+            recipe, review.publishedCookingFactors
+        ))
+        assertEquals(RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE, review.nutritionBasis)
+        assertNull(review.independentlyRecalculatedCookedNutrition)
+        assertNull(review.estimatedFinishedYieldGrams)
+        assertNull(review.estimatedYieldSourceReference)
+        assertNull(review.estimatedYieldEvidence)
+        assertNull(recipe.cookedYieldGrams)
+
+        val audit = RecipeEvidenceAudit.inspect(recipe, review)
+        assertTrue(audit.issues.toString(), audit.documentedReady)
+        assertFalse(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
+        assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
+        assertFalse(audit.physicalTrialDocumented)
+        assertFalse(audit.skuLabelCleared)
+
+        val buckwheatRecipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_pork_buckwheat" }
+        val buckwheatReview = M2PublishedMethodBulkThirteenth20261206.reviews
+            .getValue(buckwheatRecipe.id)
+        assertTrue(buckwheatReview.publishedCookingFactors.none { it.ingredientId == "buckwheat" })
+        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            buckwheatRecipe, "buckwheat", buckwheatReview.publishedCookingFactors
+        ))
+    }
+
     @Test fun composedMethodsCoverEveryAuthoredStepAndEnforceTheirTemperatureEndpoints() {
         val cases = listOf(
             "cur_pork_buckwheat" to 71,
