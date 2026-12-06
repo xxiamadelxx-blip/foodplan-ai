@@ -1,6 +1,6 @@
 # M2 YAR-6: тринадцатая документальная партия · 6 декабря 2026
 
-Эта партия разбирает четыре последних авторских ID из очереди 150 рецептов. Источники проверены по тексту самих публикаций, пригодность метода оценена отдельно для каждого блюда. До точного Android CI новые записи остаются предложенными, а подтверждённая база — 146/150.
+Эта партия разбирает четыре последних авторских ID из очереди 150 рецептов. Источники проверены по тексту самих публикаций, пригодность метода оценена отдельно для каждого блюда. После exact-SHA Android CI все четыре записи добавлены: documentary method queue составляет 150/150, 0 pending.
 
 ## Сравнение технологий
 
@@ -26,6 +26,8 @@
 
 ## Статус Gauntlet
 
-- Код добавляет четыре отдельные документарные записи и регрессионные проверки; до прохождения точного Android CI они не прибавляются к подтверждённому счёту.
-- Очередь M2, точное число reviewed/pending, JVM/APK, Android instrumentation и эмуляторный force-stop/cold-launch будут зафиксированы после завершения workflow на кодовом SHA.
-- Физическая готовка не заявляется. Публичные источники не подтверждают этикетку SKU, перекрёстный контакт аллергенов или фактическую массу готовой порции.
+- Exact source/test SHA `b48ae613f2f625702a52fa61aecabef58c86a946`: [Android CI #47594024587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47594024587), оба job PASS. JVM/static checks, debug APK, M2/M3 evidence exports и Android emulator smoke прошли.
+- [150-row documentary queue artifact #15964531276](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47594024587/artifacts/15964531276) независимо скачан и разобран: **150 строк, 150 DOCUMENTARY_REVIEWED, 0 pending**. M2 documentary-method subgate завершён.
+- [M5 artifact #15964861072](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47594024587/artifacts/15964861072) подтверждает 8/8 ADB cold force-stop/relaunch шагов на EMULATOR; `physical_android_verified=false`. Android instrumentation — 78/78, 0 failed / 0 skipped.
+- Первый тестовый прогон на SHA `5ade32e39ab792d97fdf8b3692a78083fb08a699` выявил 25 сбоев тестов из-за некорректных hashes раскрытого runtime URL в двух записях. В `b48ae61` поправлены лишь method snapshot hashes и frozen assertions; источники и тестовые барьеры не ослаблялись. Первая попытка Android CI на точном `b48ae61` завершилась до тестов из-за Maven Central HTTP 429; повтор той же workflow на том же SHA [#47594024587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47594024587) прошёл.
+- Физическая готовка не заявляется. Публичные источники не подтверждают этикетку SKU, перекрёстный контакт аллергенов или фактическую массу готовой порции. Поэтому полный M2 и пищевую достаточность M3 не закрываем.
