@@ -176,9 +176,26 @@ object M2PublishedMethodBulkFourth20261025 {
             reviewRecordReference =
                 "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_BULK25_FOURTH_20261025.md",
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
-            nutritionCalculationNotes = "Independently recomputed edible-raw food totals, kcal, protein, fat and carbohydrate from the fixed FoodData Central/producer ingredient reference per 100g in OfflineRecipes.ingredients: potato 260g; egg 115g; cucumber 165g; yogurt 80g; onion 35g. Dry grains remain dry, meat raw, eggs exclude shell, oil entered at full recipe-input weight; no post-cooking yield or individual SKU allergen certification.",
+            nutritionCalculationNotes = "Independently recomputed edible-raw food totals, kcal, protein, fat and carbohydrate from the fixed FoodData Central/producer ingredient reference per 100g in OfflineRecipes.ingredients: potato 260g; egg 115g; cucumber 165g; yogurt 80g; onion 35g. The separate potato edible-mass analogue does not recalculate cooked nutrition or retention; individual SKU allergen certification is not established.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(453.697375, 23.78225, 14.615875, 58.446625)
+                Nutrition(453.697375, 23.78225, 14.615875, 58.446625),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "potato",
+                    coveredRecipeStepNumbers = setOf(1, 2),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.80,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Table 21, PDF p. 32, potato with peel boiled (a), edible-part factor; see docs/qa/M2_POTATO_SALAD_BOILED_EDIBLE_MASS_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: raw skin-on potato FDC 170026, weighed whole before cooking and peeled after cooling; source: raw potato with peel.",
+                    cookingMethod = "Boil skin-on potato until tender, then cool and peel (FoodPlan steps 1–2); source row is potato with peel, boiled (code a).",
+                    applicabilityNotes = "Approximate edible-component-only analogue. The FoodPlan method boils skin-on potatoes and peels them after cooling. The table's 0.80 edible-part factor is used for the peeled potato mass; its 0.98 factor with waste is not selected. Cultivar, size and endpoint are not specified. This estimates about 208 g of peeled potato component only. It does not estimate the egg, cucumber, dressing, whole-salad finished yield, cooked nutrition, nutrient retention or SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 21, PDF p. 32: “Potato, with peel, boiled” (FR o.Z/m.S; cooking code a) and “Potato, with peel, steamed” (FR o.Z/m.S; cooking code b) each report a yield factor with waste of 0.98 ± 0.01 and an edible-part factor of 0.80 ± 0.02. The data are reported separately, not pooled: n=86 for boiled potato and n=50 for steamed potato. The report defines yield factor as cooked weight divided by ready-to-cook ingredient weight; cooking media are excluded from the input denominator.",
+                    sourceFactSha256 = "1d2071e2451bc7c0523ff79e25af1013042aba0e7cb0d2ffeb783d3f07309fe0",
+                    sourceNumericValue = 0.80,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_zucchini_lentil_tomato_boats",
@@ -235,9 +252,26 @@ object M2PublishedMethodBulkFourth20261025 {
             reviewRecordReference =
                 "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_BULK25_FOURTH_20261025.md",
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
-            nutritionCalculationNotes = "Independently recomputed edible-raw food totals, kcal, protein, fat and carbohydrate from the fixed FoodData Central/producer ingredient reference per 100g in OfflineRecipes.ingredients: potato 320g; cottage_cheese 135g; cucumber 120g; garlic 5g; yogurt 55g. Dry grains remain dry, meat raw, eggs exclude shell, oil entered at full recipe-input weight; no post-cooking yield or individual SKU allergen certification.",
+            nutritionCalculationNotes = "Independently recomputed edible-raw food totals, kcal, protein, fat and carbohydrate from the fixed FoodData Central/producer ingredient reference per 100g in OfflineRecipes.ingredients: potato 320g; cottage_cheese 135g; cucumber 120g; garlic 5g; yogurt 55g. The separate potato component-mass analogue does not recalculate cooked nutrition or retention; individual SKU allergen certification is not established.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(469.539, 31.1495, 9.0575, 67.534)
+                Nutrition(469.539, 31.1495, 9.0575, 67.534),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "potato",
+                    coveredRecipeStepNumbers = setOf(1, 2),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.81,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Table 21, PDF p. 32, potato with peel baked/barbecue (e/g), yield including waste; see docs/qa/M2_JACKET_POTATO_BAKED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: raw skin-on potato FDC 170026, whole tuber; source: fresh raw potato with peel.",
+                    cookingMethod = "FoodPlan: puncture and bake whole skin-on tubers until soft; source category: oven hot-air or grill/broil/barbecue.",
+                    applicabilityNotes = "Approximate potato-component only. Whole skin-on FoodPlan potatoes are baked until soft, matching the source's baked-with-peel category; cultivar, tuber size and oven endpoint are not specified. The 0.81 factor including waste is selected because the skin is served; the 0.68 edible-part factor is not selected. This estimates about 259.2 g cooked potato component from 320 g raw. Do not infer cottage-cheese filling, cucumber, garlic, yogurt, whole-dish finished yield, cooked nutrition, retention or retail cultivar/SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 21: “Potato, with peel, baked, barbecue”; raw product FR o.Z; cooking e/g. Yield factor including waste 0.81 ± 0.03; edible-part yield 0.68 ± 0.03; n=4. The report defines the yield factor as cooked weight divided by ready-to-cook ingredient weight, excluding cooking medium. Codes: e = oven hot-air cooking; g = grill/broil/barbecue.",
+                    sourceFactSha256 = "f32fb8362dcaf276098aefd84a5196653c36b377a90f6a38452f200c541fa727",
+                    sourceNumericValue = 0.81,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "b5_potato_egg_nests_oven",
