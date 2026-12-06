@@ -1,7 +1,7 @@
 package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.foodplan.domain.ModeledWeeklyCostRange
@@ -24,16 +24,23 @@ class ApproximatePurchaseTextTest {
     }
 
     @Test fun wholeWeekSummaryKeepsEstimateAndBudgetStatusExplicit() {
+        val range = ModeledWeeklyCostRange(813845L, 813845L)
+        assertEquals(
+            "Ориентир на всю неделю: 8138.45 ₽ по найденным ценам и " +
+                "справочным оценкам. Точная сумма и соответствие бюджету " +
+                "пока неизвестны.",
+            modeledWeeklyCostSummaryText(range)
+        )
         rule.setContent {
             MaterialTheme {
                 ModeledWeeklyCostSummary(
-                    ModeledWeeklyCostRange(813845L, 813845L),
+                    range,
                     "modeled-week-cost-summary-test"
                 )
             }
         }
         rule.onNodeWithTag("modeled-week-cost-summary-test")
-            .assertTextContains("Ориентир на всю неделю: 8138.45 ₽")
-            .assertTextContains("Точная сумма и соответствие бюджету пока неизвестны.")
+            .assertExists()
+            .assertIsDisplayed()
     }
 }

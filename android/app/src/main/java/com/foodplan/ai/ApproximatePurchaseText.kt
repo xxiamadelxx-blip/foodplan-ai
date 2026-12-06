@@ -51,3 +51,8 @@ internal fun modeledWeeklyCostRangeText(range: ModeledWeeklyCostRange): String {
     return if (range.minimumKopeks == range.maximumKopeks) "$minimum ₽"
     else "$minimum–$maximum ₽"
 }
+
+internal fun modeledWeeklyCostSummaryText(range: ModeledWeeklyCostRange): String =
+    "Ориентир на всю неделю: ${modeledWeeklyCostRangeText(range)} по " +
+        "найденным ценам и справочным оценкам. Точная сумма и " +
+        "соответствие бюджету пока неизвестны."

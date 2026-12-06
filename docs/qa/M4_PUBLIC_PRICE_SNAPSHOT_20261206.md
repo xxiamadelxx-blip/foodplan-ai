@@ -14,11 +14,14 @@ The unchanged production week and the 35 source observations were checked by `to
 
 - **28/31** ingredients have observed public prices and a grams-based package count.
 - Banana, egg and oil have observed package prices, but the recipe's edible grams do not prove a purchase count for unpeeled fruit, count-based eggs or volume-based oil.
+- A separately labeled, source-backed **modeled whole-week cost** is **8,138.45 ₽** for this snapshot: the 7,802.96 ₽ exact-pack subtotal plus published scenario estimates for banana, egg and oil. The single displayed value is still an estimate, not a complete quote.
 - The known subtotal is **7,802.96 ₽**, already above the fixture budget of **356 ₽**. The report leaves full-week total and within-budget false/true unknown rather than extrapolating.
-- No current price is claimed as checkout price, local stock, or allergen-label clearance. The modeled conversion fields are advisory and do not close the whole-week gate.
+- The fixture's exact total and exact budget status remain UNKNOWN even though the indicative model exceeds the fixture budget. No current price is claimed as checkout price, local stock, or allergen-label clearance. The modeled estimate does not close the whole-week gate.
 
 The per-item evidence and reproducible checker inputs/output are in [the snapshot bundle](evidence/m4-public-chain-20261206/). These public observations are time-limited and should not be reused after the checker’s seven-day freshness window without a new permitted read.
 
 ## Workflow correction
 
 The M4 workflow keeps parser, robots-policy, negative basket and coverage tests on PRs, while gating product-page reads and live-price acceptance behind explicit `workflow_dispatch`. On exact source/test SHA `b78b2640735144bfc5efcea52161b9421ee5c20f`, PR run [#47671537139](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47671537139) passed these guarded offline checks and production-week generation; its public product-page, live-basket and live-acceptance steps were skipped. Artifact [#15996669994](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47671537139/artifacts/15996669994) records the workflow output. This did not refresh the saved public-price snapshot or change its 28/31 exact package coverage and UNKNOWN total.
+
+On exact source/test SHA `e9702ea0f016aca4159cf543125d0d6fa9ef9599`, M4 run [#47702378147](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47702378147) passed offline checks and generated the production week; PR guards again skipped live page reads, live basket comparison and public acceptance. The saved snapshot was re-evaluated offline to add the 8,138.45 ₽ modeled range; exact coverage remains 28/31 and the exact total remains UNKNOWN.

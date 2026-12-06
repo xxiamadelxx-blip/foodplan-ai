@@ -13,9 +13,7 @@ internal fun ModeledWeeklyCostSummary(
     testTag: String
 ) {
     Text(
-        "Ориентир на всю неделю: ${modeledWeeklyCostRangeText(range)} по " +
-            "найденным ценам и справочным оценкам. Точная сумма и " +
-            "соответствие бюджету пока неизвестны.",
+        modeledWeeklyCostSummaryText(range),
         modifier = Modifier.testTag(testTag),
         style = MaterialTheme.typography.bodySmall
     )

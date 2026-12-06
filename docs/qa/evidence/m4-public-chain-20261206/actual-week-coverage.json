@@ -410,6 +410,11 @@
     "maximum": 813845
   },
   "modeled_partial_cost_scope": "ADDS_ONLY_SOURCED_MODEL_LINES_TO_EXACT_PRICED_LINES; EXCLUDES_UNPRICED_ITEMS_AND_IS_NOT_A_WEEK_TOTAL",
+  "modeled_week_cost_range_kopeks": {
+    "minimum": 813845,
+    "maximum": 813845
+  },
+  "modeled_week_cost_scope": "COVERS_EVERY_ITEM_WITH_AN_OBSERVED_PRICE_AND_SOURCED_MODEL; NOT_CHECKOUT_OR_BUDGET_VERIFIED",
   "full_week_total_kopeks": null,
   "full_week_within_budget": null,
   "known_subtotal_exceeds_budget": true,

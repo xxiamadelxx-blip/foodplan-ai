@@ -1,6 +1,8 @@
 """Gauntlet negatives for coverage of a real planned FoodPlan shopping week."""
+import json
 import unittest
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
 from m4_actual_week_coverage import week_price_coverage, read_week
 
 NOW = datetime(2026, 10, 22, 13, tzinfo=timezone.utc)
@@ -31,6 +33,36 @@ def source(ingredient, mass, kopeks, age_hours=1):
 
 
 class WholeWeekPriceCoverageTest(unittest.TestCase):
+    def test_pinned_december_snapshot_reproduces_modeled_whole_week_range(self):
+        # This verifies an archived source set, not current retailer prices.
+        # Hold time at the end of the collection window so the regression is
+        # deterministic after the public observations age out.
+        root = Path(__file__).resolve().parents[1]
+        evidence = root / "docs/qa/evidence/m4-public-chain-20261206"
+        week = json.loads((evidence / "actual-week-shopping.json").read_text(
+            encoding="utf-8"))
+        prices = {
+            file.stem: json.loads(file.read_text(encoding="utf-8"))
+            for file in (evidence / "prices").glob("*.json")
+        }
+        reference_time = datetime(2026, 12, 6, 16, tzinfo=timezone.utc)
+
+        result = week_price_coverage(week, prices, 356, reference_time)
+        self.assertEqual(31, result["needed_ingredient_count"])
+        self.assertEqual(28, result["priced_ingredient_count"])
+        self.assertEqual(31, result["observed_pack_price_count"])
+        self.assertEqual(780296, result["known_subtotal_kopeks"])
+        self.assertEqual(["banana", "egg", "oil"],
+                         result["unit_conversion_unknown_ids"])
+        self.assertEqual({"minimum": 813845, "maximum": 813845},
+                         result["modeled_week_cost_range_kopeks"])
+        self.assertIsNone(result["full_week_total_kopeks"])
+        self.assertIsNone(result["full_week_within_budget"])
+
+        saved = json.loads((evidence / "actual-week-coverage.json").read_text(
+            encoding="utf-8"))
+        self.assertEqual(result, saved)
+
     def test_partial_real_week_never_claims_zero_or_complete(self):
         result = week_price_coverage(WEEK, {
             "rice": source("rice", 800, 4999),
