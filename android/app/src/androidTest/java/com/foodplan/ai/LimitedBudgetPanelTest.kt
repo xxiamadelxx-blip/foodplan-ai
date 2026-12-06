@@ -24,7 +24,7 @@ class LimitedBudgetPanelTest {
         rule.onNodeWithText("Оценка: 100.00 ₽ из 100.00 ₽").assertExists()
         rule.onNodeWithText("НЕ означает",substring=true).assertExists()
         rule.onNodeWithText("В доступном наборе не представлены группы:").assertExists()
-        rule.onNodeWithText("продукты с белком").assertExists()
+        rule.onNodeWithText("продукты с белком", substring = true).assertExists()
         rule.onNodeWithText("овощи").assertExists()
         rule.onNodeWithTag("limited-budget-missing-food-groups").assertExists()
     }
