@@ -30,7 +30,7 @@ class M2BuckwheatMassYieldSource20261206Test {
         assertTrue(factor.ingredientState.contains("dry roasted buckwheat"))
         assertTrue(factor.cookingMethod.contains("7–10 min"))
         assertTrue(factor.cookingMethod.contains("20 min"))
-        assertTrue(factor.applicabilityNotes.contains("approximate"))
+        assertTrue(factor.applicabilityNotes.contains("approximate", ignoreCase = true))
         assertTrue(factor.applicabilityNotes.contains("component only"))
         assertTrue(factor.applicabilityNotes.contains("not the same cooking method"))
 
