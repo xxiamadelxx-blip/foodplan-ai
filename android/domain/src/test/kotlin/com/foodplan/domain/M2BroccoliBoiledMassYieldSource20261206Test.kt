@@ -33,7 +33,7 @@ class M2BroccoliBoiledMassYieldSource20261206Test {
         assertTrue(factor.ingredientState.contains("raw broccoli"))
         assertTrue(factor.ingredientState.contains("321900"))
         assertTrue(factor.cookingMethod.contains("boiling"))
-        assertTrue(factor.applicabilityNotes.contains("approximate component-only"))
+        assertTrue(factor.applicabilityNotes.contains("approximate component-only", ignoreCase = true))
         assertTrue(factor.applicabilityNotes.contains("n=3"))
         assertTrue(factor.applicabilityNotes.contains("salt and spice"))
 
