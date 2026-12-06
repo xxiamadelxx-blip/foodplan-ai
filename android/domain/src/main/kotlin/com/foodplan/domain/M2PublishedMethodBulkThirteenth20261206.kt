@@ -8,6 +8,8 @@ object M2PublishedMethodBulkThirteenth20261206 {
         "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_RICE_YIELD_SOURCE_CHECK_20261206.md"
     private const val milletYieldSourceReview =
         "https://doi.org/10.1002/cche.10227"
+    private const val buckwheatYieldSourceReview =
+        "https://ageconsearch.umn.edu/record/257642/files/18-6-Korzeniowska.pdf"
     private const val fsisTemperatures =
         "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart"
     private const val pwwbSteakBowl =
@@ -61,6 +63,23 @@ object M2PublishedMethodBulkThirteenth20261206 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw pork loin 180 g, dry buckwheat 80 g, raw mushrooms 120 g, raw onion 65 g, raw carrot 90 g, raw tomato 150 g, sunflower oil 9 g"),
             independentlyRecalculatedRawNutrition = Nutrition(829.06, 51.496, 34.801, 84.4),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "buckwheat",
+                    coveredRecipeStepNumbers = setOf(1),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 2.65,
+                    sourceReference = buckwheatYieldSourceReview,
+                    sourceRecordLocator = "Table 2, p. 96, loose whole roasted groats (KL); docs/qa/M2_BUCKWHEAT_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: dry roasted buckwheat FDC 170685; study: dry whole roasted domestic buckwheat groats (KL), cultivar and retail lot unspecified",
+                    cookingMethod = "Add 100 g groats to 200 mL boiling water; gently boil 7–10 min, then rest off heat 20 min until absorbed",
+                    applicabilityNotes = "Approximate yield for the buckwheat component only. The source uses measured water and a 7–10 min gentle boil with a 20 min rest; FoodPlan uses a separate 1½:1 volume ratio, a covered 13–15 min simmer and a 10 min rest, so this is not the same cooking method. Whole roasted groats are a category match, but cultivar and retail lot are not pinned. Do not infer pork or mushroom yield, finished dish mass, cooked nutrition or nutrient retention, or SKU equivalence.",
+                    sourceFactSnapshot = "Table 2: 100 g dry whole roasted buckwheat (KL) cooked in 200 mL water yielded 264.52 g cooked grain (reported yield 2.65×). Method: add to boiling water, gently boil 7–10 min, then rest off heat 20 min until absorbed. Mean of three trials; no salt.",
+                    sourceFactSha256 = "3f6af529ef555b372016278f2331098c3d9f986485141513e7e700680023ea98",
+                    sourceNumericValue = 2.65,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            ),
             methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
             requiredCoreTemperatureC = 71,
             safeTemperatureSource = fsisTemperatures,
