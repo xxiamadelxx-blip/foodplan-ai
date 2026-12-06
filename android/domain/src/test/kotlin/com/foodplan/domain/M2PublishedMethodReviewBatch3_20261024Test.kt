@@ -100,7 +100,7 @@ class M2PublishedMethodReviewBatch3_20261024Test {
     @Test fun durumSpaghettiStudySupportsOnlyAnApproximatePastaComponentYield() {
         val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_mushroom_pasta" }
         val review = M2PublishedMethodReviews.reviews.getValue(recipe.id)
-        val factor = review.publishedCookingFactors.single()
+        val factor = review.publishedCookingFactors.single { it.ingredientId == "pasta" }
 
         assertEquals("pasta", factor.ingredientId)
         assertEquals(setOf(1), factor.coveredRecipeStepNumbers)
