@@ -106,6 +106,14 @@ class SignedInternalGateTests(unittest.TestCase):
         self.assertLess(script.index('apksigner" sign'),
                         script.index("python tools/m6_signed_internal_gate.py"))
         self.assertIn("bash -n tools/m6_ephemeral_sign_smoke.sh", workflow)
+        # android-emulator-runner parses its script input one shell command per
+        # physical line, so the six arguments must stay on the invocation line.
+        update_call = next(
+            line.strip() for line in workflow.splitlines()
+            if "bash tools/m6_ephemeral_sign_smoke.sh" in line
+        )
+        self.assertIn('"$M6_BASELINE_SHA"', update_call)
+        self.assertNotIn("\\", update_call)
         self.assertIn("m6-build-evidence/ephemeral-signer-smoke.json", workflow)
         # No CI test key, signed QA APK or permanent-secret input is archived.
         artifact = workflow.split(

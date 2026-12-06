@@ -85,13 +85,7 @@ jobs:
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             bash -n tools/m6_ephemeral_sign_smoke.sh
-            bash tools/m6_ephemeral_sign_smoke.sh \
-              android/app/build/outputs/apk/release/app-release-unsigned.apk \
-              "${ANDROID_HOME}/build-tools/35.0.0" \
-              m6-build-evidence/ephemeral-signer-smoke.json \
-              "$RUNNER_TEMP/foodplan-main-baseline-unsigned.apk" \
-              m6-build-evidence/installed-update-smoke.json \
-              "$M6_BASELINE_SHA"
+            bash tools/m6_ephemeral_sign_smoke.sh android/app/build/outputs/apk/release/app-release-unsigned.apk "${ANDROID_HOME}/build-tools/35.0.0" m6-build-evidence/ephemeral-signer-smoke.json "$RUNNER_TEMP/foodplan-main-baseline-unsigned.apk" m6-build-evidence/installed-update-smoke.json "$M6_BASELINE_SHA"
       - name: Archive technical evidence and unsigned non-installable artifact
         uses: actions/upload-artifact@v4
         with:
