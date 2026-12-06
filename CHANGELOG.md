@@ -2,6 +2,11 @@
 
 ## 2026-12-06
 
+The first three entries are the latest same-day checkpoint. Older entries below record earlier commits and source runs on this date; the latest measurements and tested SHA are in [GAUNTLET_20261206_C1211C8.md](docs/qa/GAUNTLET_20261206_C1211C8.md).
+
+- **Latest exact-source checkpoint:** source/test SHA `c1211c822da9d9688074fe28db9bd2a45aa10a4c` hardens cooking-yield/nutrient-retention evidence: factors require a numeric value, normalized unit, source locator and captured numeric source fact. URL/prose-only factors and incomplete finished-yield calculations fail closed. Android CI #47609117254 passed, including 80/80 emulator instrumentation and 8/8 ADB cold-restart steps; the M4 public-price gate #47609117220 and M6 unsigned packaging gate #47609117260 also passed. See [exact-SHA QA report](docs/qa/GAUNTLET_20261206_C1211C8.md).
+- **M2 source check:** rejected applying USDA ARS 81% flank yield to FoodPlan's lean-only ingredient; an exact cooked FDC counterpart documents per-100g composition but not cooked mass yield or total nutrient retention. No unsupported factor was added. Full M2 remains open.
+- **Current M4 evidence:** 35/35 public prices observed, 28/31 exact week price/package rows, known subtotal 7,802.96 ₽; banana/egg/oil purchase counts remain UNKNOWN. M6 output is unsigned/non-installable; no release APK is available.
 - Completed the thirteenth M2 documentary review batch: all 150 authored recipes now have a reviewed published-method record; no recipe was promoted to measured cooked-nutrition or SKU/allergen certification.
 - Corrected two frozen M2 method snapshot hashes to cover the runtime-expanded source URLs. Exact Android CI #47594024587 passed at `b48ae613f2f625702a52fa61aecabef58c86a946`, including the 78-test emulator suite and 8-step force-stop/cold-relaunch proof.
 - Refreshed the production week evidence to 7 days, 21 meals and 31 ingredients. Its preliminary raw-macro screen is within the cited adult reference ranges on 7/7 days; nutritional adequacy remains unverified.
