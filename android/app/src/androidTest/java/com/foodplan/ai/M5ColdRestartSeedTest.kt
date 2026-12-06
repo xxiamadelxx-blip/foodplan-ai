@@ -9,6 +9,7 @@ import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeBatchPlanner
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.SevenDayPlanner
+import com.foodplan.domain.WeeklyBudget
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -37,7 +38,7 @@ class M5ColdRestartSeedTest {
         // Synthetic test-only profile, never a user's personal data.
         val fixture = FoodProfile(
             sex = "Мужской", age = "30", heightCm = "175", weightKg = "75",
-            goal = "Поддержание", budgetRub = "5000", city = "Санкт-Петербург",
+            goal = "Поддержание", budgetRub = "63 218", city = "Санкт-Петербург",
             stores = setOf("Пятёрочка"), household = "2", mealsPerDay = "3",
             cookingMinutes = "120", cookingEffort = CookingEffort.ALL_OUT,
             appliances = KitchenEquipment.choices.toSet(),
@@ -60,6 +61,8 @@ class M5ColdRestartSeedTest {
         store.saveWeekSelection(selection)
 
         val second = ProfileStore(targetContext).snapshot.first()
+        assertEquals("63 218", second.profile.budgetRub)
+        assertEquals(63_218, WeeklyBudget.parse(second.profile.budgetRub))
         assertTrue(second.previouslySaved)
         assertEquals(selection, second.savedWeekSelection)
         val restored = SavedWeekPlanner.restore(second.profile, second.tasteVotes,
