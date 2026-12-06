@@ -3,10 +3,7 @@ package com.foodplan.domain
 import org.junit.Assert.*
 import org.junit.Test
 
-/**
- * Synthetic review records exercise the algorithm, NOT approval of any real
- * cookbook page. The actual 150 drafted dishes still have zero vetted reviews.
- */
+/** Synthetic records exercise audit rules, not approval of real publisher pages. */
 class RecipeDocumentaryGateTest {
     private val draft get() = OfflineRecipes.curatedDrafts.first()
     // Synthetic capture only. A matching hash is an integrity test, never
@@ -30,6 +27,27 @@ class RecipeDocumentaryGateTest {
         nutritionCalculationNotes = "Sum of edible dry/raw grams times cited food values per 100 g.",
         independentlyRecalculatedRawNutrition = OfflineRecipes.nutrition(recipe)
     )
+
+    private fun cookingFactors(
+        recipe: OfflineRecipe,
+        multiplier: Double = 0.75
+    ): List<PublishedCookingFactorEvidence> = recipe.ingredients.flatMap { ingredient ->
+        PublishedCookingFactorType.nutrientRetentionTypes.map { type ->
+            val snapshot = "Test factor row ${ingredient.id} ${type.name} $multiplier for boiled food."
+            PublishedCookingFactorEvidence(
+                ingredientId = ingredient.id,
+                factorType = type,
+                factorValue = multiplier,
+                sourceReference = "https://example.org/factors/${ingredient.id}/${type.name.lowercase()}",
+                sourceRecordLocator = "Test row ${ingredient.id} ${type.name}",
+                ingredientState = "Fixture raw edible ${ingredient.id}",
+                cookingMethod = "Fixture boiled and drained",
+                applicabilityNotes = "Synthetic fixture only; this does not prove source applicability.",
+                sourceFactSnapshot = snapshot,
+                sourceFactSha256 = RecipeEvidenceAudit.sha256Utf8(snapshot)
+            )
+        }
+    }
 
     @Test fun acceptedDocumentaryMethodNeedsNoRealCookedMeasurementOrSkuLabel() {
         val recipe = draft
@@ -114,14 +132,82 @@ class RecipeDocumentaryGateTest {
         assertTrue(RecipeAuditIssue.COOKING_FACTORS_UNSOURCED in
             RecipeEvidenceAudit.inspect(recipe, badFactor).issues)
         val correctIngredient = recipe.ingredients.first().id
-        val withCitedFactor = badFactor.copy(
+        val withUrlOnly = badFactor.copy(
             publishedCookingFactorSources = mapOf(
                 correctIngredient to "https://example.org/research/retention-tables"))
-        assertTrue(RecipeEvidenceAudit.inspect(recipe, withCitedFactor).documentedReady)
+        assertFalse(RecipeEvidenceAudit.inspect(recipe, withUrlOnly).documentedReady)
+        assertTrue(RecipeAuditIssue.COOKING_FACTORS_UNSOURCED in
+            RecipeEvidenceAudit.inspect(recipe, withUrlOnly).issues)
+
+        val factors = cookingFactors(recipe)
+        val calculated = RecipeCookingFactorCalculator.estimateCookedNutrition(recipe, factors)
+        assertNotNull(calculated)
+        val withNumericFactors = badFactor.copy(
+            publishedCookingFactors = factors,
+            independentlyRecalculatedCookedNutrition = calculated
+        )
+        assertTrue(RecipeEvidenceAudit.inspect(recipe, withNumericFactors).documentedReady)
+
+        val componentYield = factors + factors.first().copy(
+            factorType = PublishedCookingFactorType.FINISHED_YIELD,
+            factorValue = 2.0
+        )
+        assertEquals(calculated,
+            RecipeCookingFactorCalculator.estimateCookedNutrition(recipe, componentYield))
+
         val unrelated = badFactor.copy(
             publishedCookingFactorSources = mapOf(
                 "not_an_ingredient" to "https://example.org/research/retention-tables"))
         assertFalse(RecipeEvidenceAudit.inspect(recipe, unrelated).documentedReady)
+    }
+
+    @Test fun publishedFactorEvidenceMustCoverEveryIngredientAndMacroAndMatchCalculation() {
+        val recipe = draft
+        val basis = example(recipe, RecipeNutritionBasis.INGREDIENT_SPECIFIC_PUBLISHED_FACTORS)
+        val factors = cookingFactors(recipe)
+        val calculated = RecipeCookingFactorCalculator.estimateCookedNutrition(recipe, factors)
+        assertNotNull(calculated)
+        val complete = basis.copy(
+            publishedCookingFactors = factors,
+            independentlyRecalculatedCookedNutrition = calculated
+        )
+        assertTrue(RecipeEvidenceAudit.inspect(recipe, complete).documentedReady)
+
+        val missingOneFactor = complete.copy(publishedCookingFactors = factors.dropLast(1))
+        assertTrue(RecipeAuditIssue.COOKING_FACTOR_COVERAGE_INCOMPLETE in
+            RecipeEvidenceAudit.inspect(recipe, missingOneFactor).issues)
+        assertNull(RecipeCookingFactorCalculator.estimateCookedNutrition(
+            recipe, missingOneFactor.publishedCookingFactors))
+
+        val incorrectIndependentResult = complete.copy(
+            independentlyRecalculatedCookedNutrition = calculated!!.copy(kcal = calculated.kcal + 1.0)
+        )
+        assertTrue(RecipeAuditIssue.COOKED_NUTRITION_RECALCULATION_MISMATCHED in
+            RecipeEvidenceAudit.inspect(recipe, incorrectIndependentResult).issues)
+    }
+
+    @Test fun invalidPublishedFactorValuesAndTamperedSourceSnapshotsFailClosed() {
+        val recipe = draft
+        val basis = example(recipe, RecipeNutritionBasis.INGREDIENT_SPECIFIC_PUBLISHED_FACTORS)
+        val factors = cookingFactors(recipe)
+        val validCooked = RecipeCookingFactorCalculator.estimateCookedNutrition(recipe, factors)!!
+        val validReview = basis.copy(
+            publishedCookingFactors = factors,
+            independentlyRecalculatedCookedNutrition = validCooked
+        )
+
+        val badValue = factors.toMutableList().also {
+            it[0] = it[0].copy(factorValue = Double.NaN)
+        }
+        val tamperedSnapshot = factors.toMutableList().also {
+            it[0] = it[0].copy(sourceFactSnapshot = "tampered factor source text")
+        }
+        for (invalidFactors in listOf(badValue, tamperedSnapshot)) {
+            val audit = RecipeEvidenceAudit.inspect(recipe,
+                validReview.copy(publishedCookingFactors = invalidFactors))
+            assertTrue(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
+            assertFalse(audit.documentedReady)
+        }
     }
 
     @Test fun independentArithmeticCannotBeReplacedByProseOrWrongNumbers() {
@@ -147,7 +233,25 @@ class RecipeDocumentaryGateTest {
             estimatedFinishedYieldGrams = 500,
             estimatedYieldSourceReference = "https://example.org/research/published-yields"
         )
-        val audited = RecipeEvidenceAudit.inspect(recipe, estimate)
+        assertTrue(RecipeAuditIssue.INVALID_ESTIMATED_YIELD in
+            RecipeEvidenceAudit.inspect(recipe, estimate).issues)
+        val snapshot = "Published source reports finished yield for this exact method and recipe."
+        val supportedEstimate = estimate.copy(
+            estimatedYieldEvidence = PublishedFinishedYieldEvidence(
+                sourceRecordLocator = "Fixture yield record 500 g",
+                sourceFactSnapshot = snapshot,
+                sourceFactSha256 = RecipeEvidenceAudit.sha256Utf8(snapshot),
+                calculationNotes = "The captured source states a 500 g finished yield for this method."
+            )
+        )
+        val tamperedEstimate = supportedEstimate.copy(
+            estimatedYieldEvidence = supportedEstimate.estimatedYieldEvidence!!.copy(
+                sourceFactSnapshot = "Changed source value"
+            )
+        )
+        assertTrue(RecipeAuditIssue.INVALID_ESTIMATED_YIELD in
+            RecipeEvidenceAudit.inspect(recipe, tamperedEstimate).issues)
+        val audited = RecipeEvidenceAudit.inspect(recipe, supportedEstimate)
         assertTrue(audited.documentedReady)
         assertNull(recipe.cookedYieldGrams)
         assertFalse(audited.physicalTrialDocumented)
