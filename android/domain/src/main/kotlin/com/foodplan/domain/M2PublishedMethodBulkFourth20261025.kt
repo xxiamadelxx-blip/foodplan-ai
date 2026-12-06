@@ -189,7 +189,24 @@ object M2PublishedMethodBulkFourth20261025 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently recomputed edible-raw food totals, kcal, protein, fat and carbohydrate from the fixed FoodData Central/producer ingredient reference per 100g in OfflineRecipes.ingredients: pasta 85g; broccoli 235g; cheese 50g; milk 115g; garlic 6g. Dry grains remain dry, meat raw, eggs exclude shell, oil entered at full recipe-input weight; no post-cooking yield or individual SKU allergen certification.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(647.28, 33.6132, 19.5858, 86.55)
+                Nutrition(647.28, 33.6132, 19.5858, 86.55),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "broccoli",
+                    coveredRecipeStepNumbers = setOf(2),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 1.11,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Table 19, PDF p. 30, broccoli boiled (FR m.S, cooking a); docs/qa/M2_BROCCOLI_BOILED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: raw fresh broccoli, USDA FDC 321900; source: fresh/raw broccoli (FR)",
+                    cookingMethod = "Bognár category: boiled or pressure-boiled with salt and spice; FoodPlan: plain-water boiling to full softness before pureeing",
+                    applicabilityNotes = "Approximate component-only estimate. The food and boiling method match the broccoli step, but Bognár's category includes salt and spice whereas FoodPlan boils the florets in plain water; the source has only n=3 and reports ±0.02 as a confidence interval. This analogue does not estimate the later puree/sauce mass, pasta, full dish yield, cooked nutrition, nutrient retention, or exact retail broccoli equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 19, PDF p. 30: “Broccoli, boiled”; raw product FR m.S; cooking code a. Edible-part yield factor 1.11 ± 0.02; n=3. The table legend defines FR as fresh, raw; a as boiling or pressure-boiling; m.S as with salt and spice. The report defines edible-part yield as cooked edible weight divided by ready-to-cook raw input weight.",
+                    sourceFactSha256 = "b7af2d420b58ff4fc2bacf7d833771407ad24f0bb84f4fa34fab2aa0ede4746c",
+                    sourceNumericValue = 1.11,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_baked_potato_cottage_cucumber",
