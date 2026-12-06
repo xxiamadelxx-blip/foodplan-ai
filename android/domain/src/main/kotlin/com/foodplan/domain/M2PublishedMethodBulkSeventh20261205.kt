@@ -26,7 +26,24 @@ object M2PublishedMethodBulkSeventh20261205 {
             reviewRecordReference = reviewRecord,
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("beef 170 g, cabbage 230 g, potato 160 g, carrot 75 g, onion 65 g, sunflower oil 6 g"),
-            independentlyRecalculatedRawNutrition = Nutrition(558.57325, 43.827375, 17.60525, 55.922625)
+            independentlyRecalculatedRawNutrition = Nutrition(558.57325, 43.827375, 17.60525, 55.922625),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "onion",
+                    coveredRecipeStepNumbers = setOf(3),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.83,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 17, PDF p. 28, row ‘Onion, transparent, roasted’; docs/qa/M2_ONION_PAN_FRY_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "fresh/raw onion (USDA FDC 170000)",
+                    cookingMethod = "Pan-fry onion with grated carrot in sunflower oil until soft, then add to soup",
+                    applicabilityNotes = "Limited approximate component-only analogue: uses the ‘Onion, transparent, roasted’ FR m.F, pan-fry row, which includes fat uptake. FoodPlan pan-fries onion with carrot in 6 g sunflower oil until soft; the source's transparent endpoint and common German recipe are not an exact match, and the n=3 source does not measure FoodPlan's oil uptake. The factor applies only to onion in step 3; no whole-soup yield or cooked nutrition is inferred.",
+                    sourceFactSnapshot = "Bognár (2002), Table 17 PDF page 28: Onion, transparent, roasted; raw state FR m.F; cooking code d; edible-part yield 0.83 ± 0.02; n=3. Legend: FR=fresh/raw; m.F=with ingredients and fat uptake, common German recipe; d=pan-frying.",
+                    sourceFactSha256 = "ba3cb290384006c5b1bc5fc904f668759533b89311a468bdd88d6eb60458854c",
+                    sourceNumericValue = 0.83,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_beef_mushroom_yogurt_buckwheat",
