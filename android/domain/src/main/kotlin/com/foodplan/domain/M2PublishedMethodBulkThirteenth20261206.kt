@@ -133,7 +133,7 @@ object M2PublishedMethodBulkThirteenth20261206 {
                     sourceRecordLocator = "Section 2.4 method and Results text, 100 g → 200 g boiled grain; docs/qa/M2_MILLET_YIELD_SOURCE_CHECK_20261206.md",
                     ingredientState = "Study pearl millet; FoodPlan uses generic raw millet, FDC 169702",
                     cookingMethod = "Soak for 2 h, then pressure-cook for 15 min with two volumes of water",
-                    applicabilityNotes = "Approximate component analogue only: the study specifies pearl millet, while FoodPlan FDC 169702 does not pin a species. The study soaks and pressure-cooks; FoodPlan simmers without soaking. Do not infer an exact product match, beef yield, full dish mass, cooked nutrition, or retention.",
+                    applicabilityNotes = "Approximate component analogue only: the study specifies pearl millet, while FoodPlan's generic FDC 169702 millet entry does not pin a species. The study soaks and pressure-cooks; FoodPlan simmers without soaking. Do not infer an exact product match, beef yield, full dish mass, cooked nutrition, or retention.",
                     sourceFactSnapshot = "Anitha, Govindaraj & Kane-Potaka (2019), §2.4 reports 100 g of pearl millet soaked for 2 h, pressure-cooked for 15 min with two volumes of water, then weighed. The results state that this processing yielded 200 g boiled pearl millet from 100 g input, a 2.0 cooked/input mass ratio.",
                     sourceFactSha256 = "940adeb4221bbde96c8a4b4bc2002d1b47c80fc384317f045be14fba7a3b73f4",
                     sourceNumericValue = 2.0,
