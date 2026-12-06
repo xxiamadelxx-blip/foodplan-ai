@@ -9,13 +9,7 @@
 содержат конкретные критерии приёмки. Правила автономной работы:
 [AGENTS.md](AGENTS.md).
 
-**Уточнение от 22.10.2026:** вкусовой опрос должен показывать
-**фотографии/иллюстрации 25 блюд**, преимущественно знакомой домашней еды.
-Том-ям, рамен и паста с креветками не нужны как обязательная база опроса.
-В покупках на первом месте пачки/штуки, а не технические граммы и названия
-«съедобная часть яйца». Пользователь подтвердил сохранение списка после
-обычного закрытия и открытия. **Эти новые UX-улучшения пока записаны в backlog,
-но не реализованы**, если отдельный кодовый Gauntlet не показал PASS.
+**Уточнение от 22.10.2026:** вкусовой опрос использует визуальные примеры 25 блюд, преимущественно знакомой домашней еды. В покупках приложение показывает обычные названия продуктов и предпочитает подтверждённые упаковки, штуки и знакомые единицы; неподтверждённая фасовка остаётся UNKNOWN. На точном SHA `4cda7d5` эти пользовательские названия и подписи усилия готовки проверены в Android UI smoke. Эмулятор подтвердил сохранение после force-stop и холодного запуска; физический телефон не тестировался.
 
 **Статусы рабочей ветки и релиза различаются:** [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3)
 содержит код и инженерные проверки, которые могут отсутствовать в `main`.
@@ -27,15 +21,14 @@
 
 ## Состояние рабочей ветки на 6 декабря 2026 · exact-SHA Gauntlet PASS
 
-- Рабочая ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), проверенный source/test SHA `10f7ad0e1a43fe385c326d2bbc1435a577536545`. [Android CI #47613405108](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405108), [M4 #47613405136](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405136), [M6 #47613405215](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405215) и все четыре PR checks прошли на точном SHA. Android instrumentation **81/81**, ADB emulator force-stop/cold-relaunch **8/8**.
-- На экране «Продукты» показаны названия до трёх позиций с неизвестной ценой/фасовкой и энергетический дефицит частичного набора либо достижение только сырьевого калорийного ориентира. Новый Android test проверил эти предупреждения. Пищевую достаточность это не подтверждает.
-- Меню недели явно подписывает «Завтрак», «Обед» и «Ужин», проверяется Android UI smoke. Эта маркировка не подтверждает качество или достаточность питания.
-- M2 documentary method gate **150/150 reviewed, 0 pending**: queue [artifact #15972228160](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405108/artifacts/15972228160). Два опубликованных yield-кандидата отклонены по применимости: flank `lean and fat` ≠ `lean only`, а pork top-loin chops ≠ whole loin. Full M2 remains OPEN; физически готовить все блюда не требуется.
-- M3: production export [artifact #15972282711](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405108/artifacts/15972282711) — **7 дней / 21 приём / 31 ингредиент**, `PASS_AGGREGATION_ONLY`. Это не доказательство пищевой достаточности или полной стоимости недели.
-- M4: [публичный прогон #47613405136](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405136), artifact [#15972089622](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405136/artifacts/15972089622): 35/35 публичных цен, точная цена/фасовка для 28/31 ингредиента, известная сумма **7 802,96 ₽**. Точный итог UNKNOWN из-за числа упаковок банана, яиц и масла; наблюдаемая цена не является checkout.
-- M5: [Android CI #47613405108](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405108) подтвердил **81/81** instrumentation и **8/8** шагов `force-stop → cold relaunch`; [artifact #15972702169](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405108/artifacts/15972702169) фиксирует EMULATOR и `physical_android_verified=false`. Физический телефон не тестировался.
-- M6: debug APK собран в [artifact #15972855877](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405108/artifacts/15972855877). [M6 run #47613405215](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405215) собрал unsigned release candidate [artifact #15972611221](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47613405215/artifacts/15972611221), помеченный `installable=false`. Постоянная release-подпись и распространяемый APK не подтверждены.
-- Подробный exact-SHA отчёт: [Gauntlet 10f7ad0](docs/qa/GAUNTLET_20261206_10F7AD0.md). Открыты M2 cooked-yield/retention и реальные SKU/аллергены; M3 достаточность и полная цена; M4 три неизвестные покупки; физический M5; постоянная подпись и финальная приёмка M6.
+- Рабочая ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), проверенный source/test SHA `4cda7d5a28e7a258714c05ce881e3ece59446c7c`. Все четыре PR checks прошли: [Android CI #47616761735](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761735), [M4 #47616761763](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761763), [M6 #47616761702, attempt 2](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761702).
+- В недельном меню, корзине, предложениях рецептов и каталоге магазина отображаются пользовательские названия ингредиентов. В замене блюда уровни усилия локализованы; Android smoke проверяет новые подписи и отсутствие технических названий.
+- Android instrumentation **81/81**; M5 ADB emulator force-stop → cold-relaunch **8/8**. Это эмуляторная проверка; физический Android не тестировался. Артефакт [#15973604847](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761735/artifacts/15973604847).
+- M2 documentary method gate: **150/150 source-reviewed**, без физических приготовлений. Отдельный независимый gate остаётся открытым: нет cooked-yield/retention, независимого внешнего подтверждения метода и доказательств аллергенов точных SKU для полного набора рецептов. Очереди [#15973678587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761735/artifacts/15973678587) и [#15973394412](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761735/artifacts/15973394412).
+- M3 production export [#15974136217](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761735/artifacts/15974136217): **7 дней / 21 приём / 31 продукт**, `PASS_AGGREGATION_ONLY`. Это не доказывает пищевую достаточность и полную цену недели.
+- M4: [run #47616761763](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761763), evidence [#15973447806](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761763/artifacts/15973447806). Цена и фасовка известны для **28/31** недельных продуктов; подтверждённая часть **7 802,96 ₽**. Итог UNKNOWN: число упаковок бананов, яиц и масла не подтверждено.
+- Debug APK для QA: [artifact #15974116380](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761735/artifacts/15974116380). M6 [artifact #15974191297](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47616761702/artifacts/15974191297) — unsigned, `installable=false`; подписанный APK для распространения не подтверждён.
+- Полный exact-SHA отчёт: [docs/qa/GAUNTLET_20261206_4CDA7D5.md](docs/qa/GAUNTLET_20261206_4CDA7D5.md). M2 overall, M3 nutrition/affordability, M4 full-week amount, physical M5 and release signing remain open.
 
 ## Историческая отправная точка · 20 октября 2026
 - M0–M1: репозиторий, анкета, локальное сохранение, тесты.
