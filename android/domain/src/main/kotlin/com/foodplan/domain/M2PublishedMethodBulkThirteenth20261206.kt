@@ -26,7 +26,6 @@ object M2PublishedMethodBulkThirteenth20261206 {
             methodSnapshotSha256 = "d8998e991b7fc4c5104f4d09745a8f64b1abe486f30ea0f1b354358ce9bfc3f8",
             methodSnapshotText = "Source-checked 2026-12-06. Jess Larson's grilled steak bowls use flank steak grilled with zucchini and tomatoes, then sliced across the grain and served over rice. The author describes medium direct heat, about four minutes per side for the steak and roughly two to three minutes per side for the vegetables, with a five-to-ten-minute steak rest. FoodPlan omits corn, lemon rice, chimichurri and seasonings, uses plain rice and measured sunflower oil, and applies the USDA FSIS 63 °C plus three-minute rest safety endpoint: $fsisTemperatures.",
             methodApplicabilityNotes = "The publication directly uses flank steak, grilled zucchini, tomatoes and rice in a home dinner bowl. FoodPlan uses its pinned raw flank ingredient, omits the optional corn and sauce, and substitutes plain rice and sunflower oil. It requires an electric grill and checks the steak to 63 °C with a three-minute rest under USDA FSIS guidance: $fsisTemperatures. Nutrition and cooked yield are not transferred.",
-            reviewRecordReference = reviewRecord,
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw beef flank steak 190 g, raw zucchini 210 g, dry rice 85 g, raw tomato 140 g, sunflower oil 10 g"),
             independentlyRecalculatedRawNutrition = Nutrition(737.29925, 51.0240225, 23.78105, 80.2431775),
