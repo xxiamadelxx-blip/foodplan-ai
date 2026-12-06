@@ -10,6 +10,8 @@ object M2PublishedMethodBulkThirteenth20261206 {
         "https://doi.org/10.1002/cche.10227"
     private const val buckwheatYieldSourceReview =
         "https://ageconsearch.umn.edu/record/257642/files/18-6-Korzeniowska.pdf"
+    private const val potatoYieldSourceReview =
+        "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf"
     private const val fsisTemperatures =
         "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart"
     private const val pwwbSteakBowl =
@@ -221,6 +223,23 @@ object M2PublishedMethodBulkThirteenth20261206 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw potato 115 g, raw white button mushrooms 170 g, raw skinless turkey breast 170 g, Gouda cheese 15 g, sunflower oil 5 g"),
             independentlyRecalculatedRawNutrition = Nutrition(417.35, 51.5735, 12.3135, 26.2265),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "potato",
+                    coveredRecipeStepNumbers = setOf(1, 2),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.81,
+                    sourceReference = potatoYieldSourceReview,
+                    sourceRecordLocator = "Table 21, PDF p. 32, potato with peel baked/barbecue (e/g); docs/qa/M2_POTATO_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: raw skin-on potato FDC 170026; source category: fresh raw potato with peel",
+                    cookingMethod = "Bognár category: baked with hot air or grilled/broiled/barbecued; FoodPlan: ~2.5 cm pieces under a top broiler for 20–25 min",
+                    applicabilityNotes = "Approximate potato-component only. The source's category covers oven or grill/broil/barbecue but does not pin piece geometry, variety, broiler distance/intensity or this mixed tray. FoodPlan uses ~2.5 cm skin-on pieces with mushrooms and oil under a top broiler for 20–25 min. The tabulated 0.81 gross factor (including waste) is used for the skin-on potato component only; its 0.68 edible-part factor is not selected. Do not infer mushroom, turkey, cheese, oil uptake, finished bake mass, cooked nutrition, retention or retail cultivar/SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 21: “Potato, with peel, baked, barbecue”; raw product FR o.Z; cooking e/g. Yield factor including waste 0.81 ± 0.03; edible-part yield 0.68 ± 0.03; n=4. The report defines the yield factor as cooked weight divided by ready-to-cook ingredient weight, excluding cooking medium. Codes: e = oven hot-air cooking; g = grill/broil/barbecue.",
+                    sourceFactSha256 = "f32fb8362dcaf276098aefd84a5196653c36b377a90f6a38452f200c541fa727",
+                    sourceNumericValue = 0.81,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            ),
             methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
             requiredCoreTemperatureC = 74,
             safeTemperatureSource = fsisTemperatures,
