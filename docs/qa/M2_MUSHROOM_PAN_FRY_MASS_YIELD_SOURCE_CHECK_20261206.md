@@ -12,7 +12,7 @@ Captured factual excerpt:
 
 > Erhan et al. (2023), Table 1: cultivated Agaricus bisporus pan-frying cooking loss 45.30 ± 1.78% (mean ± SD), n=3. Pan-fried 10 min at 200 °C (5 + 5 min). Derived mean mass yield = 54.70% = 100% - 45.30%.
 
-Excerpt SHA-256: `cc0659ce99dbcae5a9dfd190c740994a853b84c2a21dda4a5aa71c4a71e381f0`. The digest identifies this captured text only; it does not authenticate the publisher or the underlying measurements.
+Excerpt SHA-256: `033366ce5303eb1d5d2d6a141dc9b79c26c079b3137c02c036cf8ebde924b7b4`. The digest identifies this captured text only; it does not authenticate the publisher or the underlying measurements.
 
 ## FoodPlan applicability and limits
 

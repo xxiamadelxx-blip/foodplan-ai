@@ -17,7 +17,7 @@ class M2MushroomPanFriedMassYieldSource20261206Test {
         assertTrue(factor.sourceRecordLocator.contains("Table 1"))
         assertTrue(factor.sourceRecordLocator.contains("M2_MUSHROOM_PAN_FRY_MASS_YIELD_SOURCE_CHECK_20261206.md"))
         assertEquals(
-            "cc0659ce99dbcae5a9dfd190c740994a853b84c2a21dda4a5aa71c4a71e381f0",
+            "033366ce5303eb1d5d2d6a141dc9b79c26c079b3137c02c036cf8ebde924b7b4",
             factor.sourceFactSha256
         )
         assertEquals(factor.sourceFactSha256,

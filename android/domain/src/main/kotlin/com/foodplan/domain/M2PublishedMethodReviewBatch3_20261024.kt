@@ -66,7 +66,7 @@ object M2PublishedMethodReviewBatch3_20261024 {
                     cookingMethod = "Pan-frying mushroom at authored recipe step 2; study pan-fried for 10 minutes at 200 °C (5 + 5 minutes). FoodPlan does not state an exact time or pan temperature; the study does not state whether oil was added.",
                     applicabilityNotes = "Approximate component-only analogue after authored step 2. The species and pan-fry category are comparable, but the study cleaned stems and peeled skins and used a fixed 200 °C/10-minute treatment, unlike FoodPlan's unspecified until-tender step. Oil addition and uptake are not specified by the study and are not estimated. The reported ±1.78 is SD, not a FoodPlan confidence or prediction interval; n=3. Later tomato simmering, full-dish yield, cooked nutrition, nutrient retention, exact batch result, and retail equivalence remain UNKNOWN.",
                     sourceFactSnapshot = "Erhan et al. (2023), Table 1: cultivated Agaricus bisporus pan-frying cooking loss 45.30 ± 1.78% (mean ± SD), n=3. Pan-fried 10 min at 200 °C (5 + 5 min). Derived mean mass yield = 54.70% = 100% - 45.30%.",
-                    sourceFactSha256 = "cc0659ce99dbcae5a9dfd190c740994a853b84c2a21dda4a5aa71c4a71e381f0",
+                    sourceFactSha256 = "033366ce5303eb1d5d2d6a141dc9b79c26c079b3137c02c036cf8ebde924b7b4",
                     sourceNumericValue = 54.70,
                     sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
                 )
