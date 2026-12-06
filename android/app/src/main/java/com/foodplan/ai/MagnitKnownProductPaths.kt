@@ -31,7 +31,7 @@ internal object MagnitKnownProductPaths {
         "cod" to 600,
         "tofu" to 250,
         "yogurt" to 160,
-        "salmon" to 400,
+        "salmon" to 700,
         "onion" to 700,
         "garlic" to 100,
         "cabbage" to 3000,

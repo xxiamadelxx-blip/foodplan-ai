@@ -68,6 +68,24 @@ class MagnitAutomaticPriceAdapterTest {
                 .toByteArray(),url,"rice"))
     }
 
+    @Test fun parsesGroupedVisibleSalmonPriceOnItsExactRetailPage() {
+        val url = requireNotNull(MagnitKnownProductPaths.urlFor("salmon"))
+        assertEquals(
+            "https://magnit.ru/product/1000128708-pf_iz_ryby_file_lososya_s_kozhey_izgot_iz_morozh_syrya_sp_gm",
+            url
+        )
+        assertEquals(700, MagnitKnownProductPaths.expectedGrams("salmon"))
+        val html = ("<h1>Филе лосося с кожей 700г</h1>" +
+            "<p>2 099,99 ₽</p><p>2 999,99 ₽/1кг</p>").toByteArray()
+        val product = MagnitPublicHtmlPriceParser.parse(html, url, "salmon")
+        assertNotNull(product)
+        assertEquals(209999L, product!!.priceKopeks)
+        assertEquals(700, product.packGrams)
+        assertNull(MagnitPublicHtmlPriceParser.parse(
+            ("<h1>Филе лосося с кожей 700г</h1><p>20 99,99 ₽</p>").toByteArray(),
+            url,"salmon"))
+    }
+
     @Test fun cartonAndBottleHaveObservablePriceButNeverEdibleGramCount() {
         val eggUrl = requireNotNull(MagnitKnownProductPaths.urlFor("egg"))
         val oilUrl = requireNotNull(MagnitKnownProductPaths.urlFor("oil"))

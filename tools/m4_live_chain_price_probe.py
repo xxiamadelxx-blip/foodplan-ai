@@ -99,11 +99,11 @@ PRODUCTS = {
         "terms": ("йогурт", "натуральн"), "grams": 160
     },
     "salmon": {
-        # Fixed 400g SKU with a visible total price, unlike the previous
-        # variable-weight 600g cut whose public page had no readable
-        # current price during CI #51. Pricing only, not nutrition equality.
-        "url": ROOT + "/product/8000098000-fish_more_losos_steyk_s_m_na_kozhe_400g_v_u",
-        "terms": ("лосос",), "grams": 400
+        # Plain frozen salmon fillet, skin-on. The official page shows an
+        # exact 700g offer and its visible total price. Price evidence only;
+        # it does not certify retailer-SKU nutrition or allergen traces.
+        "url": ROOT + "/product/1000128708-pf_iz_ryby_file_lososya_s_kozhey_izgot_iz_morozh_syrya_sp_gm",
+        "terms": ("филе", "лосос", "кожей"), "grams": 700
     },
     "onion": {
         "url": ROOT + "/product/9072651204-luk_repchatyy",
@@ -177,7 +177,9 @@ PRODUCTS = {
     },
 }
 AGENT = "FoodPlanAI-public-price-check/0.2 (read-only)"
-PRICE = re.compile(r"^(\d{1,6})(?:[.,](\d{1,2}))?\s*₽$")
+PRICE = re.compile(
+    r"^((?:\d{1,3}(?:\s\d{3})+|\d{1,6}))(?:[.,](\d{1,2}))?\s*₽$"
+)
 
 MAX_HTML = 3_000_000
 
@@ -285,7 +287,9 @@ def parse_public_sku(html, requested_url=SKU):
         match = PRICE.fullmatch(text.replace("\u200a", " ").replace("\u202f", " "))
         if match:
             rub, kop = match.groups()
-            kopeks = int(rub) * 100 + int((kop or "0").ljust(2, "0"))
+            kopeks = int(re.sub(r"\s+", "", rub)) * 100 + int(
+                (kop or "0").ljust(2, "0")
+            )
             if 1 <= kopeks <= 10_000_000:
                 return {
                     "product_url": requested_url,

@@ -38,6 +38,26 @@ class PriceProbeTest(unittest.TestCase):
         self.assertFalse(result["checkout_price_verified"])
         self.assertEqual("APPROXIMATE_CHAIN_PUBLIC_PRICE", result["price_kind"])
 
+    def test_price_with_thousands_separator_is_parsed_from_main_sku(self):
+        html = """<h1>Рис длиннозерный 800г</h1>
+        <p>2 099,99 ₽</p><h2>Похожие</h2><p>9 999,99 ₽</p>""".encode("utf-8")
+        price = parse_public_sku(html)
+        self.assertEqual(209999, price["visible_price_kopeks"])
+        self.assertEqual(800, price["pack_grams"])
+
+    def test_salmon_uses_exact_raw_fillet_sku_and_grouped_visible_price(self):
+        from m4_live_chain_price_probe import PRODUCTS
+        self.assertEqual(
+            "https://magnit.ru/product/1000128708-pf_iz_ryby_file_lososya_s_kozhey_izgot_iz_morozh_syrya_sp_gm",
+            PRODUCTS["salmon"]["url"],
+        )
+        self.assertEqual(700, PRODUCTS["salmon"]["grams"])
+        html = """<h1>Филе лосося с кожей 700г</h1>
+        <p>2 099,99 ₽</p><p>2 999,99 ₽/1кг</p>""".encode("utf-8")
+        price = parse_public_sku(html, requested_url=PRODUCTS["salmon"]["url"])
+        self.assertEqual(209999, price["visible_price_kopeks"])
+        self.assertEqual(700, price["pack_grams"])
+
     def test_second_real_chain_sku_parses_buckwheat_separately(self):
         html = """<h1>Крупа Мистраль Гречневая ядрица 900г</h1>
         <p>129,99 ₽</p><h2>Похожие</h2>
@@ -90,7 +110,7 @@ class PriceProbeTest(unittest.TestCase):
         verified_shapes = [
             ("beef", "Стейк Мираторг Black Angus Тендер мраморная говядина 260г", 260),
             ("milk", "Молоко Вкуснотеево ультрапастеризованное 3.2% 900г", 900),
-            ("salmon", "Лосось стейк свежемороженый на коже Fish&More 400г", 400)
+            ("salmon", "Филе лосося с кожей 700г", 700)
         ]
         for product_id, title, grams in verified_shapes:
             with self.subTest(product=product_id):
@@ -118,6 +138,16 @@ class PriceProbeTest(unittest.TestCase):
                 )
                 with self.assertRaisesRegex(ValueError, "UNRELATED_PRODUCT"):
                     parse_public_sku(unrelated, requested_url=url)
+
+    def test_malformed_thousands_groups_and_unit_prices_are_rejected(self):
+        for amount in ("20 99,99 ₽", "2 09,99 ₽", "2 099,99 ₽/1кг"):
+            with self.subTest(amount=amount), self.assertRaisesRegex(
+                ValueError, "VISIBLE_CURRENT_PRICE_NOT_FOUND"
+            ):
+                parse_public_sku(
+                    ("<h1>Рис длиннозерный 800г</h1><p>" + amount + "</p>")
+                    .encode("utf-8")
+                )
 
     def test_egg_and_oil_are_not_gram_packaged_by_assumption(self):
         from m4_live_chain_price_probe import PRODUCTS

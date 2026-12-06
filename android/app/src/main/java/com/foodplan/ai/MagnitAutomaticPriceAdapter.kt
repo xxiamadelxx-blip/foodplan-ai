@@ -117,7 +117,9 @@ internal class MagnitRobotsPolicy private constructor(
 
 /** Pure deterministic extractor. It rejects script data and unrelated product prices. */
 internal object MagnitPublicHtmlPriceParser {
-    private val exactPrice = Regex("""^\d{1,6}(?:[.,]\d{1,2})?\s*₽$""")
+    private val exactPrice = Regex(
+        """^(?:\d{1,3}(?:[\s\u00A0\u2009\u202F]\d{3})+|\d{1,7})(?:[.,]\d{1,2})?\s*₽$"""
+    )
     private val related = Regex(
         "^(похожие|похожие товары|рекомендуем|вам может понравиться|с этим товаром покупают)$",
         RegexOption.IGNORE_CASE
@@ -175,7 +177,9 @@ internal object MagnitPublicHtmlPriceParser {
             if (item.tagName() in setOf("h2","h3") && related.matches(item.text().trim()))
                 break
             if (item.children().isNotEmpty()) continue
-            val text = item.text().trim().replace('\u202f',' ').replace('\u200a',' ')
+            val text = item.text().trim()
+                .replace('\u00a0',' ').replace('\u2009',' ')
+                .replace('\u202f',' ').replace('\u200a',' ')
             if (text.isBlank()) continue
             seenTextCandidates++
             if (seenTextCandidates > 25) break

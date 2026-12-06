@@ -27,7 +27,7 @@ internal object MagnitKnownSkuCatalog {
         "cod" to "https://magnit.ru/product/1000239574-treska_file_600g",
         "tofu" to "https://magnit.ru/product/1000237883-syr_tofu_selskiy_dom_klassicheskiy_4_8_250g",
         "yogurt" to "https://magnit.ru/product/8000094915-solnyshko_kubani_yogurt_natur_2_5_160g_pl_st_molpromkuban",
-        "salmon" to "https://magnit.ru/product/8000098000-fish_more_losos_steyk_s_m_na_kozhe_400g_v_u",
+        "salmon" to "https://magnit.ru/product/1000128708-pf_iz_ryby_file_lososya_s_kozhey_izgot_iz_morozh_syrya_sp_gm",
         "onion" to "https://magnit.ru/product/9072651204-luk_repchatyy",
         "garlic" to "https://magnit.ru/product/3412060011-chesnok",
         "cabbage" to "https://magnit.ru/product/9072651205-kapusta_belokochannaya_1kg",

@@ -41,7 +41,7 @@ object MagnitDomReader {
           function text(el) {
             return el ? (el.innerText || el.textContent || '').trim() : '';
           }
-          const pricePattern = /^\s*\d{1,7}(?:[,.]\d{1,2})?\s*[₽]\s*$/;
+          const pricePattern = /^\s*(?:\d{1,3}(?:[\s\u00a0\u2009\u202f]\d{3})+|\d{1,7})(?:[,.]\d{1,2})?\s*[₽]\s*$/;
           function currentPrice(card) {
             const known = card.querySelector(
               '.unit-catalog-product-preview-prices__regular, ' +
