@@ -25,7 +25,7 @@ class M2MushroomPanFriedMassYieldSource20261206Test {
         assertTrue(factor.sourceFactSnapshot.contains("Agaricus bisporus"))
         assertTrue(factor.sourceFactSnapshot.contains("cooking loss 45.30 ± 1.78%"))
         assertTrue(factor.sourceFactSnapshot.contains("n=3"))
-        assertTrue(factor.sourceFactSnapshot.contains("200 °C for 10 min"))
+        assertTrue(factor.sourceFactSnapshot.contains("10 min at 200 °C"))
         assertEquals(54.70, factor.sourceNumericValue, 0.000001)
         assertTrue(factor.ingredientState.contains("FDC 169251"))
         assertTrue(factor.ingredientState.contains("raw"))
