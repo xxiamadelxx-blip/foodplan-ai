@@ -59,7 +59,7 @@ fun WeeklyPlanScreen(
             shopping = ShoppingAggregation.fromDays(
                 plan.days,profile.household.toInt(),pantryGrams),
             city = profile.city,
-            budgetRub = profile.budgetRub.toLongOrNull() ?: 0L,
+            budgetRub = WeeklyBudget.parse(profile.budgetRub)?.toLong() ?: 0L,
             onCaptured = onSaveRetailerOffer,
             onClose = { showCatalogBrowser = false },
             strictAllergenVerification = profile.allergens.isNotBlank()
@@ -178,7 +178,7 @@ fun WeeklyPlanScreen(
                         val selectedBasket = BudgetBasketOptimizer.choose(
                             screenResult.shopping,retailerOffers,
                             profile.city,chosenStore,
-                            profile.budgetRub.toLongOrNull() ?: 0L,
+                            WeeklyBudget.parse(profile.budgetRub)?.toLong() ?: 0L,
                             System.currentTimeMillis()
                         )
                         Text("Подбор по недельному бюджету: ${profile.budgetRub} ₽",

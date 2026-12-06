@@ -124,7 +124,7 @@ private fun ExactBudgetSlider(value: String, onChange: (String) -> Unit) {
     Text("Бюджет на 7 дней", style = MaterialTheme.typography.titleMedium)
     Text("${amount ?: "—"} ₽", style = MaterialTheme.typography.headlineMedium)
     Slider(
-        value = (value.toFloatOrNull() ?: WeeklyBudget.MIN_RUB.toFloat())
+        value = ((amount ?: WeeklyBudget.MIN_RUB).toFloat())
             .coerceIn(WeeklyBudget.MIN_RUB.toFloat(),WeeklyBudget.MAX_RUB.toFloat()),
         onValueChange = { onChange(it.roundToInt()
             .coerceIn(WeeklyBudget.MIN_RUB,WeeklyBudget.MAX_RUB).toString()) },
@@ -138,12 +138,12 @@ private fun ExactBudgetSlider(value: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = { entered ->
-            if (entered.isEmpty() || entered.length <= 6 && entered.all(Char::isDigit))
+            if (WeeklyBudget.acceptsInput(entered))
                 onChange(entered)
         },
-        label = { Text("Точно до рубля: например 356 или 63218") },
+        label = { Text("Точно до рубля: например 356 или 63 218") },
         modifier = Modifier.fillMaxWidth().testTag("weekly-budget-exact-input"), singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         isError = value.isNotEmpty() && amount == null
     )
     Text(

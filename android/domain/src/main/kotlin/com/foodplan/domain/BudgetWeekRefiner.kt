@@ -27,8 +27,7 @@ object BudgetWeekRefiner {
         /** Explicit meal choices and multi-day batches are immutable user decisions. */
         lockedMeals: Set<Pair<Int, Int>> = emptySet()
     ): BudgetWeekResult {
-        val budget=profile.budgetRub.toLongOrNull()
-            ?.takeIf { it in WeeklyBudget.MIN_RUB.toLong()..WeeklyBudget.MAX_RUB.toLong() }
+        val budget=WeeklyBudget.parse(profile.budgetRub)?.toLong()
             ?: return BudgetWeekResult(plan,unpriced(plan,profile),0,BudgetWeekStatus.MISSING_PRICES)
         fun quote(days:List<PlannedDay>) = BudgetBasketOptimizer.choose(
             ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams),
@@ -146,7 +145,7 @@ object BudgetWeekRefiner {
     private fun unpriced(plan: PlanningResult.Success,profile: FoodProfile): BudgetBasket =
         BudgetBasket(
             emptyList(),plan.shopping.filter { it.grams>0 }.map { it.ingredient.id },
-            (profile.budgetRub.toLongOrNull() ?: 0L).coerceAtLeast(0L)*100L,
+            (WeeklyBudget.parse(profile.budgetRub)?.toLong() ?: 0L).coerceAtLeast(0L)*100L,
             0L,null,null,false,0,0
         )
 }

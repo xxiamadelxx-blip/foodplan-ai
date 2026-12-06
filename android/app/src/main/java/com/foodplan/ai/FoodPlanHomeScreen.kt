@@ -730,7 +730,7 @@ private fun GroceriesHome(
         Text(if (amount == null) "Укажите сумму" else "$amount ₽",
             style = MaterialTheme.typography.headlineSmall)
         Slider(
-            value = (budgetInput.toFloatOrNull() ?: 100f).coerceIn(100f,100000f),
+            value = (amount?.toFloat() ?: 100f).coerceIn(100f,100000f),
             onValueChange = { budgetInput = it.roundToInt().coerceIn(100,100000).toString() },
             valueRange = 100f..100000f,
             modifier = Modifier.fillMaxWidth().testTag("home-weekly-budget-slider")
@@ -741,12 +741,12 @@ private fun GroceriesHome(
         }
         OutlinedTextField(
             value = budgetInput, onValueChange = { text ->
-                if (text.isEmpty() || text.length <= 6 && text.all(Char::isDigit))
+                if (WeeklyBudget.acceptsInput(text))
                     budgetInput = text
             },
-            label = { Text("Точная сумма, ₽") },
+            label = { Text("Точная сумма, например 63 218 ₽") },
             modifier = Modifier.fillMaxWidth().testTag("home-weekly-budget-exact-input"),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             isError = budgetInput.isNotBlank() && amount == null,
             singleLine = true
         )

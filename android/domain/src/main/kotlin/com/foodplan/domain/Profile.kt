@@ -26,8 +26,29 @@ data class FoodProfile(
 object WeeklyBudget {
     const val MIN_RUB = 100
     const val MAX_RUB = 100_000
-    fun parse(text: String): Int? =
-        text.trim().toIntOrNull()?.takeIf { it in MIN_RUB..MAX_RUB }
+    private val groupingSpaces = setOf(' ', '\u00a0', '\u2009', '\u202f')
+
+    fun parse(text: String): Int? {
+        val input = text.trim { it in groupingSpaces }
+        if (input.isEmpty()) return null
+        val hasGrouping = input.any { it in groupingSpaces }
+        val digits = if (hasGrouping) {
+            val groups = input.split(' ', '\u00a0', '\u2009', '\u202f')
+            if (groups.size < 2 || groups.first().length !in 1..3 ||
+                groups.any { group -> group.isEmpty() || group.any { it !in '0'..'9' } } ||
+                groups.drop(1).any { it.length != 3 }
+            ) return null
+            groups.joinToString("")
+        } else {
+            if (input.any { it !in '0'..'9' }) return null
+            input
+        }
+        return digits.toIntOrNull()?.takeIf { it in MIN_RUB..MAX_RUB }
+    }
+
+    /** Keeps intermediate numeric/grouping edits available while typing or pasting. */
+    fun acceptsInput(text: String): Boolean =
+        text.length <= 11 && text.all { it in '0'..'9' || it in groupingSpaces }
 }
 
 /** Strict validation for the onboarding form; NOT nutrition or medical advice. */
