@@ -2,13 +2,15 @@
 
 ## 2026-12-07
 
-Verified code/test checkpoint: `b8ec3584b523e6545e8ff444486cee562fe583a4`; exact evidence: [GAUNTLET_20261207_B8EC358.md](docs/qa/GAUNTLET_20261207_B8EC358.md).
+Verified source/test checkpoint: 18d5016fa769a7c6536f10581b3ff5380cb9b8ee; exact evidence: [GAUNTLET_20261207_18D5016.md](docs/qa/GAUNTLET_20261207_18D5016.md).
 
-- M3 limited-budget output now names missing coverage groups for the selected partial basket and states that the list is not a nutrition-adequacy assessment. Android CI [#47719835579](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835579) passed static/JVM/APK and emulator jobs, including **83/83** UI tests and **8/8** M5 emulator restart steps.
-- M2 added bounded, source-linked component estimates for stewed bell pepper, dry lentils and a broad stewed fruit-vegetable category applied to tomato. The tomato source category is not tomato-specific. No whole-dish yield or cooked nutrition is inferred. Documentary methods and raw macro recalculation remain 150/150; M2 overall remains OPEN.
-- M4 offline gates passed in [#47719835520](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835520); official public reads were skipped by the PR guard. Full-week price remains UNKNOWN. M6 emulator update/profile restore passed with an ephemeral signer in [#47719835562](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835562); persistent release signing remains unverified.
-- Debug QA APK artifact #16017565445 is available at `/workspace/foodplan-ai-debug-b8ec358.apk`, SHA-256 `e381d5e7ed409a5ba3e7b8a729e3e855e155412536cddd3f3a545db38de7f526`. It is not a public release APK.
-- The separate onion-yield branch's source, regression test and report are already present in the active branch; no branch changes were lost.
+- M3 limited-budget output now compares the selected affordable partial basket with planned weekly needs and explains uncovered items and unknown unit/package conversions. This is not an individualized dietary-adequacy conclusion or a claim that the overall week is absolutely unaffordable.
+- Android CI [#47728474304](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47728474304) passed static/JVM/APK and emulator jobs: Android UI 84/84; M5 emulator force-stop/cold relaunch 8/8. The JVM test task and debug APK build passed.
+- M2 documentary methods 150/150; raw K/P/F/C recalculation 150/150 with no missing or mismatched values. Added a limited 62.25 g intermediate onion component estimate for the pan-fry step in lentil curry based on Bognár Table 17. Full-dish yield/cooked nutrition remain unknown; M2 overall remains OPEN.
+- M4 automated price and coverage checks passed while live official page reads were skipped by the PR guard. Saved snapshot remains 35/35 observations and 28/31 exact weekly package lines; total and budget outcome are UNKNOWN.
+- M6 emulator update/profile restore passed using an ephemeral signer and a test-only baseline version override. Persistent release signing and public distribution remain blocked.
+- Debug QA APK artifact [#16020304614](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47728474304/artifacts/16020304614) is available at /workspace/foodplan-ai-debug-18d5016.apk, SHA-256 4856529cd112c05906eea3e2828e451eb5c277f8b87a7ce6b44c52b46c5e6b35. It is not a release APK.
+- Earlier M3 feature iterations at 0f294e5 and dbe5b2e each exposed one test-only issue (offer fixture package/title mismatch; then exact Compose text matching against a bullet-prefixed row). Both were corrected in 18d5016; the exact source/test SHA CI passed.
 
 ## 2026-12-06
 
