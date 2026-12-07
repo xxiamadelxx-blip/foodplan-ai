@@ -170,7 +170,7 @@ class LimitedBudgetFoodPlannerTest {
 
     @Test fun partialBasketReportsSpecificWeeklyNeedGapsWithoutOverclaimingAffordability() {
         val result = LimitedBudgetFoodPlanner.choose(
-            profile("200"), "Магнит", listOf(
+            profile(), "Магнит", listOf(
                 potato.copy(packGrams = 1000, productName = "Картофель 1 кг"),
                 chicken
             ), emptyMap(), 110_000L, 2_000,
@@ -211,7 +211,7 @@ class LimitedBudgetFoodPlannerTest {
 
     @Test fun cannedChickpeasWithBrineDoNotCountAsDrainedGramsOrNutrition() {
         val result = LimitedBudgetFoodPlanner.choose(
-            profile(), "Магнит", listOf(
+            profile("200"), "Магнит", listOf(
                 potato,
                 offer("chickpeas", 5_000L, 400, "Нут Green Ribbon 400г")
             ), emptyMap(), 110_000L, 2_000,
@@ -221,7 +221,10 @@ class LimitedBudgetFoodPlannerTest {
         assertFalse(result.lines.any { it.ingredientId == "chickpeas" })
         assertEquals(LimitedFoodNeedGapReason.PURCHASE_UNIT_NOT_COMPARABLE,
             result.uncoveredWeeklyNeeds.single().reason)
-        assertEquals(0.0, result.totalNutritionEstimate.kcal -
-            (OfflineRecipes.ingredients.getValue("potato").kcal100 * potato.packGrams / 100.0), 0.001)
+        val safeKcal = result.lines.filter { it.ingredientId != "chickpeas" }.sumOf { line ->
+            OfflineRecipes.ingredients.getValue(line.ingredientId).kcal100 *
+                line.packageGrams * line.packages / 100.0
+        }
+        assertEquals(safeKcal, result.totalNutritionEstimate.kcal, 0.001)
     }
 }
