@@ -171,7 +171,7 @@ class LimitedBudgetFoodPlannerTest {
     @Test fun partialBasketReportsSpecificWeeklyNeedGapsWithoutOverclaimingAffordability() {
         val result = LimitedBudgetFoodPlanner.choose(
             profile(), "Магнит", listOf(
-                potato.copy(packGrams = 1000),
+                potato.copy(packGrams = 1000, productName = "Картофель 1 кг"),
                 chicken
             ), emptyMap(), 110_000L, 2_000,
             plannedNeeds = listOf(
