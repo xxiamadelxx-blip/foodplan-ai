@@ -139,14 +139,35 @@ object LimitedBudgetFoodPlanner {
                     .coerceAtMost(Int.MAX_VALUE.toLong())
             }
         val selectedGramsByIngredient = mutableMapOf<String, Long>()
+        val hasComparablePlannedOffer = plannedGramsByIngredient.any { (id, required) ->
+            required > 0L && id !in nonComparableRetailUnits && candidates.any { it.id == id }
+        }
+        // Bound planned-need purchases by the worst case of buying the smallest
+        // offered package for every comparable need. The old fixed 30-pack cap
+        // could strand an otherwise affordable week even with a large budget.
+        // Three extra packages cover the one-time staple/protein/vegetable
+        // group preference when those products are not in the planned list.
+        val selectionLimit = if (!hasComparablePlannedOffer) {
+            30
+        } else {
+            val neededPackageLimit = plannedGramsByIngredient.entries.sumOf { (id, required) ->
+                if (id in nonComparableRetailUnits || required <= 0L) return@sumOf 0L
+                val smallestPack = candidates.asSequence()
+                    .filter { it.id == id }
+                    .minOfOrNull { it.grams }
+                    ?: return@sumOf 0L
+                (required + smallestPack - 1L) / smallestPack
+            }
+            (neededPackageLimit + 3L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        }
         // Only priced full packages are purchased. No fractional package or free food.
         // When a real weekly list is available, prioritize its still-uncovered
         // comparable needs by incremental share covered per kopek. This avoids
         // spending a partial budget on repeat packs of one cheap food while
-        // leaving other planned purchases untouched. Without a weekly list,
-        // preserve the energy-value fallback and its staple/protein/vegetable
-        // coverage order.
-        while (selected.size < 30) {
+        // leaving other planned purchases untouched. If no comparable planned
+        // offer exists at all, keep the energy-value fallback after the same
+        // staple/protein/vegetable coverage order.
+        while (selected.size < selectionLimit) {
             val affordable=candidates.filter { it.price<=budget-spent }
             if (affordable.isEmpty()) break
             val purchasedIds=selected.map { it.id }.toSet()
@@ -172,7 +193,7 @@ object LimitedBudgetFoodPlanner {
                 neededGroupOptions.isNotEmpty() -> neededGroupOptions
                 groupPriorityOptions.isNotEmpty() -> groupPriorityOptions
                 unmetNeedOptions.isNotEmpty() -> unmetNeedOptions
-                plannedGramsByIngredient.isNotEmpty() -> emptyList()
+                hasComparablePlannedOffer -> emptyList()
                 else -> affordable
             }
             if (options.isEmpty()) break

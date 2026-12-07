@@ -298,4 +298,30 @@ class LimitedBudgetFoodPlannerTest {
         assertEquals(427, result.uncoveredWeeklyNeeds.single { it.ingredientId == "tofu" }.uncoveredGrams)
         assertTrue(result.warnings.any { it.contains("не полноценный рацион") })
     }
+
+    @Test fun highBudgetCanBuyMoreThanThirtyPackagesWhenThatIsNeededByTheWeek() {
+        val offer = RetailerOffer(
+            ingredientId = "oats",
+            storeName = "Магнит",
+            city = "Санкт-Петербург",
+            productName = "Хлопья Моя цена Геркулес овсяные 400г",
+            productUrl = "https://magnit.ru/product/3284010204-moya_tsena_krupa_gerkules_fas_400g_6",
+            packGrams = 400,
+            priceKopeks = 1_999L,
+            observedAtEpochMs = Instant.parse("2026-12-07T11:37:16Z").toEpochMilli(),
+            addressSelectedByUser = false,
+            availability = ListingAvailability.UNKNOWN
+        )
+        val result = LimitedBudgetFoodPlanner.choose(
+            profile("100000"), "Магнит", listOf(offer), emptyMap(),
+            Instant.parse("2026-12-07T11:45:00Z").toEpochMilli(),
+            plannedNeeds = listOf(need("oats", 14_000))
+        )
+
+        assertEquals(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD, result.status)
+        assertEquals(35, result.lines.single().packages)
+        assertEquals(69_965L, result.spentKopeks)
+        assertTrue(result.spentKopeks <= result.budgetKopeks)
+        assertTrue(result.uncoveredWeeklyNeeds.isEmpty())
+    }
 }
