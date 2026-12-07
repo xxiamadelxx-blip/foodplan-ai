@@ -24,8 +24,12 @@ COMPONENT_FIXTURES = (
         "cooked_path": "docs/qa/evidence/m2-cooked-buckwheat-fdc-170686-20261207.json",
         "raw_path": "docs/qa/evidence/m2-raw-buckwheat-fdc-170685-20261207.json",
         "raw_fdc_id": 170685,
+        "raw_state": "Dry buckwheat groat",
         "grams": 80,
         "yield": 2.65,
+        "source_value": 2.65,
+        "yield_unit": "RATIO",
+        "steps": "1",
         "yield_url": "https://ageconsearch.umn.edu/record/257642/files/18-6-Korzeniowska.pdf",
         "yield_fact": (
             "Table 2: 100 g dry whole roasted buckwheat (KL) cooked in 200 mL water "
@@ -39,14 +43,38 @@ COMPONENT_FIXTURES = (
         "cooked_path": "docs/qa/evidence/m2-cooked-millet-fdc-168871-20261207.json",
         "raw_path": "docs/qa/evidence/m2-raw-millet-fdc-169702-20261207.json",
         "raw_fdc_id": 169702,
+        "raw_state": "Dry millet seed",
         "grams": 80,
         "yield": 2.4,
+        "source_value": 2.4,
+        "yield_unit": "RATIO",
+        "steps": "1",
         "yield_url": "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
         "yield_fact": (
             "Bognár (2002), Table 29, PDF p. 38: “Millet (shacked corn), boiled”; TR m.S, "
             "cooking code a; edible-part yield factor 2.40 ± 0.02, n=3. Legend: TR=dried, raw; "
             "a=boil or pressure boil; m.S=with salt and spice. The report defines ± as a confidence "
             "interval at p=0.05 and says yield inputs are ready-to-cook ingredients without boiling water."
+        ),
+    },
+    {
+        "recipe_id": "cur_chicken_rice_soup",
+        "ingredient": "chicken",
+        "cooked_path": "docs/qa/evidence/m2-cooked-chicken-fdc-171478-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-chicken-fdc-2646170-20261207.json",
+        "raw_fdc_id": 2646170,
+        "raw_state": "Raw boneless, skinless chicken breast",
+        "grams": 155,
+        "yield": 0.6949,
+        "source_value": 69.49,
+        "yield_unit": "PERCENT",
+        "steps": "2, 3, 4",
+        "yield_url": "https://doi.org/10.3390/su12187606",
+        "yield_fact": (
+            "Głuchowski et al. (2020), Table 1: boiled boneless, skinless chicken breast yield 69.49%; "
+            "table SEM for the yield row is 0.71. Yield = cooked/raw weight × 100. Methods: 262 ± 10 g "
+            "portions in a covered 14 cm pot with 750 mL hot water, until 70 °C core (20 ± 2.5 min). "
+            "Yield-specific ± and sample n are not stated."
         ),
     },
 )
@@ -78,6 +106,8 @@ def points_for(record, name, unit):
     derivation = (nutrient.get("foodNutrientDerivation") or {}).get("description")
     if points == 0 and derivation in {"Calculated", "Imputed"}:
         return "calculated/imputed, 0 data points"
+    if points == 0 and isinstance(derivation, str) and derivation.lower().startswith("assumed zero"):
+        return "assumed zero, 0 data points"
     return f"{points} {'point' if points == 1 else 'points'}"
 
 
@@ -85,16 +115,16 @@ def component_row_data(spec):
     cooked = json.loads((ROOT / spec["cooked_path"]).read_text(encoding="utf-8"))
     macros = nutrients_for(cooked)
     published = datetime.strptime(cooked["publicationDate"], "%m/%d/%Y").strftime("%Y-%m-%d")
+    method_limit = PINNED_FDC_SNAPSHOTS[spec["cooked_path"]]["method_limit"]
     captured_fact = (
-        f"USDA FoodData Central FDC {cooked['fdcId']}, ‘{cooked['description']}’ "
+        f"USDA FoodData Central FDC {cooked['fdcId']}, “{cooked['description']}” "
         f"(SR Legacy; published {published}), per 100 g: "
         f"energy {macros['kcal']} kcal ({points_for(cooked, 'Energy', 'kcal')}); "
         f"protein {macros['protein']} g ({points_for(cooked, 'Protein', 'g')}); "
         f"total lipid {macros['fat']} g ({points_for(cooked, 'Total lipid (fat)', 'g')}); "
         f"carbohydrate by difference {macros['carbs']} g "
         f"({points_for(cooked, 'Carbohydrate, by difference', 'g')}); "
-        f"water {macros['water']} g ({points_for(cooked, 'Water', 'g')}). "
-        "The record does not specify a cooking method."
+        f"water {macros['water']} g ({points_for(cooked, 'Water', 'g')}). {method_limit}"
     )
     fact_sha = hashlib.sha256(captured_fact.encode("utf-8")).hexdigest()
     locator = (
@@ -102,7 +132,7 @@ def component_row_data(spec):
         f"downloaded record snapshot: {spec['cooked_path']}"
     )
     component = (
-        f"{spec['ingredient']}:steps=[1]:per100g=Nutrition(kcal={macros['kcal']}, "
+        f"{spec['ingredient']}:steps=[{spec['steps']}]:per100g=Nutrition(kcal={macros['kcal']}, "
         f"protein={macros['protein']}, fat={macros['fat']}, carbs={macros['carbs']}); "
         f"https://fdc.nal.usda.gov/food-details/{cooked['fdcId']}/nutrients; {locator}; "
         f"state=USDA cooked {spec['ingredient']} FDC {cooked['fdcId']}; "
@@ -115,9 +145,9 @@ def component_row_data(spec):
     if yield_sha != yield_pin["source_fact_sha256"]:
         raise AssertionError(f"yield fixture does not match pinned captured fact for {spec['ingredient']}")
     factor = (
-        f"{spec['ingredient']}:steps=[1]:FINISHED_YIELD={spec['yield']}; "
-        f"source_value={spec['yield']} RATIO; {spec['yield_url']}; "
-        f"Table 1; state=dry {spec['ingredient']}; method=Published method; "
+        f"{spec['ingredient']}:steps=[{spec['steps']}]:FINISHED_YIELD={spec['yield']}; "
+        f"source_value={spec['source_value']} {spec['yield_unit']}; {spec['yield_url']}; "
+        f"Table 1; state=raw {spec['ingredient']}; method=Published method; "
         f"applicability=Approximate component factor; captured_fact={yield_fact}; "
         f"fact_sha256={yield_sha}"
     )
@@ -131,7 +161,7 @@ def component_row_data(spec):
     )
     raw_source = f"https://fdc.nal.usda.gov/food-details/{spec['raw_fdc_id']}/nutrients"
     raw_ingredient = (
-        f"{spec['ingredient']}:{spec['grams']}g (Dry {spec['ingredient']}; dry input; {raw_source})"
+        f"{spec['ingredient']}:{spec['grams']}g ({spec['raw_state']}; raw input; {raw_source})"
     )
     return {
         "raw": raw_ingredient,
@@ -168,11 +198,11 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
             writer.writeheader()
             writer.writerows(self.rows)
 
-    def test_recalculates_buckwheat_and_millet_components_from_pinned_fdc_json(self):
+    def test_recalculates_all_required_components_from_pinned_fdc_json(self):
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertEqual("PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION", report["status"])
         self.assertEqual(150, report["authored_recipe_count"])
-        self.assertEqual(2, report["cooked_component_records_checked"])
+        self.assertEqual(3, report["cooked_component_records_checked"])
         self.assertEqual(0, report["failed_component_or_queue_records"])
         self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
         buckwheat = next(r for r in report["records"] if r.get("ingredient_id") == "buckwheat")
@@ -180,6 +210,25 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertEqual(170686, buckwheat["fdc_id"])
         self.assertEqual("Fagopyrum esculentum", buckwheat["raw_fdc_species"])
         self.assertAlmostEqual(212.0, buckwheat["independent_component_calculation"]["grams"])
+        chicken = next(r for r in report["records"] if r.get("ingredient_id") == "chicken")
+        self.assertEqual(2646170, chicken["raw_fdc_id"])
+        self.assertEqual(171478, chicken["fdc_id"])
+        self.assertEqual("Chicken, breast, boneless, skinless, raw", chicken["raw_fdc_description"])
+        self.assertEqual("Poultry Products", chicken["raw_fdc_food_category"])
+        self.assertEqual("Gallus gallus", chicken["cooked_fdc_species"])
+        self.assertEqual("piece of chicken breast (skinless)", chicken["cooked_fdc_food_category"])
+        self.assertAlmostEqual(107.7095, chicken["independent_component_calculation"]["grams"])
+        self.assertAlmostEqual(162.641345, chicken["independent_component_calculation"]["kcal"])
+        self.assertAlmostEqual(31.2142131, chicken["independent_component_calculation"]["protein"])
+        self.assertAlmostEqual(3.26359785, chicken["independent_component_calculation"]["fat"])
+        self.assertAlmostEqual(0.0, chicken["independent_component_calculation"]["carbs"])
+
+    def test_assumed_zero_carb_qualifier_and_stewed_method_limit_are_pinned(self):
+        data = next(item for item in self.fixture_data if item["component"].startswith("chicken:"))
+        evidence = data["component"]
+        self.assertIn("carbohydrate by difference 0.0 g (assumed zero, 0 data points)", evidence)
+        self.assertIn("The FDC record identifies the item as stewed", evidence)
+        self.assertNotIn("does not specify a cooking method", evidence)
 
     def test_component_macro_mismatch_fails_closed(self):
         self.rows[0]["estimated_cooked_component_nutrition_optional"] = (
@@ -242,7 +291,7 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertEqual("FAIL", report["status"])
         self.assertIn("COOKED_COMPONENT_FACT_SHA256_MISMATCH", report["records"][0]["issues"])
 
-    def test_raw_fdc_reference_must_match_the_pinned_dry_ingredient_record(self):
+    def test_raw_fdc_reference_must_match_the_pinned_ingredient_record(self):
         self.rows[0]["raw_ingredient_weights_and_source_references"] = (
             self.fixture_data[0]["raw"].replace("170685", "170686")
         )

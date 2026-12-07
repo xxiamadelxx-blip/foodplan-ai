@@ -52,6 +52,19 @@ object M2PublishedMethodBulkFourth20261025 {
                     sourceNumericValue = 69.49,
                     sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
                 )
+            ),
+            publishedCookedComponentNutritionEvidence = listOf(
+                PublishedCookedComponentNutritionEvidence(
+                    ingredientId = "chicken",
+                    coveredRecipeStepNumbers = setOf(2, 3, 4),
+                    sourceReference = "https://fdc.nal.usda.gov/food-details/171478/nutrients",
+                    sourceRecordLocator = "USDA FDC 171478, SR Legacy, per 100 g; downloaded record snapshot: docs/qa/evidence/m2-cooked-chicken-fdc-171478-20261207.json",
+                    cookedIngredientState = "USDA cooked stewed chicken breast FDC 171478 (Gallus gallus; skinless); FoodPlan raw chicken breast FDC 2646170, steps 2–4",
+                    nutritionPer100g = Nutrition(151.0, 28.98, 3.03, 0.0),
+                    applicabilityNotes = "Approximate chicken-component estimate only. The FDC record is stewed chicken breast but does not specify time, temperature, cooking medium, piece size or batch conditions. Its composition is combined with a separate approximate yield factor from intact breast portions boiled in water; FoodPlan dices chicken and simmers it with vegetables and rice through steps 2–4. Do not infer a matched batch, nutrient retention, broth transfer, finished soup mass or whole-soup K/P/F/C; those remain UNKNOWN.",
+                    sourceFactSnapshot = "USDA FoodData Central FDC 171478, “Chicken, broilers or fryers, breast, meat only, cooked, stewed” (SR Legacy; published 2019-04-01), per 100 g: energy 151 kcal (calculated/imputed, 0 data points); protein 28.98 g (18 points); total lipid 3.03 g (18 points); carbohydrate by difference 0 g (assumed zero, 0 data points); water 68.27 g (18 points). The FDC record identifies the item as stewed but does not specify its time, temperature, cooking medium, piece size, or batch conditions.",
+                    sourceFactSha256 = "7987d73d2bcfb9aeb0005eea030e50aaec652a8b4409618e3c5eb363bc3fca22"
+                )
             )
         ),
         RecipeDocumentaryReview(

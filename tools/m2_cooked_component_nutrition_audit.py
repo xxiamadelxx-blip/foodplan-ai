@@ -23,10 +23,17 @@ PINNED_FDC_SNAPSHOTS = {
     "docs/qa/evidence/m2-cooked-millet-fdc-168871-20261207.json": {
         "fdc_id": 168871,
         "sha256": "94e3ae74bd5bc8920f442ef6a47c559352d844edf3946ba0d208b24808f26f2b",
+        "method_limit": "The record does not specify a cooking method.",
     },
     "docs/qa/evidence/m2-cooked-buckwheat-fdc-170686-20261207.json": {
         "fdc_id": 170686,
         "sha256": "94aae2fc4a935bb91ab25fd3d23268580b698d8b571aa536a96c2383fcafd44b",
+        "method_limit": "The record does not specify a cooking method.",
+    },
+    "docs/qa/evidence/m2-cooked-chicken-fdc-171478-20261207.json": {
+        "fdc_id": 171478,
+        "sha256": "5f5e6557c13b4147b9eb612eb6b33b7598cd66ccb77ab9551ce35dc5712f029c",
+        "method_limit": "The FDC record identifies the item as stewed but does not specify its time, temperature, cooking medium, piece size, or batch conditions.",
     },
 }
 PINNED_RAW_FDC_SNAPSHOTS = {
@@ -44,10 +51,21 @@ PINNED_RAW_FDC_SNAPSHOTS = {
         "species": "Fagopyrum esculentum",
         "category": "buckwheat groat",
     },
+    "docs/qa/evidence/m2-raw-chicken-fdc-2646170-20261207.json": {
+        "fdc_id": 2646170,
+        "sha256": "fcdc3712c2fa07a2b099e50fcfa1a0beb9c7cf97f97f9d305308e61b76e90e15",
+        "ingredient": "chicken",
+        "identity_mode": "description_and_category",
+        "raw_description": "Chicken, breast, boneless, skinless, raw",
+        "category": "Poultry Products",
+        "cooked_species": "Gallus gallus",
+        "cooked_category": "piece of chicken breast (skinless)",
+    },
 }
 REQUIRED_COMPONENTS = {
     ("cur_pork_buckwheat", "buckwheat"),
     ("cur_salmon_tomato_millet_bake", "millet"),
+    ("cur_chicken_rice_soup", "chicken"),
 }
 PINNED_YIELD_EVIDENCE = {
     ("cur_pork_buckwheat", "buckwheat"): {
@@ -65,6 +83,14 @@ PINNED_YIELD_EVIDENCE = {
         "unit": "RATIO",
         "steps": {1},
         "source_fact_sha256": "0855408890d86f7d60f943c3a78f2225a942ba22482a7bb234466d1a7fef14f8",
+    },
+    ("cur_chicken_rice_soup", "chicken"): {
+        "source_url": "https://doi.org/10.3390/su12187606",
+        "factor": 0.6949,
+        "source_value": 69.49,
+        "unit": "PERCENT",
+        "steps": {2, 3, 4},
+        "source_fact_sha256": "f7285a59a25c2ac46593795f2116ff98864e43507f880734ef799695cbd83830",
     },
 }
 FDC_NUTRIENTS = (
@@ -284,10 +310,10 @@ def _fdc_per_100g(record):
     return values
 
 
-def _fact_snapshot_matches(text, fdc_id, record):
+def _fact_snapshot_matches(text, fdc_id, record, method_limit):
     if (record.get("dataType") != "SR Legacy" or f"FDC {fdc_id}" not in text or
             record.get("description", "") not in text or
-            "SR Legacy" not in text or "does not specify a cooking method" not in text.lower()):
+            "SR Legacy" not in text or method_limit.lower() not in text.lower()):
         return False
     try:
         published = datetime.strptime(record["publicationDate"], "%m/%d/%Y").strftime("%Y-%m-%d")
@@ -324,8 +350,14 @@ def _fact_snapshot_matches(text, fdc_id, record):
             return False
         qualifier = match.group(2).strip().lower()
         derivation = (item.get("foodNutrientDerivation") or {}).get("description")
-        if points == 0 and derivation in {"Calculated", "Imputed"}:
-            if qualifier != "calculated/imputed, 0 data points":
+        if points == 0:
+            if derivation in {"Calculated", "Imputed"}:
+                expected_qualifier = "calculated/imputed, 0 data points"
+            elif isinstance(derivation, str) and derivation.lower().startswith("assumed zero"):
+                expected_qualifier = "assumed zero, 0 data points"
+            else:
+                return False
+            if qualifier != expected_qualifier:
                 return False
         else:
             noun = "point" if points == 1 else "points"
@@ -356,7 +388,10 @@ def _audit_one_component(row, component, estimate, repo_root):
 
     if hashlib.sha256(component["captured_fact"].encode("utf-8")).hexdigest() != component["fact_sha"].lower():
         issues.append("COOKED_COMPONENT_FACT_SHA256_MISMATCH")
-    if not _fact_snapshot_matches(component["captured_fact"], fdc_id, record):
+    if not _fact_snapshot_matches(
+        component["captured_fact"], fdc_id, record,
+        PINNED_FDC_SNAPSHOTS[snapshot_path]["method_limit"]
+    ):
         issues.append("COOKED_COMPONENT_CAPTURED_FACT_MISMATCH")
     for key, source_value in source_nutrients.items():
         if abs(component["nutrition"][key] - source_value) > TOLERANCE:
@@ -374,8 +409,11 @@ def _audit_one_component(row, component, estimate, repo_root):
                      if pin["ingredient"] == ingredient]
     raw_snapshot_path = None
     raw_snapshot_sha = None
+    raw_record = {}
     raw_species = None
     raw_category = None
+    cooked_species = None
+    cooked_foodon_category = None
     if len(raw_pin_items) != 1:
         issues.append("RAW_INGREDIENT_FDC_PIN_MISSING_OR_DUPLICATE")
     else:
@@ -387,17 +425,32 @@ def _audit_one_component(row, component, estimate, repo_root):
                 raw_snapshot_path, repo_root, PINNED_RAW_FDC_SNAPSHOTS
             )
             raw_species = _food_attribute(raw_record, "Scientific Name")
-            raw_category = _food_attribute(raw_record, "FoodOn Ontology Name #1 For FDC Item")
+            raw_foodon_category = _food_attribute(raw_record, "FoodOn Ontology Name #1 For FDC Item")
             cooked_species = _food_attribute(record, "Scientific Name")
-            cooked_category = _food_attribute(record, "FoodOn Ontology Name #1 For FDC Item")
-            if (not raw_species or raw_species != cooked_species or
-                    raw_species != raw_pin["species"]):
-                issues.append("COOKED_AND_RAW_FDC_SPECIES_MISMATCH")
-            expected_category = raw_pin["category"].lower()
-            if (not raw_category or not cooked_category or
-                    not raw_category.lower().startswith(expected_category) or
-                    not cooked_category.lower().startswith(expected_category)):
-                issues.append("COOKED_AND_RAW_FDC_FOOD_CATEGORY_MISMATCH")
+            cooked_foodon_category = _food_attribute(record, "FoodOn Ontology Name #1 For FDC Item")
+            if raw_pin.get("identity_mode") == "description_and_category":
+                raw_food_category = (raw_record.get("foodCategory") or {}).get("description")
+                cooked_food_category = (record.get("foodCategory") or {}).get("description")
+                if raw_record.get("description") != raw_pin["raw_description"]:
+                    issues.append("RAW_FDC_DESCRIPTION_MISMATCH")
+                if (raw_food_category != raw_pin["category"] or
+                        cooked_food_category != raw_pin["category"]):
+                    issues.append("COOKED_AND_RAW_FDC_FOOD_CATEGORY_MISMATCH")
+                if cooked_species != raw_pin["cooked_species"]:
+                    issues.append("COOKED_FDC_SPECIES_MISMATCH")
+                if cooked_foodon_category != raw_pin["cooked_category"]:
+                    issues.append("COOKED_FDC_FOODON_CATEGORY_MISMATCH")
+                raw_category = raw_food_category
+            else:
+                raw_category = raw_foodon_category
+                if (not raw_species or raw_species != cooked_species or
+                        raw_species != raw_pin["species"]):
+                    issues.append("COOKED_AND_RAW_FDC_SPECIES_MISMATCH")
+                expected_category = raw_pin["category"].lower()
+                if (not raw_category or not cooked_foodon_category or
+                        not raw_category.lower().startswith(expected_category) or
+                        not cooked_foodon_category.lower().startswith(expected_category)):
+                    issues.append("COOKED_AND_RAW_FDC_FOOD_CATEGORY_MISMATCH")
         except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
             raw_snapshot_sha = None
             issues.append(str(error))
@@ -481,6 +534,9 @@ def _audit_one_component(row, component, estimate, repo_root):
         "raw_fdc_snapshot_sha256": raw_snapshot_sha if raw_pin_items else None,
         "raw_fdc_species": raw_species,
         "raw_fdc_food_category": raw_category,
+        "raw_fdc_description": raw_record.get("description") if raw_pin_items and raw_species is None else None,
+        "cooked_fdc_species": cooked_species if raw_pin_items else _food_attribute(record, "Scientific Name"),
+        "cooked_fdc_food_category": cooked_foodon_category if raw_pin_items and raw_pin_items[0][1].get("identity_mode") == "description_and_category" else _food_attribute(record, "FoodOn Ontology Name #1 For FDC Item"),
         "raw_component_input_grams": raw_grams,
         "yield_factor": yield_evidence["factor"] if yield_evidence else None,
         "yield_factor_steps": sorted(yield_evidence["steps"]) if yield_evidence else [],

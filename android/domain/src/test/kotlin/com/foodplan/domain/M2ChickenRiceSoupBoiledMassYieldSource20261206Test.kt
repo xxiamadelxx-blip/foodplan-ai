@@ -9,6 +9,12 @@ class M2ChickenRiceSoupBoiledMassYieldSource20261206Test {
             "69.49%; table SEM for the yield row is 0.71. Yield = cooked/raw weight × 100. " +
             "Methods: 262 ± 10 g portions in a covered 14 cm pot with 750 mL hot water, " +
             "until 70 °C core (20 ± 2.5 min). Yield-specific ± and sample n are not stated."
+    private val cookedNutritionSnapshot =
+        "USDA FoodData Central FDC 171478, “Chicken, broilers or fryers, breast, meat only, cooked, stewed” " +
+            "(SR Legacy; published 2019-04-01), per 100 g: energy 151 kcal (calculated/imputed, 0 data points); " +
+            "protein 28.98 g (18 points); total lipid 3.03 g (18 points); carbohydrate by difference 0 g " +
+            "(assumed zero, 0 data points); water 68.27 g (18 points). The FDC record identifies the item as " +
+            "stewed but does not specify its time, temperature, cooking medium, piece size, or batch conditions."
 
     @Test fun boilingStudySupportsOnlyAnApproximateChickenComponentMassEstimate() {
         val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_chicken_rice_soup" }
@@ -69,6 +75,34 @@ class M2ChickenRiceSoupBoiledMassYieldSource20261206Test {
         assertNull(review.estimatedYieldEvidence)
         assertNull(review.independentlyRecalculatedCookedNutrition)
         assertNull(recipe.cookedYieldGrams)
+
+        val cookedEvidence = review.publishedCookedComponentNutritionEvidence.single()
+        assertEquals("chicken", cookedEvidence.ingredientId)
+        assertEquals(setOf(2, 3, 4), cookedEvidence.coveredRecipeStepNumbers)
+        assertEquals("https://fdc.nal.usda.gov/food-details/171478/nutrients", cookedEvidence.sourceReference)
+        assertTrue(cookedEvidence.sourceRecordLocator.contains("171478"))
+        assertTrue(cookedEvidence.sourceRecordLocator.contains(
+            "m2-cooked-chicken-fdc-171478-20261207.json"
+        ))
+        assertEquals(Nutrition(151.0, 28.98, 3.03, 0.0), cookedEvidence.nutritionPer100g)
+        assertEquals(cookedNutritionSnapshot, cookedEvidence.sourceFactSnapshot)
+        assertEquals("7987d73d2bcfb9aeb0005eea030e50aaec652a8b4409618e3c5eb363bc3fca22",
+            cookedEvidence.sourceFactSha256)
+        assertEquals(cookedEvidence.sourceFactSha256,
+            RecipeEvidenceAudit.sha256Utf8(cookedEvidence.sourceFactSnapshot))
+        assertTrue(cookedEvidence.applicabilityNotes.contains("approximate chicken-component"))
+        assertTrue(cookedEvidence.applicabilityNotes.contains("nutrient retention"))
+
+        val cookedEstimate = RecipeCookingFactorCalculator
+            .estimateCookedComponentNutrition(recipe, cookedEvidence, review.publishedCookingFactors)!!
+        assertEquals(107.7095, cookedEstimate.estimatedCookedWeightGrams, 0.000001)
+        assertEquals(162.641345, cookedEstimate.nutrition.kcal, 0.000001)
+        assertEquals(31.2142131, cookedEstimate.nutrition.protein, 0.000001)
+        assertEquals(3.26359785, cookedEstimate.nutrition.fat, 0.000001)
+        assertEquals(0.0, cookedEstimate.nutrition.carbs, 0.000001)
+        assertTrue(M2DocumentaryReviewQueue.generateCsv().contains(
+            "chicken:steps=[2, 3, 4]:per100g=Nutrition(kcal=151.0, protein=28.98, fat=3.03, carbs=0.0)"
+        ))
 
         val audit = RecipeEvidenceAudit.inspect(recipe, review)
         assertTrue(audit.issues.toString(), audit.documentedReady)
