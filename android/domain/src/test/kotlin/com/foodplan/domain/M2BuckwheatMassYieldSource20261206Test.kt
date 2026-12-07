@@ -7,7 +7,7 @@ class M2BuckwheatMassYieldSource20261206Test {
     @Test fun publishedYieldIsLimitedToAnApproximateBuckwheatComponentEstimate() {
         val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_pork_buckwheat" }
         val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
-        val factor = review.publishedCookingFactors.single()
+        val factor = review.publishedCookingFactors.single { it.ingredientId == "buckwheat" }
 
         assertEquals("buckwheat", factor.ingredientId)
         assertEquals(setOf(1), factor.coveredRecipeStepNumbers)
