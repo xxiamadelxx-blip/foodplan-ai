@@ -2,7 +2,18 @@
 
 ## 2026-12-07
 
-Latest verified code/test checkpoint: `de35bd1c248b6a26c7b375a883947b010a1941b1`; exact evidence: [GAUNTLET_20261207_DE35BD1.md](docs/qa/GAUNTLET_20261207_DE35BD1.md).
+Latest verified code/test checkpoint: `32edc7bfe240d1d9b52e4076a5ee27e6309b187a`; exact evidence: [GAUNTLET_20261207_32EDC7B.md](docs/qa/GAUNTLET_20261207_32EDC7B.md).
+
+- Added pinned USDA SR Legacy dry/cooked pasta snapshots and an independently recalculated cooked-pasta component for `cur_mushroom_pasta`. The factor estimates only 220.5 g cooked pasta from 90 g dry input; full-dish yield, cooked nutrition and retention remain UNKNOWN. The audit covers 7/7 component records.
+- Exact Android CI [#47833576729](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729) passed JVM/domain and debug APK build; Android UI was **87/87**, 0 skipped/failed, and M5 ADB force-stop/cold relaunch **8/8 on emulator** [#16067531158](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729/artifacts/16067531158). Physical Android was not tested.
+- M2 documentary methods **150/150**, raw macros **150/150** (36 ingredient IDs / 37 sources), cooked components **7/7**. Full M2 remains OPEN. M3 export remains `PASS_AGGREGATION_ONLY`; M4 exact workflow [47833576793](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576793) passed offline and skipped live page reads under the PR guard.
+- M6 [47833576824](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576824) passed update/profile restore versionCode 8→9 on emulator with an ephemeral signer. The unsigned release candidate is non-installable; persistent signing and public release remain blocked.
+- Local Python unittest passed **186/186**; `audit_m0.py`, `audit_no_runtime_ai.py` and `git diff --check` passed. Debug QA APK [#16065928360](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729/artifacts/16065928360), local copy [/workspace/foodplan-ai-debug-32edc7b/app-debug.apk](/workspace/foodplan-ai-debug-32edc7b/app-debug.apk), SHA-256 `4fd42c079fb6ef4bd5b13717e6db85eb02150bcb7a24567505ef1dcf5c87c13c`. This is not a release APK.
+
+### Previous exact code/test checkpoint · de35bd1
+
+
+Exact report for the prior checkpoint `de35bd1c248b6a26c7b375a883947b010a1941b1`: [GAUNTLET_20261207_DE35BD1.md](docs/qa/GAUNTLET_20261207_DE35BD1.md).
 
 - Added a source-pinned USDA SR Legacy cooked-braised pork component record for `cur_pork_buckwheat`. The independent audit passes **6/6** components and checks original USDA CSV rows against the normalized snapshot. This estimates only the pork component; complete dish yield, nutrition and retention remain unknown.
 - Exact Android CI [#47823917844](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917844) passed static/JVM/APK and emulator jobs; UI **87/87**, 0 skipped/failed, M5 ADB force-stop/cold relaunch **8/8 on emulator** [#16061233929](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917844/artifacts/16061233929). Local Python unittest passed **185/185**; Gradle domain tests and debug APK assembly passed in CI. Physical Android was not tested.

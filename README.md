@@ -19,15 +19,14 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Текущая рабочая ветка · 7 декабря 2026 · проверенный source/test SHA de35bd1
+## Текущая рабочая ветка · 7 декабря 2026 · проверенный source/test SHA 32edc7b
 
-- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [de35bd1c248b6a26c7b375a883947b010a1941b1](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/de35bd1c248b6a26c7b375a883947b010a1941b1). См. [Gauntlet](docs/qa/GAUNTLET_20261207_DE35BD1.md).
-- Android CI [#47823917844](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917844) прошёл static/JVM/APK и emulator jobs: UI 87/87, 0 пропусков/сбоев; M5 force-stop/cold relaunch 8/8 на эмуляторе. Физический телефон не тестировался.
-- M2: documentary methods 150/150, сырьевой независимый K/P/F/C 150/150 (36 ingredient IDs / 37 sources), cooked components 6/6; полный M2 остаётся OPEN. Новая оценка свинины относится только к компоненту.
-- M3 exact SHA: неделя 7 дней / 21 блюдо / 31 ингредиент, `PASS_AGGREGATION_ONLY`. Полная цена и пищевая достаточность не подтверждены. Ранее зафиксированные частичные корзины оставляют 28/24/13/6 потребностей непокрытыми при бюджетах 100/356/2 500/25 000 ₽.
-- M4 offline workflow #47823917951 прошёл, но PR guard пропустил live reads. Последняя live-проверка 3f8b7e0: 35/35 страниц и 28/31 точная фасовка; полный итог остаётся UNKNOWN.
-- M6 [#47823917821](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917821) проверил update 8→9 и восстановление synthetic profile на эмуляторе с временной CI-подписью. Постоянная подпись релиза и публичный выпуск заблокированы.
-- Debug QA APK: [скачать app-debug.apk](/workspace/foodplan-ai-debug-de35bd1/app-debug.apk), SHA-256 `bebad1bd976db2962051eef5b2b7c9fdca941b5955f3563f083bf98795154bf3`. Это debug QA build, не release APK.
+- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [32edc7bfe240d1d9b52e4076a5ee27e6309b187a](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/32edc7bfe240d1d9b52e4076a5ee27e6309b187a). См. [Gauntlet](docs/qa/GAUNTLET_20261207_32EDC7B.md).
+- Android CI [#47833576729](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729) прошёл JVM/domain, debug APK и emulator jobs: UI **87/87**, 0 пропусков/сбоев; M5 force-stop/cold relaunch **8/8 на эмуляторе** [evidence #16067531158](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729/artifacts/16067531158). Физический телефон не проверялся.
+- M2: documentary methods **150/150**, независимый raw K/P/F/C **150/150** (36 ingredient IDs / 37 sources), cooked components **7/7**. Полный M2 остаётся OPEN; компонентные оценки не означают КБЖУ целого готового блюда или nutrient retention.
+- M3 exact export: 7 дней / 21 блюдо / 31 ингредиент, `PASS_AGGREGATION_ONLY`; цены и достаточность не подтверждены. M4 offline workflow [47833576793](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576793) прошёл, live reads пропущены PR guard; полного weekly total нет.
+- M6 [47833576824](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576824) подтвердил update `com.foodplan.ai` versionCode 8→9 и восстановление профиля на эмуляторе с одноразовой CI-подписью. Постоянная подпись и публичный выпуск заблокированы.
+- Debug QA APK: [скачать app-debug.apk](/workspace/foodplan-ai-debug-32edc7b/app-debug.apk), SHA-256 `4fd42c079fb6ef4bd5b13717e6db85eb02150bcb7a24567505ef1dcf5c87c13c`. Это debug QA build, не release APK.
 
 ## Предыдущий checkpoint · source/test SHA 0c25cc2
 
