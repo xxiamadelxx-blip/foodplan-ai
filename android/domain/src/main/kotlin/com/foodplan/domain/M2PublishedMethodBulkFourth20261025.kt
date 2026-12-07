@@ -311,8 +311,8 @@ object M2PublishedMethodBulkFourth20261025 {
                     cookedIngredientState = "USDA baked potato, flesh and skin, without salt FDC 170093; FoodPlan raw skin-on potato FDC 170026, steps 1–2",
                     nutritionPer100g = Nutrition(93.0, 2.5, 0.13, 21.15),
                     applicabilityNotes = "Approximate potato-component estimate only. FDC 170093 is baked potato with flesh and skin but does not specify cultivar or baking protocol; Bognár's separate n=4 baked-with-peel factor supplies an approximate component mass, not a matched batch. Do not infer the cottage-cheese filling, cucumber, garlic, yogurt, nutrient retention, finished-dish yield or nutrition, or any retail SKU/allergen clearance.",
-                    sourceFactSnapshot = "USDA FoodData Central FDC 170093 (NDB 11674), “Potatoes, baked, flesh and skin, without salt” (SR Legacy; published 2019-04-01; USDA FoodData Central SR Legacy CSV archive release 2018-04), per 100 g: energy 93 kcal (row 1494294; dp=0; d=49); protein 2.5 g (row 1494255; dp=21; d=1); total lipid 0.13 g (row 1494271; dp=21; d=1); carbohydrate by difference 21.15 g (row 1494293; dp=0; d=49); water 74.89 g (row 1494270; dp=21; d=1). The record identifies baked potato with flesh and skin, without salt, but does not state cultivar, cut geometry, oven time, temperature, endpoint, or cooking batch conditions.",
-                    sourceFactSha256 = "ade7ffb0fe02361518748a7ef17ea88155f29da920bf378109272ab435a82113"
+                    sourceFactSnapshot = "USDA FoodData Central FDC 170093 (NDB 11674), SR Legacy archive release 2018-04, “Potatoes, baked, flesh and skin, without salt”; per 100 g: energy 93 kcal (row 1494294), protein 2.5 g (1494255), fat 0.13 g (1494271), carbohydrate by difference 21.15 g (1494293), water 74.89 g (1494270). Cultivar, cut geometry and baking protocol are not reported.",
+                    sourceFactSha256 = "870300944c5815ddd4e97c5fa9e81f2c39c7e834dd1483f0280b212b7f2caa99"
                 )
             )
         ),

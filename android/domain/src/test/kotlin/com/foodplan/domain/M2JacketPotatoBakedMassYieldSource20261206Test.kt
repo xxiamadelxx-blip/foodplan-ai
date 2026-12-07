@@ -69,9 +69,33 @@ class M2JacketPotatoBakedMassYieldSource20261206Test {
         assertNull(review.independentlyRecalculatedCookedNutrition)
         assertNull(recipe.cookedYieldGrams)
 
+        val cookedEvidence = review.publishedCookedComponentNutritionEvidence.single()
+        assertEquals("potato", cookedEvidence.ingredientId)
+        assertEquals(setOf(1, 2), cookedEvidence.coveredRecipeStepNumbers)
+        assertEquals("https://fdc.nal.usda.gov/food-details/170093/nutrients",
+            cookedEvidence.sourceReference)
+        assertTrue(cookedEvidence.sourceRecordLocator.contains("FDC 170093"))
+        assertTrue(cookedEvidence.sourceFactSnapshot.length <= 500)
+        assertTrue(cookedEvidence.sourceFactSnapshot.contains("NDB 11674"))
+        assertTrue(cookedEvidence.sourceFactSnapshot.contains("row 1494294"))
+        assertEquals("870300944c5815ddd4e97c5fa9e81f2c39c7e834dd1483f0280b212b7f2caa99",
+            cookedEvidence.sourceFactSha256)
+        assertEquals(cookedEvidence.sourceFactSha256,
+            RecipeEvidenceAudit.sha256Utf8(cookedEvidence.sourceFactSnapshot))
+        assertEquals(Nutrition(93.0, 2.5, 0.13, 21.15), cookedEvidence.nutritionPer100g)
+        val cookedComponent = RecipeCookingFactorCalculator.estimateCookedComponentNutrition(
+            recipe, cookedEvidence, review.publishedCookingFactors
+        )!!
+        assertEquals(259.2, cookedComponent.estimatedCookedWeightGrams, 0.000001)
+        assertEquals(241.056, cookedComponent.nutrition.kcal, 0.000001)
+        assertEquals(6.48, cookedComponent.nutrition.protein, 0.000001)
+        assertEquals(0.33696, cookedComponent.nutrition.fat, 0.000001)
+        assertEquals(54.8208, cookedComponent.nutrition.carbs, 0.000001)
+
         val audit = RecipeEvidenceAudit.inspect(recipe, review)
         assertTrue(audit.issues.toString(), audit.documentedReady)
         assertFalse(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
+        assertFalse(RecipeAuditIssue.COOKED_COMPONENT_NUTRITION_EVIDENCE_INVALID in audit.issues)
         assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
         assertFalse(audit.physicalTrialDocumented)
         assertFalse(audit.skuLabelCleared)
