@@ -19,15 +19,15 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Текущая рабочая ветка · 7 декабря 2026 · проверенный source/test SHA 7c39d2f
+## Текущая рабочая ветка · 7 декабря 2026 · source/test SHA c193907
 
-- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact SHA [7c39d2fc97e29058a5cb46b380c29aa54b98de52](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/7c39d2fc97e29058a5cb46b380c29aa54b98de52). См. [Gauntlet](docs/qa/GAUNTLET_20261207_7C39D2F.md).
-- Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528): JVM/domain and debug APK passed; emulator UI **87/87**, 0 skipped/failed; M5 force-stop/cold relaunch **8/8 on emulator**, [artifact #16068413087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16068413087). Physical Android was not tested.
-- M2: documentary methods **150/150**, raw K/P/F/C **150/150** (36 ingredient IDs / 37 sources), cooked components **7/7**. Full M2 remains OPEN; these audits do not establish full-dish cooked nutrition or retention.
-- M3 export: 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`. The live 356 RUB pilot selected 7 needs and left 24 uncovered; personalized adequacy and a complete affordable week remain unproven.
-- M4 manual public read [#47839366453](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47839366453): **35/35** public prices verified. Exact package units are available for 28/31 ingredients; banana, egg, and oil conversions remain UNKNOWN. Known subtotal 7,807.96 RUB, modeled partial 8,143.45 RUB, full-week total null. [Report and evidence](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_7C39D2F.md).
-- M6 [#47838707587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707587) passed versionCode 8→9 update/profile restore on emulator with an ephemeral signer. Persistent signing and public release remain blocked; the candidate is unsigned and non-installable.
-- Debug QA APK: [download app-debug.apk](/workspace/foodplan-ai-debug-7c39d2f/app-debug.apk), SHA-256 `6b1b02ab9f56ce8cf0d2e206cbd582d049b218f12b041edd0d0741cb6ec629c6`. It is a QA build, not a release APK.
+- Ветка m4/integrated-retail-20261022, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base m2/sku-evidence-gap-inventory-20261020; exact source/test SHA [c193907d42b93bf06ea797a8ddb0b6282f64f8b7](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c193907d42b93bf06ea797a8ddb0b6282f64f8b7). [Exact-SHA Gauntlet](docs/qa/GAUNTLET_20261207_C193907.md).
+- Exact Android CI [#47851878535](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535): JVM/domain and debug APK passed; Android UI 88/88, 0 skipped/failed; M5 force-stop/cold relaunch 8/8 on emulator [artifact #16074914277](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535/artifacts/16074914277). Physical Android remains unverified.
+- M2: documentary methods 150/150, raw K/P/F/C 150/150 (36 ingredient IDs / 37 sources), cooked components 7/7. Full M2 remains OPEN. USDA Release 6 rice screen found no macronutrient retention factors; no factor was added.
+- M3 export: 7 days / 21 meals / 31 ingredients, PASS_AGGREGATION_ONLY. This does not establish individualized adequacy or complete-week affordability.
+- M4 exact PR gate [#47851878437](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878437) passed offline; live reads were skipped by the PR guard. Last retained public price evidence is from SHA 7c39d2f: 35/35 prices, exact purchase units 28/31; banana, egg and oil remain UNKNOWN and full-week total is null.
+- M6 [#47851878738](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878738) passed emulator update/profile restore on retry, versionCode 8→9 with an ephemeral signer. Permanent signing and public release remain blocked.
+- QA/debug APK: [download app-debug.apk](/workspace/foodplan-ai-debug-c193907/app-debug.apk), SHA-256 c6916bfb62213fd745e5eed807f5ad8659a96662f6bb9450f66211b40bf504a5. It is not a release APK.
 
 ## Предыдущий checkpoint · source/test SHA 0c25cc2
 

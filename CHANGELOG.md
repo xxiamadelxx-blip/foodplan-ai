@@ -2,7 +2,17 @@
 
 ## 2026-12-07
 
-Latest verified code/test checkpoint: `7c39d2fc97e29058a5cb46b380c29aa54b98de52`; exact evidence: [GAUNTLET_20261207_7C39D2F.md](docs/qa/GAUNTLET_20261207_7C39D2F.md).
+Latest exact code/test checkpoint: c193907d42b93bf06ea797a8ddb0b6282f64f8b7; report: [GAUNTLET_20261207_C193907.md](docs/qa/GAUNTLET_20261207_C193907.md).
+
+- Added a source-pinned USDA Release 6 rice retention absence screen. The 26-record cooked-water-used row contains no energy/protein/fat/carbohydrate retention IDs, so no factor was adopted. Regression keeps cur_beef_zucchini_rice on the raw edible-input estimate. [Source report](docs/qa/M2_RICE_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md).
+- Exact Android CI [#47851878535](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535): domain/JVM and debug APK pass, Android UI 88/88, M5 emulator force-stop/cold relaunch 8/8. M2 methods 150/150, raw macros 150/150, cooked components 7/7. M3 export remains aggregation-only.
+- M4 exact PR gate [#47851878437](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878437) passed offline; live public reads were skipped by the PR guard.
+- M6 [#47851878738](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878738) passed emulator versionCode 8→9 update and profile restore on retry. The signer was ephemeral; permanent signing and public release remain blocked.
+- Debug QA APK [#16073118421](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535/artifacts/16073118421), local copy [/workspace/foodplan-ai-debug-c193907/app-debug.apk](/workspace/foodplan-ai-debug-c193907/app-debug.apk), 12,341,631 bytes, SHA-256 c6916bfb62213fd745e5eed807f5ad8659a96662f6bb9450f66211b40bf504a5. QA/debug only; not a release.
+
+### Previous exact code/test checkpoint · 7c39d2f
+
+Historical exact code/test checkpoint: `7c39d2fc97e29058a5cb46b380c29aa54b98de52`; exact evidence: [GAUNTLET_20261207_7C39D2F.md](docs/qa/GAUNTLET_20261207_7C39D2F.md).
 
 - Screened official USDA Retention Factors Release 6 for `cur_mushroom_pasta`; its boiled-and-drained pasta row has no energy, protein, fat, or carbohydrate retention factor. No factor was added, and a Kotlin regression keeps the recipe at raw-input basis. [Source check](docs/qa/M2_PASTA_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md).
 - Exact Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528) passed JVM/domain, debug APK and emulator jobs. Android UI **87/87**, M5 force-stop/cold relaunch **8/8 on emulator** [#16068413087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16068413087). Physical Android was not tested.

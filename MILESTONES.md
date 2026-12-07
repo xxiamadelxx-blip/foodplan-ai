@@ -2,51 +2,50 @@
 
 Последняя ревизия: 07.12.2026. Источник истины по этапам и переходам.
 
-Текущая рабочая ветка: `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Последний проверенный source/test SHA [7c39d2fc97e29058a5cb46b380c29aa54b98de52](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/7c39d2fc97e29058a5cb46b380c29aa54b98de52). Exact-SHA отчёт: [Gauntlet 7c39d2f](docs/qa/GAUNTLET_20261207_7C39D2F.md). PR #1/#2/#3 открыты как draft; открытых issues нет.
-Режим работы: ближайший критерий и полный Gauntlet Loop, затем переход к следующей независимой задаче. После максимум трёх адресных попыток одного внешнего блокера зафиксировать его и продолжить. Не создавать M7/M8/M9.
+Текущая рабочая ветка: m4/integrated-retail-20261022, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base m2/sku-evidence-gap-inventory-20261020. Последний проверенный source/test SHA [c193907d42b93bf06ea797a8ddb0b6282f64f8b7](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c193907d42b93bf06ea797a8ddb0b6282f64f8b7). Exact-SHA отчёт: [Gauntlet c193907](docs/qa/GAUNTLET_20261207_C193907.md). PR остаётся draft; открытых issues нет.
+Режим работы: ближайший незавершённый критерий M0→M6 и полный Gauntlet Loop. После максимум трёх адресных попыток одного внешнего блокера зафиксировать его и продолжить. Не создавать M7/M8/M9.
 
 ## Подтверждённая последовательность M0 → M6
 
-Последний проверенный code/test SHA: [7c39d2fc97e29058a5cb46b380c29aa54b98de52](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/7c39d2fc97e29058a5cb46b380c29aa54b98de52), ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Кодовый PR открыт, не слит.
-
 | Этап | Текущее подтверждение | Что остаётся открытым |
 |---|---|---|
-| M0: проект, контракт, CI | PASS на exact SHA; Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528) прошёл static/JVM/APK и emulator jobs | Нет отдельного незакрытого критерия M0 |
-| M1: профиль и предпочтения | PASS по коду и exact CI; сохранённый профиль, бюджет, ограничения, вкусовые примеры и оборудование проверяются существующими тестами | Нет отдельного незакрытого критерия M1 |
-| M2: источники рецептов и пищевая ценность | Exact SHA: documentary methods **150/150** [#16069420552](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069420552); raw K/P/F/C **150/150**, 36 ingredient IDs / 37 pinned sources [#16069450121](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069450121); cooked components **7/7** [#16069002523](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069002523) | FULL M2 OPEN: whole-dish applicability, cooked yield/nutrition/retention, and exact-SKU label/traces. UNKNOWN is not allergy clearance |
-| M3: неделя и бюджет | Production export: **7 дней / 21 блюдо / 31 ингредиент**, `PASS_AGGREGATION_ONLY`; [artifact #16069370673](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069370673). Live 356 ₽ pilot selected 7/31 needs and left 24 uncovered | Personalized adequacy and a complete affordable week are not proven |
-| M4: публичные цены | Manual workflow [#47839366453](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47839366453) passed public reads: **35/35** verified prices; [evidence #16067513666](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47839366453/artifacts/16067513666) | 28/31 exact purchase units. Banana/egg/oil conversions remain UNKNOWN; known subtotal 7,807.96 ₽, modeled partial 8,143.45 ₽, full-week total null |
-| M5: Android smoke and сохранение после force-stop | Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528): UI **87/87**, 0 skipped/failed; OS force-stop → new PID → week restored **8/8 on emulator**, [artifact #16068413087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16068413087) | Physical Android not tested; OS font-scale probe remains blocked by removed Gradle test runner |
-| M6: update/release | Workflow [#47838707587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707587) passed unsigned packaging and emulator update/profile restore, main versionCode 8 → 9; [evidence](docs/qa/evidence/m6-7c39d2f/installed-update-smoke.json) | Persistent signer remains unverified; no foodplan-signing environment was listed, candidate unsigned and non-installable, final release acceptance BLOCKED |
+| M0: проект, контракт, CI | Static audit, domain/JVM, APK build и оба Android CI job прошли на exact SHA c193907 [#47851878535](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535) | Новый независимый M0 критерий не открыт |
+| M1: профиль и предпочтения | Нет runtime regression по exact Android CI и существующим профильным проверкам | Нет нового M1 критерия; физическое устройство не проверялось |
+| M2: рецепты и пищевые данные | Documentary methods 150/150 [#16073722709](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535/artifacts/16073722709); сырой K/P/F/C 150/150, 36 ingredient IDs [#16074371544](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535/artifacts/16074371544); cooked components 7/7 [#16073208212](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535/artifacts/16073208212); rice Release 6 screen нашёл отсутствие macro retention IDs | FULL M2 OPEN: законченный выход и КБЖУ всего блюда остаются UNKNOWN там, где нет применимых источников; exact-SKU состав/следы не превращаются из UNKNOWN в clearance |
+| M3: недельный план и бюджет | Production export 7 дней / 21 блюдо / 31 ингредиент, PASS_AGGREGATION_ONLY [#16074666891](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535/artifacts/16074666891) | Индивидуальная adequacy и полная affordable week не доказаны; retained 356 ₽ pilot покрывает 7/31 потребностей |
+| M4: публичные цены и единицы | Exact PR gate #47851878437 PASS по offline части; live reads корректно пропущены PR guard. Последнее live evidence от SHA 7c39d2f: 35/35 страниц, 28/31 точных фасовок | Banana/egg/oil conversions UNKNOWN; full-week total null; старые live цены не выдавать за новое чтение c193907 |
+| M5: Android smoke и сохранение | UI 88/88 и OS force-stop → новый PID → сохранённая неделя 8/8 на эмуляторе, [artifact #16074914277](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878535/artifacts/16074914277) | Физический Android не проверялся; отдельный OS font-scale probe заблокирован удалённым Gradle test runner |
+| M6: обновление и релиз | [Run #47851878738](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47851878738) после rerun прошёл update-in-place и profile restore: com.foodplan.ai, versionCode 8→9, baseline main SHA 5358945767d22cfaf56b55772ac0b2c1b8a3d7ed | Signer был ephemeral per-run; permanent signing не проверен, uploaded unsigned candidate non-installable, distribution and release remain BLOCKED |
 
-Первый открытый milestone — M2 full acceptance. USDA pasta retention Release 6 был проверен; необходимые macro factors отсутствуют, поэтому factor не добавлялся. Exact SKU творога `1000091079` также остаётся без текущей обратной этикетки с доказанной связью EAN↔SKU; см. [M2 label review](docs/qa/M2_EXACT_SKU_COTTAGE_CHEESE_LABEL_CHECK_20261207.md). M3 low-budget UI уже показывает частичный статус и непокрытые потребности; следующий точечный QA — проверить, что источниковые оценки для яиц, масла и бананов отображаются привычными упаковками/единицами и остаются явно приблизительными.
+Первый открытый этап — M2 full acceptance. Источник USDA Release 6 не содержит macro retention факторов для rice row; коэффициент не добавлялся. M2 cooking evidence остаётся частичной и компонентной. Подробности exact SHA: [Gauntlet c193907](docs/qa/GAUNTLET_20261207_C193907.md).
 
-M3/M4/M5/M6 не объявляются завершёнными из-за `PASS_AGGREGATION_ONLY`, неполного purchase-unit coverage, эмулятора или unsigned сборки. Общее состояние релиза остаётся BLOCKED. Исторические отчёты ниже сохраняют результаты старых SHA и не подменяют текущий статус.
+M3/M4/M5/M6 не объявляются завершёнными из-за aggregation-only export, неполного purchase-unit coverage, emulator-only результатов или unsigned сборки. Общий релиз остаётся BLOCKED.
 
 ## Критерии приёмки M2
-1. Ровно 150 индивидуальных рецептов, не комбинаторные прототипы: **PASS**.
-2. Оригинальный источник для каждого необходимого сырьевого нутриента:
-   **PASS по reference 37/37**, не подтверждение готовой еды.
-3. Независимый опубликованный источник технологии каждого блюда: 150/150 DOCUMENTARY_REVIEWED на проверенном source/test SHA [`7c39d2fc97e29058a5cb46b380c29aa54b98de52`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/7c39d2fc97e29058a5cb46b380c29aa54b98de52). Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528), gate artifact [#16069420552](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069420552): 0 pending / 0 invalid. Это документарное покрытие, не одобрение полного блюда или измеренный cooked output.
-4. Обоснованная приблизительная нутриентная арифметика с правильным состоянием ингредиента и опубликованными коэффициентами выхода/сохранности, если они применимы и доступны. Exact-SHA независимый пересчёт сырьевого К/Б/Ж/У: 150/150, 36 ingredient IDs / 37 pinned sources, [artifact #16069450121](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069450121). Independent cooked-component audit [#16069002523](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069002523) recalculates 7 limited components from pinned source snapshots and matching yield evidence. Это не full-dish yield, готовое КБЖУ или retention; неизвестное остаётся UNKNOWN. Готовить все 150 блюд не требуется.
-5. Аллергенные ограничения известных ингредиентов соблюдаются для каждого рецепта. Этикетки конкретного магазинного SKU проверяются отдельно; UNKNOWN не является доказательством безопасности при аллергии. **SKU-этикетка не обязательное приложение к каждому базовому рецепту.** Реальное SKU-покрытие: OPEN.
-6. Ссылки на независимые методы, frozen authored-recipe/method fingerprints, независимая повторная проверка вычислений и выборочный риск-ориентированный QA. **Два внешних проверяющих и физическая готовка каждого блюда не требуются.** Documentary methods: 150/150 PASS; M2 overall acceptance остаётся OPEN по указанным выше доказательствам finished-dish applicability and nutrition; конкретный SKU-label gate ведётся отдельно.
+
+1. Ровно 150 индивидуальных рецептов, не комбинаторные прототипы: PASS.
+2. Оригинальный источник для каждого необходимого сырьевого нутриента: PASS по reference 37/37, но это не подтверждение готового блюда.
+3. Независимый опубликованный источник технологии каждого блюда: 150/150 DOCUMENTARY_REVIEWED на exact source/test SHA [c193907](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c193907d42b93bf06ea797a8ddb0b6282f64f8b7); exact audit artifact #16073722709: 0 pending / 0 invalid. Это документарное покрытие, не доказательство выхода всего блюда.
+4. Независимый пересчёт сырого K/P/F/C: 150/150, 36 ingredient IDs / 37 pinned sources [artifact #16074371544]. Компонентная cooked nutrition проверена для 7 ограниченных компонентов [artifact #16073208212]. Это не full-dish cooked yield/nutrition или общий retention factor; неизвестное остаётся UNKNOWN. Физически готовить все 150 блюд не требуется.
+5. Известные аллергенные ограничения ингредиентов обязательны. Этикетки конкретного SKU проверяются отдельно; UNKNOWN не является доказательством безопасности. SKU label/traces coverage остаётся OPEN.
+6. Documentary methods, authored-recipe/method fingerprints и независимые калькуляции должны проверяться воспроизводимо. M2 overall остаётся OPEN по недоказанным whole-dish yield/nutrition and specific SKU label/traces; две внешние рецензии и физическая готовка каждого блюда не требуются.
 
 ## Текущее рабочее решение и антизацикливание
-- Latest exact-source facts are recorded in [Gauntlet 7c39d2f](docs/qa/GAUNTLET_20261207_7C39D2F.md): M2 methods/raw macros 150/150 each and 7/7 component-only recalculations; M3 7/21/31 `PASS_AGGREGATION_ONLY`; M4 manual read 35/35 public prices and 28/31 exact units; M5 Android UI 87/87 and emulator cold relaunch 8/8; M6 update smoke passed with an ephemeral signer.
-- The exact M4 report records 7,807.96 ₽ known subtotal and 8,143.45 ₽ sourced-model coverage; the full-week total and within-budget result remain null for banana/egg/oil. These are not checkout prices. See [retained coverage](docs/qa/evidence/m4-live-7c39d2f/actual-week-coverage.json), [M4 analysis](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_7C39D2F.md), and the [M3 limited-budget result](docs/qa/evidence/m4-live-7c39d2f/m3-live-budget-audit.json).
-- Exact SKU `1000091079` still lacks a verified EAN-to-SKU link and current reverse-side ingredient/trace label; the exact live retailer recheck is recorded in [M2 report](docs/qa/M2_RU_RETAIL_LIVE_RECHECK_20261207.md). Do not turn unknown evidence into allergen clearance.
-- Do not repeat CI on an unchanged SHA. After at most three focused attempts at one external blocker, document the reason and continue an independent open task. Do not invent prices, yield factors, nutrition data or package sizes.
+
+- Текущие точные факты и ограничения записаны в [Gauntlet c193907](docs/qa/GAUNTLET_20261207_C193907.md): M2 150/150 methods, raw macros 150/150, cooked components 7/7; M3 aggregation only; M4 offline on current SHA; M5 emulator 88/88 and 8/8; M6 emulator update/profile restore on retry.
+- M4 known subtotal 7,807.96 ₽ and sourced-model partial 8,143.45 ₽ came from retained live evidence on SHA 7c39d2f. Banana/egg/oil and full-week total remain UNKNOWN; no live reads were done on c193907.
+- Exact SKU 1000091079 still lacks a verified EAN-to-SKU link and current reverse-side ingredient/trace label. Do not turn unknown evidence into allergen clearance.
+- Next action: review the current authored recipe queue and pick the next cooked component for which a primary yield or retention source can match ingredient state, cooking method and denominator. Add bounded source-backed evidence only; otherwise leave UNKNOWN and move to a distinct open M2 criterion. Do not repeat the rice screen without a new method-compatible source.
+- Do not repeat CI on an unchanged SHA. After at most three focused attempts at one external blocker, document the reason and continue an independent task. Do not invent prices, yield factors, nutrition data or package sizes.
 
 ## Протокол каждого последующего цикла
+
 1. Читать этот файл, дорожную карту и последний проверенный SHA.
-2. Выбрать ближайший **незакрытый проверяемый** пункт в утверждённом этапе.
+2. Выбрать ближайший незакрытый проверяемый пункт в утверждённом этапе.
 3. Не раздувать scope; выполнять только недостающую реализацию.
-4. Запустить подходящий тест, собрать независимые доказательства,
-   исправить при FAIL, не более 3 попыток одной проблемы.
-5. Обновить эту таблицу, дать ссылки на SHA/лог и оставшийся блокер.
-6. При полном PASS сразу перейти к следующему M. При BLOCKED перейти
-   к независимой задаче, сохранив этап открытым.
+4. Запустить подходящий тест, собрать независимые доказательства, исправить при FAIL, не более 3 попыток одной проблемы.
+5. Обновить этот файл точным SHA, ссылками на артефакты и остаточным блокером.
+6. При полном PASS сразу перейти к следующему M. При BLOCKED перейти к независимой задаче, сохранив этап открытым.
 
 ## Журнал продуктовых решений и пострелизной очереди · 2026-10-22
 
