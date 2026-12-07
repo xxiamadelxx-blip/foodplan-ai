@@ -2,15 +2,19 @@
 
 ## 2026-12-07
 
-Verified source/test checkpoint: 18d5016fa769a7c6536f10581b3ff5380cb9b8ee; exact evidence: [GAUNTLET_20261207_18D5016.md](docs/qa/GAUNTLET_20261207_18D5016.md).
+Latest exact code/test checkpoint: 6e606d126793d1e95c157fc9c6b8b566e7f187d3; exact evidence: [GAUNTLET_20261207_6E606D1.md](docs/qa/GAUNTLET_20261207_6E606D1.md).
 
-- M3 limited-budget output now compares the selected affordable partial basket with planned weekly needs and explains uncovered items and unknown unit/package conversions. This is not an individualized dietary-adequacy conclusion or a claim that the overall week is absolutely unaffordable.
-- Android CI [#47728474304](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47728474304) passed static/JVM/APK and emulator jobs: Android UI 84/84; M5 emulator force-stop/cold relaunch 8/8. The JVM test task and debug APK build passed.
-- M2 documentary methods 150/150; raw K/P/F/C recalculation 150/150 with no missing or mismatched values. Added a limited 62.25 g intermediate onion component estimate for the pan-fry step in lentil curry based on Bognár Table 17. Full-dish yield/cooked nutrition remain unknown; M2 overall remains OPEN.
-- M4 automated price and coverage checks passed while live official page reads were skipped by the PR guard. Saved snapshot remains 35/35 observations and 28/31 exact weekly package lines; total and budget outcome are UNKNOWN.
-- M6 emulator update/profile restore passed using an ephemeral signer and a test-only baseline version override. Persistent release signing and public distribution remain blocked.
-- Debug QA APK artifact [#16020304614](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47728474304/artifacts/16020304614) is available at /workspace/foodplan-ai-debug-18d5016.apk, SHA-256 4856529cd112c05906eea3e2828e451eb5c277f8b87a7ce6b44c52b46c5e6b35. It is not a release APK.
-- Earlier M3 feature iterations at 0f294e5 and dbe5b2e each exposed one test-only issue (offer fixture package/title mismatch; then exact Compose text matching against a bullet-prefixed row). Both were corrected in 18d5016; the exact source/test SHA CI passed.
+- M3 daily energy-target warnings are recomputed after meal replacement, batch planning and saved-week restore, preventing stale day-level values. New domain regression tests failed first at 879a903 (3 expected failures) and passed after the common refresh helper landed in 6e606d1.
+- Android CI [#47735444975](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444975) passed static/JVM/APK and emulator jobs: Android UI 86/86, 0 skipped/failed; M5 emulator force-stop/cold relaunch 8/8.
+- M2 documentary methods and independent raw macro recalculation each cover 150/150. A scrambled-egg yield candidate was rejected because source proportions and oil uptake are not applicable; no factor was inserted. Overall M2 remains OPEN.
+- M3 production export [#16023364509](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444975/artifacts/16023364509): 7 days / 21 meals / 31 ingredients, PASS_AGGREGATION_ONLY; it does not establish individualized adequacy or complete-week affordability.
+- M4 [#47735444985](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444985) passed offline checks; PR guard skipped current public retailer reads. Exact basket total and budget result remain unknown.
+- M6 [#47735444999](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444999) passed emulator update/profile restore with an ephemeral signer and test-only baseline version. Persistent signing and distribution remain blocked.
+- Debug QA APK artifact [#16023936228](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444975/artifacts/16023936228) is available at /workspace/foodplan-ai-debug-6e606d1.apk, SHA-256 9769d01ff584f7327cffecd34c0846fc82c8494cb91678bc31ef62ee0375dfa4. It is not a release APK.
+
+## Previous source/test checkpoint · 18d5016
+
+The [18d5016 exact-SHA report](docs/qa/GAUNTLET_20261207_18D5016.md) records the previous green run, M3 partial-basket gaps, and the limited Bognár onion component estimate.
 
 ## 2026-12-06
 
