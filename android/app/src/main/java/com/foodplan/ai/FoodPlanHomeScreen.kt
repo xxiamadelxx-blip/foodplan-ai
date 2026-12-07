@@ -611,10 +611,10 @@ fun FoodPlanHomeScreen(
                                                 option.increasedPurchaseGrams.keys.sorted()
                                                     .joinToString(", ") { ShoppingDisplayNames.forIngredient(it) },
                                             style = MaterialTheme.typography.bodySmall)
-                                        Text("Стоимость полной недели: " + when(option.fitsBudget) {
+                                        Text("Проверка недельного бюджета: " + when(option.fitsBudget) {
                                             true -> "укладывается в бюджет по имеющимся ценам"
-                                            false -> "выше бюджета по имеющимся ценам"
-                                            null -> "неизвестна"
+                                            false -> "уже выше лимита по найденным товарам"
+                                            null -> "полную сумму определить нельзя: найдены не все цены"
                                         }, style = MaterialTheme.typography.bodySmall)
                                     }
                                 }

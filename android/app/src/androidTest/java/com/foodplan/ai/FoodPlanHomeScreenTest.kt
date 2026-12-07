@@ -459,7 +459,7 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("К рецепту").assertExists()
         rule.onAllNodesWithText("Уже в списке:", substring = true)
             .onFirst().performScrollTo().assertExists()
-        rule.onAllNodesWithText("Стоимость полной недели: неизвестна",
+        rule.onAllNodesWithText("Проверка недельного бюджета: полную сумму определить нельзя: найдены не все цены",
             substring = true).onFirst().performScrollTo().assertExists()
     }
 

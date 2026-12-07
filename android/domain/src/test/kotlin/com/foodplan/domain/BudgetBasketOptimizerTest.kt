@@ -94,6 +94,31 @@ class BudgetBasketOptimizerTest {
         assertNull(noPrices.fitsBudget)
     }
 
+    @Test fun knownPricedSubsetAboveBudgetProvesIncompleteBasketCannotFit() {
+        val onlyRice = offer("rice", "known-rice", 1000, 30_000L, 4.8, 200)
+        val result = BudgetBasketOptimizer.choose(
+            groceries, listOf(onlyRice), "Санкт-Петербург", "Магнит", 250L, 110_000L
+        )
+
+        assertEquals(listOf("chicken"), result.missingIngredientIds)
+        assertFalse(result.complete)
+        assertEquals(30_000L, result.estimatedTotalKopeks)
+        assertNull(result.cheapestCompleteBasketKopeks)
+        assertEquals(false, result.fitsBudget)
+    }
+
+    @Test fun knownPricedSubsetAtBudgetDoesNotResolveMissingProductCost() {
+        val onlyRice = offer("rice", "known-rice", 1000, 25_000L, 4.8, 200)
+        val result = BudgetBasketOptimizer.choose(
+            groceries, listOf(onlyRice), "Санкт-Петербург", "Магнит", 250L, 110_000L
+        )
+
+        assertEquals(listOf("chicken"), result.missingIngredientIds)
+        assertEquals(25_000L, result.estimatedTotalKopeks)
+        assertNull(result.cheapestCompleteBasketKopeks)
+        assertNull(result.fitsBudget)
+    }
+
     @Test fun sameSkuWithTwoPricesCannotSetFalseAffordableWeek() {
         val rice = offer("rice", "one-rice", 1000, 25_000L, 4.7, 300)
         val spoofedDiscount = rice.copy(priceKopeks = 100L)
@@ -104,7 +129,9 @@ class BudgetBasketOptimizerTest {
         )
         assertEquals(listOf("rice"), ambiguous.missingIngredientIds)
         assertFalse(ambiguous.stockConfirmed)
-        assertNull(ambiguous.fitsBudget)
+        // The known chicken subtotal alone already exceeds 100 ₽, so the
+        // incomplete basket cannot fit even though rice stays unpriced.
+        assertEquals(false, ambiguous.fitsBudget)
         assertNull(ambiguous.cheapestCompleteBasketKopeks)
 
         val valid = BudgetBasketOptimizer.choose(

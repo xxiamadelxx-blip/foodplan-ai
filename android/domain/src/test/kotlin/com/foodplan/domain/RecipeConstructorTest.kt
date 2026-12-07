@@ -114,7 +114,7 @@ class RecipeConstructorTest {
         val one = OfflineRecipes.ingredients.getValue("rice")
         val fakeOffer = RetailerOffer(one.id, "Магнит", p.city, "Рис длиннозёрный",
             "https://magnit.ru/product/fixture-rice", one.packGrams,
-            20000L, 100_000L, true, ListingAvailability.IN_STOCK, null, null)
+            2000L, 100_000L, true, ListingAvailability.IN_STOCK, null, null)
         val options = RecipeConstructor.suggestReplacements(
             p, emptyMap(), base, 0, 1, CookingEffort.ALL_OUT,
             offers = listOf(fakeOffer), nowEpochMs = 110_000L)

@@ -18,8 +18,10 @@ data class BudgetBasket(
     val items: List<BudgetSelectedItem>,
     val missingIngredientIds: List<String>,
     val budgetKopeks: Long,
+    /** For an incomplete quote, this is only the known priced subtotal (a lower bound). */
     val estimatedTotalKopeks: Long,
     val cheapestCompleteBasketKopeks: Long?,
+    /** True means a fully priced basket fits; false can be proven by a known subtotal above budget. */
     val fitsBudget: Boolean?,
     val stockConfirmed: Boolean,
     val ratingCoverageCount: Int,
@@ -40,7 +42,9 @@ object BudgetBasketOptimizer {
      * This function chooses concrete product variants, never deletes a required ingredient
      * or "spends the budget" by choosing a worse-rated, unnecessarily expensive item.
      *
-     * If no price exists, budget compliance is UNKNOWN, not true.
+     * Incomplete quotes remain UNKNOWN unless their known-cost subtotal is
+     * already greater than the budget. That lower bound proves the full
+     * basket cannot fit, while never treating missing prices as zero.
      */
     fun choose(
         shopping: List<ShoppingNeed>, offers: List<RetailerOffer>,
@@ -99,9 +103,14 @@ object BudgetBasketOptimizer {
         ) }
         val total = items.fold(0L) { sum,item -> Math.addExact(sum,item.costKopeks) }
         val allPriced = missing.isEmpty()
+        val fitsBudget = when {
+            allPriced -> total <= budget
+            total > budget -> false
+            else -> null
+        }
         return BudgetBasket(
             items,missing,budget,total,if(allPriced) baselineSum else null,
-            if(allPriced) total<=budget else null,
+            fitsBudget,
             missing.isEmpty() && items.isNotEmpty() &&
                 items.all { it.availability == ListingAvailability.IN_STOCK },
             items.count { it.ratingStars != null && (it.reviewCount ?: 0) >= 10 },

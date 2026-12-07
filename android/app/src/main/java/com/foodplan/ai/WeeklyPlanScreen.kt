@@ -192,9 +192,14 @@ fun WeeklyPlanScreen(
                         when(selectedBasket.fitsBudget) {
                             true -> Text("В пределах бюджета по известным ценам. " +
                                 "Наличие и доставка проверяются отдельно.")
-                            false -> Text("Минимальная найденная корзина превышает бюджет. " +
-                                "Нужно пересмотреть рецепты или магазин.",
-                                color = MaterialTheme.colorScheme.error)
+                            false -> Text(
+                                if (selectedBasket.complete) {
+                                    "Минимальная найденная корзина превышает бюджет. " +
+                                        "Нужно пересмотреть рецепты или магазин."
+                                } else {
+                                    "Найденные товары уже превышают бюджет; " +
+                                        "цены на остальные продукты неизвестны."
+                                }, color = MaterialTheme.colorScheme.error)
                             null -> Text("Нельзя проверить бюджет: есть продукты без актуальных цен.",
                                 color = MaterialTheme.colorScheme.error)
                         }
