@@ -31,7 +31,7 @@ object M2PublishedMethodBulkThirteenth20261206 {
             publishedMethodSource = pwwbSteakBowl,
             methodSnapshotSha256 = "d8998e991b7fc4c5104f4d09745a8f64b1abe486f30ea0f1b354358ce9bfc3f8",
             methodSnapshotText = "Source-checked 2026-12-06. Jess Larson's grilled steak bowls use flank steak grilled with zucchini and tomatoes, then sliced across the grain and served over rice. The author describes medium direct heat, about four minutes per side for the steak and roughly two to three minutes per side for the vegetables, with a five-to-ten-minute steak rest. FoodPlan omits corn, lemon rice, chimichurri and seasonings, uses plain rice and measured sunflower oil, and applies the USDA FSIS 63 °C plus three-minute rest safety endpoint: $fsisTemperatures.",
-            methodApplicabilityNotes = "The publication directly uses flank steak, grilled zucchini, tomatoes and rice in a home dinner bowl. FoodPlan uses its pinned raw flank ingredient, omits the optional corn and sauce, and substitutes plain rice and sunflower oil. It requires an electric grill and checks the steak to 63 °C with a three-minute rest under USDA FSIS guidance: $fsisTemperatures. Nutrition and cooked yield are not transferred.",
+            methodApplicabilityNotes = "The publication directly uses flank steak, grilled zucchini, tomatoes and rice in a home dinner bowl. FoodPlan uses its pinned raw flank ingredient, omits the optional corn and sauce, and substitutes plain rice and sunflower oil. It requires an electric grill and checks the steak to 63 °C with a three-minute rest under USDA FSIS guidance: $fsisTemperatures. A separate USDA source supports only an approximate rice-component composition; no full-dish nutrition, retention or cooked yield is transferred.",
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw beef flank steak 190 g, raw zucchini 210 g, dry rice 85 g, raw tomato 140 g, sunflower oil 10 g"),
             independentlyRecalculatedRawNutrition = Nutrition(737.29925, 51.0240225, 23.78105, 80.2431775),
@@ -50,6 +50,19 @@ object M2PublishedMethodBulkThirteenth20261206 {
                     sourceFactSha256 = "48b6b8cdb85778f0c7c58cbf033de4439fb0ea9105b0fc3ffca2c04145fa2e64",
                     sourceNumericValue = 3.01,
                     sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                )
+            ),
+            publishedCookedComponentNutritionEvidence = listOf(
+                PublishedCookedComponentNutritionEvidence(
+                    ingredientId = "rice",
+                    coveredRecipeStepNumbers = setOf(1),
+                    sourceReference = "https://fdc.nal.usda.gov/food-details/169757/nutrients",
+                    sourceRecordLocator = "USDA FDC 169757, SR Legacy, per 100 g; downloaded record snapshot: docs/qa/evidence/m2-cooked-rice-fdc-169757-20261207.json",
+                    cookedIngredientState = "USDA cooked white long-grain unenriched rice FDC 169757; FoodPlan raw rice FDC 2512381, step 1",
+                    nutritionPer100g = Nutrition(130.0, 2.69, 0.28, 28.2),
+                    applicabilityNotes = "Approximate rice-component only. Cooked FDC 169757 identifies long-grain white rice but does not report its cooking method; energy and carbohydrate are calculated/imputed with zero data points. The separate yield study covers 25 Sri Lankan Indica varieties, and its ratio measurement basis is not stated; FoodPlan step 1 specifies covered cooking until soft without a water ratio. This is not a matched cooking batch or a nutrient-retention factor. Do not infer beef, zucchini, tomato, oil uptake, the mixed dish, or whole-recipe cooked K/P/F/C.",
+                    sourceFactSnapshot = "USDA FoodData Central FDC 169757, “Rice, white, long-grain, regular, unenriched, cooked without salt” (SR Legacy; published 2019-04-01), per 100 g: energy 130 kcal (calculated/imputed, 0 data points); protein 2.69 g (20 points); total lipid 0.28 g (6 points); carbohydrate by difference 28.2 g (calculated/imputed, 0 data points); water 68.4 g (23 points). The record does not specify its cooking method.",
+                    sourceFactSha256 = "de31cacbcf709c459f4d2a8def94b498fc43cbab17c0015c876ff177471bb04f"
                 )
             ),
             reviewRecordReference = riceYieldReviewRecord

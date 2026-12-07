@@ -2,6 +2,8 @@
 
 ## Source and captured fact
 
+This report records the original yield-only review. The later cooked-rice component evidence is documented in [M2_COOKED_RICE_COMPONENT_NUTRITION_SOURCE_CHECK_20261207.md](M2_COOKED_RICE_COMPONENT_NUTRITION_SOURCE_CHECK_20261207.md); it adds only cooked-component composition and does not change the full-dish UNKNOWN status below.
+
 The candidate source is Gunawardana et al., “Standardized yield factors and grain hydration in Sri Lankan Indica rice varieties: applications in nutritional assessment and contaminant exposure,” *Applied Food Research*, article 102104 (2026), [DOI 10.1016/j.afres.2026.102104](https://doi.org/10.1016/j.afres.2026.102104). Its abstract reports a standardized domestic method for 25 Sri Lankan Indica varieties, a 1:2.25 rice-to-water ratio with complete water absorption, and a yield factor of 3.01; 100 g raw Indica rice produced 301 ± 17 g cooked rice.
 
 The source fact snapshot saved in the Kotlin evidence record is:

@@ -1,4 +1,5 @@
 import csv
+import copy
 import hashlib
 import json
 import shutil
@@ -6,6 +7,7 @@ import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 from m2_cooked_component_nutrition_audit import (
     PINNED_FDC_SNAPSHOTS,
@@ -77,6 +79,26 @@ COMPONENT_FIXTURES = (
             "Yield-specific ± and sample n are not stated."
         ),
     },
+    {
+        "recipe_id": "cur_beef_zucchini_rice",
+        "ingredient": "rice",
+        "cooked_path": "docs/qa/evidence/m2-cooked-rice-fdc-169757-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-rice-fdc-2512381-20261207.json",
+        "raw_fdc_id": 2512381,
+        "raw_state": "White long-grain unenriched raw rice",
+        "grams": 85,
+        "yield": 3.01,
+        "source_value": 3.01,
+        "yield_unit": "RATIO",
+        "steps": "1",
+        "yield_url": "https://doi.org/10.1016/j.afres.2026.102104",
+        "yield_fact": (
+            "This study developed and validated a standardized domestic cooking procedure for "
+            "25 Sri Lankan Indica rice varieties to establish yield factors (YF). Rice samples underwent "
+            "standardized cooking using a 1:2.25 rice-to-water ratio with complete water absorption. "
+            "The yield factor was 3.01; 100 g raw Indica rice produced 301 ± 17 g cooked rice."
+        ),
+    },
 )
 
 
@@ -92,15 +114,18 @@ def nutrients_for(record):
     for item in record["foodNutrients"]:
         nutrient = item["nutrient"]
         spec = wanted.get(nutrient["name"])
-        if spec and nutrient["unitName"] == spec[0]:
-            values[spec[1]] = item["amount"]
+        unit = nutrient.get("unitName") or (nutrient.get("nutrientUnit") or {}).get("name")
+        if spec and unit == spec[0]:
+            values[spec[1]] = item.get("amount", item.get("value"))
     return values
 
 
 def points_for(record, name, unit):
     nutrient = next(
         item for item in record["foodNutrients"]
-        if item["nutrient"]["name"] == name and item["nutrient"]["unitName"] == unit
+        if item["nutrient"]["name"] == name and
+        (item["nutrient"].get("unitName") or
+         (item["nutrient"].get("nutrientUnit") or {}).get("name")) == unit
     )
     points = nutrient["dataPoints"]
     derivation = (nutrient.get("foodNutrientDerivation") or {}).get("description")
@@ -114,7 +139,9 @@ def points_for(record, name, unit):
 def component_row_data(spec):
     cooked = json.loads((ROOT / spec["cooked_path"]).read_text(encoding="utf-8"))
     macros = nutrients_for(cooked)
-    published = datetime.strptime(cooked["publicationDate"], "%m/%d/%Y").strftime("%Y-%m-%d")
+    published = datetime.strptime(
+        cooked.get("publicationDate") or cooked["lastUpdated"], "%m/%d/%Y"
+    ).strftime("%Y-%m-%d")
     method_limit = PINNED_FDC_SNAPSHOTS[spec["cooked_path"]]["method_limit"]
     captured_fact = (
         f"USDA FoodData Central FDC {cooked['fdcId']}, “{cooked['description']}” "
@@ -202,9 +229,10 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertEqual("PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION", report["status"])
         self.assertEqual(150, report["authored_recipe_count"])
-        self.assertEqual(3, report["cooked_component_records_checked"])
+        self.assertEqual(4, report["cooked_component_records_checked"])
         self.assertEqual(0, report["failed_component_or_queue_records"])
         self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
+        self.assertEqual(4, report["required_component_record_count"])
         buckwheat = next(r for r in report["records"] if r.get("ingredient_id") == "buckwheat")
         self.assertEqual(170685, buckwheat["raw_fdc_id"])
         self.assertEqual(170686, buckwheat["fdc_id"])
@@ -222,6 +250,22 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertAlmostEqual(31.2142131, chicken["independent_component_calculation"]["protein"])
         self.assertAlmostEqual(3.26359785, chicken["independent_component_calculation"]["fat"])
         self.assertAlmostEqual(0.0, chicken["independent_component_calculation"]["carbs"])
+        rice = next(r for r in report["records"] if r.get("ingredient_id") == "rice")
+        self.assertEqual(2512381, rice["raw_fdc_id"])
+        self.assertEqual(169757, rice["fdc_id"])
+        self.assertEqual(
+            "http://purl.obolibrary.org/obo/NCBITaxon_4530", rice["raw_fdc_taxon"]
+        )
+        self.assertEqual(rice["raw_fdc_taxon"], rice["cooked_fdc_taxon"])
+        self.assertEqual("long-grain white rice (uncooked)", rice["raw_fdc_food_category"])
+        self.assertEqual("Cereal Grains and Pasta", rice["raw_fdc_food_group"])
+        self.assertEqual("long-grain white rice (cooked)", rice["cooked_fdc_food_category"])
+        self.assertEqual("Cereal Grains and Pasta", rice["cooked_fdc_food_group"])
+        self.assertAlmostEqual(255.85, rice["independent_component_calculation"]["grams"])
+        self.assertAlmostEqual(332.605, rice["independent_component_calculation"]["kcal"])
+        self.assertAlmostEqual(6.882365, rice["independent_component_calculation"]["protein"])
+        self.assertAlmostEqual(0.71638, rice["independent_component_calculation"]["fat"])
+        self.assertAlmostEqual(72.1497, rice["independent_component_calculation"]["carbs"])
 
     def test_assumed_zero_carb_qualifier_and_stewed_method_limit_are_pinned(self):
         data = next(item for item in self.fixture_data if item["component"].startswith("chicken:"))
@@ -320,6 +364,35 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         cooked.write_bytes(cooked.read_bytes() + b" ")
         report = audit_cooked_component_queue(self.queue, root)
         self.assertIn("FDC_SNAPSHOT_SHA256_MISMATCH", report["records"][0]["issues"])
+
+    def test_rice_taxonomy_mismatch_fails_even_when_tampered_source_is_repinned(self):
+        root = Path(self.tmp.name) / "rice-taxonomy-repo"
+        for relative in (*PINNED_FDC_SNAPSHOTS, *PINNED_RAW_FDC_SNAPSHOTS):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+
+        relative = "docs/qa/evidence/m2-raw-rice-fdc-2512381-20261207.json"
+        target = root / relative
+        record = json.loads(target.read_text(encoding="utf-8"))
+        for attribute in record.get("foodAttributes", []):
+            if attribute.get("name") == "NCBI Taxon":
+                attribute["value"] = "http://purl.obolibrary.org/obo/NCBITaxon_999999"
+        for attribute_type in record.get("foodAttributeTypes", []):
+            for attribute in attribute_type.get("foodAttributes", []):
+                if attribute.get("name") == "NCBI Taxon":
+                    attribute["value"] = "http://purl.obolibrary.org/obo/NCBITaxon_999999"
+        payload = json.dumps(record, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        target.write_bytes(payload)
+
+        repinned = copy.deepcopy(PINNED_RAW_FDC_SNAPSHOTS[relative])
+        repinned["sha256"] = hashlib.sha256(payload).hexdigest()
+        with patch.dict(PINNED_RAW_FDC_SNAPSHOTS, {relative: repinned}):
+            report = audit_cooked_component_queue(self.queue, root)
+
+        rice = next(row for row in report["records"] if row.get("ingredient_id") == "rice")
+        self.assertEqual("FAIL", rice["status"])
+        self.assertIn("COOKED_AND_RAW_FDC_TAXON_MISMATCH", rice["issues"])
 
 
 if __name__ == "__main__":
