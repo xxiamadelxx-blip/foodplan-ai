@@ -19,13 +19,13 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current working checkpoint · 7 December 2026 · code/test source SHA 8f5c105
+## Current working checkpoint · 7 December 2026 · code/test source SHA fc8c549
 
-- Branch m4/integrated-retail-20261022, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base m2/sku-evidence-gap-inventory-20261020. Exact local verification report: [Gauntlet 8f5c105](docs/qa/GAUNTLET_20261207_8F5C105.md).
-- Local exact-SHA results: JVM 432/432; Python 218/218; M2 methods 150/150, raw macros 150/150 and cooked components 9/9; M3 export 7 days / 21 meals / 31 ingredients, aggregation-only.
-- Debug QA APK: [download](</workspace/foodplan-artifacts/foodplan-ai-debug-8f5c105.apk>), package com.foodplan.ai, versionCode 9, SHA-256 ded349338cf205dad0517d7274cfa9068d7d7063d6a7dcb3ef4e2dfa6de48c8f. It is not a release APK.
-- Exact Android CI [#47900413749](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47900413749) is queued with no jobs during the GitHub Actions major outage. Current-SHA emulator/UI and M5 restart checks are pending; the prior f4a3042 UI 88/88 and M5 8/8 results are historical only.
-- Full M2, personalized M3 adequacy and affordability, complete M4 weekly price, current-SHA M5 emulator verification, and permanent M6 release signing remain open.
+- Branch `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Exact report: [Gauntlet `fc8c549`](docs/qa/GAUNTLET_20261207_FC8C549.md).
+- Exact Android CI [#47915403447](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403447) passed JVM/APK/static gates, Android UI **88/88** (0 failed/skipped) on API 35 emulator, and M5 force-stop/cold relaunch **8/8** on emulator. M2 documentary/raw audits: 150/150 each; cooked-component audit: 9 records. M3 week export: 7 days / 21 meals / 31 ingredients, aggregation-only, prices UNKNOWN.
+- Exact-SHA debug APK: [download from Actions artifact #16100834553](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403447/artifacts/16100834553), package `com.foodplan.ai`, versionCode 9. This is not a release APK.
+- M4 workflow [#47915403555](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403555) passed offline/negative tests; public reads were skipped by the PR guard. M6 [#47915403504](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403504) verified an emulator update from `main` versionCode 8 to 9 and test-profile restore using an ephemeral signer.
+- Full M2, M3 dietary adequacy and full-week affordability, current complete M4 prices, physical Android, and persistent M6 release signing remain open.
 
 ## Historical checkpoint · 7 декабря 2026 · source/test SHA f4a3042
 

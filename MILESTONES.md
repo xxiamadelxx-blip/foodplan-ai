@@ -2,40 +2,29 @@
 
 Последняя ревизия: 07.12.2026. Источник истины по этапам и переходам.
 
-Текущая рабочая ветка: m4/integrated-retail-20261022, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base m2/sku-evidence-gap-inventory-20261020. Последний локально проверенный source/test SHA [8f5c105e9107f5804a93eda94928d63cf8543a28](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f5c105e9107f5804a93eda94928d63cf8543a28); точный отчёт: [Gauntlet 8f5c105](docs/qa/GAUNTLET_20261207_8F5C105.md). Exact-SHA GitHub Actions пока не запустился: run [#47900413749](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47900413749) queued без jobs на фоне официального major outage. PR остаётся draft; issues не открыты.
+Текущая рабочая ветка: `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Точный source/test SHA [fc8c549](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/fc8c549b672f5eb21c9e033836ca0ceabdfc113f); [Gauntlet](docs/qa/GAUNTLET_20261207_FC8C549.md). Android CI [#47915403447](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403447), M4 offline gate [#47915403555](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403555), M6 emulator update gate [#47915403504](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403504) завершены успешно. PR остаётся draft.
 Режим работы: ближайший незавершённый критерий M0→M6 и полный Gauntlet Loop. После максимум трёх адресных попыток одного внешнего блокера зафиксировать его и продолжить. Не создавать M7/M8/M9.
 
 ## Подтверждённая последовательность M0 → M6
 
 | Этап | Текущее подтверждение | Что остаётся открытым |
 |---|---|---|
-| M0: проект, контракт, CI | На source SHA 8f5c105 локально прошли M0 static audit, Python suite 218/218, domain/JVM 432/432 и debug APK build. Точный GitHub CI run ждёт старта из-за Actions outage. | Exact-SHA GitHub CI и emulator job ещё не подтверждены |
-| M1: профиль и предпочтения | Предыдущий точный emulator smoke на f4a3042: UI 88/88, force-stop/cold-relaunch сохранённых profile/week/shopping state 8/8. | На 8f5c105 UI/emulator не запускались; физическое Android устройство не проверено |
-| M2: рецепты и пищевые данные | Локальные аудиты на 8f5c105: documentary methods 150/150; сырой K/P/F/C 150/150 (36 ingredient IDs / 37 sources); cooked components 9/9. Результаты сохранены в [QA evidence](docs/qa/evidence/gauntlet-20261207-8f5c105/). | FULL M2 OPEN: whole-dish yield/cooked K/P/F/C and applicable retention remain UNKNOWN; exact-SKU composition/traces remain incomplete |
-| M3: недельный план и бюджет | Локальный production export и independent audit: 7 days / 21 meals / 31 ingredients, PASS_AGGREGATION_ONLY. | Individual adequacy and affordable full week not established; all prices UNKNOWN in this export |
-| M4: публичные цены и единицы | Последнее независимое live evidence: 35/35 pages, exact units 28/31, known subtotal 7,807.96 ₽. | Banana/egg/oil conversions and full-week total remain UNKNOWN; current PR gate is offline-only |
-| M5: Android smoke и сохранение | Предыдущий exact run f4a3042 подтвердил UI 88/88 и emulator restart 8/8. | Нужен exact-SHA emulator run для 8f5c105; physical Android remains unverified |
-| M6: обновление и релиз | Предыдущий exact run f4a3042 подтвердил actual-main baseline versionCode 8→9 update и synthetic profile restore на emulator. | Persistent release signer and public release BLOCKED; exact-SHA workflow не стартовал |
+| M0: проект, контракт, CI | На `fc8c549` точный Android CI успешно собрал JVM/APK; локально Python 226/226, M0 static audit и no-runtime-AI audit PASS. | Нет локального Gradle; CI подтверждает сборку. Прочие продуктовые критерии остаются по этапам ниже. |
+| M1: профиль и предпочтения | На точном SHA UI suite **88/88**, 0 пропусков и сбоев на API 35 emulator. | Физический Android не проверен. |
+| M2: рецепты и пищевые данные | Documentary methods **150/150**, raw K/P/F/C **150/150** (36 ingredient IDs), cooked-component audit **9 records**; tofu label evidence исторически corroborated, но current traces UNKNOWN. | FULL M2 OPEN: применимость whole-dish yield/cooked nutrition и retention остаётся UNKNOWN; exact-SKU composition/traces неполны. |
+| M3: недельный план и бюджет | Реальный production export: **7 days / 21 meals / 31 ingredients**, `PASS_AGGREGATION_ONLY`. | Individual adequacy и доступность полноценной недели по бюджету не установлены; цены в этом export UNKNOWN. |
+| M4: публичные цены и единицы | Последний live snapshot: **35/35 pages**, exact units **28/31**, known subtotal **7,807.96 ₽**. Current PR gate #47915403555 проверил только offline/negative cases; live reads пропущены PR guard. | Банан/яйца/масло и полный недельный итог остаются UNKNOWN; нужно актуальное независимое покрытие цен. |
+| M5: Android smoke и сохранение | На `fc8c549`: Android UI **88/88** и OS-level force-stop/cold relaunch **8/8** на эмуляторе [evidence #16104065908](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403447/artifacts/16104065908). | Физическое Android устройство не тестировалось. |
+| M6: обновление и релиз | На эмуляторе установленное приложение обновлено с public `main` versionCode **8→9**, синтетический профиль восстановлен. | Подпись одноразовая; постоянная release signing и публичный релиз BLOCKED. |
 
-Первый открытый этап остаётся M2 full acceptance. Cooked broccoli component для cur_broccoli_cheese_pasta_sauce оценён примерно в 260.85 г (235 г raw × отдельный Bognár factor 1.11), только компонентные K/P/F/C: 91.2975 kcal, 6.20823 г protein, 1.069485 г fat и 18.72903 г carbs. Отдельный источник Bognár имеет n=3 и не является FoodPlan batch; FDC cooked broccoli — drained без соли, тогда как рецепт не задаёт draining. Полный соус/паста, whole-dish mass, cooked nutrition, retention, exact cultivar/SKU и аллергенные следы не доказаны. См. [source check](docs/qa/M2_COOKED_BROCCOLI_COMPONENT_NUTRITION_SOURCE_CHECK_20261207.md) и [exact-SHA report](docs/qa/GAUNTLET_20261207_8F5C105.md).
-
-M3 не доказывает adequacy или affordability; M4 полный week total остаётся UNKNOWN; M5 на 8f5c105 ждёт эмуляторного запуска; M6 не имеет постоянной release-подписи. Общий релиз остаётся BLOCKED.
-
-## Критерии приёмки M2
-
-1. Ровно 150 индивидуальных рецептов, не комбинаторные прототипы: PASS.
-2. Оригинальный источник для каждого необходимого сырьевого нутриента: PASS по reference 37/37, но это не подтверждение готового блюда.
-3. Независимый опубликованный источник технологии каждого блюда: 150/150 DOCUMENTARY_REVIEWED; локальный exact-source audit на 8f5c105, 0 pending / 0 invalid: docs/qa/evidence/gauntlet-20261207-8f5c105/m2-documentary-audit.json. Это документарное покрытие, не доказательство выхода всего блюда.
-4. Независимый пересчёт сырого K/P/F/C: 150/150 на source SHA 8f5c105, 36 ingredient IDs / 37 pinned sources; см. docs/qa/evidence/gauntlet-20261207-8f5c105/m2-raw-nutrition-audit.json. Компонентная cooked nutrition проверена для 9 ограниченных компонентов локальным exact-SHA audit; см. docs/qa/evidence/gauntlet-20261207-8f5c105/m2-cooked-component-audit.json. Flank, braised beef и baked-potato estimates остаются ограниченными компонентными результатами; они не устанавливают full-dish yield/nutrition или общий retention factor. Неизвестное остаётся UNKNOWN. Физически готовить все 150 блюд не требуется.
-5. Известные аллергенные ограничения ингредиентов обязательны. Этикетки конкретного SKU проверяются отдельно; UNKNOWN не является доказательством безопасности. SKU label/traces coverage остаётся OPEN.
-6. Documentary methods, authored-recipe/method fingerprints и независимые калькуляции должны проверяться воспроизводимо. M2 overall остаётся OPEN по недоказанным whole-dish yield/nutrition and specific SKU label/traces; две внешние рецензии и физическая готовка каждого блюда не требуются.
+Первый открытый критерий остаётся M2 full acceptance; независимая работа продолжается по доступным M3/M4 задачам. Tofu source screen: [M2_MAGNIT_TOFU_SKU_LABEL_SCREEN_20261207.md](docs/qa/M2_MAGNIT_TOFU_SKU_LABEL_SCREEN_20261207.md); это historical package evidence, не current-label clearance. Общий Android APK пока debug QA build.
 
 ## Текущее рабочее решение и антизацикливание
 
-- Текущие exact-SHA локальные факты и ограничения записаны в [Gauntlet 8f5c105](docs/qa/GAUNTLET_20261207_8F5C105.md): M2 150/150 methods, raw macros 150/150, cooked components 9/9; JVM 432/432; APK build PASS; M3 aggregation-only. GitHub Actions major outage left the exact Android run queued without jobs, so current-SHA UI/emulator results are pending.
-- M4 known subtotal 7,807.96 ₽ and sourced-model partial 8,143.45 ₽ were independently recomputed from live evidence on SHA 86aa8a4. Banana/egg/oil and full-week total remain UNKNOWN. [M4 report](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md).
-- Exact SKU 1000091079 still lacks a verified EAN-to-SKU link and current reverse-side ingredient/trace label. Do not turn unknown evidence into allergen clearance or repeat the same lookup without new source material.
-- Next action: when GitHub Actions is operational, rerun exact-SHA workflow #47900413749 for UI/emulator evidence; then continue the open M2 criterion only where new applicable primary evidence exists. Do not add further component estimates without a new source that closes an existing criterion. Do not repeat the rice `3152910005` or cottage-cheese SKU `1000091079` searches without new primary evidence; keep exact-SKU traces UNKNOWN.
+- Текущие exact-SHA результаты и границы записаны в [Gauntlet `fc8c549`](docs/qa/GAUNTLET_20261207_FC8C549.md). Exact CI #47915403447 дал JVM/APK PASS, Android UI 88/88, M5 8/8; M4 #47915403555 был offline-only; M6 #47915403504 прошёл emulator update/profile restore с одноразовой подписью.
+- M4 latest live evidence остаётся [snapshot `86aa8a4`](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md): известная сумма 7,807.96 ₽; рассчитанная по моделям частичная сумма не является полной стоимостью. Полный итог UNKNOWN.
+- Exact SKU tofu historical label evidence is retained at [source screen](docs/qa/M2_MAGNIT_TOFU_SKU_LABEL_SCREEN_20261207.md). Current traces remain UNKNOWN; do not repeat lookups for this tofu SKU without new current-package evidence.
+- Следующий конкретный шаг: продолжить независимую M3 affordability-проверку недели/частичной корзины на основании сохранённых данных и затем M4 fresh price coverage там, где workflow и источники допускают новые публичные чтения. Не объявлять adequacy при отсутствии проверенных цен/готовых пищевых данных; сохранять UNKNOWN.
 - Do not repeat CI on an unchanged SHA. After at most three focused attempts at one external blocker, document the reason and continue an independent task. Do not invent prices, yield factors, nutrition data or package sizes.
 
 ## Протокол каждого последующего цикла
@@ -46,6 +35,15 @@ M3 не доказывает adequacy или affordability; M4 полный week
 4. Запустить подходящий тест, собрать независимые доказательства, исправить при FAIL, не более 3 попыток одной проблемы.
 5. Обновить этот файл точным SHA, ссылками на артефакты и остаточным блокером.
 6. При полном PASS сразу перейти к следующему M. При BLOCKED перейти к независимой задаче, сохранив этап открытым.
+
+## Критерии приёмки M2
+
+1. Ровно 150 индивидуальных рецептов, не комбинаторные прототипы: PASS.
+2. Оригинальный источник для каждого необходимого сырьевого нутриента: PASS по reference 37/37, но это не подтверждение готового блюда.
+3. Независимый опубликованный источник технологии каждого блюда: 150/150 DOCUMENTARY_REVIEWED; локальный exact-source audit на 8f5c105, 0 pending / 0 invalid: docs/qa/evidence/gauntlet-20261207-8f5c105/m2-documentary-audit.json. Это документарное покрытие, не доказательство выхода всего блюда.
+4. Независимый пересчёт сырого K/P/F/C: 150/150 на source SHA 8f5c105, 36 ingredient IDs / 37 pinned sources; см. docs/qa/evidence/gauntlet-20261207-8f5c105/m2-raw-nutrition-audit.json. Компонентная cooked nutrition проверена для 9 ограниченных компонентов локальным exact-SHA audit; см. docs/qa/evidence/gauntlet-20261207-8f5c105/m2-cooked-component-audit.json. Flank, braised beef и baked-potato estimates остаются ограниченными компонентными результатами; они не устанавливают full-dish yield/nutrition или общий retention factor. Неизвестное остаётся UNKNOWN. Физически готовить все 150 блюд не требуется.
+5. Известные аллергенные ограничения ингредиентов обязательны. Этикетки конкретного SKU проверяются отдельно; UNKNOWN не является доказательством безопасности. SKU label/traces coverage остаётся OPEN.
+6. Documentary methods, authored-recipe/method fingerprints и независимые калькуляции должны проверяться воспроизводимо. M2 overall остаётся OPEN по недоказанным whole-dish yield/nutrition and specific SKU label/traces; две внешние рецензии и физическая готовка каждого блюда не требуются.
 
 ## Журнал продуктовых решений и пострелизной очереди · 2026-10-22
 

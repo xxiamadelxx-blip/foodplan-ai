@@ -1,11 +1,13 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current exact source/test checkpoint · 7 December 2026 · SHA 8f5c105
+## Current exact source/test checkpoint · 7 December 2026 · SHA fc8c549
 
-- Branch m4/integrated-retail-20261022, draft PR #3. Source/test SHA [8f5c105e9107f5804a93eda94928d63cf8543a28](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f5c105e9107f5804a93eda94928d63cf8543a28). Exact report: [GAUNTLET_20261207_8F5C105.md](GAUNTLET_20261207_8F5C105.md).
-- Local: JVM 432/432; Python 218/218; M2 documentary 150/150, raw K/P/F/C 150/150, cooked components 9/9; M0 static and no-runtime-AI audits PASS; debug APK build PASS; M3 export PASS_AGGREGATION_ONLY (7 days / 21 meals / 31 ingredients).
-- Exact-SHA Android CI [#47900413749](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47900413749) is queued with no jobs. GitHub Status component Actions reported major_outage (updated 19:29:21 UTC). Same-SHA M2/M6 PR workflows ended startup_failure with no jobs/logs. Current-SHA UI and emulator restart have not been verified.
-- Debug QA APK SHA-256 ded349338cf205dad0517d7274cfa9068d7d7063d6a7dcb3ef4e2dfa6de48c8f, package com.foodplan.ai, versionCode 9; [local artifact](</workspace/foodplan-artifacts/foodplan-ai-debug-8f5c105.apk>). M2 full acceptance remains OPEN; no full-dish or SKU trace claim is made.
+- Branch `m4/integrated-retail-20261022`, draft PR #3. Source/test SHA [fc8c549b672f5eb21c9e033836ca0ceabdfc113f](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/fc8c549b672f5eb21c9e033836ca0ceabdfc113f). Exact report: [GAUNTLET_20261207_FC8C549.md](GAUNTLET_20261207_FC8C549.md).
+- Exact Android CI [#47915403447](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403447): JVM/APK/static PASS, Android UI **88/88** with 0 skipped/failed on API 35 emulator, M5 force-stop/cold relaunch **8/8**. M2 documentary methods 150/150, raw K/P/F/C 150/150, cooked components 9 records. M3 production week export 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`, prices UNKNOWN.
+- Local Python suite **226/226**, M0 static audit PASS, no-runtime-AI audit PASS. Gradle is unavailable locally; exact CI built JVM targets and debug APK. Exact-SHA APK artifact [#16100834553](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403447/artifacts/16100834553), debug build only.
+- M4 [#47915403555](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403555): offline and negative checks PASS; live page reads skipped by PR guard. Prior live snapshot: 35/35 pages, 28/31 exact units, known subtotal 7,807.96 ₽; full-week total UNKNOWN.
+- M6 [#47915403504](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403504): emulator update from public `main` versionCode 8→9 and synthetic profile restore PASS using ephemeral signer. Artifact [#16103646887](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403504/artifacts/16103646887) is unsigned/non-installable. Permanent signing and public release BLOCKED.
+- Full M2, M3 adequacy/affordability, full M4 weekly price, physical Android, and permanent M6 signing remain open. Tofu historical package evidence is in [source screen](M2_MAGNIT_TOFU_SKU_LABEL_SCREEN_20261207.md); current label traces remain UNKNOWN.
 
 ## Previous exact-SHA checkpoint · 7 December 2026 · SHA f4a3042
 

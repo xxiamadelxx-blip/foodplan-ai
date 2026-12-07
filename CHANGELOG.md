@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-07 · exact code/test source SHA fc8c549
+
+Source/test SHA [fc8c549b672f5eb21c9e033836ca0ceabdfc113f](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/fc8c549b672f5eb21c9e033836ca0ceabdfc113f); [exact Gauntlet](docs/qa/GAUNTLET_20261207_FC8C549.md).
+
+- Added reproducible corroboration for the historical 250 g Magnit "Сельский Дом" tofu package label using an official retailer product page, a community-supplied Open Food Facts package image/API record, and a second retailer listing. The label is dated 2021-05-03; its ingredient list contains soy. The current package label/traces remain UNKNOWN, and the community image is historical rather than proof of current packaging. Allergy clearance and equivalence to the generic USDA tofu record are not established.
+- Exact Android CI [#47915403447](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403447) passed JVM/APK/static gates, Android UI **88/88** with 0 skipped/failed, and M5 force-stop/cold relaunch **8/8 on emulator**. M2 documentary methods/raw K/P/F/C each passed **150/150**; cooked-component audit covered **9 records**. M3 export was **7 days / 21 meals / 31 ingredients**, aggregation-only, with prices UNKNOWN.
+- Local Python suite: **226/226**; M0 and no-runtime-AI audits PASS. Gradle is absent from this workspace; exact-SHA CI built the JVM targets and debug APK.
+- M4 [#47915403555](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403555) passed offline/negative gates; official public reads were skipped by the PR guard. M6 [#47915403504](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403504) passed installed emulator update 8→9 and synthetic profile restore using an ephemeral signer; permanent signing and public release remain blocked.
+- Overall M2 remains OPEN; M3 affordability/adequacy, complete M4 weekly prices, physical-device verification, and permanent M6 signing remain open.
+
 ## 2026-12-07 · exact code/test source SHA 8f5c105
 
 Source/test SHA [8f5c105e9107f5804a93eda94928d63cf8543a28](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f5c105e9107f5804a93eda94928d63cf8543a28); [exact Gauntlet](docs/qa/GAUNTLET_20261207_8F5C105.md).
