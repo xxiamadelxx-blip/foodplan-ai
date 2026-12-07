@@ -216,6 +216,21 @@ object M2PublishedMethodBulkNinth20261205 {
                     sourceFactSha256 = "dd8056f3f3d3b7130276d72c2571901c24d2b37813e5a1cebe922bb4887aa1dc",
                     sourceNumericValue = 88.4,
                     sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
+                ),
+                PublishedCookingFactorEvidence(
+                    ingredientId = "millet",
+                    coveredRecipeStepNumbers = setOf(1),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 2.40,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Table 29, PDF p. 38, ‘Millet (shacked corn), boiled’; legend p. 38; docs/qa/M2_MILLET_BOILED_COMPONENT_YIELD_SOURCE_CHECK_20261207.md",
+                    ingredientState = "FoodPlan: generic raw dry millet FDC 169702, 80 g; source: TR dried/raw millet (shacked corn)",
+                    cookingMethod = "FoodPlan rinses and boils millet separately at step 1; source code a = boil or pressure boil, m.S = with salt and spice",
+                    applicabilityNotes = "Approximate millet-component yield only: source row is dry millet boiled and aligns with FoodPlan step 1, but it is generic, n=3, includes salt and spice, and does not specify FoodPlan species, water ratio or draining. Do not infer fish, tomatoes, oil uptake, whole-dish yield, cooked nutrition, retention, or exact retail SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 29, PDF p. 38: “Millet (shacked corn), boiled”; TR m.S, cooking code a; edible-part yield factor 2.40 ± 0.02, n=3. Legend: TR=dried, raw; a=boil or pressure boil; m.S=with salt and spice. The report defines ± as a confidence interval at p=0.05 and says yield inputs are ready-to-cook ingredients without boiling water.",
+                    sourceFactSha256 = "0855408890d86f7d60f943c3a78f2225a942ba22482a7bb234466d1a7fef14f8",
+                    sourceNumericValue = 2.40,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
                 )
             )
         ),
