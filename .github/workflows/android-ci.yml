@@ -47,6 +47,10 @@ on:
       - 'tools/test_m2_magnit_rice_label_screen.py'
       - 'docs/qa/M2_RICE_800G_MAGNIT_SKU_LABEL_SCREEN_20261207.md'
       - 'docs/qa/evidence/m2-magnit-rice-label-screen-20261207.json'
+      - 'tools/m2_magnit_tofu_sku_label_screen.py'
+      - 'tools/test_m2_magnit_tofu_sku_label_screen.py'
+      - 'docs/qa/M2_MAGNIT_TOFU_SKU_LABEL_SCREEN_20261207.md'
+      - 'docs/qa/evidence/m2-magnit-tofu-sku-label-screen-20261207.json'
       - 'docs/qa/evidence/m2-braised-beef-retail-yield-candidate-20261207.json'
       - 'tools/m2_independent_raw_nutrition_audit.py'
       - 'tools/test_m2_independent_raw_nutrition_audit.py'
@@ -86,6 +90,10 @@ on:
       - 'tools/test_m2_magnit_rice_label_screen.py'
       - 'docs/qa/M2_RICE_800G_MAGNIT_SKU_LABEL_SCREEN_20261207.md'
       - 'docs/qa/evidence/m2-magnit-rice-label-screen-20261207.json'
+      - 'tools/m2_magnit_tofu_sku_label_screen.py'
+      - 'tools/test_m2_magnit_tofu_sku_label_screen.py'
+      - 'docs/qa/M2_MAGNIT_TOFU_SKU_LABEL_SCREEN_20261207.md'
+      - 'docs/qa/evidence/m2-magnit-tofu-sku-label-screen-20261207.json'
       - 'docs/qa/evidence/m2-braised-beef-retail-yield-candidate-20261207.json'
       - 'tools/m2_independent_raw_nutrition_audit.py'
       - 'tools/test_m2_independent_raw_nutrition_audit.py'
@@ -139,6 +147,8 @@ jobs:
           python -m unittest discover -s tools -p "test_m2_braised_beef_yield_source_check.py" -v
           python tools/m2_magnit_rice_label_screen.py
           python -m unittest discover -s tools -p "test_m2_magnit_rice_label_screen.py" -v
+          python tools/m2_magnit_tofu_sku_label_screen.py
+          python -m unittest discover -s tools -p "test_m2_magnit_tofu_sku_label_screen.py" -v
           python -m unittest discover -s tools -p "test_m2_independent_raw_nutrition_audit.py" -v
           python -m unittest discover -s tools -p "test_audit_m3_actual_week.py" -v
           python -m unittest discover -s tools -p "test_m4_public_search_scan.py" -v
