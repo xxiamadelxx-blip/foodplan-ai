@@ -38,7 +38,9 @@ class M2PublishedMethodBulkThirteenth20261206Test {
             assertTrue(review.publishedMethodSource.startsWith("https://"))
             assertTrue(review.methodApplicabilityNotes.length > 40)
             if (f.id == "cur_beef_zucchini_rice") {
-                assertTrue(review.reviewRecordReference.endsWith("M2_RICE_YIELD_SOURCE_CHECK_20261206.md"))
+                assertTrue(review.reviewRecordReference.endsWith(
+                    "M2_RICE_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md"
+                ))
             } else {
                 assertTrue(review.reviewRecordReference.endsWith("M2_YAR6_BULK20_THIRTEENTH_20261206.md"))
             }
@@ -122,6 +124,25 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
         assertFalse(M2DocumentaryReviewQueue.generateCsv()
             .contains("beef:steps=[3]:FINISHED_YIELD=0.81"))
+    }
+
+    @Test fun riceRetentionSourceDoesNotSupportCookedMacroFactors() {
+        val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_beef_zucchini_rice" }
+        val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
+
+        assertEquals(RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE, review.nutritionBasis)
+        assertFalse(review.publishedCookingFactors.any {
+            it.factorType in PublishedCookingFactorType.nutrientRetentionTypes
+        })
+        val cookedRice = review.publishedCookedComponentNutritionEvidence.single {
+            it.ingredientId == "rice"
+        }
+        assertTrue(cookedRice.applicabilityNotes.contains("not a matched cooking batch"))
+        assertTrue(cookedRice.sourceFactSnapshot.contains("does not specify its cooking method"))
+        assertNull(review.estimatedFinishedYieldGrams)
+        assertTrue(review.reviewRecordReference.endsWith(
+            "M2_RICE_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md"
+        ))
     }
 
     @Test fun pearlMilletStudySupportsOnlyAnApproximateMilletComponentYield() {

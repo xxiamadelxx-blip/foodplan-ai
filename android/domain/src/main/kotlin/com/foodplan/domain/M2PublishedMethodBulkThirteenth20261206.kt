@@ -4,8 +4,8 @@ package com.foodplan.domain
 object M2PublishedMethodBulkThirteenth20261206 {
     private const val reviewRecord =
         "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_YAR6_BULK20_THIRTEENTH_20261206.md"
-    private const val riceYieldReviewRecord =
-        "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_RICE_YIELD_SOURCE_CHECK_20261206.md"
+    private const val riceRetentionReviewRecord =
+        "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_RICE_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md"
     private const val milletYieldSourceReview =
         "https://doi.org/10.1002/cche.10227"
     private const val buckwheatYieldSourceReview =
@@ -65,7 +65,7 @@ object M2PublishedMethodBulkThirteenth20261206 {
                     sourceFactSha256 = "de31cacbcf709c459f4d2a8def94b498fc43cbab17c0015c876ff177471bb04f"
                 )
             ),
-            reviewRecordReference = riceYieldReviewRecord
+            reviewRecordReference = riceRetentionReviewRecord
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_pork_buckwheat",
