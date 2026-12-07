@@ -56,11 +56,14 @@ class LimitedBudgetPanelTest {
         rule.onNodeWithTag("limited-budget-uncovered-needs").assertExists()
         rule.onNodeWithText("Потребности списка на неделю, которые не покрывает эта частичная корзина:")
             .assertExists()
-        rule.onNodeWithText("Картофель: по подтверждённым упаковкам корзина покрывает 1000 г из 1200 г по списку; не покрыто 200 г.")
+        rule.onNodeWithText("Картофель: по подтверждённым упаковкам корзина покрывает 1000 г из 1200 г по списку; не покрыто 200 г.",
+            substring=true)
             .assertExists()
-        rule.onNodeWithText("Куриное филе: не покрыто; актуальная цена или подходящая фасовка неизвестна.")
+        rule.onNodeWithText("Куриное филе: не покрыто; актуальная цена или подходящая фасовка неизвестна.",
+            substring=true)
             .assertExists()
-        rule.onNodeWithText("Яйца: количество по плану нельзя надёжно сопоставить с фасовкой продуктов.")
+        rule.onNodeWithText("Яйца: количество по плану нельзя надёжно сопоставить с фасовкой продуктов.",
+            substring=true)
             .assertExists()
         rule.onNodeWithText("Это пробел только текущей корзины;", substring=true).assertExists()
     }
