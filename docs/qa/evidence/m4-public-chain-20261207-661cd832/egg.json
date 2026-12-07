@@ -1,0 +1,18 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T09:32:45.090374+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/3454700001-yaytso_stolovoe_s1_10sht_boks_20",
+  "ingredient_id": "egg",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/3454700001-yaytso_stolovoe_s1_10sht_boks_20",
+  "product_title": "Куриное яйцо C1 10шт в ассортименте",
+  "pack_unit": "piece",
+  "pack_quantity": 10,
+  "purchase_count_from_grams_proven": false,
+  "visible_price_kopeks": 9999,
+  "allergens_verified": false,
+  "source_sha256": "bdc15113aec11e4fe01bf2d7f2d8cfe8eda8e130e6700e7c50f81e3e0a06c1f4"
+}

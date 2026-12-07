@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T09:31:26.773299+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/8000032665-moloka_voz_syr_gauda_gold_45_180g_flp_belsyr",
+  "ingredient_id": "cheese",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/8000032665-moloka_voz_syr_gauda_gold_45_180g_flp_belsyr",
+  "product_title": "Сыр Молокавоз Гауда Голд 45% 180г",
+  "pack_grams": 180,
+  "visible_price_kopeks": 15999,
+  "allergens_verified": false,
+  "source_sha256": "cc43403d773963e68aa0a6c8753ccb5dab81d8274d7915b1496fde8dc35120da"
+}

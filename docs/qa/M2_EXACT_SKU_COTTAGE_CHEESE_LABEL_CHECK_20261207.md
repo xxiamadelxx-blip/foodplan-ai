@@ -31,3 +31,9 @@ The extracted page and image hashes, exact source URLs, checked attributes and r
 - Continue separate cooked-component yield and prepared-nutrition evidence; this SKU check does not close any recipe gate.
 
 **M2 remains OPEN.** No recipe was promoted to independently accepted status by this source check.
+
+## Follow-up · exact EAN/manufacturer search · 07 December 2026
+
+A targeted follow-up on the listed EAN `4602358004653` and the manufacturer's product record did not identify an authoritative source that simultaneously binds that EAN to Magnit SKU `1000091079` and supplies a current reverse-side composition plus precautionary trace statement. The existing manufacturer ingredient statement and Roskachestvo product card still corroborate the marketed variant only; they do not provide the missing exact-retailer mapping or reverse package panel. No new label evidence was accepted, and the allergy state remains `MISSING_OR_UNVERIFIED_LABEL`.
+
+This follow-up is a documented blocker, not a further claim of label verification. Move to an independent milestone task until applicable exact-package evidence becomes available.

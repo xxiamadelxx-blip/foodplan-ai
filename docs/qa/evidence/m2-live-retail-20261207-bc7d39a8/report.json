@@ -1,0 +1,53 @@
+{
+  "manifest": "PASS_CANDIDATES_ONLY",
+  "pages_attempted": 3,
+  "pages_verified": 1,
+  "pages_failed_or_unverified": 2,
+  "items": [
+    {
+      "retailer_product_id": "54096",
+      "url": "https://vkusvill.ru/goods/ris-uvelka-kruglozernyy-shlifovannyy-800-g-54096/",
+      "status": "PUBLIC_PRODUCT_PAGE_NUTRIENTS_AND_COMPOSITION_MATCH_ONLY",
+      "source_html_sha256": "5437825d1582de783e40b2a5cdfcbadaedba04fd2456896d35cc6f4a77d614bb",
+      "exact_usda_ingredient_equivalence": false,
+      "physical_package_label_verified": false,
+      "allergen_trace_label_verified": false,
+      "address_price_verified": false,
+      "address_stock_verified": false
+    },
+    {
+      "retailer_product_id": "56104",
+      "url": "https://vkusvill.ru/goods/ris-uvelka-dlinnozernyy-proparennyy-800-g-56104/",
+      "status": "UNVERIFIED_PUBLIC_PAGE",
+      "failure_reason": "Declared public composition mismatch: рис длиннозерный пропаренный",
+      "response_classification": "EXPECTED_PRODUCT_TITLE_PRESENT",
+      "failed_response_sha256": "8365512d14ff1f96975781ebd70591783891f3737616e8ec65f56785ec4e2a79",
+      "failed_response_byte_count": 238406,
+      "source_html_sha256": null,
+      "exact_usda_ingredient_equivalence": false,
+      "physical_package_label_verified": false,
+      "allergen_trace_label_verified": false,
+      "address_price_verified": false,
+      "address_stock_verified": false
+    },
+    {
+      "retailer_product_id": "56070",
+      "url": "https://vkusvill.ru/goods/ris-uvelka-dlya-plova-po-uzbekski-shlifovannyy-800-g-56070/",
+      "status": "UNVERIFIED_PUBLIC_PAGE",
+      "failure_reason": "HTTPError",
+      "response_classification": "TRANSPORT_OR_REQUEST_ERROR",
+      "failed_response_sha256": null,
+      "failed_response_byte_count": null,
+      "source_html_sha256": null,
+      "exact_usda_ingredient_equivalence": false,
+      "physical_package_label_verified": false,
+      "allergen_trace_label_verified": false,
+      "address_price_verified": false,
+      "address_stock_verified": false
+    }
+  ],
+  "actual_package_labels_verified": 0,
+  "complete_recipes_verified": 0,
+  "retail_prices_or_stock_verified": 0,
+  "release_gate": "FAIL_NOT_ENOUGH_EVIDENCE"
+}
