@@ -19,15 +19,15 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Текущая рабочая ветка · 7 декабря 2026 · source/test SHA e72cd6a
+## Текущая рабочая ветка · 7 декабря 2026 · source/test SHA e8ee180
 
-- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [e72cd6ac2e857f920f0c138c6171d05acc6a7f1a](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e72cd6ac2e857f920f0c138c6171d05acc6a7f1a). [Exact-SHA Gauntlet](docs/qa/GAUNTLET_20261207_E72CD6A.md).
-- Exact Android CI [#47877400291](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400291) passed JVM/APK and emulator jobs; Android UI 88/88, M5 force-stop/cold relaunch 8/8 on emulator [artifact #16085668336](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400291/artifacts/16085668336). Physical Android remains unverified.
-- M2 gates remain 150/150 documentary methods, 150/150 raw K/P/F/C across 36 ingredient IDs / 37 sources, and 7/7 cooked-component records. USDA evidence adds only an approximate 0.67 beef-component factor for the braise: about 134 g from 200 g raw beef. Full-dish yield/nutrition, retention and SKU label/traces remain unknown; full M2 remains OPEN.
-- M3 export remains 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`; a 356 ₽ live partial basket selected 7 needs and left 24 uncovered.
-- M4 PR/offline gate [#47877400764](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400764) passed; live reads were skipped by the PR guard. The latest separate live capture is 86aa8a4: 35/35 product pages, 28/31 exact week units, 7,807.96 ₽ known subtotal; full-week total remains unknown. [Evidence](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md).
-- M6 [#47877400685](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400685) passed update/profile restore from actual main versionCode 8→9 on emulator with an ephemeral signer. Persistent signing and public release remain blocked.
-- QA/debug APK: [download app-debug.apk](/workspace/foodplan-ai-debug-e72cd6a/app-debug.apk), 12,341,631 bytes, SHA-256 `627ffd5a53681093713e008e095f22dac66225f5812d0d67337fc135769c5038`. It is not a release APK.
+- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [e8ee1804c747797b6af81753577dcdac293a1f9c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e8ee1804c747797b6af81753577dcdac293a1f9c). [Exact-SHA Gauntlet](docs/qa/GAUNTLET_20261207_E8EE180.md).
+- Android CI [#47885160087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087) passed static/JVM/APK and emulator jobs; 88 UI tests completed, and M5 force-stop/cold relaunch restored saved state in 8/8 emulator steps [artifact #16091046159](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087/artifacts/16091046159). Physical Android remains unverified.
+- M2 gates: documentary methods 150/150, raw K/P/F/C 150/150 across 36 ingredient IDs / 37 sources, cooked components 7/7. The Magnit rice article screen found variable-brand 800 g rice but no exact manufacturer SKU or package label; composition, traces and allergen clearance remain UNKNOWN. Full M2 remains OPEN. [M2 screen](docs/qa/M2_RICE_800G_MAGNIT_SKU_LABEL_SCREEN_20261207.md).
+- M3 export remains 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`; the 356 ₽ partial basket selected 7 needs and left 24 uncovered.
+- M4 offline PR gate [#47885160092](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160092) passed; live reads were skipped by the PR guard. The latest separate live capture is 86aa8a4: 35/35 product pages, 28/31 exact week units, 7,807.96 ₽ known subtotal; full-week total remains unknown. [Evidence](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md).
+- M6 [#47885160233](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160233) passed update/profile restore from actual main versionCode 8→9 on emulator with an ephemeral signer. Artifact [#16089726578](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160233/artifacts/16089726578) is unsigned and non-installable; persistent signing and public release remain blocked.
+- QA/debug APK artifact [#16090116318](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087/artifacts/16090116318) is for development only, not a release APK.
 
 ## Предыдущий checkpoint · source/test SHA c193907
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-07 · exact code/test SHA e8ee180
+
+Source/test SHA [`e8ee1804c747797b6af81753577dcdac293a1f9c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e8ee1804c747797b6af81753577dcdac293a1f9c); [exact Gauntlet](docs/qa/GAUNTLET_20261207_E8EE180.md).
+
+- Added a fail-closed M2 screen for Magnit rice article `3152910005`. The listing is variable-brand, the official 2nd-grade product candidate returns HTTP 404, and the available 1st-grade page is not a match. GTIN, back-label composition, traces and allergen clearance remain UNKNOWN. The listing is price evidence only.
+- Exact Android CI [#47885160087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087) passed static/JVM/APK and emulator jobs; 88 UI test cases completed, M5 emulator force-stop/cold relaunch passed 8/8. No physical device was tested.
+- Current M2 independent gates: documentary methods 150/150, raw macros 150/150, cooked components 7/7; M2 remains OPEN. M3 is aggregation-only; M4 current PR gate was offline; M6 emulator update/profile restore passed with an ephemeral signer.
+- M4 offline gate [#47885160092](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160092) passed; public live reads were skipped by PR guard. M6 [#47885160233](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160233) passed versionCode 8→9 update/profile restore; its APK artifact is unsigned and non-installable.
+
 ## 2026-12-07 · exact code/test SHA e72cd6a
 
 Source/test SHA [`e72cd6ac2e857f920f0c138c6171d05acc6a7f1a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e72cd6ac2e857f920f0c138c6171d05acc6a7f1a); [exact Gauntlet](docs/qa/GAUNTLET_20261207_E72CD6A.md).

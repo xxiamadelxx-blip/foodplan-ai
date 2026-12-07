@@ -1,6 +1,17 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 07 December 2026 · source/test SHA e72cd6a
+## Current PR branch checkpoint · 07 December 2026 · source/test SHA e8ee180
+
+Exact source/test SHA [e8ee1804c747797b6af81753577dcdac293a1f9c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e8ee1804c747797b6af81753577dcdac293a1f9c), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full exact report: [GAUNTLET_20261207_E8EE180.md](GAUNTLET_20261207_E8EE180.md).
+
+- Android CI [#47885160087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087) passed static/JVM/APK and emulator jobs; 88 UI test cases completed, M5 ADB force-stop/cold relaunch passed **8/8 on emulator** [artifact #16091046159](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087/artifacts/16091046159). Physical Android remains unverified.
+- M2 gates: documentary methods **150/150**, raw K/P/F/C **150/150** across 36 ingredient IDs / 37 pinned sources, cooked components **7/7** [method](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087/artifacts/16089501152), [raw](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087/artifacts/16090335278), [cooked](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087/artifacts/16089581140). The Magnit rice label screen remained blocked: no exact manufacturer SKU, GTIN or back-label composition/traces. Full M2 remains OPEN.
+- M3 weekly export: 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY` [artifact #16087968892](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160087/artifacts/16087968892). Personalized dietary adequacy and full-week affordability remain unknown.
+- M4 offline gate [#47885160092](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160092) passed; public reads were skipped by PR guard. Latest separate live capture remains 86aa8a4: 35/35 pages, 28/31 exact units, 7,807.96 ₽ known subtotal; full-week total UNKNOWN. [Report](M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md).
+- M6 [#47885160233](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160233) passed emulator update/profile restore from actual main versionCode 8→9. Artifact [#16089726578](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160233/artifacts/16089726578) is unsigned/non-installable; persistent signing and public release remain blocked.
+- The M2 public-page job [#47885160284](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47885160284) was skipped by the PR guard. The independent rice source screen and five fail-closed regression tests are in [M2_RICE_800G_MAGNIT_SKU_LABEL_SCREEN_20261207.md](M2_RICE_800G_MAGNIT_SKU_LABEL_SCREEN_20261207.md) and [the exact-SHA report](GAUNTLET_20261207_E8EE180.md).
+
+## Previous exact code/test checkpoint · 07 December 2026 · source/test SHA e72cd6a
 
 Exact source/test SHA [e72cd6ac2e857f920f0c138c6171d05acc6a7f1a](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e72cd6ac2e857f920f0c138c6171d05acc6a7f1a), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full exact report: [GAUNTLET_20261207_E72CD6A.md](GAUNTLET_20261207_E72CD6A.md).
 
