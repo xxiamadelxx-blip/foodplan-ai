@@ -64,6 +64,37 @@ class SavedWeekPlannerTest {
         assertEquals(changed.shopping,result.shopping)
     }
 
+    @Test fun structuredPortraitSetOrderDoesNotInvalidateWeekOnDataStoreReopen() {
+        val original = profile().copy(foodPortrait = FoodPortrait(
+            restrictions = StrictFoodRestrictions(
+                intoleranceTerms = linkedSetOf("лактоза", "глютен"),
+                excludedIngredientIds = linkedSetOf("mushroom", "chicken")
+            ),
+            preferences = FoodPreferences(
+                likedIngredientIds = linkedSetOf("chicken", "buckwheat"),
+                cuisineTags = linkedSetOf("азиатская", "домашняя"),
+                tasteTags = linkedSetOf("пряное", "сладкое"),
+                cookingMethodTags = linkedSetOf("тушёное", "жареное")
+            )
+        ))
+        val reopened = original.copy(foodPortrait = FoodPortrait(
+            restrictions = StrictFoodRestrictions(
+                intoleranceTerms = linkedSetOf("глютен", "лактоза"),
+                excludedIngredientIds = linkedSetOf("chicken", "mushroom")
+            ),
+            preferences = FoodPreferences(
+                likedIngredientIds = linkedSetOf("buckwheat", "chicken"),
+                cuisineTags = linkedSetOf("домашняя", "азиатская"),
+                tasteTags = linkedSetOf("сладкое", "пряное"),
+                cookingMethodTags = linkedSetOf("жареное", "тушёное")
+            )
+        ))
+        assertEquals(
+            SavedWeekPlanner.profileFingerprint(original, emptyMap(), emptyMap()),
+            SavedWeekPlanner.profileFingerprint(reopened, emptyMap(), emptyMap())
+        )
+    }
+
     @Test fun householdOrDietChangesInvalidateSelectionsAndRecalculate() {
         val p=profile()
         val baseline=base(p)

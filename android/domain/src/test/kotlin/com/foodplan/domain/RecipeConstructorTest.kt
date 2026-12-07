@@ -27,6 +27,13 @@ class RecipeConstructorTest {
         assertTrue(success.warnings.any { it.contains("Стоимость не подтверждена") })
     }
 
+    @Test fun persistedFavoriteCanInfluenceTheNextGeneratedWeek() {
+        val favorite = "cur_omelette_tomato"
+        val week = RecipeConstructor.constructWeek(profile(),
+            favoriteRecipeIds=setOf(favorite)) as PlanningResult.Success
+        assertTrue(week.days.flatMap { it.meals }.any { it.recipe.id == favorite })
+    }
+
     @Test fun productFirstReplacementUsesExistingShoppingAndPreviewIsExact() {
         val p = profile()
         val base = RecipeConstructor.constructWeek(p) as PlanningResult.Success

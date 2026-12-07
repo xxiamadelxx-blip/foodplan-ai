@@ -30,13 +30,15 @@ object RecipeConstructor {
         votes: Map<String, TasteRating> = emptyMap(),
         pantryGrams: Map<String, Int> = emptyMap(),
         offers: List<RetailerOffer> = emptyList(),
-        nowEpochMs: Long = 0L
+        nowEpochMs: Long = 0L,
+        favoriteRecipeIds: Set<String> = emptySet()
     ): PlanningResult {
-        val built = SevenDayPlanner.plan(profile, votes, pantryGrams)
+        val built = SevenDayPlanner.plan(profile, votes, pantryGrams, favoriteRecipeIds)
         if (built !is PlanningResult.Success || offers.isEmpty()) return built
         val store = profile.stores.singleOrNull() ?: return built
         return BudgetWeekRefiner.refine(
-            built, profile, votes, offers, store, nowEpochMs, pantryGrams
+            built, profile, votes, offers, store, nowEpochMs, pantryGrams,
+            favoriteRecipeIds = favoriteRecipeIds
         ).plan
     }
 

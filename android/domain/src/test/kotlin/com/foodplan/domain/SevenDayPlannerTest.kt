@@ -41,6 +41,14 @@ class SevenDayPlannerTest {
         val result = SevenDayPlanner.plan(profile().copy(allergens="продукт неизвестного состава"))
         assertTrue(result is PlanningResult.Blocked)
     }
+    @Test fun unknownIntoleranceFailsClosed() {
+        val result = SevenDayPlanner.plan(profile().copy(
+            foodPortrait = FoodPortrait(restrictions = StrictFoodRestrictions(
+                intoleranceTerms = setOf("непонятный продукт")
+            ))
+        ))
+        assertTrue(result is PlanningResult.Blocked)
+    }
     @Test fun noAppliancesOnlyChoosesActualNoCookRecipes() {
         val result = SevenDayPlanner.plan(profile().copy(appliances=emptySet()))
         assertTrue(result is PlanningResult.Success)
@@ -162,6 +170,24 @@ class SevenDayPlannerTest {
     }
     @Test fun ambiguousDislikeDoesNotGetSilentlyIgnored() {
         assertTrue(SevenDayPlanner.plan(profile().copy(disliked="неизвестный овощ")) is PlanningResult.Blocked)
+    }
+
+    @Test fun explicitDailyCalorieTargetOverridesAnthropometricEstimate() {
+        val result = SevenDayPlanner.plan(profile().copy(
+            foodPortrait = FoodPortrait(
+                nutritionTargets = NutritionTargets(caloriesKcal = 1777)
+            )
+        )) as PlanningResult.Success
+        assertEquals(1777, result.calorieTargetEstimate)
+        assertTrue(kotlin.math.abs(result.days.first().nutrition.kcal - 1777) < 2)
+    }
+    @Test fun unmetPersonalMacroTargetIsShownAsAnEstimate() {
+        val result = SevenDayPlanner.plan(profile().copy(
+            foodPortrait = FoodPortrait(
+                nutritionTargets = NutritionTargets(proteinGrams = 400)
+            )
+        )) as PlanningResult.Success
+        assertTrue(result.warnings.any { it.contains("вашей цели 400 г") })
     }
 
 }

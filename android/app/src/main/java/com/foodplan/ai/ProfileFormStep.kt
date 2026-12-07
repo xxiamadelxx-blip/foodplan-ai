@@ -17,6 +17,14 @@ import com.foodplan.domain.WeeklyBudget
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.CookingEffort
 import com.foodplan.domain.KitchenEquipment
+import com.foodplan.domain.FoodPortraitChoices
+import com.foodplan.domain.FoodPreferences
+import com.foodplan.domain.FoodPortrait
+import com.foodplan.domain.StrictFoodRestrictions
+import com.foodplan.domain.NutritionTargets
+import com.foodplan.domain.CookingSkill
+import com.foodplan.domain.OfflineRecipes
+import com.foodplan.domain.ShoppingDisplayNames
 
 private val stores = listOf(
     "Пятёрочка", "Магнит", "Лента", "Перекрёсток", "Дикси", "О’КЕЙ",
@@ -57,7 +65,7 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                     style = MaterialTheme.typography.bodySmall)
             }
             3 -> {
-                Section("Тип питания и ограничения", "Аллергии отличаются от продуктов, которые просто не нравятся.")
+                Section("Тип питания и строгие ограничения", "Аллергии, непереносимости и исключённые продукты всегда имеют приоритет над вкусом и бюджетом.")
                 OneChoice("Тип питания", listOf("Всеядный", "Вегетарианский", "Веганский",
                     "Пескетарианский", "Халяль", "Кошерное", "Постное"), p.diet) { change(p.copy(diet = it)) }
                 Text("Для халяльного, кошерного и постного питания требуется отдельная проверка состава и соответствия. До неё неподтверждённые блюда не рекомендуются.",
@@ -65,8 +73,56 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 Field("Аллергены (через запятую)", p.allergens) {
                     change(p.copy(allergens = it))
                 }
-                Field("Не люблю (через запятую)", p.disliked) {
+                Field("Категорически исключить (через запятую)", p.disliked) {
                     change(p.copy(disliked = it))
+                }
+                val portrait = p.foodPortrait
+                val restrictions = portrait.restrictions
+                val preferences = portrait.preferences
+                MultiChoice("Непереносимость (строгий фильтр)",
+                    FoodPortraitChoices.intoleranceTerms, restrictions.intoleranceTerms) { term ->
+                    change(p.copy(foodPortrait = portrait.copy(restrictions = restrictions.copy(
+                        intoleranceTerms = restrictions.intoleranceTerms.toggle(term)))))
+                }
+                IngredientMultiChoice("Категорически исключить продукты",
+                    restrictions.excludedIngredientIds, "portrait-excluded") { id ->
+                    change(p.copy(foodPortrait = portrait.copy(restrictions = restrictions.copy(
+                        excludedIngredientIds = restrictions.excludedIngredientIds.toggle(id)))))
+                }
+                Text("Непереносимость и категорические исключения нельзя отменить рекомендациями вкуса. При непроверенной маркировке продуктам с такими ограничениями рацион не формируется.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall)
+                IngredientMultiChoice("Любимые продукты (гибкое предпочтение)",
+                    preferences.likedIngredientIds, "portrait-liked") { id ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        likedIngredientIds = preferences.likedIngredientIds.toggle(id)))))
+                }
+                IngredientMultiChoice("Не люблю (понижает приоритет, но не запрещает)",
+                    preferences.dislikedIngredientIds, "portrait-disliked") { id ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        dislikedIngredientIds = preferences.dislikedIngredientIds.toggle(id)))))
+                }
+                MultiChoice("Любимые кухни", FoodPortraitChoices.cuisineTags,
+                    preferences.cuisineTags) { tag ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        cuisineTags = preferences.cuisineTags.toggle(tag)))))
+                }
+                MultiChoice("Вкусы, которые нравятся", FoodPortraitChoices.tasteTags,
+                    preferences.tasteTags) { tag ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        tasteTags = preferences.tasteTags.toggle(tag)))))
+                }
+                MultiChoice("Предпочитаемые способы приготовления",
+                    FoodPortraitChoices.cookingMethodTags, preferences.cookingMethodTags) { tag ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        cookingMethodTags = preferences.cookingMethodTags.toggle(tag)))))
+                }
+                CookingSkillChoice(preferences.skillLevel) { skill ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        skillLevel = skill))))
+                }
+                PersonalNutritionTargets(portrait.nutritionTargets) { targets ->
+                    change(p.copy(foodPortrait = portrait.copy(nutritionTargets = targets)))
                 }
                 Text("Аллергены являются строгим запретом. При неизвестном составе блюдо не будет признано безопасным.",
                     color = MaterialTheme.colorScheme.error,
@@ -95,6 +151,100 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
         }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+@Composable
+private fun IngredientMultiChoice(
+    label: String,
+    selectedIds: Set<String>,
+    testTagPrefix: String,
+    onToggle: (String) -> Unit
+) {
+    Text(label, style = MaterialTheme.typography.titleMedium)
+    OfflineRecipes.ingredients.keys.sortedBy { ShoppingDisplayNames.forIngredient(it) }
+        .chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { id ->
+                    FilterChip(
+                        modifier = Modifier.weight(1f).testTag("$testTagPrefix-$id"),
+                        selected = id in selectedIds,
+                        onClick = { onToggle(id) },
+                        label = { Text(ShoppingDisplayNames.forIngredient(id)) }
+                    )
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+}
+
+@Composable
+private fun CookingSkillChoice(selected: CookingSkill, onChoice: (CookingSkill) -> Unit) {
+    val choices = listOf(
+        "Не указывать" to CookingSkill.UNSPECIFIED,
+        "Новичок" to CookingSkill.BEGINNER,
+        "Уверенно готовлю" to CookingSkill.INTERMEDIATE,
+        "Опытный" to CookingSkill.EXPERIENCED
+    )
+    Text("Мой кулинарный опыт", style = MaterialTheme.typography.titleMedium)
+    choices.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { (label, skill) ->
+                FilterChip(
+                    modifier = Modifier.weight(1f).testTag("portrait-skill-${skill.name}"),
+                    selected = selected == skill,
+                    onClick = { onChoice(skill) },
+                    label = { Text(label) }
+                )
+            }
+            if (row.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+    Text("Уровень ограничивает сложность. Аллергии и ограничения проверяются раньше.",
+        style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun PersonalNutritionTargets(
+    targets: NutritionTargets,
+    onChange: (NutritionTargets) -> Unit
+) {
+    Text("Мои дневные ориентиры", style = MaterialTheme.typography.titleMedium)
+    Text("Необязательные цели для мягкого подбора. Расчёты по составу продуктов предварительные.",
+        style = MaterialTheme.typography.bodySmall)
+    TargetField("Калории, ккал", targets.caloriesKcal, "calories") {
+        onChange(targets.copy(caloriesKcal = it))
+    }
+    TargetField("Белки, г", targets.proteinGrams, "protein") {
+        onChange(targets.copy(proteinGrams = it))
+    }
+    TargetField("Жиры, г", targets.fatGrams, "fat") {
+        onChange(targets.copy(fatGrams = it))
+    }
+    TargetField("Углеводы, г", targets.carbsGrams, "carbs") {
+        onChange(targets.copy(carbsGrams = it))
+    }
+}
+
+@Composable
+private fun TargetField(
+    label: String,
+    value: Int?,
+    targetId: String,
+    onChange: (Int?) -> Unit
+) {
+    val text = value?.toString().orEmpty()
+    OutlinedTextField(
+        value = text,
+        onValueChange = { input ->
+            if (input.length <= 5 && input.all { it in '0'..'9' })
+                onChange(input.toIntOrNull())
+        },
+        label = { Text(label) },
+        supportingText = { Text("Необязательно") },
+        modifier = Modifier.fillMaxWidth().testTag("portrait-target-$targetId"),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+    )
 }
 
 private fun Set<String>.toggle(value: String): Set<String> =

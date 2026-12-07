@@ -14,7 +14,10 @@ data class RecipeCandidate(
     val tags: Set<String>,
     val evidenceStatus: RecipeEvidenceStatus = RecipeEvidenceStatus.GENERATED_TEMPLATE
 )
-enum class CandidateRejection { ALLERGEN, EXCLUDED_INGREDIENT, UNKNOWN_COMPOSITION, DIET, EQUIPMENT_OR_TIME_OR_EFFORT }
+enum class CandidateRejection {
+    ALLERGEN, EXCLUDED_INGREDIENT, UNKNOWN_COMPOSITION, UNKNOWN_RESTRICTION,
+    DIET, EQUIPMENT_OR_TIME_OR_EFFORT
+}
 data class RankedCandidate(val recipe: RecipeCandidate, val score: Int)
 data class RankedCandidates(
     val ranked: List<RankedCandidate>,
@@ -30,11 +33,26 @@ object RecipeRanker {
         recipes: List<RecipeCandidate>,
         votes: Map<String, TasteRating>,
         repeatCounts: Map<String, Int> = emptyMap(),
-        ingredientNetworkBonus: Map<String, Int> = emptyMap()
+        ingredientNetworkBonus: Map<String, Int> = emptyMap(),
+        favoriteRecipeIds: Set<String> = emptySet()
     ): RankedCandidates {
-        val allergies = terms(profile.allergens)
-        val excluded = terms(profile.disliked)
+        val intoleranceInput = profile.foodPortrait.restrictions.intoleranceTerms.joinToString(",")
+        val allergies = AllergenTerms.parse(profile.allergens)
+        val intolerances = AllergenTerms.parse(intoleranceInput)
+        val unresolvedRestriction = allergies.unknown.isNotEmpty() || intolerances.unknown.isNotEmpty()
+        val allergyTokens = terms(profile.allergens) + terms(intoleranceInput) +
+            allergies.terms + intolerances.terms
+        val parsedExclusions = IngredientRestrictions.parse(profile.disliked)
+        val excluded = terms(profile.disliked) + parsedExclusions.ingredientIds +
+            profile.foodPortrait.restrictions.excludedIngredientIds
         val weights = TasteSurvey.tasteWeights(votes)
+        val preferredIngredients = profile.foodPortrait.preferences.likedIngredientIds
+        val dislikedIngredients = profile.foodPortrait.preferences.dislikedIngredientIds
+        val preferredTags = profile.foodPortrait.preferences.cuisineTags +
+            profile.foodPortrait.preferences.tasteTags +
+            profile.foodPortrait.preferences.cookingMethodTags
+        val normalizedTags = preferredTags.map { it.lowercase() }.toSet()
+        val explicitFavorites = favoriteRecipeIds
         val accepted = mutableListOf<RankedCandidate>()
         val rejections = linkedMapOf<String, CandidateRejection>()
 
@@ -42,15 +60,23 @@ object RecipeRanker {
             // Fail closed for missing ingredient/allergen completeness.
             val allergens = recipe.safety.allergenIds.map { it.trim().lowercase() }.toSet()
             val ingredients = recipe.safety.ingredientIds.map { it.trim().lowercase() }.toSet()
+            val knownIngredientAllergens = ingredients.flatMap { id ->
+                OfflineRecipes.ingredients[id]?.allergens.orEmpty()
+            }.map { it.lowercase() }.toSet()
+            val skillCap = profile.foodPortrait.preferences.skillLevel.maxEffortRank
             val rejection = when {
                 !recipe.safety.completeIngredientAndAllergenData ->
                     CandidateRejection.UNKNOWN_COMPOSITION
+                unresolvedRestriction || parsedExclusions.unknown.isNotEmpty() ->
+                    CandidateRejection.UNKNOWN_RESTRICTION
                 // Ingredient names may appear without explicit allergen tags.
-                allergies.any { it in allergens || it in ingredients } -> CandidateRejection.ALLERGEN
+                allergyTokens.any { it in allergens || it in ingredients ||
+                    it in knownIngredientAllergens } -> CandidateRejection.ALLERGEN
                 excluded.any { it in ingredients } -> CandidateRejection.EXCLUDED_INGREDIENT
                 profile.diet != "Всеядный" && profile.diet !in recipe.compatibleDiets ->
                     CandidateRejection.DIET
-                !RecipePreparationRules.eligible(recipe.preparation, profile) ->
+                !RecipePreparationRules.eligible(recipe.preparation, profile) ||
+                    RecipePreparationRules.classify(recipe.preparation).rank > skillCap ->
                     CandidateRejection.EQUIPMENT_OR_TIME_OR_EFFORT
                 else -> null
             }
@@ -68,8 +94,14 @@ object RecipeRanker {
                 // substantive ingredient gives a larger boost, never an exemption
                 // from allergy, exclusion, diet or equipment checks.
                 val productGraphBonus = (ingredientNetworkBonus[recipe.id] ?: 0).coerceIn(0,60)
+                val favoriteBonus = if (recipe.id in explicitFavorites) 48 else 0
+                val likedIngredientBonus = (preferredIngredients intersect ingredients).size * 14
+                val dislikedIngredientPenalty = (dislikedIngredients intersect ingredients).size * 14
+                val explicitTagBonus = (normalizedTags intersect recipe.tags
+                    .map { it.lowercase() }.toSet()).size * 12
                 accepted.add(RankedCandidate(recipe, preferenceScore * 4 + effortBonus
-                    + draftBonus + productGraphBonus - penalty))
+                    + draftBonus + productGraphBonus + favoriteBonus +
+                    likedIngredientBonus + explicitTagBonus - dislikedIngredientPenalty - penalty))
             }
         }
         // Stable deterministic ranking; identical scores do not cause random order shifts.

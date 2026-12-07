@@ -10,7 +10,8 @@ object MealReplacement {
     fun alternatives(
         profile: FoodProfile, votes: Map<String, TasteRating>,
         plan: PlanningResult.Success, day: Int, meal: Int,
-        maxResults: Int = 12
+        maxResults: Int = 12,
+        favoriteRecipeIds: Set<String> = emptySet()
     ): List<OfflineRecipe> {
         require(maxResults in 1..OfflineRecipes.recipes.size)
         val original = plan.days.getOrNull(day)?.meals?.getOrNull(meal)?.recipe ?: return emptyList()
@@ -33,7 +34,8 @@ object MealReplacement {
         val graphBonus = FoodPlanRecipeNetwork.catalog.scoreBonuses(plannedProducts)
         val ranked = RecipeRanker.rank(
             normalized, candidates.map(OfflineRecipes::toCandidate), votes,
-            ingredientNetworkBonus = graphBonus
+            ingredientNetworkBonus = graphBonus,
+            favoriteRecipeIds = favoriteRecipeIds
         )
         return ranked.ranked.take(maxResults).map { scored ->
             candidates.first { it.id == scored.recipe.id }
@@ -43,11 +45,14 @@ object MealReplacement {
     fun replace(
         profile: FoodProfile, votes: Map<String, TasteRating>,
         plan: PlanningResult.Success, day: Int, meal: Int,
-        newRecipeId: String, pantryGrams: Map<String, Int> = emptyMap()
+        newRecipeId: String, pantryGrams: Map<String, Int> = emptyMap(),
+        favoriteRecipeIds: Set<String> = emptySet()
     ): PlanningResult {
         val old = plan.days.getOrNull(day)?.meals?.getOrNull(meal)
             ?: return PlanningResult.Blocked(listOf("Такого приёма пищи нет."))
-        val replacement = alternatives(profile,votes,plan,day,meal,maxResults=OfflineRecipes.recipes.size).firstOrNull { it.id == newRecipeId }
+        val replacement = alternatives(profile,votes,plan,day,meal,
+            maxResults=OfflineRecipes.recipes.size,
+            favoriteRecipeIds=favoriteRecipeIds).firstOrNull { it.id == newRecipeId }
             ?: return PlanningResult.Blocked(listOf("Рецепт нельзя использовать с текущими ограничениями."))
         val days = plan.days.mapIndexed { index, item ->
             if (index != day) item else {

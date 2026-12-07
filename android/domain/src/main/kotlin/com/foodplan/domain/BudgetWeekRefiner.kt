@@ -25,7 +25,8 @@ object BudgetWeekRefiner {
         nowEpochMs: Long,
         pantryGrams: Map<String, Int> = emptyMap(),
         /** Explicit meal choices and multi-day batches are immutable user decisions. */
-        lockedMeals: Set<Pair<Int, Int>> = emptySet()
+        lockedMeals: Set<Pair<Int, Int>> = emptySet(),
+        favoriteRecipeIds: Set<String> = emptySet()
     ): BudgetWeekResult {
         val budget=WeeklyBudget.parse(profile.budgetRub)?.toLong()
             ?: return BudgetWeekResult(plan,unpriced(plan,profile),0,BudgetWeekStatus.MISSING_PRICES)
@@ -52,11 +53,13 @@ object BudgetWeekRefiner {
                     val meal=working.days[day].meals[slot]
                     if (isUserLocked(day,slot,meal,lockedMeals)) continue
                     val choices=MealReplacement.alternatives(
-                        profile,votes,working,day,slot).take(10)
+                        profile,votes,working,day,slot,
+                        favoriteRecipeIds=favoriteRecipeIds).take(10)
                     for (candidate in choices) {
                         if (!calorieComparable(meal.recipe,candidate)) continue
                         val alternative = MealReplacement.replace(
-                            profile,votes,working,day,slot,candidate.id,pantryGrams
+                            profile,votes,working,day,slot,candidate.id,pantryGrams,
+                            favoriteRecipeIds
                         ) as? PlanningResult.Success ?: continue
                         val alternativeNeeds=shopping(alternative.days)
                         val price=quote(alternativeNeeds)
@@ -100,7 +103,8 @@ object BudgetWeekRefiner {
                         // that meet BOTH protein diversity and energy constraints.
                         val choices=MealReplacement.alternatives(
                             profile,votes,working,day,slot,
-                            maxResults=OfflineRecipes.recipes.size)
+                            maxResults=OfflineRecipes.recipes.size,
+                            favoriteRecipeIds=favoriteRecipeIds)
                             .asSequence()
                             .filter { candidate ->
                                 calorieComparable(meal.recipe,candidate) &&
@@ -110,7 +114,8 @@ object BudgetWeekRefiner {
                         for (candidate in choices) {
                             if (!calorieComparable(meal.recipe,candidate)) continue
                             val option=MealReplacement.replace(
-                                profile,votes,working,day,slot,candidate.id,pantryGrams
+                                profile,votes,working,day,slot,candidate.id,pantryGrams,
+                                favoriteRecipeIds
                             ) as? PlanningResult.Success ?: continue
                             val variety=proteinTypes(option).size
                             if (variety<=newDiversity) continue

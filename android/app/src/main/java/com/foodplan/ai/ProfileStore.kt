@@ -16,7 +16,13 @@ import com.foodplan.domain.RetailerOffer
 import com.foodplan.domain.SavedWeekSelection
 import com.foodplan.domain.ListingAvailability
 import com.foodplan.domain.RetailerProductMatcher
+import com.foodplan.domain.FoodPortrait
+import com.foodplan.domain.FoodPreferences
+import com.foodplan.domain.StrictFoodRestrictions
+import com.foodplan.domain.NutritionTargets
+import com.foodplan.domain.CookingSkill
 import org.json.JSONObject
+import org.json.JSONArray
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -44,6 +50,7 @@ class ProfileStore(private val context: Context) {
         val retailerOffers = stringSetPreferencesKey("retailer_offers")
         val savedWeekSelection = stringPreferencesKey("saved_week_selection_v1")
         val favoriteRecipeIds = stringSetPreferencesKey("favorite_recipe_ids_v1")
+        val foodPortrait = stringPreferencesKey("food_portrait_v1")
         val sex = stringPreferencesKey("sex")
         val age = stringPreferencesKey("age")
         val height = stringPreferencesKey("height")
@@ -64,6 +71,9 @@ class ProfileStore(private val context: Context) {
     }
     val snapshot: Flow<ProfileSnapshot> = context.profileDataStore.data.map { pref ->
         val fallback = FoodProfile()
+        val decodedPortrait = FoodPortraitCodec.decode(pref[Key.foodPortrait])
+        val favoriteIds = (pref[Key.favoriteRecipeIds] ?: emptySet())
+            .filter { id -> OfflineRecipes.recipes.any { it.id == id } }.toSet()
         ProfileSnapshot(
             profile = FoodProfile(
                 sex = pref[Key.sex] ?: fallback.sex,
@@ -82,7 +92,8 @@ class ProfileStore(private val context: Context) {
                 mealsPerDay = pref[Key.meals] ?: fallback.mealsPerDay,
                 cookingMinutes = pref[Key.cooking] ?: fallback.cookingMinutes,
                 cookingEffort = CookingEffort.fromStorageId(pref[Key.cookingEffort]),
-                appliances = pref[Key.appliances] ?: fallback.appliances
+                appliances = pref[Key.appliances] ?: fallback.appliances,
+                foodPortrait = decodedPortrait
             ),
             previouslySaved = pref[Key.saved] ?: false,
             tasteVotes = (pref[Key.tasteVotes] ?: emptySet()).mapNotNull { item ->
@@ -108,8 +119,7 @@ class ProfileStore(private val context: Context) {
                     id to grams else null
             }.toMap(),
             savedWeekSelection = SavedWeekSelectionCodec.decode(pref[Key.savedWeekSelection]),
-            favoriteRecipeIds = (pref[Key.favoriteRecipeIds] ?: emptySet())
-                .filter { id -> OfflineRecipes.recipes.any { it.id == id } }.toSet(),
+            favoriteRecipeIds = favoriteIds,
             retailerOffers = (pref[Key.retailerOffers] ?: emptySet()).mapNotNull { raw ->
                 try {
                     val item=JSONObject(raw)
@@ -141,8 +151,8 @@ class ProfileStore(private val context: Context) {
         }
         context.profileDataStore.edit { prefs ->
             val existing = prefs[Key.favoriteRecipeIds] ?: emptySet()
-            prefs[Key.favoriteRecipeIds] =
-                if (favorite) existing + recipeId else existing - recipeId
+            val updated = if (favorite) existing + recipeId else existing - recipeId
+            prefs[Key.favoriteRecipeIds] = updated
         }
     }
 
@@ -235,7 +245,74 @@ class ProfileStore(private val context: Context) {
             prefs[Key.cooking] = p.cookingMinutes
             prefs[Key.cookingEffort] = p.cookingEffort.storageId
             prefs[Key.appliances] = p.appliances
+            prefs[Key.foodPortrait] = FoodPortraitCodec.encode(p.foodPortrait)
             prefs[Key.saved] = true
+        }
+    }
+}
+
+/** Versioned, additive JSON storage keeps all new portrait fields in one key. */
+private object FoodPortraitCodec {
+    private fun array(values: Set<String>) = JSONArray().also { result ->
+        values.sorted().forEach { value -> result.put(value) }
+    }
+
+    private fun readSet(parent: JSONObject, key: String): Set<String> {
+        val source = parent.optJSONArray(key) ?: return emptySet()
+        return buildSet {
+            for (index in 0 until source.length()) {
+                source.optString(index).takeIf { it.isNotBlank() }?.let(::add)
+            }
+        }
+    }
+
+    private fun intOrNull(parent: JSONObject, key: String): Int? =
+        if (parent.isNull(key)) null else parent.optInt(key)
+
+    fun encode(portrait: FoodPortrait): String = JSONObject()
+        .put("version", 1)
+        .put("intolerances", array(portrait.restrictions.intoleranceTerms))
+        .put("excludedIngredients", array(portrait.restrictions.excludedIngredientIds))
+        .put("likedIngredients", array(portrait.preferences.likedIngredientIds))
+        .put("dislikedIngredients", array(portrait.preferences.dislikedIngredientIds))
+        .put("cuisineTags", array(portrait.preferences.cuisineTags))
+        .put("tasteTags", array(portrait.preferences.tasteTags))
+        .put("cookingMethodTags", array(portrait.preferences.cookingMethodTags))
+        .put("skillLevel", portrait.preferences.skillLevel.name)
+        .put("caloriesKcal", portrait.nutritionTargets.caloriesKcal ?: JSONObject.NULL)
+        .put("proteinGrams", portrait.nutritionTargets.proteinGrams ?: JSONObject.NULL)
+        .put("fatGrams", portrait.nutritionTargets.fatGrams ?: JSONObject.NULL)
+        .put("carbsGrams", portrait.nutritionTargets.carbsGrams ?: JSONObject.NULL)
+        .toString()
+
+    fun decode(raw: String?): FoodPortrait {
+        if (raw.isNullOrBlank()) return FoodPortrait()
+        return try {
+            val root = JSONObject(raw)
+            val version = root.optInt("version", 1)
+            if (version != 1) return FoodPortrait()
+            FoodPortrait(
+                restrictions = StrictFoodRestrictions(
+                    intoleranceTerms = readSet(root, "intolerances"),
+                    excludedIngredientIds = readSet(root, "excludedIngredients")
+                ),
+                preferences = FoodPreferences(
+                    likedIngredientIds = readSet(root, "likedIngredients"),
+                    dislikedIngredientIds = readSet(root, "dislikedIngredients"),
+                    cuisineTags = readSet(root, "cuisineTags"),
+                    tasteTags = readSet(root, "tasteTags"),
+                    cookingMethodTags = readSet(root, "cookingMethodTags"),
+                    skillLevel = CookingSkill.fromStorageId(root.optString("skillLevel"))
+                ),
+                nutritionTargets = NutritionTargets(
+                    caloriesKcal = intOrNull(root, "caloriesKcal"),
+                    proteinGrams = intOrNull(root, "proteinGrams"),
+                    fatGrams = intOrNull(root, "fatGrams"),
+                    carbsGrams = intOrNull(root, "carbsGrams")
+                )
+            )
+        } catch (_: Exception) {
+            FoodPortrait()
         }
     }
 }

@@ -1,0 +1,65 @@
+package com.foodplan.ai
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import com.foodplan.domain.CookingSkill
+import com.foodplan.domain.FoodProfile
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class FoodPortraitFormTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun settingsFormEditsStrictAndFlexiblePortraitFields() {
+        val initial = FoodProfile(age="30", heightCm="170", weightKg="70", budgetRub="6000")
+        val draft = mutableStateOf(initial)
+        rule.setContent {
+            MaterialTheme {
+                ProfileFormStep(3, draft.value) { draft.value = it }
+            }
+        }
+
+        rule.onNodeWithText("лактоза").performScrollTo().performClick()
+        rule.onNodeWithTag("portrait-excluded-mushroom").performScrollTo().performClick()
+        rule.onNodeWithTag("portrait-liked-chicken").performScrollTo().performClick()
+        rule.onNodeWithTag("portrait-disliked-salmon").performScrollTo().performClick()
+        rule.onNodeWithText("итальянская").performScrollTo().performClick()
+        rule.onNodeWithText("пряное").performScrollTo().performClick()
+        rule.onNodeWithText("тушёное").performScrollTo().performClick()
+        rule.onNodeWithTag("portrait-skill-BEGINNER").performScrollTo().performClick()
+        rule.onNodeWithTag("portrait-target-calories").performScrollTo()
+            .performTextInput("1850")
+        rule.onNodeWithTag("portrait-target-protein").performScrollTo()
+            .performTextInput("110")
+
+        rule.runOnIdle {
+            val portrait = draft.value.foodPortrait
+            assertTrue("Intolerance must be represented as a strict filter",
+                "лактоза" in portrait.restrictions.intoleranceTerms)
+            assertTrue("Explicit exclusions must be stored by ingredient ID",
+                "mushroom" in portrait.restrictions.excludedIngredientIds)
+            assertTrue("Liked ingredients must affect ranking",
+                "chicken" in portrait.preferences.likedIngredientIds)
+            assertTrue("Soft dislikes must be stored separately from strict exclusions",
+                "salmon" in portrait.preferences.dislikedIngredientIds)
+            assertEquals(setOf("итальянская"), portrait.preferences.cuisineTags)
+            assertEquals(setOf("пряное"), portrait.preferences.tasteTags)
+            assertEquals(setOf("тушёное"), portrait.preferences.cookingMethodTags)
+            assertEquals(CookingSkill.BEGINNER, portrait.preferences.skillLevel)
+            assertEquals(1850, portrait.nutritionTargets.caloriesKcal)
+            assertEquals(110, portrait.nutritionTargets.proteinGrams)
+        }
+
+        rule.onNodeWithText("Аллергены являются строгим запретом.", substring = true)
+            .assertExists()
+    }
+}

@@ -39,6 +39,7 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Ниточки от продуктов к рецептам").assertDoesNotExist()
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithText("День 1").assertExists()
+        rule.onNodeWithTag("home-day-nutrition").assertExists()
         rule.onNodeWithText("Завтрак").assertExists()
         rule.onNodeWithText("Обед").assertExists()
         rule.onNodeWithText("Ужин").assertExists()

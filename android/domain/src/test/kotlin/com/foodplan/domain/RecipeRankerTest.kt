@@ -24,6 +24,14 @@ class RecipeRankerTest {
         assertEquals(25, TasteSurvey.dishes.size)
         assertEquals(25, TasteSurvey.dishes.map { it.id }.toSet().size)
     }
+    @Test fun everyExplicitPreferenceChipMatchesCurrentRecipeMetadata() {
+        val recipeTags = OfflineRecipes.recipes.flatMap { it.tags }.toSet()
+        assertTrue((FoodPortraitChoices.cuisineTags + FoodPortraitChoices.tasteTags +
+            FoodPortraitChoices.cookingMethodTags).all { it in recipeTags })
+        assertTrue(FoodPortraitChoices.intoleranceTerms.all { term ->
+            AllergenTerms.parse(term).unknown.isEmpty()
+        })
+    }
     @Test fun likedTagsRankHigher() {
         val r = RecipeRanker.rank(user(), listOf(
             candidate("fish", tags=setOf("рыба")),
@@ -83,6 +91,79 @@ class RecipeRankerTest {
         val ranked=RecipeRanker.rank(p,
             (templates+authored).map(OfflineRecipes::toCandidate),emptyMap())
         assertEquals("cur_omelette_tomato",ranked.ranked.first().recipe.id)
+    }
+
+    @Test fun structuredFlexiblePreferencesChangeRankingAfterHardFilters() {
+        val p = user().copy(foodPortrait = FoodPortrait(
+            preferences = FoodPreferences(
+                likedIngredientIds = setOf("salmon"),
+                cuisineTags = setOf("японская"),
+                tasteTags = setOf("свежее"),
+                cookingMethodTags = setOf("тушёное"),
+                skillLevel = CookingSkill.BEGINNER
+            )
+        ))
+        val ranked = RecipeRanker.rank(p, listOf(
+            candidate("preferred", ingredients=setOf("salmon"), prep=quick,
+                tags=setOf("японская","свежее","тушёное")),
+            candidate("ordinary", ingredients=setOf("chicken"), prep=quick,
+                tags=setOf("домашняя")),
+            candidate("too_hard", ingredients=setOf("salmon"),
+                prep=quick.copy(activeMinutes=50, totalMinutes=50, techniques=6),
+                tags=setOf("японская","свежее","тушёное"))
+        ), emptyMap())
+
+        assertEquals(listOf("preferred", "ordinary"), ranked.ranked.map { it.recipe.id })
+        assertEquals(CandidateRejection.EQUIPMENT_OR_TIME_OR_EFFORT,
+            ranked.rejected["too_hard"])
+    }
+
+    @Test fun dislikedIngredientsLowerPreferenceWithoutBecomingStrictExclusions() {
+        val p = user().copy(foodPortrait = FoodPortrait(
+            preferences = FoodPreferences(dislikedIngredientIds = setOf("chicken"))
+        ))
+        val ranked = RecipeRanker.rank(p, listOf(
+            candidate("chicken", ingredients=setOf("chicken")),
+            candidate("rice", ingredients=setOf("rice"))
+        ), emptyMap())
+
+        assertEquals(listOf("rice", "chicken"), ranked.ranked.map { it.recipe.id })
+        assertTrue("A flexible dislike must not remove a safe eligible dish",
+            ranked.ranked.any { it.recipe.id == "chicken" })
+        assertTrue(ranked.rejected.isEmpty())
+    }
+
+    @Test fun intolerancesAndStrictIngredientExclusionsCannotBeOverriddenByPreferences() {
+        val p = user().copy(foodPortrait = FoodPortrait(
+            restrictions = StrictFoodRestrictions(
+                intoleranceTerms = setOf("лактоза"),
+                excludedIngredientIds = setOf("chicken")
+            ),
+            preferences = FoodPreferences(
+                likedIngredientIds = setOf("milk", "chicken"),
+                tasteTags = setOf("домашняя")
+            )
+        ))
+        val ranked = RecipeRanker.rank(p, listOf(
+            candidate("milk", ingredients=setOf("milk"), allergens=setOf("milk"),
+                tags=setOf("домашняя")),
+            candidate("chicken", ingredients=setOf("chicken"), tags=setOf("домашняя")),
+            candidate("safe", ingredients=setOf("rice"))
+        ), emptyMap())
+
+        assertEquals(listOf("safe"), ranked.ranked.map { it.recipe.id })
+        assertEquals(CandidateRejection.ALLERGEN, ranked.rejected["milk"])
+        assertEquals(CandidateRejection.EXCLUDED_INGREDIENT, ranked.rejected["chicken"])
+    }
+
+    @Test fun favoriteRecipesImproveRankingOnlyAfterStrictEligibility() {
+        val ranked = RecipeRanker.rank(user().copy(allergens="арахис"), listOf(
+            candidate("ordinary"),
+            candidate("favorite"),
+            candidate("unsafe-favorite", allergens=setOf("peanut"))
+        ), emptyMap(), favoriteRecipeIds=setOf("favorite", "unsafe-favorite"))
+        assertEquals(listOf("favorite", "ordinary"), ranked.ranked.map { it.recipe.id })
+        assertEquals(CandidateRejection.ALLERGEN, ranked.rejected["unsafe-favorite"])
     }
 
 }

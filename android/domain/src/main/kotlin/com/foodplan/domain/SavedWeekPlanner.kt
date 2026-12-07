@@ -39,8 +39,26 @@ object SavedWeekPlanner {
         require(pantryGrams.values.all { it >= 0 })
         // Preferences DataStore may deserialize Sets in a different order after
         // a cold restart. Canonical ordering keeps the same plan fingerprint.
+        val portrait = profile.foodPortrait.copy(
+            restrictions = profile.foodPortrait.restrictions.copy(
+                intoleranceTerms = profile.foodPortrait.restrictions.intoleranceTerms.toSortedSet(),
+                excludedIngredientIds = profile.foodPortrait.restrictions.excludedIngredientIds
+                    .toSortedSet()
+            ),
+            preferences = profile.foodPortrait.preferences.copy(
+                likedIngredientIds = profile.foodPortrait.preferences.likedIngredientIds
+                    .toSortedSet(),
+                dislikedIngredientIds = profile.foodPortrait.preferences.dislikedIngredientIds
+                    .toSortedSet(),
+                cuisineTags = profile.foodPortrait.preferences.cuisineTags.toSortedSet(),
+                tasteTags = profile.foodPortrait.preferences.tasteTags.toSortedSet(),
+                cookingMethodTags = profile.foodPortrait.preferences.cookingMethodTags
+                    .toSortedSet()
+            )
+        )
         val identity = profile.copy(budgetRub = "", city = "",
-            stores = emptySet(), appliances = profile.appliances.toSortedSet())
+            stores = emptySet(), appliances = profile.appliances.toSortedSet(),
+            foodPortrait = portrait)
         val input = buildString {
             append("foodplan-week-v1:")
             append(identity.toString())

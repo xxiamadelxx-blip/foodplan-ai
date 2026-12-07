@@ -97,4 +97,28 @@ class MacroBalanceChooserTest {
         assertNotNull(result)
         assertEquals(3, result!!.size)
     }
+
+    @Test fun explicitPersonalMacroTargetChangesEligibleMenuRanking() {
+        val highCarb = listOf(
+            option("carb-a", 1, Nutrition(400.0, 10.0, 5.0, 80.0)),
+            option("carb-b", 1, Nutrition(400.0, 10.0, 5.0, 80.0)),
+            option("carb-c", 1, Nutrition(400.0, 10.0, 5.0, 80.0))
+        )
+        val highProtein = listOf(
+            option("protein-a", 0, Nutrition(400.0, 30.0, 5.0, 40.0)),
+            option("protein-b", 0, Nutrition(400.0, 30.0, 5.0, 40.0)),
+            option("protein-c", 0, Nutrition(400.0, 30.0, 5.0, 40.0))
+        )
+        val slots = highCarb.indices.map { index ->
+            listOf(highCarb[index], highProtein[index])
+        }
+        val ordinary = MacroBalanceChooser.choose(slots, 1200)
+        val targetDriven = MacroBalanceChooser.choose(slots, 1200,
+            NutritionTargets(caloriesKcal = 1200, carbsGrams = 240))
+
+        assertEquals(3, ordinary?.size)
+        assertEquals(3, targetDriven?.size)
+        assertTrue(targetDriven!!.sumOf { it.estimatedRawNutrition.carbs } >
+            ordinary!!.sumOf { it.estimatedRawNutrition.carbs })
+    }
 }

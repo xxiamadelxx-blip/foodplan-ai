@@ -4,8 +4,9 @@ import kotlin.math.max
 
 /**
  * A SOFT adult-reference macronutrient preference between already-eligible
- * meals. Never used to clear allergies, diet, preparation or physical SKU
- * safety, and never certifies nutrient adequacy or cooked yields.
+ * meals. An explicit personal macro target replaces that generic reference
+ * score. Neither path clears allergies, diet, preparation or physical SKU
+ * safety, and neither certifies nutrient adequacy or cooked yields.
  */
 data class MacroMealOption(
     val recipe: OfflineRecipe,
@@ -39,7 +40,8 @@ object MacroBalanceChooser {
      */
     fun choose(
         eligibleSlots: List<List<MacroMealOption>>,
-        calorieTargetEstimate: Int? = null
+        calorieTargetEstimate: Int? = null,
+        personalTargets: NutritionTargets = NutritionTargets()
     ): List<MacroMealOption>? {
         if (eligibleSlots.isEmpty() || eligibleSlots.any { it.isEmpty() }) return null
         val shortlists = eligibleSlots.map { list ->
@@ -49,7 +51,9 @@ object MacroBalanceChooser {
             sorted.filter { it.rankScore >= best - 32 }.take(24)
         }
         val chosen = shortlists.map { it.first() }.toMutableList()
-        val applyMacro = chosen.size >= 3
+        val hasPersonalMacroTargets = personalTargets.proteinGrams != null ||
+            personalTargets.fatGrams != null || personalTargets.carbsGrams != null
+        val applyReferenceMacro = chosen.size >= 3 && !hasPersonalMacroTargets
 
         // Portion normalization in SevenDayPlanner is capped at 0.75..2.5.
         // A macro-perfect menu whose raw calories cannot reach the target
@@ -66,11 +70,27 @@ object MacroBalanceChooser {
             return kotlin.math.abs(target - nearestAchievable) / target * 200.0
         }
 
+        fun personalMacroTargetPenalty(nutrition: Nutrition): Double {
+            val calorieTarget = personalTargets.caloriesKcal ?: calorieTargetEstimate
+            val rawKcal = nutrition.kcal
+            val scale = if (calorieTarget != null && rawKcal > 0.0)
+                (calorieTarget / rawKcal).coerceIn(0.75, 2.5) else 1.0
+            val targets = listOf(
+                nutrition.protein * scale to personalTargets.proteinGrams,
+                nutrition.fat * scale to personalTargets.fatGrams,
+                nutrition.carbs * scale to personalTargets.carbsGrams
+            )
+            return targets.sumOf { (actual, target) ->
+                if (target == null || target <= 0) 0.0
+                else kotlin.math.abs(actual - target) / target * 12.0
+            }
+        }
+
         fun totalScore(items: List<MacroMealOption>): Double {
             val totalNutrition = items.fold(Nutrition.ZERO) { current, item ->
                 current + item.estimatedRawNutrition
             }
-            val macroPenalty = if (applyMacro)
+            val macroPenalty = if (applyReferenceMacro)
                 (outsideReferencePoints(totalNutrition) ?: 0.0) * 3.0
                 else 0.0
             val duplicates = items.groupingBy { it.recipe.id }.eachCount().values
@@ -81,6 +101,7 @@ object MacroBalanceChooser {
             }
             return items.sumOf { it.rankScore }.toDouble() -
                 macroPenalty - unreachableCaloriePenalty(totalNutrition) -
+                personalMacroTargetPenalty(totalNutrition) -
                 duplicates * 8.0 - adjacent * 6.0
         }
 

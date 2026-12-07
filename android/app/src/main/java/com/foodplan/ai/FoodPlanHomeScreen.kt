@@ -58,8 +58,10 @@ fun FoodPlanHomeScreen(
     val planningFingerprint = profile.copy(
         budgetRub = "", city = "", stores = emptySet())
     val readyForPlanning = WeeklyBudget.parse(profile.budgetRub) != null
-    var planned by remember(planningFingerprint, readyForPlanning, votes, pantryGrams) {
-        val initial = RecipeConstructor.constructWeek(profile, votes, pantryGrams)
+    var planned by remember(planningFingerprint, readyForPlanning, votes, pantryGrams,
+        favoriteRecipeIds) {
+        val initial = RecipeConstructor.constructWeek(profile, votes, pantryGrams,
+            favoriteRecipeIds = favoriteRecipeIds)
         mutableStateOf(SavedWeekPlanner.restore(profile, votes, pantryGrams,
             initial, savedWeekSelection))
     }
@@ -310,6 +312,28 @@ fun FoodPlanHomeScreen(
                                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     val day = result.days[dayIndex]
+                                    Text(
+                                        "День: ~${day.nutrition.kcal.roundToInt()} ккал · " +
+                                            "Б ${day.nutrition.protein.roundToInt()} г · " +
+                                            "Ж ${day.nutrition.fat.roundToInt()} г · " +
+                                            "У ${day.nutrition.carbs.roundToInt()} г",
+                                        modifier = Modifier.testTag("home-day-nutrition"),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    val targets = profile.foodPortrait.nutritionTargets
+                                    if (targets.caloriesKcal != null || targets.proteinGrams != null ||
+                                        targets.fatGrams != null || targets.carbsGrams != null) {
+                                        Text(
+                                            "Ваши дневные ориентиры: " + listOfNotNull(
+                                                targets.caloriesKcal?.let { "$it ккал" },
+                                                targets.proteinGrams?.let { "Б $it г" },
+                                                targets.fatGrams?.let { "Ж $it г" },
+                                                targets.carbsGrams?.let { "У $it г" }
+                                            ).joinToString(" · ") +
+                                                ". Это примерный расчёт, а не подтверждение полноценности.",
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
                                     day.meals.forEachIndexed { slot, meal ->
                                         OutlinedCard(Modifier.fillMaxWidth().testTag("home-meal-$slot").clickable {
                                             selectedSlot = slot
@@ -328,7 +352,10 @@ fun FoodPlanHomeScreen(
                                                 Text(meal.recipe.name,
                                                     style = MaterialTheme.typography.titleMedium)
                                                 Text("${meal.recipe.preparation.totalMinutes} мин · " +
-                                                    "~${meal.nutrition.kcal.roundToInt()} ккал",
+                                                    "~${meal.nutrition.kcal.roundToInt()} ккал · " +
+                                                    "Б ${meal.nutrition.protein.roundToInt()} г · " +
+                                                    "Ж ${meal.nutrition.fat.roundToInt()} г · " +
+                                                    "У ${meal.nutrition.carbs.roundToInt()} г",
                                                     style = MaterialTheme.typography.bodySmall)
                                                 if (meal.batchDays > 1) Text(
                                                     if (meal.batchStartDay == dayIndex)
@@ -433,7 +460,8 @@ fun FoodPlanHomeScreen(
                             resettingWeek = false
                             if (persisted) {
                                 // Clear in memory only after DataStore confirms deletion.
-                                planned = RecipeConstructor.constructWeek(profile, votes, pantryGrams)
+                                planned = RecipeConstructor.constructWeek(profile, votes,
+                                    pantryGrams, favoriteRecipeIds = favoriteRecipeIds)
                                 weekRevision++
                                 newWeekSequence++
                                 automaticMealChanges = 0

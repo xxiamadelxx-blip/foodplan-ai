@@ -43,11 +43,16 @@ object AllergenTerms {
         "глютен" to setOf("wheat"), "пшеница" to setOf("wheat"),
         "овсянка" to setOf("wheat"), "яйцо" to setOf("egg"),
         "яйца" to setOf("egg"), "кунжут" to setOf("sesame"),
-        "курица" to setOf("chicken"), "говядина" to setOf("beef"),
-        "свинина" to setOf("pork"), "индейка" to setOf("turkey"),
-        "гречка" to setOf("buckwheat"), "рис" to setOf("rice"),
+        "курица" to setOf("chicken"), "chicken" to setOf("chicken"),
+        "говядина" to setOf("beef"), "beef" to setOf("beef"),
+        "свинина" to setOf("pork"), "pork" to setOf("pork"),
+        "индейка" to setOf("turkey"), "turkey" to setOf("turkey"),
+        "гречка" to setOf("buckwheat"), "buckwheat" to setOf("buckwheat"),
+        "рис" to setOf("rice"), "rice" to setOf("rice"),
         "помидоры" to setOf("tomato"), "томат" to setOf("tomato"),
-        "морковь" to setOf("carrot"), "грибы" to setOf("mushroom")
+        "tomato" to setOf("tomato"), "морковь" to setOf("carrot"),
+        "carrot" to setOf("carrot"), "грибы" to setOf("mushroom"),
+        "mushroom" to setOf("mushroom")
     )
     data class Resolution(val terms: Set<String>, val unknown: List<String>)
     fun parse(value: String): Resolution {
@@ -68,20 +73,24 @@ object SevenDayPlanner {
     fun plan(
         profile: FoodProfile,
         votes: Map<String, TasteRating> = emptyMap(),
-        pantryGrams: Map<String, Int> = emptyMap()
+        pantryGrams: Map<String, Int> = emptyMap(),
+        favoriteRecipeIds: Set<String> = emptySet()
     ): PlanningResult {
         val invalid = ProfileValidator.errors(profile)
         if (invalid.isNotEmpty()) return PlanningResult.Blocked(invalid)
+        val intoleranceInput = profile.foodPortrait.restrictions.intoleranceTerms.joinToString(",")
         val allergies = AllergenTerms.parse(profile.allergens)
-        if (allergies.unknown.isNotEmpty())
+        val intolerances = AllergenTerms.parse(intoleranceInput)
+        val unknownSafetyTerms = (allergies.unknown + intolerances.unknown).distinct()
+        if (unknownSafetyTerms.isNotEmpty())
             return PlanningResult.Blocked(listOf(
-                "Нераспознанные аллергены: ${allergies.unknown.joinToString()}. Уточните наименование, чтобы не получить опасный рецепт."
+                "Не распознаны аллергены или непереносимости: ${unknownSafetyTerms.joinToString()}. Уточните наименования, чтобы не получить неподходящий рецепт."
             ))
         // M2 fail-closed: no retailer SKU label evidence is connected to this planner.
         // Explicit exclusions alone cannot rule out cross-contact or changed packaging.
-        if (allergies.terms.isNotEmpty())
+        if (allergies.terms.isNotEmpty() || intolerances.terms.isNotEmpty())
             return PlanningResult.Blocked(listOf(
-                "Рацион при пищевой аллергии пока недоступен: состав и возможные следы аллергенов в конкретных товарах российских магазинов не подтверждены."
+                "Рацион при пищевой аллергии или непереносимости пока недоступен: состав и возможные следы аллергенов в конкретных товарах российских магазинов не подтверждены."
             ))
 
         // No automated weight-loss meal planning for minors.
@@ -93,9 +102,14 @@ object SevenDayPlanner {
             return PlanningResult.Blocked(listOf(
                 "Не удалось распознать нежелательные продукты: ${disliked.unknown.joinToString()}. Уточните названия для надёжного исключения."
             ))
+        val invalidExcludedIds = profile.foodPortrait.restrictions.excludedIngredientIds
+            .filterNot { it in OfflineRecipes.ingredients }
+        if (invalidExcludedIds.isNotEmpty())
+            return PlanningResult.Blocked(listOf("Не распознаны продукты-исключения."))
         val sanitized = profile.copy(
-            allergens = allergies.terms.joinToString(","),
-            disliked = disliked.ingredientIds.joinToString(",")
+            allergens = (allergies.terms + intolerances.terms).joinToString(","),
+            disliked = (disliked.ingredientIds +
+                profile.foodPortrait.restrictions.excludedIngredientIds).joinToString(",")
         )
         // Pantry products are graph nodes connected to every recipe that uses them.
         // Compute once per weekly plan; safety/diet restrictions still run first.
@@ -117,13 +131,15 @@ object SevenDayPlanner {
                 val kind = if (slot == 0) MealType.BREAKFAST else MealType.MAIN
                 RecipeRanker.rank(
                     sanitized, rankedByKind.getValue(kind), votes, repeats,
-                    ingredientNetworkBonus = pantryNetworkBonus
+                    ingredientNetworkBonus = pantryNetworkBonus,
+                    favoriteRecipeIds = favoriteRecipeIds
                 ).ranked.map { ranked ->
                     val recipe = lookup.getValue(ranked.recipe.id)
                     MacroMealOption(recipe, ranked.score, OfflineRecipes.nutrition(recipe))
                 }
             }
-            val chosen = MacroBalanceChooser.choose(optionsByMeal, kcalTarget)
+            val chosen = MacroBalanceChooser.choose(optionsByMeal, kcalTarget,
+                profile.foodPortrait.nutritionTargets)
                 ?: return PlanningResult.Blocked(listOf(
                     "Не нашлось совместимых блюд: проверьте выбранную технику, " +
                         "время, диету и ограничения."
@@ -145,7 +161,7 @@ object SevenDayPlanner {
         val warnings = refreshEnergyTargetWarnings(listOf(estimatedWarning,priceWarning,
             "Пропорции БЖУ ориентировочные: без измеренного выхода блюд и проверки состава не подтверждают полноценность рациона.",
             "Прототип меню не является медицинским назначением. Для аллергий обязательно проверяйте состав упаковки и следы аллергенов."),
-            days, kcalTarget)
+            days, kcalTarget) + nutritionTargetWarnings(days, profile.foodPortrait.nutritionTargets)
         return PlanningResult.Success(days,lines,kcalTarget,warnings)
     }
 
@@ -169,7 +185,35 @@ object SevenDayPlanner {
         }
     }
 
-    private fun targetCalories(profile: FoodProfile): Int? {
+    private fun nutritionTargetWarnings(
+        days: List<PlannedDay>, targets: NutritionTargets
+    ): List<String> {
+        val macroTargets = listOf(
+            "белок" to targets.proteinGrams,
+            "жиры" to targets.fatGrams,
+            "углеводы" to targets.carbsGrams
+        ).filter { it.second != null }
+        if (macroTargets.isEmpty()) return emptyList()
+        return days.mapNotNull { day ->
+            val actual = mapOf(
+                "белок" to day.nutrition.protein,
+                "жиры" to day.nutrition.fat,
+                "углеводы" to day.nutrition.carbs
+            )
+            val differences = macroTargets.mapNotNull inner@{ (label, targetValue) ->
+                val target = targetValue ?: return@inner null
+                val amount = actual.getValue(label).roundToInt()
+                if (kotlin.math.abs(amount - target) > target * 0.15)
+                    "$label около $amount г при вашей цели $target г"
+                else null
+            }
+            if (differences.isEmpty()) null else
+                "День ${day.index + 1}: ${differences.joinToString(", ")} (оценка по сырому составу)."
+        }
+    }
+
+    fun targetCalories(profile: FoodProfile): Int? {
+        profile.foodPortrait.nutritionTargets.caloriesKcal?.let { return it }
         val age = profile.age.toIntOrNull() ?: return null
         val height = profile.heightCm.toIntOrNull() ?: return null
         val weight = profile.weightKg.replace(',','.').toDoubleOrNull() ?: return null

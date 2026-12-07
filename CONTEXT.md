@@ -22,9 +22,26 @@
 - **Текущее выполнение и фактические PASS/FAIL:** [MILESTONES.md](MILESTONES.md).
 - **Авторитетный пользовательский сценарий:** [docs/USER_JOURNEY_CONTRACT.md](docs/USER_JOURNEY_CONTRACT.md).
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
-- **Последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md), M0 → M1 → M2 → M3 → M4 → M5 → M6. **Не придумывать M7/M8/M9 как обязательные этапы текущей дорожной карты.**
+- **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Current technical checkpoint · 7 December 2026 · source/test SHA fc8c549
+## Last verified committed code checkpoint · 7 December 2026 · source/test SHA 34c3934
+
+- Working branch `m4/integrated-retail-20261022`; draft PR #3. Commit
+  `34c39346aa844c7868a2ff019356f0a36bf604d0` is the first implementation
+  package for M3: active pantry editor, DataStore write and preserved meal
+  selections when stock changes.
+- Exact Android CI [#47935708748](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748)
+  passed JVM/APK/static, Android UI smoke and force-stop/cold relaunch on an
+  emulator. APK [artifact #16113055435](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748/artifacts/16113055435);
+  restart evidence [#16112896430](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748/artifacts/16112896430).
+- Current M2 working diff after that commit adds structured food preferences,
+  strict restrictions, custom KБЖУ and their persistence/ranking links. Soft
+  dislikes lower rank; only the separate explicit exclusions are hard filters.
+  Local domain suite: **445/445**, Python: **226/226**. It is not yet confirmed
+  by Android CI. See
+  [current functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
+
+## Previous technical checkpoint · 7 December 2026 · source/test SHA fc8c549
 
 - Working branch `m4/integrated-retail-20261022`; draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Exact source/test SHA [fc8c549](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/fc8c549b672f5eb21c9e033836ca0ceabdfc113f). [Exact Gauntlet](docs/qa/GAUNTLET_20261207_FC8C549.md).
 - This checkpoint adds corroboration for Magnit's 250 g "Сельский Дом" tofu: its current retail page matches an Open Food Facts image of a historical 2021 package label and a second retailer listing. The historical image has GTIN 4650190240036 and soy in the ingredients. The current package label and precautionary traces remain UNKNOWN; allergy clearance is not established, and the label's macros do not match the generic USDA record closely enough to assert equivalence. See [source screen](docs/qa/M2_MAGNIT_TOFU_SKU_LABEL_SCREEN_20261207.md).
@@ -236,7 +253,7 @@ FoodPlan AI предназначен для повседневной домаш�
 
 Обязательный сквозной смысл:
 - **A · Неделя:** настройки (диета, цель, аллергены, исключения, домашние запасы, приборы, время, количество людей) → вкусы → бюджет/магазин → подбор воспроизводимых блюд → 7 дней → один список покупок. Кошелёк не даёт отменять пищевые запреты; без полной цены не заявлять бюджетный PASS.
-- **B · Замена:** в уже выбранном приёме пищи сначала показать товары текущей недели, затем выбирать рецепты по максимальному использованию продуктов из этого списка, с сохранением жёстких фильтров аллергий, веганства, запретных/нелюбимых и вкусов. При новом блюде честно показывать новые позиции и рост количества уже существующих продуктов, наглядно меняя целую недельную корзину (семья, порции, готовка несколько дней).
+- **B · Замена:** в уже выбранном приёме пищи сначала показать товары текущей недели, затем выбирать рецепты по максимальному использованию продуктов из этого списка. Строгие фильтры — аллергены, диета и явно категорические исключения; мягкая неприязнь и вкусы влияют на ранжирование. При новом блюде честно показывать новые позиции и рост количества уже существующих продуктов, наглядно меняя целую недельную корзину (семья, порции, готовка несколько дней).
 - Не создавать отдельную пользовательскую вкладку, показывать технологии графа пользователю или выдумывать способы приготовления с помощью ИИ. Автоматическая детерминированная композиция готовых технологий и количества ингредиентов допустима; статус опубликованного доказательства отдельный M2 gate.
 
 [Подробный контракт, принят как задача для реализации](docs/RECIPE_CONSTRUCTOR_CONTRACT.md). **Статус на момент записи: спецификация зафиксирована, код и Android-приёмка ещё не подтверждены.**

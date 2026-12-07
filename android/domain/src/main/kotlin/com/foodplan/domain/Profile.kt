@@ -1,5 +1,58 @@
 package com.foodplan.domain
 
+enum class CookingSkill(val maxEffortRank: Int) {
+    BEGINNER(0), INTERMEDIATE(1), EXPERIENCED(2), UNSPECIFIED(2);
+
+    companion object {
+        fun fromStorageId(id: String?): CookingSkill =
+            entries.firstOrNull { it.name == id } ?: UNSPECIFIED
+    }
+}
+
+/** Safety restrictions stay separate from flexible taste and cuisine signals. */
+data class StrictFoodRestrictions(
+    /** Free-text intolerance terms are normalized and fail closed by the planner. */
+    val intoleranceTerms: Set<String> = emptySet(),
+    /** Canonical ingredient IDs, unlike free-text dislikes, cannot be ambiguous. */
+    val excludedIngredientIds: Set<String> = emptySet()
+)
+
+/** User supplied, non-safety preference signals used only after hard filtering. */
+data class FoodPreferences(
+    val likedIngredientIds: Set<String> = emptySet(),
+    /** Soft dislike lowers rank but never makes a dish ineligible by itself. */
+    val dislikedIngredientIds: Set<String> = emptySet(),
+    val cuisineTags: Set<String> = emptySet(),
+    val tasteTags: Set<String> = emptySet(),
+    val cookingMethodTags: Set<String> = emptySet(),
+    val skillLevel: CookingSkill = CookingSkill.UNSPECIFIED
+)
+
+/** Optional personal targets are estimates only; blank targets stay null. */
+data class NutritionTargets(
+    val caloriesKcal: Int? = null,
+    val proteinGrams: Int? = null,
+    val fatGrams: Int? = null,
+    val carbsGrams: Int? = null
+)
+
+data class FoodPortrait(
+    val restrictions: StrictFoodRestrictions = StrictFoodRestrictions(),
+    val preferences: FoodPreferences = FoodPreferences(),
+    val nutritionTargets: NutritionTargets = NutritionTargets()
+)
+
+/** Stable survey options share tags with existing recipe and taste records. */
+object FoodPortraitChoices {
+    // Only show labels represented by current recipe metadata. Expanding these
+    // choices requires reviewed tags in recipes, not a decorative UI option.
+    val cuisineTags = listOf("домашняя", "итальянская", "азиатская")
+    val tasteTags = listOf("сладкое", "пряное", "хрустящее")
+    val cookingMethodTags = listOf("жареное", "запечённое", "тушёное")
+    val intoleranceTerms = listOf("лактоза", "глютен", "молоко", "яйца",
+        "рыба", "соя", "арахис", "орехи", "морепродукты")
+}
+
 data class FoodProfile(
     val sex: String = "Не указывать",
     val age: String = "",
@@ -17,7 +70,8 @@ data class FoodProfile(
     val mealsPerDay: String = "3",
     val cookingMinutes: String = "45",
     val cookingEffort: CookingEffort = CookingEffort.FAST,
-    val appliances: Set<String> = setOf("Плита", "Сковорода", "Кастрюля")
+    val appliances: Set<String> = setOf("Плита", "Сковорода", "Кастрюля"),
+    val foodPortrait: FoodPortrait = FoodPortrait()
 )
 
 /** Integer ruble budget including unusual exact amounts. Slider is continuous,
@@ -79,5 +133,35 @@ object ProfileValidator {
         if (p.age.toIntOrNull()?.let { it < 18 } == true &&
             p.goal in setOf("Суперсушка", "Похудение", "Набор массы"))
             add("Для несовершеннолетних цели изменения веса не рассчитываются без медицинского сопровождения.")
+
+        val portrait = p.foodPortrait
+        val knownIngredientIds = OfflineRecipes.ingredients.keys
+        if (portrait.preferences.likedIngredientIds.any { it !in knownIngredientIds } ||
+            portrait.preferences.dislikedIngredientIds.any { it !in knownIngredientIds } ||
+            portrait.restrictions.excludedIngredientIds.any { it !in knownIngredientIds })
+            add("Пищевой портрет содержит неизвестный продукт. Выберите продукт из списка.")
+        val contradictoryIngredients = portrait.preferences.likedIngredientIds intersect
+            portrait.preferences.dislikedIngredientIds
+        if (contradictoryIngredients.isNotEmpty())
+            add("Один продукт нельзя одновременно отметить как любимый и нелюбимый.")
+        if (portrait.preferences.cuisineTags.any { it !in FoodPortraitChoices.cuisineTags } ||
+            portrait.preferences.tasteTags.any { it !in FoodPortraitChoices.tasteTags } ||
+            portrait.preferences.cookingMethodTags.any { it !in FoodPortraitChoices.cookingMethodTags })
+            add("Пищевой портрет содержит неподдерживаемое предпочтение.")
+        val unknownIntolerances = portrait.restrictions.intoleranceTerms
+            .flatMap { AllergenTerms.parse(it).unknown }.distinct()
+        if (unknownIntolerances.isNotEmpty())
+            add("Не удалось распознать непереносимость: ${unknownIntolerances.joinToString()}.")
+        portrait.nutritionTargets.caloriesKcal?.let {
+            if (it !in 800..8000) add("Личная цель калорий: укажите 800–8000 ккал или оставьте пустой.")
+        }
+        listOf(
+            "Белок" to portrait.nutritionTargets.proteinGrams,
+            "Жиры" to portrait.nutritionTargets.fatGrams,
+            "Углеводы" to portrait.nutritionTargets.carbsGrams
+        ).forEach { (name, grams) ->
+            if (grams != null && grams !in 1..1000)
+                add("Личная цель: $name должна быть от 1 до 1000 г или оставлена пустой.")
+        }
     }
 }

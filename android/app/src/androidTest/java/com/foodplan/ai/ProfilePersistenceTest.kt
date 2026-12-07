@@ -4,6 +4,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.CookingEffort
+import com.foodplan.domain.CookingSkill
+import com.foodplan.domain.FoodPortrait
+import com.foodplan.domain.FoodPreferences
+import com.foodplan.domain.StrictFoodRestrictions
+import com.foodplan.domain.NutritionTargets
 import com.foodplan.domain.TasteRating
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.RecipeBatchPlanner
@@ -38,6 +43,33 @@ class ProfilePersistenceTest {
         val loaded = ProfileStore(context).snapshot.first()
         assertTrue(loaded.previouslySaved)
         assertEquals(expected, loaded.profile)
+    }
+    @Test fun structuredFoodPortraitSurvivesDataStoreReopening() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val expected = FoodProfile(
+            age="31", heightCm="168", weightKg="70", budgetRub="6500",
+            foodPortrait = FoodPortrait(
+                restrictions = StrictFoodRestrictions(
+                    intoleranceTerms = setOf("лактоза"),
+                    excludedIngredientIds = setOf("mushroom")
+                ),
+                preferences = FoodPreferences(
+                    likedIngredientIds = setOf("chicken", "buckwheat"),
+                    dislikedIngredientIds = setOf("salmon"),
+                    cuisineTags = setOf("домашняя", "русская"),
+                    tasteTags = setOf("пряное"),
+                    cookingMethodTags = setOf("тушёное"),
+                    skillLevel = CookingSkill.BEGINNER
+                ),
+                nutritionTargets = NutritionTargets(
+                    caloriesKcal = 1850, proteinGrams = 110,
+                    fatGrams = 65, carbsGrams = 210
+                )
+            )
+        )
+        ProfileStore(context).save(expected)
+        val reloaded = ProfileStore(context).snapshot.first().profile
+        assertEquals(expected, reloaded)
     }
     @Test fun favoriteRecipesSurviveNewStoreAndWeekReset() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

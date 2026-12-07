@@ -23,7 +23,19 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current working checkpoint · 7 December 2026 · code/test source SHA fc8c549
+## Last verified committed code checkpoint · 7 December 2026 · source/test SHA 34c3934
+
+- Branch `m4/integrated-retail-20261022`, draft PR #3. Commit
+  `34c39346aa844c7868a2ff019356f0a36bf604d0` adds an active pantry editor and
+  preserves the selected menu when pantry stock changes.
+- Exact Android CI [#47935708748](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748)
+  passed JVM/APK/static, UI smoke and emulator force-stop/cold relaunch.
+  Debug APK: [artifact #16113055435](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748/artifacts/16113055435).
+- Current local M2 diff adds typed food restrictions/preferences and personal
+  KБЖУ targets; domain suite **445/445**, Python suite **226/226**. Android CI
+  is still pending.
+
+## Previous historical checkpoint · 7 December 2026 · source/test SHA fc8c549
 
 - Branch `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Exact report: [Gauntlet `fc8c549`](docs/qa/GAUNTLET_20261207_FC8C549.md).
 - Exact Android CI [#47915403447](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47915403447) passed JVM/APK/static gates, Android UI **88/88** (0 failed/skipped) on API 35 emulator, and M5 force-stop/cold relaunch **8/8** on emulator. M2 documentary/raw audits: 150/150 each; cooked-component audit: 9 records. M3 week export: 7 days / 21 meals / 31 ingredients, aggregation-only, prices UNKNOWN.
