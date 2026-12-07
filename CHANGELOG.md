@@ -2,7 +2,15 @@
 
 ## 2026-12-07
 
-Latest verified source/test checkpoint: `b2c674d67fa875361c28bda8528d9662bf917fd8`; exact evidence: [GAUNTLET_20261207_B2C674D.md](docs/qa/GAUNTLET_20261207_B2C674D.md).
+Latest verified source/test checkpoint: `20f4c53cfcd3ea9cff092fc7bdf027c3523245ca`; exact evidence: [GAUNTLET_20261207_20F4C53.md](docs/qa/GAUNTLET_20261207_20F4C53.md).
+
+- Added a digest-checked Bognár (2002) boiled-millet yield factor for only the separately boiled millet component of `cur_salmon_tomato_millet_bake`: 80 g × 2.40 ≈ 192 g at step 1. The source is a generic row with `n=3`, salt/spice conditions, and no FoodPlan-specific species or water ratio. Whole-dish yield, cooked K/P/F/C and retention remain UNKNOWN.
+- Added JVM regressions for source digest, row/step mapping, component arithmetic, preserved salmon-only estimate, audit/queue export, and numeric/source-text tampering rejection.
+- Exact Android CI [#47761189767](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189767) passed JVM/domain, debug APK, Android emulator UI smoke and M5 cold restart. Documentary methods/raw macros passed 150/150. M4 [#47761189807](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189807) passed scoped offline checks with public reads skipped; M6 [#47761189766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189766) passed emulator update/profile restore, with an unsigned/non-installable artifact.
+
+### Previous exact source/test checkpoint · b2c674d
+
+Exact evidence: [GAUNTLET_20261207_B2C674D.md](docs/qa/GAUNTLET_20261207_B2C674D.md).
 
 - Incomplete basket checks now use the known priced subtotal as a lower bound: only a strict over-budget subtotal proves over-budget; equality and lower totals remain UNKNOWN when any item is unpriced.
 - Replacement and weekly-basket UI copy no longer calls a partial subtotal the full weekly cost. Regression coverage checks strict-over, equality, no prices and ambiguous SKU evidence.

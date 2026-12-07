@@ -9,7 +9,19 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md), M0 → M1 → M2 → M3 → M4 → M5 → M6. **Не придумывать M7/M8/M9 как обязательные этапы текущей дорожной карты.**
 
-## Текущая техническая контрольная точка · 07.12.2026 · проверенный source/test SHA b2c674d
+## Текущая техническая контрольная точка · 07.12.2026 · проверенный source/test SHA 20f4c53
+
+- Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3, base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [20f4c53cfcd3ea9cff092fc7bdf027c3523245ca](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/20f4c53cfcd3ea9cff092fc7bdf027c3523245ca). PRs #1/#2/#3 остаются открытыми и неслитыми.
+- M2: Bognár (2002), Table 29 factor 2,40 (`n=3`) estimates only the separately boiled millet component in `cur_salmon_tomato_millet_bake`: 80 g × 2,40 ≈ 192 g. Source recipe includes salt/spice and is only a broad analogue. Whole-dish yield, cooked nutrition and retention remain UNKNOWN.
+- Exact Android CI [#47761189767](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189767) passed JVM/domain tests, debug APK and Android emulator UI smoke. M5 cold-restart evidence [#16034541925](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189767/artifacts/16034541925) is emulator-only; no physical Android test is claimed.
+- M2 documentary methods and independent raw K/P/F/C each passed 150/150, 36 ingredient IDs; artifacts [#16033894702](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189767/artifacts/16033894702) and [#16033912954](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189767/artifacts/16033912954). M2 overall remains OPEN. Public-page run #47761189757 was skipped by the PR guard.
+- M3 export [#16033974417](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189767/artifacts/16033974417) passed aggregation only: 7 days / 21 meals / 31 ingredients. Personalized adequacy and full-week affordability remain unverified.
+- M4 workflow [#47761189807](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189807) passed its offline and negative checks; live SKU reads were skipped by the PR guard. Known subtotal remains 7 802,96 ₽, while exact full total remains UNKNOWN.
+- M6 [#47761189766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189766) passed update/profile restore on an emulator with ephemeral signing; [artifact #16033908542](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189766/artifacts/16033908542) is unsigned/non-installable. Permanent signing and compatibility with the installed signed release remain open.
+- Next M2 task: screen an independent source for cooked millet K/P/F/C or applicable retention factors for the separate step-1 millet component. Do not infer whole-recipe cooked nutrition from component evidence.
+- Full exact-SHA report: [docs/qa/GAUNTLET_20261207_20F4C53.md](docs/qa/GAUNTLET_20261207_20F4C53.md).
+
+## Предыдущая техническая контрольная точка · 07.12.2026 · source/test SHA b2c674d
 
 - Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3, base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [b2c674d67fa875361c28bda8528d9662bf917fd8](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/b2c674d67fa875361c28bda8528d9662bf917fd8). PRs #1/#2/#3 остаются открытыми и неслитыми.
 - M3 replacement preview считает известную ценовую сумму неполной корзины нижней границей: если она строго выше бюджета, `fitsBudget=false`; при равенстве или меньшей сумме полный статус остаётся UNKNOWN. Недостающие товары и null полной стоимости сохранены.
