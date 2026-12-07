@@ -97,6 +97,19 @@ object M2PublishedMethodBulkThirteenth20261206 {
                     sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
                 )
             ),
+            publishedCookedComponentNutritionEvidence = listOf(
+                PublishedCookedComponentNutritionEvidence(
+                    ingredientId = "buckwheat",
+                    coveredRecipeStepNumbers = setOf(1),
+                    sourceReference = "https://fdc.nal.usda.gov/food-details/170686/nutrients",
+                    sourceRecordLocator = "USDA FDC 170686, SR Legacy, per 100 g; downloaded record snapshot: docs/qa/evidence/m2-cooked-buckwheat-fdc-170686-20261207.json",
+                    cookedIngredientState = "USDA cooked roasted buckwheat FDC 170686 (Fagopyrum esculentum); FoodPlan dry roasted buckwheat FDC 170685, step 1",
+                    nutritionPer100g = Nutrition(92.0, 3.38, 0.62, 19.94),
+                    applicabilityNotes = "Approximate component-only composition. FDC identifies roasted cooked buckwheat and the species Fagopyrum esculentum, matching the raw ingredient category, but gives no water ratio, heating/rest, salt, or endpoint. The separate n=3 mass-yield analogue uses a different water basis and longer rest. This is not a matched batch or retention factor; do not infer whole-recipe cooked K/P/F/C or finished yield.",
+                    sourceFactSnapshot = "USDA FoodData Central FDC 170686, “Buckwheat groats, roasted, cooked” (SR Legacy; published 2019-04-01), per 100 g: energy 92 kcal (calculated/imputed, 0 data points); protein 3.38 g (5 points); total lipid 0.62 g (8 points); carbohydrate by difference 19.94 g (calculated/imputed, 0 data points); water 75.63 g (5 points). The record does not specify a cooking method.",
+                    sourceFactSha256 = "e80e86645d46edf22642405477f017b1be805cf97ae7d55872718201e453d894"
+                )
+            ),
             methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
             requiredCoreTemperatureC = 71,
             safeTemperatureSource = fsisTemperatures,

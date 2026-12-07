@@ -8,6 +8,9 @@ class M2BuckwheatMassYieldSource20261206Test {
         val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_pork_buckwheat" }
         val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
         val factor = review.publishedCookingFactors.single { it.ingredientId == "buckwheat" }
+        val cookedComposition = review.publishedCookedComponentNutritionEvidence.single {
+            it.ingredientId == "buckwheat"
+        }
 
         assertEquals("buckwheat", factor.ingredientId)
         assertEquals(setOf(1), factor.coveredRecipeStepNumbers)
@@ -39,6 +42,31 @@ class M2BuckwheatMassYieldSource20261206Test {
         assertEquals(212.0, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "buckwheat", review.publishedCookingFactors
         )!!, 0.000001)
+        assertEquals("https://fdc.nal.usda.gov/food-details/170686/nutrients",
+            cookedComposition.sourceReference)
+        assertTrue(cookedComposition.sourceRecordLocator.contains("FDC 170686"))
+        assertTrue(cookedComposition.sourceRecordLocator.contains(
+            "m2-cooked-buckwheat-fdc-170686-20261207.json"
+        ))
+        assertTrue(cookedComposition.cookedIngredientState.contains("Fagopyrum esculentum"))
+        assertTrue(cookedComposition.applicabilityNotes.contains("not a matched batch"))
+        assertEquals(Nutrition(92.0, 3.38, 0.62, 19.94), cookedComposition.nutritionPer100g)
+        assertEquals("e80e86645d46edf22642405477f017b1be805cf97ae7d55872718201e453d894",
+            cookedComposition.sourceFactSha256)
+        assertEquals(cookedComposition.sourceFactSha256,
+            RecipeEvidenceAudit.sha256Utf8(cookedComposition.sourceFactSnapshot))
+        assertTrue(cookedComposition.sourceFactSnapshot.contains("calculated/imputed, 0 data points"))
+        val cookedComponentNutrition = RecipeCookingFactorCalculator
+            .estimateCookedComponentNutrition(recipe, cookedComposition, review.publishedCookingFactors)!!
+        assertEquals(212.0, cookedComponentNutrition.estimatedCookedWeightGrams, 0.000001)
+        assertEquals(195.04, cookedComponentNutrition.nutrition.kcal, 0.000001)
+        assertEquals(7.1656, cookedComponentNutrition.nutrition.protein, 0.000001)
+        assertEquals(1.3144, cookedComponentNutrition.nutrition.fat, 0.000001)
+        assertEquals(42.2728, cookedComponentNutrition.nutrition.carbs, 0.000001)
+        val queue = M2DocumentaryReviewQueue.generateCsv()
+        assertTrue(queue.contains("per100g=Nutrition(kcal=92.0, protein=3.38, fat=0.62, carbs=19.94)"))
+        assertTrue(queue.contains("component_kcal=195.04"))
+        assertTrue(queue.contains("component_carbs_g=42.2728"))
         assertEquals(128.16, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "pork", review.publishedCookingFactors
         )!!, 0.000001)
@@ -49,6 +77,9 @@ class M2BuckwheatMassYieldSource20261206Test {
         assertNull(review.estimatedYieldSourceReference)
         assertNull(review.estimatedYieldEvidence)
         assertNull(review.independentlyRecalculatedCookedNutrition)
+        assertNull(RecipeCookingFactorCalculator.estimateCookedNutrition(
+            recipe, review.publishedCookingFactors
+        ))
         assertNull(recipe.cookedYieldGrams)
 
         val audit = RecipeEvidenceAudit.inspect(recipe, review)
