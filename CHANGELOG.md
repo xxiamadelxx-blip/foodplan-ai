@@ -2,11 +2,11 @@
 
 ## 2026-12-07
 
-Latest verified source/test checkpoint: `20f4c53cfcd3ea9cff092fc7bdf027c3523245ca`; exact evidence: [GAUNTLET_20261207_20F4C53.md](docs/qa/GAUNTLET_20261207_20F4C53.md).
+Latest verified source/test checkpoint: `77a7320ab73ea6ea248c1a2d3b0377702e99667d`; exact evidence: [GAUNTLET_20261207_77A7320.md](docs/qa/GAUNTLET_20261207_77A7320.md).
 
-- Added a digest-checked Bognár (2002) boiled-millet yield factor for only the separately boiled millet component of `cur_salmon_tomato_millet_bake`: 80 g × 2.40 ≈ 192 g at step 1. The source is a generic row with `n=3`, salt/spice conditions, and no FoodPlan-specific species or water ratio. Whole-dish yield, cooked K/P/F/C and retention remain UNKNOWN.
-- Added JVM regressions for source digest, row/step mapping, component arithmetic, preserved salmon-only estimate, audit/queue export, and numeric/source-text tampering rejection.
-- Exact Android CI [#47761189767](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189767) passed JVM/domain, debug APK, Android emulator UI smoke and M5 cold restart. Documentary methods/raw macros passed 150/150. M4 [#47761189807](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189807) passed scoped offline checks with public reads skipped; M6 [#47761189766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47761189766) passed emulator update/profile restore, with an unsigned/non-installable artifact.
+- Added source-backed cooked-component nutrition evidence and arithmetic, without changing whole-recipe raw macros or presenting component values as whole-dish nutrition. USDA FDC 168871 supports an approximate boiled-millet component estimate of 228.48 kcal / 6.7392 g protein / 1.92 g fat / 45.4464 g carbohydrates for an estimated 192 g component; the FDC preparation is unspecified and its energy/carbohydrates are calculated/imputed.
+- The first exact run on `0d640f1` passed JVM tests and APK assembly but exposed two new queue fields missing from the independent Python schema. Updated the expected CSV schema and scope text; its 14 targeted Python unittest cases passed locally.
+- Exact Android CI [#47765996993](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47765996993) passed JVM/domain, debug APK, independent M2 queue and raw-nutrition audits, and Android emulator smoke. Documentary methods/raw macros passed 150/150. M5 cold restart passed 8 steps on emulator only; physical device remains untested. M4 [#47765997103](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47765997103) passed scoped checks with public reads skipped; M6 [#47765997004](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47765997004) passed emulator update/profile restore with an unsigned/non-installable artifact.
 
 ### Previous exact source/test checkpoint · b2c674d
 
