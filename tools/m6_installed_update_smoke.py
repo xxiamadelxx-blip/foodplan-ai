@@ -73,6 +73,25 @@ def validate_update_pair(baseline, current):
     return True
 
 
+def validate_baseline_evidence(evidence, baseline, current, expected_baseline_sha):
+    """Bind the installed APK pair to the source-baseline gate evidence."""
+    if evidence.get("package_name") != PACKAGE:
+        raise ValueError("BASELINE_EVIDENCE_PACKAGE_MISMATCH")
+    if evidence.get("baseline_source_sha") != expected_baseline_sha:
+        raise ValueError("BASELINE_EVIDENCE_SOURCE_SHA_MISMATCH")
+    if evidence.get("baseline_version_code") != baseline["version_code"]:
+        raise ValueError("BASELINE_EVIDENCE_APK_VERSION_MISMATCH")
+    if evidence.get("current_version_code") != current["version_code"]:
+        raise ValueError("CURRENT_EVIDENCE_APK_VERSION_MISMATCH")
+    if evidence.get("baseline_version_code_is_test_override") is not False:
+        raise ValueError("BASELINE_VERSION_CODE_TEST_OVERRIDE")
+    if evidence.get("actual_main_to_candidate_version_increase") is not True:
+        raise ValueError("ACTUAL_MAIN_TO_CANDIDATE_VERSION_INCREASE_UNPROVEN")
+    if baseline["version_code"] >= current["version_code"]:
+        raise ValueError("CURRENT_VERSION_CODE_NOT_NEWER_THAN_MAIN")
+    return True
+
+
 def _adb(*args, timeout=60, check=True):
     cmd = ["adb", *map(str, args)]
     result = subprocess.run(cmd, capture_output=True, text=True,
@@ -156,10 +175,17 @@ def _save_baseline_profile():
 
 
 def run_update_smoke(baseline_apk: Path, current_apk: Path,
-                     aapt: Path, apksigner: Path, baseline_sha: str):
+                     aapt: Path, apksigner: Path, baseline_sha: str,
+                     baseline_evidence_path: Path):
     baseline = inspect_apk(baseline_apk, aapt, apksigner)
     current = inspect_apk(current_apk, aapt, apksigner)
     validate_update_pair(baseline, current)
+    baseline_evidence = json.loads(
+        baseline_evidence_path.read_text(encoding="utf-8")
+    )
+    validate_baseline_evidence(
+        baseline_evidence, baseline, current, baseline_sha
+    )
 
     emulated = [_adb("shell", "getprop", prop).strip()
                 for prop in ("ro.kernel.qemu", "ro.boot.qemu")]
@@ -193,7 +219,12 @@ def run_update_smoke(baseline_apk: Path, current_apk: Path,
         "baseline_source_sha": baseline_sha,
         "baseline_version_code": baseline["version_code"],
         "updated_version_code": current["version_code"],
-        "baseline_version_code_test_override": True,
+        "baseline_version_code_test_override": baseline_evidence[
+            "baseline_version_code_is_test_override"
+        ],
+        "actual_main_to_candidate_version_increase": baseline_evidence[
+            "actual_main_to_candidate_version_increase"
+        ],
         "baseline_apk_sha256": baseline["sha256"],
         "updated_apk_sha256": current["sha256"],
         "ephemeral_signer_sha256": current["signer_sha256"],
@@ -214,11 +245,13 @@ def main():
     parser.add_argument("--aapt", required=True)
     parser.add_argument("--apksigner", required=True)
     parser.add_argument("--baseline-sha", required=True)
+    parser.add_argument("--baseline-evidence", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     evidence = run_update_smoke(
         Path(args.baseline_apk), Path(args.current_apk),
-        Path(args.aapt), Path(args.apksigner), args.baseline_sha
+        Path(args.aapt), Path(args.apksigner), args.baseline_sha,
+        Path(args.baseline_evidence)
     )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

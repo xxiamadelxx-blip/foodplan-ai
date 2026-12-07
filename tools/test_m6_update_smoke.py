@@ -5,7 +5,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from m6_prepare_update_baseline import prepare_baseline
-from m6_installed_update_smoke import inspect_apk, validate_update_pair
+from m6_installed_update_smoke import (
+    inspect_apk,
+    validate_baseline_evidence,
+    validate_update_pair,
+)
 
 
 class M6UpdateSmokeTests(unittest.TestCase):
@@ -89,6 +93,36 @@ class M6UpdateSmokeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "BASELINE_APPLICATION_ID_MISMATCH"):
             validate_update_pair({**baseline, "package_name": "other.app"}, current)
 
+    def test_installed_update_evidence_requires_actual_main_to_candidate_increase(self):
+        baseline = {"package_name": "com.foodplan.ai", "version_code": 8}
+        current = {"package_name": "com.foodplan.ai", "version_code": 9}
+        evidence = {
+            "package_name": "com.foodplan.ai",
+            "baseline_source_sha": "b" * 40,
+            "baseline_version_code": 8,
+            "current_version_code": 9,
+            "baseline_version_code_is_test_override": False,
+            "actual_main_to_candidate_version_increase": True,
+        }
+        self.assertTrue(validate_baseline_evidence(
+            evidence, baseline, current, "b" * 40
+        ))
+        with self.assertRaisesRegex(ValueError, "BASELINE_VERSION_CODE_TEST_OVERRIDE"):
+            validate_baseline_evidence(
+                {**evidence, "baseline_version_code_is_test_override": True},
+                baseline, current, "b" * 40
+            )
+        with self.assertRaisesRegex(ValueError, "ACTUAL_MAIN_TO_CANDIDATE_VERSION_INCREASE_UNPROVEN"):
+            validate_baseline_evidence(
+                {**evidence, "actual_main_to_candidate_version_increase": False},
+                baseline, current, "b" * 40
+            )
+        with self.assertRaisesRegex(ValueError, "BASELINE_EVIDENCE_APK_VERSION_MISMATCH"):
+            validate_baseline_evidence(
+                {**evidence, "baseline_version_code": 7},
+                baseline, current, "b" * 40
+            )
+
     def test_workflow_runs_update_only_on_ephemeral_emulator_and_does_not_upload_signatures(self):
         workflow = (Path(__file__).resolve().parents[1] /
                     ".github/workflows/m6-unsigned-release-candidate.yml").read_text(
@@ -102,6 +136,9 @@ class M6UpdateSmokeTests(unittest.TestCase):
         )[1].split("name: Release stays blocked", 1)[0]
         self.assertIn("app-release-unsigned.apk", artifact)
         self.assertIn("installed-update-smoke.json", artifact)
+        sign_smoke = (Path(__file__).resolve().parents[1] /
+                      "tools/m6_ephemeral_sign_smoke.sh").read_text(encoding="utf-8")
+        self.assertIn("--baseline-evidence m6-build-evidence/update-baseline.json", sign_smoke)
         self.assertNotIn("signed-test-only.apk", artifact)
         self.assertNotIn("baseline-signed.apk", artifact)
         self.assertNotIn("test-only.p12", artifact)

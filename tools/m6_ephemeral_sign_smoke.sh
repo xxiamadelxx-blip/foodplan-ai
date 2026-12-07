@@ -88,6 +88,7 @@ if [[ "$#" -eq 6 ]]; then
     --aapt "$build_tools/aapt" \
     --apksigner "$build_tools/apksigner" \
     --baseline-sha "$baseline_sha" \
+    --baseline-evidence m6-build-evidence/update-baseline.json \
     --output "$update_output_json"
 fi
 
