@@ -270,6 +270,19 @@ object M2PublishedMethodBulkFourth20261025 {
                     sourceNumericValue = 1.11,
                     sourceNumericUnit = PublishedCookingFactorUnit.RATIO
                 )
+            ),
+            publishedCookedComponentNutritionEvidence = listOf(
+                PublishedCookedComponentNutritionEvidence(
+                    ingredientId = "broccoli",
+                    coveredRecipeStepNumbers = setOf(2),
+                    sourceReference = "https://fdc.nal.usda.gov/food-details/169967/nutrients",
+                    sourceRecordLocator = "USDA FDC 169967 (NDB 11091), SR Legacy CSV archive release 2018-04, per 100 g; downloaded record snapshot: docs/qa/evidence/m2-cooked-broccoli-fdc-169967-sr-legacy-201804-20261207.json",
+                    cookedIngredientState = "USDA boiled, drained broccoli FDC 169967; FoodPlan raw broccoli FDC 321900, step 2",
+                    nutritionPer100g = Nutrition(35.0, 2.38, 0.41, 7.18),
+                    applicabilityNotes = "Approximate broccoli component only. FDC 169967 describes boiled, drained broccoli without salt; FoodPlan boils fresh florets until soft before pureeing and does not specify draining. Bognár's separate yield analogue uses salt and spice and has n=3 (±0.02 confidence interval); any retained boil water is excluded from this component estimate. No matched batch or nutrient retention is inferred. Do not infer milk/garlic sauce, pasta, whole-dish yield or cooked K/P/F/C, or exact cultivar/SKU equivalence.",
+                    sourceFactSnapshot = "USDA FoodData Central SR Legacy CSV archive release 2018-04, FDC 169967 (NDB 11091), “Broccoli, cooked, boiled, drained, without salt” (SR Legacy; published 2019-04-01), per 100 g: energy 35.0 kcal (row 1483810; dp=0; d=49); protein 2.38 g (row 1483773; dp=4; d=1); total lipid 0.41 g (row 1483734; dp=4; d=1); carbohydrate by difference 7.18 g (row 1483809; dp=0; d=49); water 89.25 g (row 1483745; dp=7; d=42). The record identifies boiled, drained broccoli without salt but does not specify cultivar, cut size, boiling time, temperature, endpoint, or batch conditions.",
+                    sourceFactSha256 = "b96d14acc7b669f6d1e7443ad37a004494e9cc886f29a187fe1066f22dd42718"
+                )
             )
         ),
         RecipeDocumentaryReview(

@@ -26,6 +26,17 @@ SR_LEGACY_ARCHIVE_URL = (
 )
 SR_LEGACY_ARCHIVE_SHA256 = "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
 SR_LEGACY_CSV_SOURCE_FORMAT = "FDC_SR_LEGACY_CSV_ARCHIVE_EXTRACT"
+FOUNDATION_CSV_SOURCE_FORMAT = "FDC_FOUNDATION_CSV_ARCHIVE_EXTRACT"
+FOUNDATION_ARCHIVE_URL = (
+    "https://fdc.nal.usda.gov/fdc-datasets/"
+    "FoodData_Central_foundation_food_csv_2021-04-28.zip"
+)
+FOUNDATION_ARCHIVE_SHA256 = "738e3bc3e7de54697a3127417f050614967dcd7e2fcef59f074d241485450bfb"
+FOUNDATION_SUPPORTING_ARCHIVE_URL = (
+    "https://fdc.nal.usda.gov/fdc-datasets/"
+    "FoodData_Central_Supporting_Data_csv_2021-04-28.zip"
+)
+FOUNDATION_SUPPORTING_ARCHIVE_SHA256 = "d672eb96b719fa3d3d27c0d044e1f1e7c50f144b2de2ac5da5db2275430ad698"
 PINNED_FDC_SNAPSHOTS = {
     "docs/qa/evidence/m2-cooked-millet-fdc-168871-20261207.json": {
         "fdc_id": 168871,
@@ -48,6 +59,13 @@ PINNED_FDC_SNAPSHOTS = {
         "source_format": SR_LEGACY_CSV_SOURCE_FORMAT,
         "archive_sha256": SR_LEGACY_ARCHIVE_SHA256,
         "method_limit": "The record identifies baked potato with flesh and skin, without salt, but does not state cultivar, cut geometry, oven time, temperature, endpoint, or cooking batch conditions.",
+    },
+    "docs/qa/evidence/m2-cooked-broccoli-fdc-169967-sr-legacy-201804-20261207.json": {
+        "fdc_id": 169967,
+        "sha256": "840feb8c157dcf2d381aafd665a9697717b24065bb78eea16ee4433ed54f8458",
+        "source_format": SR_LEGACY_CSV_SOURCE_FORMAT,
+        "archive_sha256": SR_LEGACY_ARCHIVE_SHA256,
+        "method_limit": "The record identifies boiled, drained broccoli without salt but does not specify cultivar, cut size, boiling time, temperature, endpoint, or batch conditions.",
     },
     "docs/qa/evidence/m2-cooked-rice-fdc-169757-20261207.json": {
         "fdc_id": 169757,
@@ -75,6 +93,18 @@ PINNED_FDC_SNAPSHOTS = {
     },
 }
 PINNED_RAW_FDC_SNAPSHOTS = {
+    "docs/qa/evidence/m2-raw-broccoli-fdc-321900-foundation-2021-04-20261207.json": {
+        "fdc_id": 321900,
+        "sha256": "ecd8183865bcb2242c2a580b170030ebcf3175ebf257b748cac3af0ef79e67cf",
+        "ingredient": "broccoli",
+        "identity_mode": "description_category_only",
+        "source_format": FOUNDATION_CSV_SOURCE_FORMAT,
+        "archive_sha256": FOUNDATION_ARCHIVE_SHA256,
+        "supporting_archive_sha256": FOUNDATION_SUPPORTING_ARCHIVE_SHA256,
+        "raw_description": "Broccoli, raw",
+        "cooked_description": "Broccoli, cooked, boiled, drained, without salt",
+        "category": "Vegetables and Vegetable Products",
+    },
     "docs/qa/evidence/m2-raw-millet-fdc-169702-20261207.json": {
         "fdc_id": 169702,
         "sha256": "54eb5ecae1a5066c32563cc46cd3e873fd9dfba62f65e3a546d78d716ccdc2dc",
@@ -171,6 +201,7 @@ REQUIRED_COMPONENTS = {
     ("cur_pork_buckwheat", "pork"),
     ("cur_mushroom_pasta", "pasta"),
     ("cur_baked_potato_cottage_cucumber", "potato"),
+    ("cur_broccoli_cheese_pasta_sauce", "broccoli"),
 }
 PINNED_YIELD_EVIDENCE = {
     ("cur_mushroom_pasta", "pasta"): {
@@ -237,6 +268,14 @@ PINNED_YIELD_EVIDENCE = {
         "steps": {1, 2},
         "source_fact_sha256": "f32fb8362dcaf276098aefd84a5196653c36b377a90f6a38452f200c541fa727",
     },
+    ("cur_broccoli_cheese_pasta_sauce", "broccoli"): {
+        "source_url": "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+        "factor": 1.11,
+        "source_value": 1.11,
+        "unit": "RATIO",
+        "steps": {2},
+        "source_fact_sha256": "b7af2d420b58ff4fc2bacf7d833771407ad24f0bb84f4fa34fab2aa0ede4746c",
+    },
 }
 FDC_NUTRIENTS = (
     ("kcal", "Energy", "kcal"),
@@ -285,6 +324,15 @@ def finite_number(value):
     except (TypeError, ValueError):
         return None
     return parsed if math.isfinite(parsed) and parsed >= 0 else None
+
+
+def integer_or_none(value):
+    if value in (None, ""):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return -1
 
 
 def parse_steps(value):
@@ -406,7 +454,7 @@ def _snapshot_from_locator(locator, repo_root):
     record = json.loads(raw_bytes)
     if record.get("fdcId") != pin["fdc_id"]:
         raise ValueError("FDC_SNAPSHOT_ID_MISMATCH")
-    _validate_sr_legacy_archive_snapshot(record, pin)
+    _validate_fdc_archive_snapshot(record, pin)
     return record, relative, actual_sha
 
 
@@ -427,7 +475,7 @@ def _snapshot_by_pin(relative, repo_root, pins):
     record = json.loads(raw_bytes)
     if record.get("fdcId") != pin["fdc_id"]:
         raise ValueError("FDC_SNAPSHOT_ID_MISMATCH")
-    _validate_sr_legacy_archive_snapshot(record, pin)
+    _validate_fdc_archive_snapshot(record, pin)
     return record, actual_sha
 
 
@@ -458,6 +506,23 @@ def _nutrient_amount(item):
 
 def _food_group(record):
     return (record.get("foodCategory") or record.get("foodGroup") or {}).get("description")
+
+
+def _validate_fdc_archive_snapshot(record, pin):
+    source_format = record.get("sourceFormat")
+    expected_format = pin.get("source_format")
+    if expected_format is None:
+        if source_format is not None:
+            raise ValueError("FDC_ARCHIVE_SOURCE_FORMAT_MISMATCH")
+        return
+    if source_format != expected_format:
+        raise ValueError("FDC_ARCHIVE_SOURCE_FORMAT_MISMATCH")
+    if source_format == SR_LEGACY_CSV_SOURCE_FORMAT:
+        _validate_sr_legacy_archive_snapshot(record, pin)
+    elif source_format == FOUNDATION_CSV_SOURCE_FORMAT:
+        _validate_foundation_archive_snapshot(record, pin)
+    else:
+        raise ValueError("FDC_ARCHIVE_SOURCE_FORMAT_UNSUPPORTED")
 
 
 def _validate_sr_legacy_archive_snapshot(record, pin):
@@ -528,6 +593,72 @@ def _validate_sr_legacy_archive_snapshot(record, pin):
                    if (item.get("nutrient") or {}).get("name") == name]
         if len(matches) != 1:
             raise ValueError("FDC_SR_LEGACY_NUTRIENT_MISSING_OR_DUPLICATE")
+
+
+def _validate_foundation_archive_snapshot(record, pin):
+    archive = record.get("sourceArchive") or {}
+    if (archive.get("publisher") != "USDA FoodData Central" or
+            archive.get("release") != "Foundation Foods CSV 2021-04-28" or
+            archive.get("archiveUrl") != FOUNDATION_ARCHIVE_URL or
+            archive.get("archiveSha256") != FOUNDATION_ARCHIVE_SHA256 or
+            archive.get("archiveSha256") != pin.get("archive_sha256") or
+            archive.get("archiveMember") != "food.csv; food_nutrient.csv" or
+            archive.get("supportingArchiveUrl") != FOUNDATION_SUPPORTING_ARCHIVE_URL or
+            archive.get("supportingArchiveSha256") != FOUNDATION_SUPPORTING_ARCHIVE_SHA256 or
+            archive.get("supportingArchiveSha256") != pin.get("supporting_archive_sha256") or
+            archive.get("supportingArchiveMembers") != "food_category.csv; nutrient.csv; food_nutrient_derivation.csv" or
+            archive.get("downloadPage") != "https://fdc.nal.usda.gov/download-datasets/"):
+        raise ValueError("FDC_FOUNDATION_ARCHIVE_PROVENANCE_MISMATCH")
+
+    food_row = record.get("foodRow") or {}
+    category_row = record.get("foodCategoryRow") or {}
+    category = record.get("foodCategory") or {}
+    fdc_id_text = str(record.get("fdcId"))
+    if (str(food_row.get("fdc_id")) != fdc_id_text or
+            food_row.get("data_type") != "foundation_food" or
+            record.get("dataType") != "Foundation" or
+            record.get("description") != food_row.get("description") or
+            record.get("publicationDate") != "4/1/2019" or
+            food_row.get("publication_date") != "2019-04-01" or
+            str(category_row.get("id")) != str(food_row.get("food_category_id")) or
+            str(category.get("id")) != str(category_row.get("id")) or
+            category.get("code") != category_row.get("code") or
+            category.get("description") != category_row.get("description")):
+        raise ValueError("FDC_FOUNDATION_FOOD_ROW_MISMATCH")
+
+    expected_nutrients = {name: unit for _, name, unit in FACT_NUTRIENTS}
+    nutrient_rows = record.get("foodNutrients")
+    if not isinstance(nutrient_rows, list):
+        raise ValueError("FDC_FOUNDATION_NUTRIENTS_MISSING")
+    seen = set()
+    for item in nutrient_rows:
+        source_row = item.get("sourceRow") or {}
+        nutrient_row = item.get("nutrientLookupRow") or {}
+        derivation_row = item.get("derivationLookupRow")
+        nutrient = item.get("nutrient") or {}
+        nutrient_id = str(source_row.get("nutrient_id"))
+        source_points = integer_or_none(source_row.get("data_points"))
+        derivation_id = integer_or_none(source_row.get("derivation_id"))
+        expected_unit = "kcal" if nutrient_row.get("unit_name") == "KCAL" else "g"
+        if (str(source_row.get("fdc_id")) != fdc_id_text or
+                str(nutrient_row.get("id")) != nutrient_id or
+                str(item.get("foodNutrientId")) != str(source_row.get("id")) or
+                nutrient.get("id") != int(nutrient_id) or
+                nutrient.get("name") != nutrient_row.get("name") or
+                nutrient.get("unitName") != expected_unit or
+                finite_number(item.get("amount")) != finite_number(source_row.get("amount")) or
+                item.get("dataPoints") != source_points or
+                item.get("derivationId") != derivation_id or
+                (derivation_row or {}).get("id") != (str(derivation_id) if derivation_id is not None else None)):
+            raise ValueError("FDC_FOUNDATION_NUTRIENT_ROW_MISMATCH")
+        if nutrient_id in seen:
+            raise ValueError("FDC_FOUNDATION_NUTRIENT_DUPLICATE")
+        seen.add(nutrient_id)
+    for name, _ in expected_nutrients.items():
+        matches = [item for item in nutrient_rows
+                   if (item.get("nutrient") or {}).get("name") == name]
+        if len(matches) != 1:
+            raise ValueError("FDC_FOUNDATION_NUTRIENT_MISSING_OR_DUPLICATE")
 
 
 def _fdc_record_type(record):
@@ -747,6 +878,15 @@ def _audit_one_component(row, component, estimate, repo_root):
                 if (raw_record.get("ndbNumber") != raw_pin["raw_ndb_number"] or
                         record.get("ndbNumber") != raw_pin["cooked_ndb_number"]):
                     issues.append("COOKED_AND_RAW_FDC_NDB_NUMBER_MISMATCH")
+            elif identity_mode == "description_category_only":
+                raw_category = _food_group(raw_record)
+                if raw_record.get("description") != raw_pin["raw_description"]:
+                    issues.append("RAW_FDC_DESCRIPTION_MISMATCH")
+                if record.get("description") != raw_pin["cooked_description"]:
+                    issues.append("COOKED_FDC_DESCRIPTION_MISMATCH")
+                if (raw_category != raw_pin["category"] or
+                        _food_group(record) != raw_pin["category"]):
+                    issues.append("COOKED_AND_RAW_FDC_FOOD_CATEGORY_MISMATCH")
             else:
                 raw_category = raw_foodon_category
                 if (not raw_species or raw_species != cooked_species or
@@ -840,11 +980,14 @@ def _audit_one_component(row, component, estimate, repo_root):
         "raw_fdc_id": raw_fdc_id,
         "raw_fdc_snapshot_path": raw_snapshot_path,
         "raw_fdc_snapshot_sha256": raw_snapshot_sha if raw_pin_items else None,
+        "raw_fdc_source_format": raw_record.get("sourceFormat") if raw_pin_items else None,
+        "raw_fdc_archive_sha256": (raw_record.get("sourceArchive") or {}).get("archiveSha256") if raw_pin_items else None,
         "raw_fdc_species": raw_species,
         "raw_fdc_taxon": raw_taxon,
         "raw_fdc_food_category": raw_category,
         "raw_fdc_food_group": _food_group(raw_record) if raw_pin_items else None,
         "raw_fdc_description": raw_record.get("description") if raw_pin_items and raw_species is None else None,
+        "cooked_fdc_description": record.get("description"),
         "cooked_fdc_species": cooked_species if raw_pin_items else _food_attribute(record, "Scientific Name"),
         "cooked_fdc_taxon": cooked_taxon,
         "raw_fdc_ndb_number": raw_record.get("ndbNumber") if raw_pin_items else None,
@@ -908,7 +1051,7 @@ def audit_cooked_component_queue(queue_path, repo_root):
         "overall_m2_acceptance": "OPEN_NOT_EVALUATED_BY_THIS_CHECK",
         "scope_limit": (
             "Independently verifies pinned cooked FDC snapshot identity/hash/nutrients, official SR Legacy "
-            "CSV archive provenance and selected source-row consistency when applicable, captured fact hash, "
+            "CSV archive provenance, Foundation CSV archive provenance when applicable, captured fact hash, "
             "matching ingredient/step yield evidence, and component-only mass/K/P/F/C arithmetic. "
             "It does not certify source-method applicability, full-recipe yield or nutrition, nutrient "
             "retention, retail SKU allergen traces, M3 adequacy/affordability, or overall M2 acceptance."

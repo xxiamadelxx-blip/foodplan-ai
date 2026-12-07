@@ -14,6 +14,8 @@ from m2_cooked_component_nutrition_audit import (
     PINNED_RAW_FDC_SNAPSHOTS,
     PINNED_YIELD_EVIDENCE,
     REQUIRED_COMPONENTS,
+    FOUNDATION_ARCHIVE_SHA256,
+    FOUNDATION_CSV_SOURCE_FORMAT,
     SR_LEGACY_ARCHIVE_SHA256,
     SR_LEGACY_CSV_SOURCE_FORMAT,
     audit_cooked_component_queue,
@@ -185,6 +187,27 @@ COMPONENT_FIXTURES = (
             "n=4. The report defines the yield factor as cooked weight divided by ready-to-cook "
             "ingredient weight, excluding cooking medium. Codes: e = oven hot-air cooking; "
             "g = grill/broil/barbecue."
+        ),
+    },
+    {
+        "recipe_id": "cur_broccoli_cheese_pasta_sauce",
+        "ingredient": "broccoli",
+        "cooked_path": "docs/qa/evidence/m2-cooked-broccoli-fdc-169967-sr-legacy-201804-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-broccoli-fdc-321900-foundation-2021-04-20261207.json",
+        "raw_fdc_id": 321900,
+        "raw_state": "Fresh raw broccoli",
+        "grams": 235,
+        "yield": 1.11,
+        "source_value": 1.11,
+        "yield_unit": "RATIO",
+        "steps": "2",
+        "yield_url": "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+        "yield_fact": (
+            "Bognár (2002), Table 19, PDF p. 30: “Broccoli, boiled”; raw product FR m.S; "
+            "cooking code a. Edible-part yield factor 1.11 ± 0.02; n=3. The table legend defines "
+            "FR as fresh, raw; a as boiling or pressure-boiling; m.S as with salt and spice. "
+            "The report defines edible-part "
+            "yield as cooked edible weight divided by ready-to-cook raw input weight."
         ),
     },
 )
@@ -362,15 +385,16 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertIn(("cur_pork_buckwheat", "pork"), REQUIRED_COMPONENTS)
         self.assertIn(("cur_mushroom_pasta", "pasta"), REQUIRED_COMPONENTS)
         self.assertIn(("cur_baked_potato_cottage_cucumber", "potato"), REQUIRED_COMPONENTS)
+        self.assertIn(("cur_broccoli_cheese_pasta_sauce", "broccoli"), REQUIRED_COMPONENTS)
 
     def test_recalculates_all_required_components_from_pinned_fdc_evidence(self):
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertEqual("PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION", report["status"])
         self.assertEqual(150, report["authored_recipe_count"])
-        self.assertEqual(8, report["cooked_component_records_checked"])
+        self.assertEqual(9, report["cooked_component_records_checked"])
         self.assertEqual(0, report["failed_component_or_queue_records"])
         self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
-        self.assertEqual(8, report["required_component_record_count"])
+        self.assertEqual(9, report["required_component_record_count"])
         potato = next(
             r for r in report["records"]
             if r.get("recipe_id") == "cur_baked_potato_cottage_cucumber"
@@ -388,6 +412,24 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertAlmostEqual(6.48, potato["independent_component_calculation"]["protein"])
         self.assertAlmostEqual(0.33696, potato["independent_component_calculation"]["fat"])
         self.assertAlmostEqual(54.8208, potato["independent_component_calculation"]["carbs"])
+        broccoli = next(
+            r for r in report["records"]
+            if r.get("recipe_id") == "cur_broccoli_cheese_pasta_sauce"
+        )
+        self.assertEqual(321900, broccoli["raw_fdc_id"])
+        self.assertEqual(169967, broccoli["fdc_id"])
+        self.assertEqual(FOUNDATION_CSV_SOURCE_FORMAT, broccoli["raw_fdc_source_format"])
+        self.assertEqual(FOUNDATION_ARCHIVE_SHA256, broccoli["raw_fdc_archive_sha256"])
+        self.assertEqual("Broccoli, raw", broccoli["raw_fdc_description"])
+        self.assertEqual("Vegetables and Vegetable Products", broccoli["raw_fdc_food_category"])
+        self.assertEqual("Broccoli, cooked, boiled, drained, without salt", broccoli["cooked_fdc_description"])
+        self.assertEqual("Vegetables and Vegetable Products", broccoli["cooked_fdc_food_group"])
+        self.assertEqual(235, broccoli["raw_component_input_grams"])
+        self.assertAlmostEqual(260.85, broccoli["independent_component_calculation"]["grams"])
+        self.assertAlmostEqual(91.2975, broccoli["independent_component_calculation"]["kcal"])
+        self.assertAlmostEqual(6.20823, broccoli["independent_component_calculation"]["protein"])
+        self.assertAlmostEqual(1.069485, broccoli["independent_component_calculation"]["fat"])
+        self.assertAlmostEqual(18.72903, broccoli["independent_component_calculation"]["carbs"])
         buckwheat = next(r for r in report["records"] if r.get("ingredient_id") == "buckwheat")
         self.assertEqual(170685, buckwheat["raw_fdc_id"])
         self.assertEqual(170686, buckwheat["fdc_id"])
@@ -593,6 +635,29 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         cooked.write_bytes(cooked.read_bytes() + b" ")
         report = audit_cooked_component_queue(self.queue, root)
         self.assertIn("FDC_SNAPSHOT_SHA256_MISMATCH", report["records"][0]["issues"])
+
+    def test_foundation_raw_snapshot_archive_provenance_is_checked_after_repinning(self):
+        root = Path(self.tmp.name) / "foundation-archive-repo"
+        for relative in (*PINNED_FDC_SNAPSHOTS, *PINNED_RAW_FDC_SNAPSHOTS):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+
+        relative = "docs/qa/evidence/m2-raw-broccoli-fdc-321900-foundation-2021-04-20261207.json"
+        target = root / relative
+        record = json.loads(target.read_text(encoding="utf-8"))
+        record["sourceArchive"]["supportingArchiveSha256"] = "0" * 64
+        payload = json.dumps(record, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+        target.write_bytes(payload)
+
+        repinned = copy.deepcopy(PINNED_RAW_FDC_SNAPSHOTS[relative])
+        repinned["sha256"] = hashlib.sha256(payload).hexdigest()
+        with patch.dict(PINNED_RAW_FDC_SNAPSHOTS, {relative: repinned}):
+            report = audit_cooked_component_queue(self.queue, root)
+
+        broccoli = next(row for row in report["records"] if row.get("ingredient_id") == "broccoli")
+        self.assertEqual("FAIL", broccoli["status"])
+        self.assertIn("FDC_FOUNDATION_ARCHIVE_PROVENANCE_MISMATCH", broccoli["issues"])
 
     def test_pork_archive_normalization_mismatch_fails_even_when_snapshot_is_repinned(self):
         root = Path(self.tmp.name) / "pork-archive-repo"
