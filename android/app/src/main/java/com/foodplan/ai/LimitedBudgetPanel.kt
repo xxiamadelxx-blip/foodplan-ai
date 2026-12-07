@@ -12,17 +12,40 @@ import kotlin.math.roundToInt
 /** Partial affordable-food basket, never a balanced weekly ration. */
 @Composable
 fun LimitedFoodCoverageSummary(basket: LimitedFoodBasket) {
-    if (basket.missingFoodGroups.isEmpty()) return
-    Column {
-        Text("В доступном наборе не представлены группы:",
-            style = MaterialTheme.typography.bodyMedium)
-        basket.missingFoodGroups.sortedBy { it.ordinal }.forEach { group ->
-            Text("• ${group.displayLabel}", style = MaterialTheme.typography.bodyMedium)
+    if (basket.missingFoodGroups.isEmpty() && basket.uncoveredWeeklyNeeds.isEmpty()) return
+    Column(modifier = Modifier.testTag("limited-budget-uncovered-needs")) {
+        if (basket.uncoveredWeeklyNeeds.isNotEmpty()) {
+            Text("Потребности списка на неделю, которые не покрывает эта частичная корзина:",
+                style = MaterialTheme.typography.bodyMedium)
+            basket.uncoveredWeeklyNeeds.forEach { gap ->
+                val message = when (gap.reason) {
+                    LimitedFoodNeedGapReason.NO_CURRENT_PRICE_OR_PACKAGE ->
+                        "${gap.displayName}: не покрыто; актуальная цена или подходящая фасовка неизвестна."
+                    LimitedFoodNeedGapReason.PACKAGE_QUANTITY_UNKNOWN ->
+                        "${gap.displayName}: цена введена вручную, но размер упаковки не подтверждён."
+                    LimitedFoodNeedGapReason.NOT_IN_PARTIAL_BASKET ->
+                        "${gap.displayName}: по подтверждённым упаковкам корзина покрывает ${gap.coveredGrams} г из " +
+                            "${gap.requiredGrams} г по списку; не покрыто ${gap.uncoveredGrams} г."
+                    LimitedFoodNeedGapReason.PURCHASE_UNIT_NOT_COMPARABLE ->
+                        "${gap.displayName}: количество по плану нельзя надёжно сопоставить с фасовкой продуктов."
+                }
+                Text("• $message", style = MaterialTheme.typography.bodyMedium)
+            }
+            Text("Это пробел только текущей корзины; он не доказывает, что продукт нельзя купить в другом сочетании.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error)
         }
-        Text("Это описание выбранных упаковок, а не оценка полноценности питания.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.testTag("limited-budget-missing-food-groups"))
+        if (basket.missingFoodGroups.isNotEmpty()) {
+            Text("В доступном наборе не представлены группы:",
+                style = MaterialTheme.typography.bodyMedium)
+            basket.missingFoodGroups.sortedBy { it.ordinal }.forEach { group ->
+                Text("• ${group.displayLabel}", style = MaterialTheme.typography.bodyMedium)
+            }
+            Text("Это описание выбранных упаковок, а не оценка полноценности питания.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("limited-budget-missing-food-groups"))
+        }
     }
 }
 
@@ -32,10 +55,12 @@ fun LimitedBudgetPanel(
     store: String,
     offers: List<RetailerOffer>,
     manualPricesKopeks: Map<String, Long>,
-    calorieTargetPerPerson: Int?
+    calorieTargetPerPerson: Int?,
+    plannedNeeds: List<ShoppingNeed> = emptyList()
 ) {
     val basket = LimitedBudgetFoodPlanner.choose(profile,store,offers,
-        manualPricesKopeks,System.currentTimeMillis(),calorieTargetPerPerson)
+        manualPricesKopeks,System.currentTimeMillis(),calorieTargetPerPerson,
+        plannedNeeds)
     HorizontalDivider(Modifier.padding(vertical=6.dp))
     Text("Что доступно на мой бюджет",
         style=MaterialTheme.typography.titleMedium)

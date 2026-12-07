@@ -17,6 +17,10 @@ class LimitedBudgetFoodPlannerTest {
             availability,null,null)
     private val potato=offer("potato",10_000L,2000,"Картофель 2 кг")
     private val chicken=offer("chicken",11_000L,800,"Филе куриной грудки 800 г")
+
+    private fun need(id: String, grams: Int) = ShoppingNeed(
+        OfflineRecipes.ingredients.getValue(id), grams, 1
+    )
     @Test fun oneHundredRublesCanBuyOnlyAnActuallyPricedPackWithoutPretendingToFeedThreeDays() {
         val r=LimitedBudgetFoodPlanner.choose(profile(),"Магнит",
             listOf(potato,chicken),emptyMap(),110_000L,2000)
@@ -162,5 +166,46 @@ class LimitedBudgetFoodPlannerTest {
         assertTrue(result.lines.any { it.ingredientId == "chicken" })
         assertTrue(result.lines.any { it.ingredientId == "carrot" })
         assertTrue(result.missingFoodGroups.isEmpty())
+    }
+
+    @Test fun partialBasketReportsSpecificWeeklyNeedGapsWithoutOverclaimingAffordability() {
+        val result = LimitedBudgetFoodPlanner.choose(
+            profile(), "Магнит", listOf(
+                potato.copy(packGrams = 1000),
+                chicken
+            ), emptyMap(), 110_000L, 2_000,
+            plannedNeeds = listOf(
+                need("potato", 1_400),
+                need("chicken", 350),
+                need("rice", 600),
+                need("egg", 120)
+            )
+        )
+
+        val gaps = result.uncoveredWeeklyNeeds.associateBy { it.ingredientId }
+        assertEquals(setOf("potato", "chicken", "rice", "egg"), gaps.keys)
+        assertEquals(400, gaps.getValue("potato").uncoveredGrams)
+        assertEquals(LimitedFoodNeedGapReason.NOT_IN_PARTIAL_BASKET,
+            gaps.getValue("potato").reason)
+        assertEquals(LimitedFoodNeedGapReason.NOT_IN_PARTIAL_BASKET,
+            gaps.getValue("chicken").reason)
+        assertEquals(LimitedFoodNeedGapReason.NO_CURRENT_PRICE_OR_PACKAGE,
+            gaps.getValue("rice").reason)
+        assertEquals(LimitedFoodNeedGapReason.PURCHASE_UNIT_NOT_COMPARABLE,
+            gaps.getValue("egg").reason)
+        assertEquals("Яйца", gaps.getValue("egg").displayName)
+        assertTrue(result.warnings.any { it.contains("не полноценный рацион") })
+    }
+
+    @Test fun manualPriceAloneDoesNotProveHowManyWeeklyGramsThePackCovers() {
+        val result = LimitedBudgetFoodPlanner.choose(
+            profile(), "Магнит", emptyList(), mapOf("potato" to 10_000L),
+            110_000L, 2_000, plannedNeeds = listOf(need("potato", 800))
+        )
+
+        val gap = result.uncoveredWeeklyNeeds.single()
+        assertEquals(LimitedFoodNeedGapReason.PACKAGE_QUANTITY_UNKNOWN, gap.reason)
+        assertEquals(0, gap.coveredGrams)
+        assertEquals(800, gap.uncoveredGrams)
     }
 }

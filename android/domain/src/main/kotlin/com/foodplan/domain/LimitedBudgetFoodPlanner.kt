@@ -9,6 +9,12 @@ enum class LimitedFoodStatus {
     PARTIAL_AFFORDABLE_FOOD, NO_RELIABLE_PRICES, NOTHING_AFFORDABLE,
     BLOCKED_SAFETY_RESTRICTIONS
 }
+enum class LimitedFoodNeedGapReason {
+    NO_CURRENT_PRICE_OR_PACKAGE,
+    PACKAGE_QUANTITY_UNKNOWN,
+    NOT_IN_PARTIAL_BASKET,
+    PURCHASE_UNIT_NOT_COMPARABLE
+}
 enum class LimitedFoodGroup(val displayLabel: String) {
     MEAL_BASE("картофель, крупы, макароны или бобовые"),
     PROTEIN("продукты с белком"),
@@ -25,6 +31,14 @@ data class LimitedFoodLine(
     val availability: ListingAvailability,
     val nutritionEstimate: Nutrition
 )
+data class LimitedFoodNeedGap(
+    val ingredientId: String,
+    val displayName: String,
+    val requiredGrams: Int,
+    val coveredGrams: Int,
+    val uncoveredGrams: Int,
+    val reason: LimitedFoodNeedGapReason
+)
 data class LimitedFoodBasket(
     val status: LimitedFoodStatus,
     val budgetKopeks: Long,
@@ -36,7 +50,9 @@ data class LimitedFoodBasket(
     val remainingWeekEnergyGapKcal: Double?,
     val warnings: List<String>,
     /** Product groups absent from selected, actually priced packages; not an adequacy result. */
-    val missingFoodGroups: Set<LimitedFoodGroup> = emptySet()
+    val missingFoodGroups: Set<LimitedFoodGroup> = emptySet(),
+    /** Planned weekly needs not covered by this particular partial basket. */
+    val uncoveredWeeklyNeeds: List<LimitedFoodNeedGap> = emptyList()
 )
 
 object LimitedBudgetFoodPlanner {
@@ -49,6 +65,10 @@ object LimitedBudgetFoodPlanner {
     private val animalMeat = setOf("chicken","turkey","beef","pork")
     private val fish = setOf("cod","salmon")
     private val dairyOrEgg = setOf("milk","cheese","cottage_cheese","yogurt","egg")
+    // The weekly recipe grams are not directly comparable to the retail unit for
+    // these foods. Keep them out of this grams-only basket until a sourced unit
+    // conversion is available; never turn pieces, millilitres or peel into grams.
+    private val nonComparableRetailUnits = setOf("banana", "egg", "oil")
 
     private data class Candidate(
         val id:String, val name:String, val grams:Int, val price:Long,
@@ -61,7 +81,8 @@ object LimitedBudgetFoodPlanner {
         offers: List<RetailerOffer>,
         manualPricesKopeks: Map<String, Long>,
         nowEpochMs: Long,
-        calorieTargetPerPerson: Int? = null
+        calorieTargetPerPerson: Int? = null,
+        plannedNeeds: List<ShoppingNeed> = emptyList()
     ): LimitedFoodBasket {
         val budgetRub = WeeklyBudget.parse(profile.budgetRub)
             ?: return blocked(0L,LimitedFoodStatus.BLOCKED_SAFETY_RESTRICTIONS,
@@ -104,7 +125,7 @@ object LimitedBudgetFoodPlanner {
             Candidate(id,food.name,food.packGrams,price,
                 LimitedPriceOrigin.MANUALLY_ENTERED,ListingAvailability.UNKNOWN)
         }
-        val candidates=(observations+manual).filter { it.id!="oil" }
+        val candidates=(observations+manual).filter { it.id !in nonComparableRetailUnits }
             .distinctBy { Triple(it.id,it.grams,it.origin) to it.price }
         if (candidates.isEmpty())
             return blocked(budget,LimitedFoodStatus.NO_RELIABLE_PRICES,
@@ -167,13 +188,48 @@ object LimitedBudgetFoodPlanner {
             if (selectedIds.none { it in proteins }) add(LimitedFoodGroup.PROTEIN)
             if (selectedIds.none { it in vegetables }) add(LimitedFoodGroup.VEGETABLES)
         }
+        val packageGramsByIngredient = selected
+            .filter { it.origin == LimitedPriceOrigin.OBSERVED_LISTING }
+            .groupBy { it.id }.mapValues { (_, packs) ->
+            packs.sumOf { it.grams.toLong() }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        }
+        val candidateIngredientIds = candidates.map { it.id }.toSet()
+        val observedPackageIds = observations.map { it.id }.toSet()
+        val uncoveredNeeds = plannedNeeds.groupBy { it.ingredient.id }
+            .mapNotNull { (id, needs) ->
+                val required = needs.sumOf { it.grams.coerceAtLeast(0).toLong() }
+                    .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                if (required == 0) return@mapNotNull null
+                val comparable = id !in nonComparableRetailUnits
+                val covered = if (comparable)
+                    minOf(required, packageGramsByIngredient[id] ?: 0)
+                else 0
+                val uncovered = required - covered
+                if (uncovered == 0) return@mapNotNull null
+                val reason = when {
+                    !comparable -> LimitedFoodNeedGapReason.PURCHASE_UNIT_NOT_COMPARABLE
+                    id !in candidateIngredientIds ->
+                        LimitedFoodNeedGapReason.NO_CURRENT_PRICE_OR_PACKAGE
+                    id !in observedPackageIds ->
+                        LimitedFoodNeedGapReason.PACKAGE_QUANTITY_UNKNOWN
+                    else -> LimitedFoodNeedGapReason.NOT_IN_PARTIAL_BASKET
+                }
+                LimitedFoodNeedGap(
+                    ingredientId = id,
+                    displayName = ShoppingDisplayNames.forIngredient(id),
+                    requiredGrams = required,
+                    coveredGrams = covered,
+                    uncoveredGrams = uncovered,
+                    reason = reason
+                )
+            }.sortedBy { it.displayName.lowercase() }
         return LimitedFoodBasket(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD,budget,spent,lines,total,
             days,gap,listOf(
                 "Это доступные по указанным ценам продукты, а не полноценный рацион. Нельзя считать дефицит КБЖУ безопасным.",
                 "Число дней отражает только условный эквивалент калорий: не срок безопасного питания.",
                 "БЖУ рассчитаны для указанного сырья до возможных пищевых отходов и потерь при готовке.",
                 "Ручные цены, наличие, масса нетто и этикетки товаров требуют проверки перед покупкой."
-            ), missingGroups)
+            ), missingGroups, uncoveredNeeds)
     }
     private fun blocked(budget:Long,status:LimitedFoodStatus,reason:String) =
         LimitedFoodBasket(status,budget,0,emptyList(),Nutrition.ZERO,null,null,listOf(reason))

@@ -199,7 +199,8 @@ fun WeeklyPlanScreen(
                             LimitedBudgetPanel(
                                 profile=profile,store=chosenStore,
                                 offers=retailerOffers,manualPricesKopeks=scopedPrices,
-                                calorieTargetPerPerson=screenResult.calorieTargetEstimate
+                                calorieTargetPerPerson=screenResult.calorieTargetEstimate,
+                                plannedNeeds=screenResult.shopping
                             )
                         }
                         Text("Подобрано улучшений по известным отзывам: ${selectedBasket.budgetResponsiveUpgrades}. " +

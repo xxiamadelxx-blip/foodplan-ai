@@ -955,7 +955,7 @@ private fun GroceriesHome(
                     val manualPrices = emptyMap<String,Long>()
                     val fallback = LimitedBudgetFoodPlanner.choose(profile,shop,
                         retailerOffers,manualPrices,System.currentTimeMillis(),
-                        plan.calorieTargetEstimate)
+                        plan.calorieTargetEstimate, plannedNeeds = plan.shopping)
                     if (fallback.status == LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD) {
                         HorizontalDivider()
                         Text("Что можно купить в пределах бюджета",

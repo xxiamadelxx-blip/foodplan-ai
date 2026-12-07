@@ -330,6 +330,10 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Не удалось подтвердить цену или фасовку для:",
             substring = true).assertExists()
         rule.onNodeWithText("Что можно купить в пределах бюджета").assertExists()
+        rule.onNodeWithTag("limited-budget-uncovered-needs").assertExists()
+        rule.onNodeWithText("Потребности списка на неделю, которые не покрывает эта частичная корзина:")
+            .assertExists()
+        rule.onNodeWithText("Это пробел только текущей корзины;", substring=true).assertExists()
         rule.onNodeWithTag("home-limited-budget-energy-gap").assertExists()
         rule.onNodeWithText("По одной только энергии до расчётного ориентира",
             substring = true).assertExists()
