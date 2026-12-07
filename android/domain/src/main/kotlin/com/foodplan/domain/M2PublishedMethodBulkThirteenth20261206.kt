@@ -60,7 +60,7 @@ object M2PublishedMethodBulkThirteenth20261206 {
             publishedMethodSource = tinaVesic,
             methodSnapshotSha256 = "f4258230a04063d12026f716d749a4c3a331eee3f3c991aec7679dd1e7751709",
             methodSnapshotText = "Source-checked 2026-12-06. Tina Vesić's pork-loin stew dries and sears bite-size pork in batches, cooks onion, carrot and mushrooms in sequence, then returns the pork with fresh tomatoes and stock for about an hour and a half until fork-tender. Olga Nagorna's home buckwheat kasha uses 1½ cups water per cup toasted groats, simmers covered for 13–15 minutes and rests covered off heat for 10 minutes. FoodPlan composes those methods, serves the stew over buckwheat and substitutes water for stock.",
-            methodApplicabilityNotes = "This is an explicitly composed home method, not a single publisher's complete dish: Tina Vesić supplies the pork-loin, mushroom, vegetable and tomato braise; Olga Nagorna supplies covered buckwheat kasha, which she lists as a side for pork dishes. FoodPlan scales the raw ingredients, replaces stock with water and omits garlic and spices. The largest pork piece is checked to a conservative 71 °C using USDA FSIS guidance: $fsisTemperatures. No published nutrition or yield is transferred.",
+            methodApplicabilityNotes = "This is an explicitly composed home method, not a single publisher's complete dish: Tina Vesić supplies the pork-loin, mushroom, vegetable and tomato braise; Olga Nagorna supplies covered buckwheat kasha, which she lists as a side for pork dishes. FoodPlan scales the raw ingredients, replaces stock with water and omits garlic and spices. The largest pork piece is checked to a conservative 71 °C using USDA FSIS guidance: $fsisTemperatures. A separate university study supports only an approximate pork-component braising-yield analogue; it does not provide FoodPlan nutrition or full-dish yield.",
             reviewRecordReference = reviewRecord,
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw pork loin 180 g, dry buckwheat 80 g, raw mushrooms 120 g, raw onion 65 g, raw carrot 90 g, raw tomato 150 g, sunflower oil 9 g"),
@@ -80,6 +80,21 @@ object M2PublishedMethodBulkThirteenth20261206 {
                     sourceFactSha256 = "3f6af529ef555b372016278f2331098c3d9f986485141513e7e700680023ea98",
                     sourceNumericValue = 2.65,
                     sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                ),
+                PublishedCookingFactorEvidence(
+                    ingredientId = "pork",
+                    coveredRecipeStepNumbers = setOf(4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.712,
+                    sourceReference = "https://digitalcommons.unl.edu/coopext_swine/192",
+                    sourceRecordLocator = "Table 1, Nebraska Swine Reports p. 35 (item 192), Braise row; docs/qa/M2_PORK_LOIN_BRAISE_COMPONENT_YIELD_SOURCE_CHECK_20261207.md",
+                    ingredientState = "FoodPlan raw boneless pork loin, separable lean and fat (FDC 167818); study boneless pork loin trimmed to 1/8-inch fat",
+                    cookingMethod = "Covered oven braise at 325°F (163°C) with 1.5 lb water per 3 lb roast; yield mean across 160°F and 180°F endpoints",
+                    applicabilityNotes = "Approximate pork-component analogue only. The study's boneless loin cut and braising method broadly match, but it cooks full-size roasts in a covered oven pan; FoodPlan cuts the loin into bite-size pieces, sears it, then stovetop-braises it with vegetables for about 90 minutes to 71 °C. Geometry, heat transfer, fat trim and the sear differ. Do not infer full-dish yield, cooked K/P/F/C, nutrient retention or a retail SKU.",
+                    sourceFactSnapshot = "Hamouz et al. (1996), Table 1, Nebraska Swine Reports 192: boneless Chef's Prime pork loin roasts trimmed to 1/8-inch fat; covered oven braise at 325°F (163°C) with 1.5 lb water per 3 lb roast; cooking yield 71.2% ± 2.42 percentage points, least-squares mean ± standard error; four replications. Yield was calculated from raw and cooked roast weights.",
+                    sourceFactSha256 = "4ebd1f6241df70fab0fd439bd8a4e7f405e881c1585b39af7b670c2024764107",
+                    sourceNumericValue = 71.2,
+                    sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
                 )
             ),
             methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
