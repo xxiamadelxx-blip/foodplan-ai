@@ -1,6 +1,17 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 07 December 2026 · source/test SHA 32edc7b
+## Current PR branch checkpoint · 07 December 2026 · source/test SHA 7c39d2f
+
+Exact source/test SHA [7c39d2fc97e29058a5cb46b380c29aa54b98de52](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/7c39d2fc97e29058a5cb46b380c29aa54b98de52), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full report: [GAUNTLET_20261207_7C39D2F.md](GAUNTLET_20261207_7C39D2F.md).
+
+- Exact Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528) passed static/JVM/APK and emulator smoke: UI **87/87**, 0 skipped/failed; M5 force-stop/cold relaunch **8/8 on emulator**, [artifact #16068413087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16068413087). Physical Android remains unverified.
+- M2: documentary methods **150/150** [#16069420552](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069420552); raw macros **150/150**, 36 ingredient IDs / 37 pinned sources [#16069450121](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069450121); cooked components **7/7** [#16069002523](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069002523). Full M2 remains OPEN for whole-dish yield/nutrition/retention and exact-SKU label/traces.
+- M3 actual week: **7 days / 21 meals / 31 ingredients**, `PASS_AGGREGATION_ONLY`, [artifact #16069370673](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16069370673). The live 356 RUB partial basket selected 7 needs and left 24 uncovered; this is not a nutritionally adequate week.
+- Manual M4 [#47839366453](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47839366453): 35/35 public prices observed; 28/31 exact package units; 7,807.96 RUB known subtotal, 8,143.45 RUB sourced-model partial value. Banana, egg and oil conversions remain UNKNOWN and the exact full-week amount is null. [Evidence #16067513666](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47839366453/artifacts/16067513666), [analysis](M4_PUBLIC_WEEK_PRICE_CHECK_20261207_7C39D2F.md).
+- M6 [#47838707587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707587) passed unsigned packaging and emulator update/profile restore, versionCode 8→9, with an ephemeral signer. Persistent signing could not be verified; GitHub returned an empty environment list. The candidate release is non-installable and public release is BLOCKED.
+- Local Python suite **186/186 PASS**; M0 and no-runtime-AI audits PASS. Debug APK artifact [#16068917627](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16068917627), local copy [/workspace/foodplan-ai-debug-7c39d2f/app-debug.apk](/workspace/foodplan-ai-debug-7c39d2f/app-debug.apk), SHA-256 `6b1b02ab9f56ce8cf0d2e206cbd582d049b218f12b041edd0d0741cb6ec629c6`; QA build only.
+
+## Previous PR branch checkpoint · 07 December 2026 · source/test SHA 32edc7b
 
 Exact source/test SHA [32edc7bfe240d1d9b52e4076a5ee27e6309b187a](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/32edc7bfe240d1d9b52e4076a5ee27e6309b187a), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full exact report: [GAUNTLET_20261207_32EDC7B.md](GAUNTLET_20261207_32EDC7B.md).
 

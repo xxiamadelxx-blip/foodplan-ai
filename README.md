@@ -19,14 +19,15 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Текущая рабочая ветка · 7 декабря 2026 · проверенный source/test SHA 32edc7b
+## Текущая рабочая ветка · 7 декабря 2026 · проверенный source/test SHA 7c39d2f
 
-- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [32edc7bfe240d1d9b52e4076a5ee27e6309b187a](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/32edc7bfe240d1d9b52e4076a5ee27e6309b187a). См. [Gauntlet](docs/qa/GAUNTLET_20261207_32EDC7B.md).
-- Android CI [#47833576729](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729) прошёл JVM/domain, debug APK и emulator jobs: UI **87/87**, 0 пропусков/сбоев; M5 force-stop/cold relaunch **8/8 на эмуляторе** [evidence #16067531158](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729/artifacts/16067531158). Физический телефон не проверялся.
-- M2: documentary methods **150/150**, независимый raw K/P/F/C **150/150** (36 ingredient IDs / 37 sources), cooked components **7/7**. Полный M2 остаётся OPEN; компонентные оценки не означают КБЖУ целого готового блюда или nutrient retention.
-- M3 exact export: 7 дней / 21 блюдо / 31 ингредиент, `PASS_AGGREGATION_ONLY`; цены и достаточность не подтверждены. M4 offline workflow [47833576793](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576793) прошёл, live reads пропущены PR guard; полного weekly total нет.
-- M6 [47833576824](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576824) подтвердил update `com.foodplan.ai` versionCode 8→9 и восстановление профиля на эмуляторе с одноразовой CI-подписью. Постоянная подпись и публичный выпуск заблокированы.
-- Debug QA APK: [скачать app-debug.apk](/workspace/foodplan-ai-debug-32edc7b/app-debug.apk), SHA-256 `4fd42c079fb6ef4bd5b13717e6db85eb02150bcb7a24567505ef1dcf5c87c13c`. Это debug QA build, не release APK.
+- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact SHA [7c39d2fc97e29058a5cb46b380c29aa54b98de52](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/7c39d2fc97e29058a5cb46b380c29aa54b98de52). См. [Gauntlet](docs/qa/GAUNTLET_20261207_7C39D2F.md).
+- Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528): JVM/domain and debug APK passed; emulator UI **87/87**, 0 skipped/failed; M5 force-stop/cold relaunch **8/8 on emulator**, [artifact #16068413087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16068413087). Physical Android was not tested.
+- M2: documentary methods **150/150**, raw K/P/F/C **150/150** (36 ingredient IDs / 37 sources), cooked components **7/7**. Full M2 remains OPEN; these audits do not establish full-dish cooked nutrition or retention.
+- M3 export: 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`. The live 356 RUB pilot selected 7 needs and left 24 uncovered; personalized adequacy and a complete affordable week remain unproven.
+- M4 manual public read [#47839366453](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47839366453): **35/35** public prices verified. Exact package units are available for 28/31 ingredients; banana, egg, and oil conversions remain UNKNOWN. Known subtotal 7,807.96 RUB, modeled partial 8,143.45 RUB, full-week total null. [Report and evidence](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_7C39D2F.md).
+- M6 [#47838707587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707587) passed versionCode 8→9 update/profile restore on emulator with an ephemeral signer. Persistent signing and public release remain blocked; the candidate is unsigned and non-installable.
+- Debug QA APK: [download app-debug.apk](/workspace/foodplan-ai-debug-7c39d2f/app-debug.apk), SHA-256 `6b1b02ab9f56ce8cf0d2e206cbd582d049b218f12b041edd0d0741cb6ec629c6`. It is a QA build, not a release APK.
 
 ## Предыдущий checkpoint · source/test SHA 0c25cc2
 

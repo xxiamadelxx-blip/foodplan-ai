@@ -1,0 +1,21 @@
+{
+  "checked_at_utc": "2026-12-07T14:21:18.652891+00:00",
+  "device_type": "EMULATOR",
+  "physical_android_verified": false,
+  "user_data_used": false,
+  "source": "REAL_ANDROID_ADB_UITEST_WITH_PROCESS_FORCE_STOP",
+  "steps": [
+    "emulator_identity_verified",
+    "synthetic_profile_isolated_from_previous_tests",
+    "saved_real_three_day_batch_in_android_datastore",
+    "adb_force_stop_confirmed_process_gone",
+    "cold_new_pid_opens_saved_week_not_onboarding",
+    "day_1_batch_selection_restored_in_real_ui",
+    "day_2_linked_batch_restored_in_real_ui",
+    "weekly_shopping_list_remains_visible_after_restart"
+  ],
+  "pid_before_stop": "5368",
+  "pid_after_relaunch": "5469",
+  "status": "PASS_EMULATOR_OS_FORCE_STOP_COLD_RELAUNCH",
+  "release_gate": "BLOCKED_EXTERNAL_PHYSICAL_ANDROID_AND_M2_M4"
+}

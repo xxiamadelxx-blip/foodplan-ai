@@ -2,7 +2,16 @@
 
 ## 2026-12-07
 
-Latest verified code/test checkpoint: `32edc7bfe240d1d9b52e4076a5ee27e6309b187a`; exact evidence: [GAUNTLET_20261207_32EDC7B.md](docs/qa/GAUNTLET_20261207_32EDC7B.md).
+Latest verified code/test checkpoint: `7c39d2fc97e29058a5cb46b380c29aa54b98de52`; exact evidence: [GAUNTLET_20261207_7C39D2F.md](docs/qa/GAUNTLET_20261207_7C39D2F.md).
+
+- Screened official USDA Retention Factors Release 6 for `cur_mushroom_pasta`; its boiled-and-drained pasta row has no energy, protein, fat, or carbohydrate retention factor. No factor was added, and a Kotlin regression keeps the recipe at raw-input basis. [Source check](docs/qa/M2_PASTA_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md).
+- Exact Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528) passed JVM/domain, debug APK and emulator jobs. Android UI **87/87**, M5 force-stop/cold relaunch **8/8 on emulator** [#16068413087](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16068413087). Physical Android was not tested.
+- M2 methods **150/150**, raw macros **150/150** (36 ingredient IDs / 37 pinned sources), cooked components **7/7**. Full M2 remains OPEN. M3 export is `PASS_AGGREGATION_ONLY`; a 356 RUB partial basket selected 7 of 31 needs and left 24 uncovered.
+- Manual M4 workflow [#47839366453](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47839366453) verified public prices for 35/35 products. Exact package units cover 28/31 ingredients; banana, egg and oil conversions remain UNKNOWN. Exact priced subtotal is 7,807.96 RUB; 8,143.45 RUB is a sourced model, not a verified full-week total. [M4 report](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_7C39D2F.md).
+- M6 [#47838707587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707587) passed emulator update from versionCode 8 to 9 and synthetic-profile restoration using an ephemeral signer. The release candidate remains unsigned/non-installable; persistent signing and release gates are blocked.
+- Local Python unittest passed **186/186**; `audit_m0.py` and `audit_no_runtime_ai.py` passed. Debug QA APK artifact [#16068917627](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528/artifacts/16068917627), local copy [/workspace/foodplan-ai-debug-7c39d2f/app-debug.apk](/workspace/foodplan-ai-debug-7c39d2f/app-debug.apk), SHA-256 `6b1b02ab9f56ce8cf0d2e206cbd582d049b218f12b041edd0d0741cb6ec629c6`. Not a release APK.
+
+### Previous exact code/test checkpoint · 32edc7b
 
 - Added pinned USDA SR Legacy dry/cooked pasta snapshots and an independently recalculated cooked-pasta component for `cur_mushroom_pasta`. The factor estimates only 220.5 g cooked pasta from 90 g dry input; full-dish yield, cooked nutrition and retention remain UNKNOWN. The audit covers 7/7 component records.
 - Exact Android CI [#47833576729](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729) passed JVM/domain and debug APK build; Android UI was **87/87**, 0 skipped/failed, and M5 ADB force-stop/cold relaunch **8/8 on emulator** [#16067531158](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729/artifacts/16067531158). Physical Android was not tested.

@@ -4,13 +4,36 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import com.foodplan.domain.ApproximatePurchaseConversions
 import com.foodplan.domain.ModeledWeeklyCostRange
+import com.foodplan.domain.PurchasePack
+import com.foodplan.domain.PurchaseUnit
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class ApproximatePurchaseTextTest {
     @get:Rule val rule = createComposeRule()
+
+    @Test fun modeledPurchaseQuantitiesUseFamiliarPackageUnits() {
+        val eggsPack = PurchasePack(PurchaseUnit.PIECE, 10)
+        val eggs = requireNotNull(ApproximatePurchaseConversions.estimate(
+            "egg", 717, eggsPack, 9_999L))
+        assertEquals("≈2 коробки по 10 шт.",
+            approximatePurchaseQuantityText(eggs, eggsPack))
+
+        val oilPack = PurchasePack(PurchaseUnit.MILLILITRE, 900)
+        val oil = requireNotNull(ApproximatePurchaseConversions.estimate(
+            "oil", 119, oilPack, 9_999L))
+        assertEquals("≈1 бутылка по 900 мл",
+            approximatePurchaseQuantityText(oil, oilPack))
+
+        val bananaPack = PurchasePack(PurchaseUnit.UNPEELED_GRAM, 1000)
+        val bananas = requireNotNull(ApproximatePurchaseConversions.estimate(
+            "banana", 142, bananaPack, 15_999L))
+        assertEquals("≈222 г бананов с кожурой",
+            approximatePurchaseQuantityText(bananas, bananaPack))
+    }
 
     @Test fun weeklyCostRangeUsesSingleAmountOrReadableInterval() {
         assertEquals(

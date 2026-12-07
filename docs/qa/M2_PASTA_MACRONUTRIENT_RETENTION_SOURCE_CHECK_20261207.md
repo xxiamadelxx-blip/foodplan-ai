@@ -25,4 +25,4 @@ The source screen does not establish whole-dish finished yield, cooked K/P/F/C, 
 
 ## Regression boundary
 
-The Kotlin regression now requires the pasta review to keep `RAW_EDIBLE_INPUT_ESTIMATE` and to contain no energy/protein/fat/carbohydrate retention factor. The retained source snapshot records the exact USDA row and verifies the target nutrient numbers are absent. Exact-SHA CI results will be added to the current Gauntlet after the test commit completes.
+The Kotlin regression now requires the pasta review to keep `RAW_EDIBLE_INPUT_ESTIMATE` and to contain no energy/protein/fat/carbohydrate retention factor. The retained source snapshot records the exact USDA row and verifies the target nutrient numbers are absent. Exact Android CI [#47838707528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47838707528) passed on `7c39d2fc97e29058a5cb46b380c29aa54b98de52`, including the static/JVM/APK job and emulator UI job. See the [exact Gauntlet](GAUNTLET_20261207_7C39D2F.md). No factor was added; full M2 remains OPEN.
