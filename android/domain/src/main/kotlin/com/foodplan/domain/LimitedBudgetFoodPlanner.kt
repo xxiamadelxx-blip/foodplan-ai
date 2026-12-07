@@ -65,10 +65,11 @@ object LimitedBudgetFoodPlanner {
     private val animalMeat = setOf("chicken","turkey","beef","pork")
     private val fish = setOf("cod","salmon")
     private val dairyOrEgg = setOf("milk","cheese","cottage_cheese","yogurt","egg")
-    // The weekly recipe grams are not directly comparable to the retail unit for
-    // these foods. Keep them out of this grams-only basket until a sourced unit
-    // conversion is available; never turn pieces, millilitres or peel into grams.
-    private val nonComparableRetailUnits = setOf("banana", "egg", "oil")
+    // Recipe data uses edible/drained grams while retail offers may use a
+    // different basis. Keep these foods out of the grams-only basket until a
+    // sourced conversion exists; a can's net mass with brine is not drained
+    // chickpea mass, just as pieces, millilitres and peel are not recipe grams.
+    private val nonComparableRetailUnits = setOf("banana", "egg", "oil", "chickpeas")
 
     private data class Candidate(
         val id:String, val name:String, val grams:Int, val price:Long,
