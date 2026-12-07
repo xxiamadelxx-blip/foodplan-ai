@@ -25,6 +25,8 @@ Applying the cooked FDC composition to that estimated component mass gives **348
 
 This is **pasta component evidence only**. It does not estimate mushrooms, tomatoes, garlic, oil, sauce or whole-dish cooked mass and K/P/F/C. The recipe's raw-input nutrition remains unchanged; full cooked nutrition, nutrient retention, measured yield and physical cooking-trial evidence remain **UNKNOWN**. No store product or allergen label is cleared by this source check.
 
+A separate USDA retention-table screen found no energy, protein, fat or carbohydrate factors for boiled-and-drained pasta; see the [macronutrient-retention source check](M2_PASTA_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md). No nutrient-retention factor is inferred from the cooked FoodData Central record.
+
 ## Implementation verification
 
 The component record is attached to the existing reviewed method in `M2PublishedMethodReviewBatch3_20261024.kt`. The independent audit pins both SR Legacy records, archive provenance, raw/cooked NDB pair and source-row nutrient values. Regression coverage requires the audit to recalculate this component and to reject a cooked NDB mismatch even if the local snapshot hash is updated.

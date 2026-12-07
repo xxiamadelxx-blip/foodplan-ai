@@ -166,6 +166,10 @@ class M2PublishedMethodReviewBatch3_20261024Test {
             RecipeEvidenceAudit.sha256Utf8(evidence.sourceFactSnapshot))
         assertTrue(evidence.applicabilityNotes.contains("not a matched FoodPlan batch"))
         assertTrue(evidence.applicabilityNotes.contains("No nutrient retention"))
+        assertEquals(RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE, review.nutritionBasis)
+        assertFalse(review.publishedCookingFactors.any {
+            it.factorType in PublishedCookingFactorType.nutrientRetentionTypes
+        })
 
         val estimate = RecipeCookingFactorCalculator.estimateCookedComponentNutrition(
             recipe, evidence, review.publishedCookingFactors
