@@ -2,16 +2,16 @@
 
 ## 2026-12-07
 
-Latest exact code/test checkpoint: 6e606d126793d1e95c157fc9c6b8b566e7f187d3; exact evidence: [GAUNTLET_20261207_6E606D1.md](docs/qa/GAUNTLET_20261207_6E606D1.md).
+Latest exact code/test checkpoint: b59b51e80593651a59002d74e5554249f17d4770; exact evidence: [GAUNTLET_20261207_B59B51E.md](docs/qa/GAUNTLET_20261207_B59B51E.md).
 
-- M3 daily energy-target warnings are recomputed after meal replacement, batch planning and saved-week restore, preventing stale day-level values. New domain regression tests failed first at 879a903 (3 expected failures) and passed after the common refresh helper landed in 6e606d1.
-- Android CI [#47735444975](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444975) passed static/JVM/APK and emulator jobs: Android UI 86/86, 0 skipped/failed; M5 emulator force-stop/cold relaunch 8/8.
-- M2 documentary methods and independent raw macro recalculation each cover 150/150. A scrambled-egg yield candidate was rejected because source proportions and oil uptake are not applicable; no factor was inserted. Overall M2 remains OPEN.
-- M3 production export [#16023364509](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444975/artifacts/16023364509): 7 days / 21 meals / 31 ingredients, PASS_AGGREGATION_ONLY; it does not establish individualized adequacy or complete-week affordability.
-- M4 [#47735444985](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444985) passed offline checks; PR guard skipped current public retailer reads. Exact basket total and budget result remain unknown.
+- M3 budget fallback now excludes canned chickpeas with brine from drained-edible-gram and nutrition comparisons. The fail-first regression on `146f8ae` reported 413 tests with 1 failure; the exact-code suite on `b59b51e` passed.
+- Android CI [#47741152019](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47741152019) passed static/JVM/APK and emulator jobs: JVM suite 413 tests; Android UI 86/86, 0 skipped/failed; M5 emulator force-stop/cold relaunch 8/8.
+- M2 documentary methods and independent raw macro recalculation each cover 150/150. Bognár's scrambled-egg yield was rejected; Chen & Hsu's accessible abstract gives no numeric yield or matching denominator. No factor was inserted; overall M2 remains OPEN.
+- M3 production export [#16025744385](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47741152019/artifacts/16025744385): 7 days / 21 meals / 31 ingredients, PASS_AGGREGATION_ONLY; it does not establish individualized adequacy or complete-week affordability.
+- Exact-SHA M4 [#47741152152](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47741152152) passed offline checks; PR guard skipped current public reads. Independent live evidence remains 35/35 price reads, 28/31 exact weekly packages, known subtotal 7,807.96 ₽, full total UNKNOWN.
 - Manually dispatched M4 [#47738294077](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47738294077) on branch-head SHA ee321915d64dfb200e0df1db43cecb89bb81b24e; all 35/35 public price reads succeeded. For the production week, 28/31 pack quantities are exact; the known subtotal is 7,807.96 ₽ and exceeds the 356 ₽ test budget. Full total stays UNKNOWN because banana, egg and oil require unit conversion evidence. Artifact [#16024971448](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47738294077/artifacts/16024971448).
-- M6 [#47735444999](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444999) passed emulator update/profile restore with an ephemeral signer and test-only baseline version. Persistent signing and distribution remain blocked.
-- Debug QA APK artifact [#16023936228](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47735444975/artifacts/16023936228) is available at /workspace/foodplan-ai-debug-6e606d1.apk, SHA-256 9769d01ff584f7327cffecd34c0846fc82c8494cb91678bc31ef62ee0375dfa4. It is not a release APK.
+- M6 [#47741152057](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47741152057) passed emulator update/profile restore with an ephemeral signer and test-only baseline. Artifact #16025958223 is unsigned/non-installable; persistent signing remains blocked.
+- Debug QA APK artifact [#16025609953](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47741152019/artifacts/16025609953) is available at /workspace/foodplan-ai-debug-b59b51e.apk, SHA-256 `ced63b9810e4620921ab75c3d427c5adaf80dc4b23b16449b3d7daa4fd2f5a2a`. It is not a release APK.
 
 ## Previous source/test checkpoint · 18d5016
 
