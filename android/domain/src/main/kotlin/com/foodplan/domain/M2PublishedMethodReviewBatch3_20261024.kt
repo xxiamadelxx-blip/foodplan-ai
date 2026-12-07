@@ -80,7 +80,7 @@ object M2PublishedMethodReviewBatch3_20261024 {
                     ingredientId = "pasta",
                     coveredRecipeStepNumbers = setOf(1),
                     sourceReference = "https://fdc.nal.usda.gov/food-details/168928/nutrients",
-                    sourceRecordLocator = "USDA FDC 168928; per 100 g; snapshot: docs/qa/evidence/m2-cooked-pasta-fdc-168928-sr-legacy-201804-20261207.json; see docs/qa/M2_PASTA_COOKED_COMPONENT_NUTRITION_SOURCE_CHECK_20261207.md",
+                    sourceRecordLocator = "downloaded record snapshot: docs/qa/evidence/m2-cooked-pasta-fdc-168928-sr-legacy-201804-20261207.json",
                     cookedIngredientState = "USDA cooked pasta FDC 168928 (NDB 20421); FoodPlan dry pasta FDC 168927 (NDB 20420), step 1",
                     nutritionPer100g = Nutrition(158.0, 5.8, 0.93, 30.86),
                     applicabilityNotes = "Approximate cooked-pasta component only. USDA dry and cooked records are separate per-100 g compositions paired by NDB. The 2.45 mass factor comes from commercial durum-wheat spaghetti, not a matched FoodPlan batch. No nutrient retention or whole-dish K/P/F/C is inferred.",

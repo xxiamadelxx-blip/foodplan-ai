@@ -154,6 +154,7 @@ class M2PublishedMethodReviewBatch3_20261024Test {
 
         assertEquals(setOf(1), evidence.coveredRecipeStepNumbers)
         assertEquals("https://fdc.nal.usda.gov/food-details/168928/nutrients", evidence.sourceReference)
+        assertTrue(evidence.sourceRecordLocator.startsWith("downloaded record snapshot: "))
         assertTrue(evidence.sourceRecordLocator.contains("m2-cooked-pasta-fdc-168928-sr-legacy-201804-20261207.json"))
         assertTrue(evidence.cookedIngredientState.contains("NDB 20420"))
         assertTrue(evidence.cookedIngredientState.contains("NDB 20421"))
