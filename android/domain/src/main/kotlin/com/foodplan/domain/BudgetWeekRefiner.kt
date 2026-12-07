@@ -29,19 +29,22 @@ object BudgetWeekRefiner {
     ): BudgetWeekResult {
         val budget=WeeklyBudget.parse(profile.budgetRub)?.toLong()
             ?: return BudgetWeekResult(plan,unpriced(plan,profile),0,BudgetWeekStatus.MISSING_PRICES)
-        fun quote(days:List<PlannedDay>) = BudgetBasketOptimizer.choose(
-            ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams),
+        fun shopping(days:List<PlannedDay>) =
+            ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
+        fun quote(needs:List<ShoppingNeed>) = BudgetBasketOptimizer.choose(
+            needs,
             offers,profile.city,store,budget,nowEpochMs
         )
         var working=plan
-        var quoted=quote(working.days)
-        if (!quoted.complete) return BudgetWeekResult(
-            working,quoted,0,BudgetWeekStatus.MISSING_PRICES
-        )
+        var workingNeeds=shopping(working.days)
+        var quoted=quote(workingNeeds)
         var changes=0
-        // Attempt a bounded series of money-saving, calorie-comparable meal swaps.
+        // Partial prices can still prove that the known subtotal exceeds the
+        // budget. Only accept swaps that lower priced cost without increasing
+        // unknown purchase needs; an incomplete week remains UNKNOWN.
         while (quoted.fitsBudget==false && changes<5) {
             var best: PlanningResult.Success?=null
+            var bestNeeds: List<ShoppingNeed>?=null
             var bestQuote: BudgetBasket?=null
             var savings=0L
             for (day in working.days.indices) {
@@ -55,19 +58,23 @@ object BudgetWeekRefiner {
                         val alternative = MealReplacement.replace(
                             profile,votes,working,day,slot,candidate.id,pantryGrams
                         ) as? PlanningResult.Success ?: continue
-                        val price=quote(alternative.days)
-                        if (!price.complete) continue
-                        val reduction=quoted.estimatedTotalKopeks-price.estimatedTotalKopeks
+                        val alternativeNeeds=shopping(alternative.days)
+                        val price=quote(alternativeNeeds)
+                        val reduction=provenKnownSubtotalReduction(
+                            quoted,workingNeeds,price,alternativeNeeds
+                        ) ?: continue
                         if (reduction>savings) {
                             savings=reduction
                             best=alternative
+                            bestNeeds=alternativeNeeds
                             bestQuote=price
                         }
                     }
                 }
             }
-            if (best==null || bestQuote==null) break
+            if (best==null || bestNeeds==null || bestQuote==null) break
             working=best
+            workingNeeds=bestNeeds
             quoted=bestQuote
             changes++
         }
@@ -79,6 +86,7 @@ object BudgetWeekRefiner {
             repeat(3) {
                 val seen=proteinTypes(working)
                 var upgrade: PlanningResult.Success?=null
+                var upgradeNeeds: List<ShoppingNeed>?=null
                 var upgradeBasket: BudgetBasket?=null
                 var newDiversity=seen.size
                 for (day in working.days.indices) {
@@ -106,16 +114,19 @@ object BudgetWeekRefiner {
                             ) as? PlanningResult.Success ?: continue
                             val variety=proteinTypes(option).size
                             if (variety<=newDiversity) continue
-                            val next=quote(option.days)
+                            val optionNeeds=shopping(option.days)
+                            val next=quote(optionNeeds)
                             if (next.fitsBudget != true) continue
                             newDiversity=variety
                             upgrade=option
+                            upgradeNeeds=optionNeeds
                             upgradeBasket=next
                         }
                     }
                 }
-                if (upgrade!=null && upgradeBasket!=null) {
+                if (upgrade!=null && upgradeNeeds!=null && upgradeBasket!=null) {
                     working=upgrade
+                    workingNeeds=upgradeNeeds
                     quoted=upgradeBasket
                     changes++
                 }
@@ -140,6 +151,34 @@ object BudgetWeekRefiner {
         val a=OfflineRecipes.nutrition(old).kcal
         val b=OfflineRecipes.nutrition(next).kcal
         return a>0 && b/a in 0.8..1.25
+    }
+
+    /**
+     * Compare known package subtotals only when the candidate does not make
+     * unpriced purchase needs harder to satisfy. A complete candidate is a
+     * proven improvement only when its full price is below the old lower bound.
+     */
+    private fun provenKnownSubtotalReduction(
+        current: BudgetBasket,
+        currentNeeds: List<ShoppingNeed>,
+        candidate: BudgetBasket,
+        candidateNeeds: List<ShoppingNeed>
+    ): Long? {
+        if (candidate.estimatedTotalKopeks >= current.estimatedTotalKopeks) return null
+        if (current.complete && !candidate.complete) return null
+        if (!current.complete && !candidate.complete) {
+            val currentMissing = current.missingIngredientIds.toSet()
+            val candidateMissing = candidate.missingIngredientIds.toSet()
+            if (!currentMissing.containsAll(candidateMissing)) return null
+            val currentGrams = currentNeeds.associate { it.ingredient.id to it.grams }
+            val candidateGrams = candidateNeeds.associate { it.ingredient.id to it.grams }
+            if (candidateMissing.any { id ->
+                    val oldGrams = currentGrams[id] ?: return@any true
+                    val newGrams = candidateGrams[id] ?: return@any true
+                    newGrams > oldGrams
+                }) return null
+        }
+        return current.estimatedTotalKopeks - candidate.estimatedTotalKopeks
     }
 
     private fun unpriced(plan: PlanningResult.Success,profile: FoodProfile): BudgetBasket =

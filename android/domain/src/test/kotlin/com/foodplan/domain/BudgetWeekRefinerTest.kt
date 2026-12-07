@@ -126,16 +126,49 @@ class BudgetWeekRefinerTest {
         assertEquals(forward.basket.items,reversed.basket.items)
     }
 
-    @Test fun automaticallyOptimizesOnlyWhenFullRealOfferSetIsAvailable() {
-        val p=profile("2500")
-        val initial=SevenDayPlanner.plan(p) as PlanningResult.Success
-        val incomplete=BudgetWeekRefiner.refine(initial,p,emptyMap(),
-            syntheticCatalog().filter { it.ingredientId == "rice" },
-            "Магнит",110000L)
-        assertEquals(BudgetWeekStatus.MISSING_PRICES,incomplete.status)
-        assertEquals(0,incomplete.numberOfMealChanges)
-        assertEquals(initial.days,incomplete.plan.days)
-        assertNull(incomplete.basket.fitsBudget)
+    @Test fun incompleteOverBudgetBasketCanReduceKnownSubtotalWithoutGrowingUnknownNeeds() {
+        val p=profile("100")
+        val breakfast=OfflineRecipes.recipes.first { it.id=="breakfast_oats_apple_water" }
+        val chicken=OfflineRecipes.recipes.first { it.id=="main_chicken_rice_broccoli_pan" }
+        val tofu=OfflineRecipes.recipes.first { it.id=="main_tofu_rice_broccoli_pan" }
+        val days=(0..6).map { day ->
+            val main=if(day==0) tofu else chicken
+            PlannedDay(day,listOf(
+                PlannedMeal(breakfast,1.0,OfflineRecipes.nutrition(breakfast)),
+                PlannedMeal(main,1.0,OfflineRecipes.nutrition(main))
+            ))
+        }
+        val initial=PlanningResult.Success(days,
+            ShoppingAggregation.fromDays(days,p.household.toInt()),null,emptyList())
+        val offers=syntheticCatalog().filterNot { it.ingredientId=="oil" }.map { offer ->
+            offer.copy(priceKopeks=when(offer.ingredientId) {
+                "chicken" -> 100_000L
+                else -> 1_000L
+            })
+        }
+        val before=BudgetBasketOptimizer.choose(initial.shopping,offers,p.city,"Магнит",
+            100L,110000L)
+        assertFalse(before.complete)
+        assertEquals(false,before.fitsBudget)
+        assertTrue(before.estimatedTotalKopeks>before.budgetKopeks)
+
+        val result=BudgetWeekRefiner.refine(initial,p,emptyMap(),offers,"Магнит",110000L)
+        assertTrue(result.numberOfMealChanges>0)
+        assertTrue(result.basket.estimatedTotalKopeks<before.estimatedTotalKopeks)
+        assertTrue(result.status in setOf(
+            BudgetWeekStatus.MISSING_PRICES,BudgetWeekStatus.OVER_BUDGET))
+        assertNotEquals(BudgetWeekStatus.WITHIN_BUDGET,result.status)
+
+        val oldMissing=before.missingIngredientIds.toSet()
+        val newMissing=result.basket.missingIngredientIds.toSet()
+        assertTrue("A swap must not introduce an unpriced product",
+            oldMissing.containsAll(newMissing))
+        val oldUnknownGrams=initial.shopping.associate { it.ingredient.id to it.grams }
+        val newUnknownGrams=result.plan.shopping.associate { it.ingredient.id to it.grams }
+        newMissing.forEach { id ->
+            assertTrue("A swap must not increase an unknown purchase need: $id",
+                newUnknownGrams.getValue(id)<=oldUnknownGrams.getValue(id))
+        }
     }
 
     @Test fun automaticOptimizerNeverRewritesExplicitMealChoicesEvenIfAboveBudget() {
