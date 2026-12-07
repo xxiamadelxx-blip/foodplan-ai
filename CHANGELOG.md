@@ -2,7 +2,13 @@
 
 ## 2026-12-07
 
-Latest verified source/test checkpoint: `869f73b84a79beeedfa58ce86e7f3ddefe51dae0`; exact evidence: [GAUNTLET_20261207_869F73B.md](docs/qa/GAUNTLET_20261207_869F73B.md).
+Latest verified source/test checkpoint: `b2c674d67fa875361c28bda8528d9662bf917fd8`; exact evidence: [GAUNTLET_20261207_B2C674D.md](docs/qa/GAUNTLET_20261207_B2C674D.md).
+
+- Incomplete basket checks now use the known priced subtotal as a lower bound: only a strict over-budget subtotal proves over-budget; equality and lower totals remain UNKNOWN when any item is unpriced.
+- Replacement and weekly-basket UI copy no longer calls a partial subtotal the full weekly cost. Regression coverage checks strict-over, equality, no prices and ambiguous SKU evidence.
+- Exact Android CI #47758333485 passed JVM/domain, debug APK and emulator UI smoke; M5 emulator cold restart passed 8/8 steps. M4 #47758333607 and M6 #47758333484 passed; live M4 public reads were skipped by the PR guard, and M6 artifact #16033358283 is unsigned/non-installable.
+
+### Previous exact source/test checkpoint · 869f73b
 
 - Added a peer-reviewed roasting-loss source for a limited salmon component estimate in `cur_salmon_tomato_millet_bake`: 190 g raw salmon × 0.884 ≈ 167.96 g component. The factor derives from 11.6% mean loss in a 180°C papillote roast to 70°C core; FoodPlan uses a smaller portion, tomato/oil and a 63°C endpoint. Whole-dish yield, cooked K/P/F/C, retention and SKU equivalence remain UNKNOWN. [Source assessment](docs/qa/M2_SALMON_ROASTED_COMPONENT_YIELD_SOURCE_CHECK_20261207.md).
 - Added exact source digest, locator, arithmetic, step coverage, whole-dish UNKNOWN and tampering regression checks. A separate official-source review of Magnit SKU `1000091079` identified milk in the matching product type but found no back-panel/trace image or GTIN binding; status remains `MISSING_OR_UNVERIFIED_LABEL`, not allergen-cleared. [Label report](docs/qa/M2_EXACT_SKU_COTTAGE_CHEESE_LABEL_CHECK_20261207.md).
