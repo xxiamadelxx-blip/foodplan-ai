@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T11:38:35.832149+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/9039215501-yabloki_novyy_urozhay",
+  "ingredient_id": "apple",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/9039215501-yabloki_novyy_urozhay",
+  "product_title": "Яблоки новый урожай 800г",
+  "pack_grams": 800,
+  "visible_price_kopeks": 7999,
+  "allergens_verified": false,
+  "source_sha256": "c3f1a822a7b5ebadac3c37e1c0ff6390f6f49b4194ac72b5d8ed37fdf74c7c93"
+}
