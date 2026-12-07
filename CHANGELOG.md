@@ -1,6 +1,17 @@
 # Changelog
 
-## 2026-12-07
+## 2026-12-07 · exact code/test SHA 86aa8a4
+
+Source/test SHA [`86aa8a46a5921cf874dbe95b0798fb5afe0e4785`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/86aa8a46a5921cf874dbe95b0798fb5afe0e4785); [exact Gauntlet](docs/qa/GAUNTLET_20261207_86AA8A4.md).
+
+- Added bounded USDA ARS NDB 23654 flank-yield evidence for one cooked beef component: 190 g raw × 0.81 ≈ 153.9 g. The source's direct-heat method is approximate for the FoodPlan grill; whole-dish yield, cooked K/P/F/C, retention and SKU allergens remain UNKNOWN.
+- Exact Android CI [#47870216488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870216488) passed JVM/domain, APK build, UI 88/88 and M5 emulator force-stop/reopen 8/8. No physical Android test was performed.
+- M2 exact gates: documentary methods 150/150, raw macros 150/150, cooked components 7/7; overall M2 remains OPEN. M3 remains aggregation-only; a 356 ₽ live pilot covered 7 of 31 shopping needs and left 24 uncovered.
+- M4 manual live capture [#47870038369](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870038369): 35/35 product pages, 28/31 exact units, 7,807.96 ₽ known subtotal; modeled 8,143.45 ₽ partial is not a full-week total. [Independent report](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md).
+- M6 [#47870035911](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870035911) passed actual-main versionCode 8→9 emulator update and profile restore with an ephemeral signer; permanent signing and release remain blocked.
+- Debug QA APK [#16082926234](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870216488/artifacts/16082926234), local copy [/workspace/foodplan-ai-debug-86aa8a4/app-debug.apk](/workspace/foodplan-ai-debug-86aa8a4/app-debug.apk), 12,341,631 bytes, SHA-256 `5d8f9d57b4bebe108b6f3e6f5d455a20efd73f8ab545fc2e87e96b4408dc23b5`. QA/debug only; not a release APK.
+
+### Previous exact code/test checkpoint · c193907
 
 Latest exact code/test checkpoint: c193907d42b93bf06ea797a8ddb0b6282f64f8b7; report: [GAUNTLET_20261207_C193907.md](docs/qa/GAUNTLET_20261207_C193907.md).
 

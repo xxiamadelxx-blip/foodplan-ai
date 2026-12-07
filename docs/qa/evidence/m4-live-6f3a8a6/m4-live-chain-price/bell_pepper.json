@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T16:14:59.678011+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1444282021-perets_zhyeltyy_1kg",
+  "ingredient_id": "bell_pepper",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1444282021-perets_zhyeltyy_1kg",
+  "product_title": "Перец сладкий желтый 300г",
+  "pack_grams": 300,
+  "visible_price_kopeks": 11339,
+  "allergens_verified": false,
+  "source_sha256": "d025371b18c062f2548df064c46c8378abb8053bcaf0e912283f85797774b865"
+}

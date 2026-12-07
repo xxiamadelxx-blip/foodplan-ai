@@ -1,6 +1,18 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 07 December 2026 · source/test SHA c193907
+## Current PR branch checkpoint · 07 December 2026 · source/test SHA 86aa8a4
+
+Exact source/test SHA [86aa8a46a5921cf874dbe95b0798fb5afe0e4785](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/86aa8a46a5921cf874dbe95b0798fb5afe0e4785), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full exact report: [GAUNTLET_20261207_86AA8A4.md](GAUNTLET_20261207_86AA8A4.md).
+
+- Exact Android CI [#47870216488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870216488) passed static/JVM/APK and emulator jobs: Android UI 88/88, 0 skipped/failed; M5 ADB force-stop/cold relaunch 8/8 on emulator [artifact #16083217221](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870216488/artifacts/16083217221). Physical Android remains unverified.
+- M2 documentary methods 150/150, raw macros 150/150 (36 ingredient IDs / 37 sources), existing cooked components 7/7. The NDB 23654 flank yield is a bounded 0.81 beef-component estimate only. Overall M2 remains OPEN. Exact JSON and the reviewer CSV are in [evidence/m2-86aa8a4](evidence/m2-86aa8a4/).
+- M3 production export: 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`. The 356 ₽ live partial basket selected 7 needs, spent 349.51 ₽ and left 24 uncovered; dietary adequacy and complete-week affordability remain unverified.
+- M4 live run [#47870038369](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870038369): 35/35 pages read, 28/31 exact units, 7,807.96 ₽ known subtotal; 8,143.45 ₽ is a modeled partial amount, not a full-week total. Banana/egg/oil and total remain UNKNOWN. [Report and raw evidence](M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md).
+- M6 [#47870035911](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870035911) passed update/profile restore versionCode 8→9 on emulator with an ephemeral signer. Persistent signing and public release remain blocked.
+- Local Python suite 204/204 and focused source audit 6/6 passed; M0 and no-runtime-AI audits passed. Debug QA APK artifact [#16082926234](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870216488/artifacts/16082926234), local copy [/workspace/foodplan-ai-debug-86aa8a4/app-debug.apk](/workspace/foodplan-ai-debug-86aa8a4/app-debug.apk), SHA-256 `5d8f9d57b4bebe108b6f3e6f5d455a20efd73f8ab545fc2e87e96b4408dc23b5`. This is not a release APK.
+- Next task is M2 exact-SKU label/trace verification for `1000091079` or the next compatible published cooked-component source. Keep unsupported safety/nutrition values UNKNOWN.
+
+## Previous PR branch checkpoint · 07 December 2026 · source/test SHA c193907
 
 Exact source/test SHA [c193907d42b93bf06ea797a8ddb0b6282f64f8b7](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c193907d42b93bf06ea797a8ddb0b6282f64f8b7), branch m4/integrated-retail-20261022, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base m2/sku-evidence-gap-inventory-20261020. Full exact report: [GAUNTLET_20261207_C193907.md](GAUNTLET_20261207_C193907.md).
 

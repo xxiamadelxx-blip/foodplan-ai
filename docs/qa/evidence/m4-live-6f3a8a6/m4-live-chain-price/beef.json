@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T16:15:09.959095+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000301762-steyk_miratorg_black_angus_tender_mramornaya_govyadina_260g",
+  "ingredient_id": "beef",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000301762-steyk_miratorg_black_angus_tender_mramornaya_govyadina_260g",
+  "product_title": "Стейк Black Angus Тендер мраморная говядина Мираторг 260г",
+  "pack_grams": 260,
+  "visible_price_kopeks": 33999,
+  "allergens_verified": false,
+  "source_sha256": "01cca17bbfdcf1e3bb531b9ef2dca53158d8d558f45ca111280886f8f8c52b9d"
+}
