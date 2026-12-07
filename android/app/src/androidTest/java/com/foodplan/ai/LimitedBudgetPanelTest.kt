@@ -67,4 +67,41 @@ class LimitedBudgetPanelTest {
             .assertExists()
         rule.onNodeWithText("Это пробел только текущей корзины;", substring=true).assertExists()
     }
+
+    @Test fun brinedChickpeaPackShowsUnitGapAndAddsNoNutritionToAffordableBasket() {
+        val now = System.currentTimeMillis()
+        val potatoOffer = com.foodplan.domain.RetailerOffer(
+            "potato", "Магнит", "Санкт-Петербург", "Картофель 2 кг",
+            "https://magnit.ru/product/limited-budget-potato-for-brined-chickpeas",
+            2000, 10_000L, now, true,
+            com.foodplan.domain.ListingAvailability.IN_STOCK, null, null
+        )
+        val brinedChickpeas = com.foodplan.domain.RetailerOffer(
+            "chickpeas", "Магнит", "Санкт-Петербург", "Нут Green Ribbon 400г",
+            "https://magnit.ru/product/limited-budget-brined-chickpeas-400g",
+            400, 5_000L, now, true,
+            com.foodplan.domain.ListingAvailability.IN_STOCK, null, null
+        )
+        rule.setContent { MaterialTheme {
+            LimitedBudgetPanel(
+                profile=FoodProfile(budgetRub="200",age="30",heightCm="165",
+                    weightKg="65",sex="Женский",city="Санкт-Петербург"),
+                store="Магнит",offers=listOf(potatoOffer,brinedChickpeas),
+                manualPricesKopeks=emptyMap(),
+                calorieTargetPerPerson=2_000,
+                plannedNeeds=listOf(
+                    ShoppingNeed(OfflineRecipes.ingredients.getValue("chickpeas"),240,1)
+                )
+            )
+        } }
+
+        rule.onNodeWithText(
+            "Консервированный нут: количество по плану нельзя надёжно сопоставить с фасовкой продуктов.",
+            substring=true
+        ).assertExists()
+        rule.onNodeWithText("Нут Green Ribbon 400г: 1 уп.", substring=true)
+            .assertDoesNotExist()
+        rule.onNodeWithText("Из всех выбранных упаковок ~3080 ккал", substring=true)
+            .assertExists()
+    }
 }
