@@ -200,7 +200,24 @@ object M2PublishedMethodBulkNinth20261205 {
             reviewRecordReference = reviewRecord,
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = rawInputs("raw Atlantic salmon 190 g, raw tomato 215 g, dry millet 80 g, sunflower oil 7 g"),
-            independentlyRecalculatedRawNutrition = Nutrition(777.8386, 49.313625, 35.715, 66.6435)
+            independentlyRecalculatedRawNutrition = Nutrition(777.8386, 49.313625, 35.715, 66.6435),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "salmon",
+                    coveredRecipeStepNumbers = setOf(3),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.884,
+                    sourceReference = "https://doi.org/10.3390/molecules25235661",
+                    sourceRecordLocator = "Table 1 R180 (23 min), Methods roasting and cooking-loss replication; docs/qa/M2_SALMON_ROASTED_COMPONENT_YIELD_SOURCE_CHECK_20261207.md",
+                    ingredientState = "FoodPlan: raw farmed Atlantic salmon FDC 2684441, 190 g; study: farmed Atlantic salmon fillet, 276±21 g",
+                    cookingMethod = "FoodPlan sealed foil with tomato/oil to 63°C core; study papillote roast at 180°C to 70°C core",
+                    applicabilityNotes = "Approximate salmon-component yield only. Species and farmed/raw basis align, but FoodPlan uses a smaller 190 g portion, adds tomato and oil, stops at 63°C rather than 70°C, and does not specify fillet thickness. Study replication counts are inconsistent. Do not infer tomato, millet, oil uptake, whole-dish yield, cooked K/P/F/C, nutrient retention, or retail SKU equivalence.",
+                    sourceFactSnapshot = "Głuchowski, Czarniecka-Skubina & Rutkowska (2020), Table 1: Atlantic salmon fillet roasting at 180°C (R180), 23 min, cooking loss 11.6 ± 1.1% (reported mean ± SE). Derived cooked-weight yield = 100% - 11.6% loss = 88.4% = 0.884. Methods: farmed Atlantic salmon, fillet sections 25±2 mm, about 276±21 g, aluminium papillote to 70°C core. The paper separately says cooking loss was measured in 12 replications, while cooking variants were three replicates (nine fillets); Table 1 n is ambiguous.",
+                    sourceFactSha256 = "dd8056f3f3d3b7130276d72c2571901c24d2b37813e5a1cebe922bb4887aa1dc",
+                    sourceNumericValue = 88.4,
+                    sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_salmon_zucchini_pasta",
