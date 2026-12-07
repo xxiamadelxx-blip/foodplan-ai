@@ -20,7 +20,7 @@ SHA-256 of this captured text: `9d012b5621772e5270856d2e71418fc778a46952eb3beb7e
 
 The nominal pepper-component estimate is **110 g × 0.74 = 81.4 g**. Applying the source's published interval arithmetically yields **78.1–84.7 g**. That is the source category's interval applied to this input mass, not a FoodPlan batch prediction or guarantee; the app stores only the nominal factor.
 
-The estimate is attached only to the pepper component through the final stewing step. It does not estimate zucchini, tomatoes, chickpeas, onion, oil uptake, whole-ragout finished mass, cooked K/P/F/C, nutrient retention, physical cooking results or a retail pepper SKU. Overall M2 remains OPEN.
+The estimate is attached only to the pepper component through the final stewing step. It does not estimate zucchini, tomatoes, chickpeas, onion, oil uptake, whole-ragout finished mass, cooked K/P/F/C, nutrient retention, physical cooking results or a retail pepper SKU. A separate broad-group, component-only tomato analogue is documented in [the tomato source check](M2_TOMATO_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md); whole-ragout yield and cooked nutrition remain UNKNOWN. Overall M2 remains OPEN.
 
 ## Regression and acceptance boundary
 

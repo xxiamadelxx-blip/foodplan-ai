@@ -48,9 +48,6 @@ class M2BellPepperStewedMassYieldSource20261206Test {
             recipe, "bell_pepper", review.publishedCookingFactors
         )!!, 0.000001)
         assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
-            recipe, "tomato", review.publishedCookingFactors
-        ))
-        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "chickpeas", review.publishedCookingFactors
         ))
         assertNull(RecipeCookingFactorCalculator.estimateFinishedYieldGrams(

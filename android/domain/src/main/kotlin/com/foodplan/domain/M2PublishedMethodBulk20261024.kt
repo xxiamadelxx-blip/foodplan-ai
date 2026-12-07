@@ -150,6 +150,21 @@ object M2PublishedMethodBulk20261024 {
                     sourceFactSha256 = "9d012b5621772e5270856d2e71418fc778a46952eb3beb7ec9ecbdd74809557a",
                     sourceNumericValue = 0.74,
                     sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                ),
+                PublishedCookingFactorEvidence(
+                    ingredientId = "tomato",
+                    coveredRecipeStepNumbers = setOf(4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.76,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 19, PDF p. 30, row ‘Fruit vegetables, stew’; docs/qa/M2_TOMATO_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md",
+                    ingredientState = "FoodPlan: raw ripe red tomato (USDA FDC 170457); source: fresh/raw fruit vegetables group",
+                    cookingMethod = "Stew with zucchini, bell pepper, drained chickpeas, onion and measured oil until the vegetables soften",
+                    applicabilityNotes = "Limited approximate component-only analogue: the source reports a broad fresh/raw fruit-vegetable group rather than a tomato-specific row. FoodPlan uses fresh ripe red tomatoes in a different tomato-and-chickpea stew and ingredient ratio; the category does not identify group members or this pan method. Sample n=3. Do not infer other ingredient weights, whole-dish yield, cooked nutrition, nutrient retention or retail SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 19 PDF p. 30: ‘Fruit vegetables, stew’; raw state FR m.Z; cooking code c; edible-part yield 0.76 ± 0.09; n=3. Legend: FR=fresh/raw; m.Z=with ingredients from common German recipe; c=stew, pressure stew, microwave stew.",
+                    sourceFactSha256 = "a1eb2fb4c21251a9c834f396c45ac024618ea1be063fb355035df5f3177b3839",
+                    sourceNumericValue = 0.76,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
                 )
             )
         ),

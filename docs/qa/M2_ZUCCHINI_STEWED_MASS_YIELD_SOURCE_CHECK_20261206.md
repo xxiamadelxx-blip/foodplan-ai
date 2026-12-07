@@ -18,7 +18,7 @@ The excerpt digest covers this stored text, not the PDF or an authenticated publ
 
 The nominal component estimate is **180 g × 0.73 = 131.4 g** approximate cooked zucchini. Applying the source interval arithmetically gives **126.0–136.8 g**; that is the source category's interval, not a FoodPlan batch range or guarantee. The app stores only the nominal factor.
 
-The factor applies only to zucchini in the stewing step. It does not estimate pepper, tomato, chickpeas, oil uptake, added liquid, complete stew mass, cooked K/P/F/C, nutrient retention, or retail cultivar/SKU equivalence. Whole-recipe finished yield and cooked nutrition remain UNKNOWN. This source inquiry does not require a physical trial or close M2 overall.
+The factor applies only to zucchini in the stewing step. It does not estimate pepper, tomato, chickpeas, oil uptake, added liquid, complete stew mass, cooked K/P/F/C, nutrient retention, or retail cultivar/SKU equivalence. A separate broad-group, component-only tomato analogue is documented in [the tomato source check](M2_TOMATO_STEWED_MASS_YIELD_SOURCE_CHECK_20261206.md); it still does not close the whole-stew yield or cooked nutrition gate. Whole-recipe finished yield and cooked nutrition remain UNKNOWN. This source inquiry does not require a physical trial or close M2 overall.
 
 ## Regression and exact-source status
 

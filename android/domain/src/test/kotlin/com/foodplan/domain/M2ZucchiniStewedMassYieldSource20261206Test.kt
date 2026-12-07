@@ -48,9 +48,9 @@ class M2ZucchiniStewedMassYieldSource20261206Test {
         assertEquals(131.4, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "zucchini", review.publishedCookingFactors
         )!!, 0.000001)
-        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+        assertEquals(129.2, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "tomato", review.publishedCookingFactors
-        ))
+        )!!, 0.000001)
         assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "chickpeas", review.publishedCookingFactors
         ))
