@@ -1,6 +1,19 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 07 December 2026 · source/test SHA e8ee180
+## Current PR branch checkpoint · 07 December 2026 · source/test SHA f4a3042
+
+Exact source/test SHA [f4a304261c35894f60978781d9d7f576852dd046](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f4a304261c35894f60978781d9d7f576852dd046), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full exact report: [GAUNTLET_20261207_F4A3042.md](GAUNTLET_20261207_F4A3042.md).
+
+- Android CI [#47893901761](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761) passed static/JVM/APK and emulator jobs: **88/88** Android UI tests, 0 failed/skipped; M5 OS force-stop/cold relaunch **8/8 on emulator** [artifact #16091704818](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761/artifacts/16091704818). Physical Android remains unverified.
+- M2 documentary methods **150/150** [artifact #16094071591](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761/artifacts/16094071591); raw K/P/F/C **150/150** across 36 ingredient IDs / 37 pinned sources [#16093053812](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761/artifacts/16093053812); cooked components **8/8** [#16093222103](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761/artifacts/16093222103). Overall M2 remains OPEN.
+- Added baked-potato cooked-component composition from USDA FDC 170093 and an approximate Bognár baked-with-peel component yield for `cur_baked_potato_cottage_cucumber`: about 259.2 g, 241.056 kcal, P 6.48 g, F 0.33696 g, C 54.8208 g. This is a separate-source estimate, not a matched batch or full-dish result. [Source check](M2_BAKED_POTATO_COOKED_COMPONENT_SOURCE_CHECK_20261207.md).
+- M3 export [#16094425746](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761/artifacts/16094425746): 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`. Dietary adequacy and full-week affordability remain unknown.
+- M4 [#47893901752](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901752) passed offline PR checks; live reads were skipped by the PR guard. Latest separate live capture remains 86aa8a4: 35/35 pages, 28/31 exact units, 7,807.96 ₽ known subtotal; total UNKNOWN. [Artifact](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901752/artifacts/16091284398).
+- M6 [#47893901801](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901801) passed actual-main `com.foodplan.ai` versionCode 8→9 update/profile restore on an emulator. Its per-run signer is ephemeral; [artifact #16094545146](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901801/artifacts/16094545146) is unsigned/non-installable, so persistent signing and public release remain blocked.
+- Exact-SHA M2 public-page workflow [#47893902107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893902107) was skipped by the PR guard; it is not live label evidence. Local Python suite **217/217**, cooked audit tests **19/19**, and `git diff --check` passed.
+- Android CI startup logged two transient `adb: device offline` polls during emulator boot; the 88 UI tests and M5 8/8 cold-restart gate later completed successfully. A separate OS-level font-scale probe is not part of this run's completed test result.
+
+## Previous exact source/test checkpoint · 07 December 2026 · source/test SHA e8ee180
 
 Exact source/test SHA [e8ee1804c747797b6af81753577dcdac293a1f9c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e8ee1804c747797b6af81753577dcdac293a1f9c), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full exact report: [GAUNTLET_20261207_E8EE180.md](GAUNTLET_20261207_E8EE180.md).
 

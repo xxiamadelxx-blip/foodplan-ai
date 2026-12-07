@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-07 · exact code/test SHA f4a3042
+
+Source/test SHA [`f4a304261c35894f60978781d9d7f576852dd046`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f4a304261c35894f60978781d9d7f576852dd046); [exact Gauntlet](docs/qa/GAUNTLET_20261207_F4A3042.md).
+
+- Added USDA FDC 170093 cooked potato composition and independent component arithmetic for `cur_baked_potato_cottage_cucumber`: 320 g raw potato × Bognár's approximate 0.81 baked-with-peel factor = 259.2 g estimated component; 241.056 kcal, 6.48 g protein, 0.33696 g fat, 54.8208 g carbohydrate. This is not a matched batch, physical measurement or whole-dish result.
+- The captured USDA nutrient rows are 608 characters. Expanded the bounded source-fact length check from 500 to 800 so the complete published date, nutrient row IDs, data-point counts and derivation IDs remain captured and independently auditable. Exact SHA validation and source-archive checks remain required.
+- Exact Android CI [#47893901761](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761) passed JVM/APK and emulator jobs; Android UI **88/88**, 0 failed/skipped, M5 force-stop/cold relaunch **8/8 on emulator** [artifact #16091704818](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761/artifacts/16091704818). M2 documentary methods and raw macros are **150/150**; cooked components are **8/8**. Full M2 remains OPEN.
+- M4 [#47893901752](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901752) passed its offline PR gate; public reads were skipped by the PR guard. M6 [#47893901801](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901801) passed actual-main versionCode 8→9 update/profile restore on an emulator. Its artifact [#16094545146](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901801/artifacts/16094545146) is unsigned/non-installable; persistent signing and release remain blocked.
+- Two exact-SHA Gauntlet corrections are preserved in the report: first the captured fact exceeded the old 500-character cap; then a shortened fact failed the independent FDC capture audit. Restoring the complete source capture and raising the finite cap to 800 resolved both without relaxing content hashes.
+
 ## 2026-12-07 · exact code/test SHA e8ee180
 
 Source/test SHA [`e8ee1804c747797b6af81753577dcdac293a1f9c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e8ee1804c747797b6af81753577dcdac293a1f9c); [exact Gauntlet](docs/qa/GAUNTLET_20261207_E8EE180.md).
