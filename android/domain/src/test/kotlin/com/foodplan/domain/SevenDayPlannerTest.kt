@@ -108,6 +108,24 @@ class SevenDayPlannerTest {
         assertTrue(planned.warnings.any { it.contains("предварительные") })
     }
 
+    @Test fun plannerWarnsWhenBoundedPortionsCannotMeetCalculatedEnergyEstimate() {
+        val p = profile().copy(
+            age = "30", heightCm = "250", weightKg = "400",
+            activity = "Очень высокая", goal = "Набор массы"
+        )
+        val planned = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val target = requireNotNull(planned.calorieTargetEstimate)
+        val unreachableDay = planned.days.first {
+            kotlin.math.abs(it.nutrition.kcal - target) > 1.0
+        }
+
+        assertTrue(planned.warnings.any {
+            it.contains("День ${unreachableDay.index + 1}") &&
+                it.contains("расчётный ориентир") &&
+                it.contains("ккал")
+        })
+    }
+
     @Test fun macroOptimizationNeverOverridesVeganDietOrDislikedIngredients() {
         val p = profile().copy(
             diet = "Веганский", disliked = "курица, рис",
