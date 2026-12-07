@@ -99,6 +99,28 @@ COMPONENT_FIXTURES = (
             "The yield factor was 3.01; 100 g raw Indica rice produced 301 ± 17 g cooked rice."
         ),
     },
+    {
+        "recipe_id": "cur_salmon_tomato_millet_bake",
+        "ingredient": "salmon",
+        "cooked_path": "docs/qa/evidence/m2-cooked-salmon-fdc-175168-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-salmon-fdc-2684441-20261207.json",
+        "raw_fdc_id": 2684441,
+        "raw_state": "Raw farm-raised Atlantic salmon",
+        "grams": 190,
+        "yield": 0.884,
+        "source_value": 88.4,
+        "yield_unit": "PERCENT",
+        "steps": "3",
+        "yield_url": "https://doi.org/10.3390/molecules25235661",
+        "yield_fact": (
+            "Głuchowski, Czarniecka-Skubina & Rutkowska (2020), Table 1: Atlantic salmon fillet "
+            "roasting at 180°C (R180), 23 min, cooking loss 11.6 ± 1.1% (reported mean ± SE). "
+            "Derived cooked-weight yield = 100% - 11.6% loss = 88.4% = 0.884. Methods: farmed Atlantic "
+            "salmon, fillet sections 25±2 mm, about 276±21 g, aluminium papillote to 70°C core. The "
+            "paper separately says cooking loss was measured in 12 replications, while cooking variants "
+            "were three replicates (nine fillets); Table 1 n is ambiguous."
+        ),
+    },
 )
 
 
@@ -209,14 +231,23 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
             row.update(recipe_id=f"fixture-{index:03}", recipe_title=f"Home meal {index}")
             self.rows.append(row)
         self.fixture_data = [component_row_data(item) for item in COMPONENT_FIXTURES]
+        rows_by_recipe = {}
+        next_row = 0
         for item, data in zip(COMPONENT_FIXTURES, self.fixture_data):
-            row = self.rows[len([x for x in self.rows if x["recipe_id"].startswith("cur_")])]
-            row["recipe_id"] = item["recipe_id"]
-            row["recipe_title"] = f"Fixture {item['ingredient']} meal"
-            row["raw_ingredient_weights_and_source_references"] = data["raw"]
-            row["published_ingredient_cooking_factor_evidence_optional"] = data["yield"]
-            row["published_cooked_component_nutrition_evidence_optional"] = data["component"]
-            row["estimated_cooked_component_nutrition_optional"] = data["estimate"]
+            row = rows_by_recipe.get(item["recipe_id"])
+            if row is None:
+                row = self.rows[next_row]
+                next_row += 1
+                rows_by_recipe[item["recipe_id"]] = row
+                row["recipe_id"] = item["recipe_id"]
+                row["recipe_title"] = f"Fixture {item['recipe_id']} meal"
+            for column, value in (
+                ("raw_ingredient_weights_and_source_references", data["raw"]),
+                ("published_ingredient_cooking_factor_evidence_optional", data["yield"]),
+                ("published_cooked_component_nutrition_evidence_optional", data["component"]),
+                ("estimated_cooked_component_nutrition_optional", data["estimate"]),
+            ):
+                row[column] = f"{row[column]} | {value}" if row[column] else value
         self.write()
 
     def write(self):
@@ -229,10 +260,10 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertEqual("PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION", report["status"])
         self.assertEqual(150, report["authored_recipe_count"])
-        self.assertEqual(4, report["cooked_component_records_checked"])
+        self.assertEqual(5, report["cooked_component_records_checked"])
         self.assertEqual(0, report["failed_component_or_queue_records"])
         self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
-        self.assertEqual(4, report["required_component_record_count"])
+        self.assertEqual(5, report["required_component_record_count"])
         buckwheat = next(r for r in report["records"] if r.get("ingredient_id") == "buckwheat")
         self.assertEqual(170685, buckwheat["raw_fdc_id"])
         self.assertEqual(170686, buckwheat["fdc_id"])
@@ -266,6 +297,29 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertAlmostEqual(6.882365, rice["independent_component_calculation"]["protein"])
         self.assertAlmostEqual(0.71638, rice["independent_component_calculation"]["fat"])
         self.assertAlmostEqual(72.1497, rice["independent_component_calculation"]["carbs"])
+        salmon = next(r for r in report["records"] if r.get("ingredient_id") == "salmon")
+        self.assertEqual(2684441, salmon["raw_fdc_id"])
+        self.assertEqual(175168, salmon["fdc_id"])
+        self.assertEqual(
+            "http://purl.obolibrary.org/obo/NCBITaxon_8030", salmon["raw_fdc_taxon"]
+        )
+        self.assertIsNone(salmon["cooked_fdc_taxon"])
+        self.assertEqual("atlantic salmon (raw)", salmon["raw_fdc_food_category"])
+        self.assertEqual("Finfish and Shellfish Products", salmon["raw_fdc_food_group"])
+        self.assertIsNone(salmon["cooked_fdc_food_category"])
+        self.assertEqual("Finfish and Shellfish Products", salmon["cooked_fdc_food_group"])
+        self.assertAlmostEqual(167.96, salmon["independent_component_calculation"]["grams"])
+        self.assertAlmostEqual(345.9976, salmon["independent_component_calculation"]["kcal"])
+        self.assertAlmostEqual(37.11916, salmon["independent_component_calculation"]["protein"])
+        self.assertAlmostEqual(20.82704, salmon["independent_component_calculation"]["fat"])
+        self.assertAlmostEqual(0.0, salmon["independent_component_calculation"]["carbs"])
+
+    def test_salmon_cooked_method_and_assumed_zero_are_explicit(self):
+        data = next(item for item in self.fixture_data if item["component"].startswith("salmon:"))
+        evidence = data["component"]
+        self.assertIn("carbohydrate by difference 0.0 g (assumed zero, 0 data points)", evidence)
+        self.assertIn("identifies dry-heat cooking", evidence)
+        self.assertIn("does not specify the exact technique", evidence)
 
     def test_assumed_zero_carb_qualifier_and_stewed_method_limit_are_pinned(self):
         data = next(item for item in self.fixture_data if item["component"].startswith("chicken:"))
@@ -393,6 +447,35 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         rice = next(row for row in report["records"] if row.get("ingredient_id") == "rice")
         self.assertEqual("FAIL", rice["status"])
         self.assertIn("COOKED_AND_RAW_FDC_TAXON_MISMATCH", rice["issues"])
+
+    def test_salmon_taxon_mismatch_fails_even_when_tampered_source_is_repinned(self):
+        root = Path(self.tmp.name) / "salmon-taxonomy-repo"
+        for relative in (*PINNED_FDC_SNAPSHOTS, *PINNED_RAW_FDC_SNAPSHOTS):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+
+        relative = "docs/qa/evidence/m2-raw-salmon-fdc-2684441-20261207.json"
+        target = root / relative
+        record = json.loads(target.read_text(encoding="utf-8"))
+        for attribute in record.get("foodAttributes", []):
+            if attribute.get("name") == "NCBI Taxon":
+                attribute["value"] = "http://purl.obolibrary.org/obo/NCBITaxon_999999"
+        for attribute_type in record.get("foodAttributeTypes", []):
+            for attribute in attribute_type.get("foodAttributes", []):
+                if attribute.get("name") == "NCBI Taxon":
+                    attribute["value"] = "http://purl.obolibrary.org/obo/NCBITaxon_999999"
+        payload = json.dumps(record, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        target.write_bytes(payload)
+
+        repinned = copy.deepcopy(PINNED_RAW_FDC_SNAPSHOTS[relative])
+        repinned["sha256"] = hashlib.sha256(payload).hexdigest()
+        with patch.dict(PINNED_RAW_FDC_SNAPSHOTS, {relative: repinned}):
+            report = audit_cooked_component_queue(self.queue, root)
+
+        salmon = next(row for row in report["records"] if row.get("ingredient_id") == "salmon")
+        self.assertEqual("FAIL", salmon["status"])
+        self.assertIn("RAW_FDC_NCBI_TAXON_MISMATCH", salmon["issues"])
 
 
 if __name__ == "__main__":

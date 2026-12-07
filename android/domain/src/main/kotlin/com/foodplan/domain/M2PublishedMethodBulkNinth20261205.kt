@@ -244,6 +244,17 @@ object M2PublishedMethodBulkNinth20261205 {
                     applicabilityNotes = "Approximate component-only composition. FDC identifies generic cooked millet but provides no cultivar, cooking method, water ratio, salt/spice, endpoint, or draining; its energy and carbohydrate values are calculated/imputed with zero data points. Combined with the separate Bognár n=3 yield analogue, this is not a FoodPlan batch measurement or a nutrient-retention factor. Do not infer whole-recipe cooked K/P/F/C.",
                     sourceFactSnapshot = "USDA FoodData Central FDC 168871, “Millet, cooked” (SR Legacy; published 2019-04-01), per 100 g: energy 119 kcal (calculated/imputed, 0 data points); protein 3.51 g (1 point); total lipid 1.00 g (1 point); carbohydrate by difference 23.67 g (calculated/imputed, 0 data points); water 71.41 g (1 point). The record does not specify a cooking method.",
                     sourceFactSha256 = "9b0084dcac53f817467d7e12d06fcf7c88d4c7533bc4d4ece584c50ef4796f50"
+                ),
+                PublishedCookedComponentNutritionEvidence(
+                    ingredientId = "salmon",
+                    coveredRecipeStepNumbers = setOf(3),
+                    sourceReference = "https://fdc.nal.usda.gov/food-details/175168/nutrients",
+                    sourceRecordLocator = "USDA FDC 175168, SR Legacy, per 100 g; downloaded record snapshot: docs/qa/evidence/m2-cooked-salmon-fdc-175168-20261207.json",
+                    cookedIngredientState = "USDA farmed Atlantic salmon cooked with dry heat FDC 175168; FoodPlan raw farm-raised Atlantic salmon FDC 2684441, recipe step 3",
+                    nutritionPer100g = Nutrition(206.0, 22.1, 12.4, 0.0),
+                    applicabilityNotes = "Approximate salmon-component composition only. Raw FDC 2684441 identifies Atlantic salmon, farm raised, and the cooked SR Legacy description identifies Atlantic salmon, farmed, dry heat; the record groups match, but the cooked record has no NCBI taxon or FoodOn category to compare. FDC does not specify a particular dry-heat technique, time, temperature, endpoint, piece size or batch. Combined with the separate papillote yield analogue (276 ± 21 g, 180 °C to 70 °C), this is not a matched FoodPlan batch: its 190 g piece is covered with tomato and oil and reaches 63 °C. Energy is calculated/imputed with zero data points and carbohydrate is assumed zero. Do not infer tomato, millet, oil uptake, whole-dish yield, nutrient retention or whole-recipe cooked K/P/F/C.",
+                    sourceFactSnapshot = "USDA FoodData Central FDC 175168, “Fish, salmon, Atlantic, farmed, cooked, dry heat” (SR Legacy; published 2019-04-01), per 100 g: energy 206 kcal (calculated/imputed, 0 data points); protein 22.1 g (2 points); total lipid 12.4 g (2 points); carbohydrate by difference 0.0 g (assumed zero, 0 data points); water 64.8 g (2 points). The FDC record identifies dry-heat cooking but does not specify the exact technique, time, temperature, endpoint, piece size, or batch conditions.",
+                    sourceFactSha256 = "4d12763687be7889c300f2309a6af4fab091e1fdc090617cbb5962b6c7206211"
                 )
             )
         ),

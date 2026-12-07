@@ -40,6 +40,11 @@ PINNED_FDC_SNAPSHOTS = {
         "sha256": "3e27b78ccba425f1c564da65c66111244732d20e8013c251b670035c5e5f6fc6",
         "method_limit": "The record does not specify its cooking method.",
     },
+    "docs/qa/evidence/m2-cooked-salmon-fdc-175168-20261207.json": {
+        "fdc_id": 175168,
+        "sha256": "a3419b59da0b0c110fe6e3f64ea1b4e1aec40ff55d5f04724c4535f96e91d349",
+        "method_limit": "The FDC record identifies dry-heat cooking but does not specify the exact technique, time, temperature, endpoint, piece size, or batch conditions.",
+    },
 }
 PINNED_RAW_FDC_SNAPSHOTS = {
     "docs/qa/evidence/m2-raw-millet-fdc-169702-20261207.json": {
@@ -78,12 +83,24 @@ PINNED_RAW_FDC_SNAPSHOTS = {
         "raw_category": "long-grain white rice (uncooked)",
         "cooked_category": "long-grain white rice (cooked)",
     },
+    "docs/qa/evidence/m2-raw-salmon-fdc-2684441-20261207.json": {
+        "fdc_id": 2684441,
+        "sha256": "f1d89588dba2edc25d7f7a538aace870fc424147dc95dc1a07c2e73e16f28141",
+        "ingredient": "salmon",
+        "identity_mode": "description_food_group_and_raw_taxon",
+        "raw_description": "Fish, salmon, Atlantic, farm raised, raw",
+        "cooked_description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+        "food_group": "Finfish and Shellfish Products",
+        "raw_taxon": "http://purl.obolibrary.org/obo/NCBITaxon_8030",
+        "raw_category": "atlantic salmon (raw)",
+    },
 }
 REQUIRED_COMPONENTS = {
     ("cur_pork_buckwheat", "buckwheat"),
     ("cur_salmon_tomato_millet_bake", "millet"),
     ("cur_chicken_rice_soup", "chicken"),
     ("cur_beef_zucchini_rice", "rice"),
+    ("cur_salmon_tomato_millet_bake", "salmon"),
 }
 PINNED_YIELD_EVIDENCE = {
     ("cur_pork_buckwheat", "buckwheat"): {
@@ -117,6 +134,14 @@ PINNED_YIELD_EVIDENCE = {
         "unit": "RATIO",
         "steps": {1},
         "source_fact_sha256": "48b6b8cdb85778f0c7c58cbf033de4439fb0ea9105b0fc3ffca2c04145fa2e64",
+    },
+    ("cur_salmon_tomato_millet_bake", "salmon"): {
+        "source_url": "https://doi.org/10.3390/molecules25235661",
+        "factor": 0.884,
+        "source_value": 88.4,
+        "unit": "PERCENT",
+        "steps": {3},
+        "source_fact_sha256": "dd8056f3f3d3b7130276d72c2571901c24d2b37813e5a1cebe922bb4887aa1dc",
     },
 }
 FDC_NUTRIENTS = (
@@ -515,6 +540,21 @@ def _audit_one_component(row, component, estimate, repo_root):
                     issues.append("RAW_FDC_FOODON_CATEGORY_MISMATCH")
                 if cooked_foodon_category != raw_pin["cooked_category"]:
                     issues.append("COOKED_FDC_FOODON_CATEGORY_MISMATCH")
+            elif identity_mode == "description_food_group_and_raw_taxon":
+                raw_taxon = _food_attribute(raw_record, "NCBI Taxon")
+                cooked_taxon = _food_attribute(record, "NCBI Taxon")
+                raw_category = raw_foodon_category
+                if raw_record.get("description") != raw_pin["raw_description"]:
+                    issues.append("RAW_FDC_DESCRIPTION_MISMATCH")
+                if record.get("description") != raw_pin["cooked_description"]:
+                    issues.append("COOKED_FDC_DESCRIPTION_MISMATCH")
+                if (_food_group(raw_record) != raw_pin["food_group"] or
+                        _food_group(record) != raw_pin["food_group"]):
+                    issues.append("COOKED_AND_RAW_FDC_FOOD_GROUP_MISMATCH")
+                if raw_taxon != raw_pin["raw_taxon"]:
+                    issues.append("RAW_FDC_NCBI_TAXON_MISMATCH")
+                if raw_foodon_category != raw_pin["raw_category"]:
+                    issues.append("RAW_FDC_FOODON_CATEGORY_MISMATCH")
             else:
                 raw_category = raw_foodon_category
                 if (not raw_species or raw_species != cooked_species or
