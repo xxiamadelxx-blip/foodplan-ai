@@ -93,8 +93,10 @@ object RecipeBatchPlanner {
         ))
         val shopping = ShoppingAggregation.fromDays(
             updated, profile.household.toInt(), pantryGrams)
+        val warnings = SevenDayPlanner.refreshEnergyTargetWarnings(
+            current.warnings, updated, current.calorieTargetEstimate)
         return PlanningResult.Success(updated, shopping,
-            current.calorieTargetEstimate, current.warnings)
+            current.calorieTargetEstimate, warnings)
     }
 
     fun alternatives(

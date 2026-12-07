@@ -60,6 +60,7 @@ object AllergenTerms {
 object SevenDayPlanner {
     private const val estimatedWarning = "КБЖУ предварительные: ингредиентная база пока не проверена по российской маркировке."
     private const val priceWarning = "Стоимость не подтверждена: у каталога пока нет актуальных цен выбранных магазинов."
+    private const val dailyEnergyWarningPrefix = "День "
     /**
      * Intermediate domain planning, not an individualized treatment or verified dietary plan.
      * Meals/ingredient quantities are selected without external AI.
@@ -141,12 +142,19 @@ object SevenDayPlanner {
             })
         }
         val lines = ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
-        val warnings = listOf(estimatedWarning,priceWarning,
+        val warnings = refreshEnergyTargetWarnings(listOf(estimatedWarning,priceWarning,
             "Пропорции БЖУ ориентировочные: без измеренного выхода блюд и проверки состава не подтверждают полноценность рациона.",
-            "Прототип меню не является медицинским назначением. Для аллергий обязательно проверяйте состав упаковки и следы аллергенов.") +
-            energyTargetWarnings(days, kcalTarget)
+            "Прототип меню не является медицинским назначением. Для аллергий обязательно проверяйте состав упаковки и следы аллергенов."),
+            days, kcalTarget)
         return PlanningResult.Success(days,lines,kcalTarget,warnings)
     }
+
+    /** Remove derived daily calorie messages and rebuild them from the current week. */
+    fun refreshEnergyTargetWarnings(
+        existingWarnings: List<String>, days: List<PlannedDay>, targetKcal: Int?
+    ): List<String> = existingWarnings
+        .filterNot { it.startsWith(dailyEnergyWarningPrefix) } +
+        energyTargetWarnings(days, targetKcal)
 
     private fun energyTargetWarnings(days: List<PlannedDay>, targetKcal: Int?): List<String> {
         if (targetKcal == null || targetKcal <= 0) return emptyList()

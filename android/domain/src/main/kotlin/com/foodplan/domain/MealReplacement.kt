@@ -58,7 +58,9 @@ object MealReplacement {
             }
         }
         val shopping = ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
+        val warnings = SevenDayPlanner.refreshEnergyTargetWarnings(
+            plan.warnings, days, plan.calorieTargetEstimate)
         return PlanningResult.Success(days, shopping,
-            plan.calorieTargetEstimate, plan.warnings)
+            plan.calorieTargetEstimate, warnings)
     }
 }

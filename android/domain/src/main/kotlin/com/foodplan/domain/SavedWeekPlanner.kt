@@ -149,7 +149,9 @@ object SavedWeekPlanner {
         }
         val shopping = ShoppingAggregation.fromDays(newDays,
             profile.household.toInt(),pantryGrams)
+        val warnings = SevenDayPlanner.refreshEnergyTargetWarnings(
+            base.warnings, newDays, base.calorieTargetEstimate)
         return PlanningResult.Success(newDays,shopping,
-            base.calorieTargetEstimate,base.warnings)
+            base.calorieTargetEstimate,warnings)
     }
 }
