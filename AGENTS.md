@@ -1,5 +1,16 @@
 # FoodPlan AI agent instructions
 
+## Active product priority · user revision 2026-12-07
+
+The current user order is M1 audit → M2 structured food profile → M3 kitchen,
+stores, products, pantry and budget → M4 integrated planning engine → M5 weekly
+menu/shopping → M6 replacements and feedback → M7 UI integration → M8 complete
+E2E and MVP build. This explicit revision supersedes the older M0→M6 work order
+below; those records remain QA history. Stop mass recipe intake while the core
+business flow is incomplete. Keep the existing recipe work and safety evidence.
+Current module statuses and next action belong in `MILESTONES.md`; the detailed
+audit is `docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md`.
+
 ## Product UX is a hard contract
 
 **Before any work, read [CONTEXT.md](CONTEXT.md) and [MILESTONES.md](MILESTONES.md)**. For Android UI, tastes, groceries or recipes, also read [docs/USER_JOURNEY_CONTRACT.md](docs/USER_JOURNEY_CONTRACT.md). For non-release product suggestions read [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
@@ -42,16 +53,16 @@ Use Gauntlet Loop: implement → independent tests → inspect failures → corr
 
 M2 requires ≥150 reproducible sourced home recipes and defensible calculated approximate nutrition (including source-appropriate edible basis and published cooking yield/retention factors where applicable). **Do not demand 150 physical cook-and-weigh trials**; risk-based practical sampling is optional QA. Ingredient exclusions remain strict; exact SKU trace/allergen labels are verified separately, never inferred from recipe sources. See corrected M2 protocol 2026-10-24. Synthetic tests alone do not validate source-backed recipes. M4 estimates approximate **chain-level prices**, without user address or local stock; never conflate a public price with confirmed dietary eligibility.
 
-## Binding development protocol (2026-10-22)
+## Binding development protocol (updated 2026-12-07)
 
-1. **Read `CONTEXT.md`, `MILESTONES.md` and `docs/ROADMAP.md` at the start of every work cycle.** Identify the first unfinished M0→M6 stage and its exact acceptance criteria. For new UX work inspect `docs/POST_RELEASE_BACKLOG.md` without expanding current milestones.
+1. **Read `CONTEXT.md`, `MILESTONES.md` and `docs/ROADMAP.md` at the start of every work cycle.** Identify the next unfinished M1→M8 product stage and its exact acceptance criteria. The older M0→M6 entries are evidence/history, not the current work order.
 2. Implement ONLY the next missing criterion, not nice-to-have enhancements, speculative refactoring or a newly invented substage.
 3. Run Gauntlet: implement → test → independent evidence → targeted fix → repeat. Log PASS/FAIL and the tested SHA.
 4. Three failed iterations maximum for one blocker. Record **FAIL/BLOCKED** with evidence, keep milestone OPEN, then move to a distinct independent task. Never claim blocked work complete.
 5. Do not retest an unchanged accepted feature unless a specific regression or new dependent code justifies it.
 6. **After EVERY cycle update `MILESTONES.md`** with statuses, evidence, remaining blocker and the exact next action. Passing a gate means immediately start the next M stage when possible.
 7. "Продолжай" means execute the next unfinished task and its necessary tests without stopping at a progress report or requiring new approval.
-8. The fixed milestone order is M0→M1→M2→M3→M4→M5→M6. A newer experimental feature does not supersede a blocked earlier acceptance criterion. When M2 external food-review evidence is unavailable, log BLOCKED and perform an independently useful M3/M4 implementation task without marking the earlier stage PASS.
+8. The current milestone order is M1→M2→M3→M4→M5→M6→M7→M8. Mass recipe intake is paused until the personalized core flow works. If one feature is blocked, record the evidence and continue an independent dependency-safe part of the current stage; do not promote a gate without proof.
 9. **Scope-specific correction:** No address, precise store location, checkout verification or local stock verification is required to compute indicative Russian chain prices. Manufacturer and allergen label safety remain separate from price estimates.
 
 

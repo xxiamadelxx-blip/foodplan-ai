@@ -82,8 +82,12 @@ class ProfilePersistenceTest {
 
     @Test fun pantryGramsSurviveDataStoreReopening() = runBlocking {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
-        ProfileStore(context).savePantryGrams("rice",750)
+        val store = ProfileStore(context)
+        store.savePantryGrams("rice",750)
         assertEquals(750,ProfileStore(context).snapshot.first().pantryGrams["rice"])
+        store.savePantryGrams("rice",0)
+        assertTrue("Saving zero must remove the stale pantry item",
+            "rice" !in ProfileStore(context).snapshot.first().pantryGrams)
     }
 
     @Test fun savedWebSitePriceRemainsAnnotatedWithSkuAndRegion() = runBlocking {

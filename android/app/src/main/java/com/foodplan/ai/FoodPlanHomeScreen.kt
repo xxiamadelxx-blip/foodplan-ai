@@ -34,6 +34,7 @@ fun FoodPlanHomeScreen(
     profile: FoodProfile,
     votes: Map<String, TasteRating>,
     pantryGrams: Map<String, Int> = emptyMap(),
+    onSavePantryGrams: (String, Int) -> Unit = { _, _ -> },
     retailerOffers: List<RetailerOffer> = emptyList(),
     onSaveProfile: (FoodProfile) -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -368,6 +369,7 @@ fun FoodPlanHomeScreen(
                         Text("Не люблю: ${profile.disliked.ifBlank { "не указано" }}")
                         Text("Человек: ${profile.household}")
                         Text("Техника: ${profile.appliances.sorted().joinToString(", ")}")
+                        HomePantryStockSection(pantryGrams, onSavePantryGrams)
                         Text("Оценено блюд: ${votes.size} из 25")
                         Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
                             Text("Изменить настройки")
@@ -1002,5 +1004,117 @@ private fun GroceriesHome(
                     style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+}
+
+@Composable
+private fun HomePantryStockSection(
+    pantryGrams: Map<String, Int>,
+    onSavePantryGrams: (String, Int) -> Unit
+) {
+    var showIngredientPicker by remember { mutableStateOf(false) }
+    var editingIngredientId by remember { mutableStateOf<String?>(null) }
+    var amountText by remember(editingIngredientId, pantryGrams) {
+        mutableStateOf(editingIngredientId?.let { pantryGrams[it]?.toString() }.orEmpty())
+    }
+    val amount = amountText.toIntOrNull()
+    val canSaveAmount = amount != null && amount in 0..500_000 &&
+        (amount > 0 || editingIngredientId?.let { it in pantryGrams } == true)
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        HorizontalDivider()
+        Text("Домашние запасы", style = MaterialTheme.typography.titleMedium)
+        Text("Укажите остаток продуктов, которые уже есть. Он уменьшит покупки; " +
+            "меню само по себе не будет списывать запас.",
+            style = MaterialTheme.typography.bodySmall)
+        pantryGrams.filterValues { it > 0 }.toSortedMap().forEach { (id, grams) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("${ShoppingDisplayNames.forIngredient(id)} · ${grams} г",
+                    modifier = Modifier.weight(1f).testTag("home-pantry-line-$id"))
+                TextButton(onClick = {
+                    editingIngredientId = id
+                    amountText = grams.toString()
+                }) { Text("Изменить") }
+                TextButton(onClick = { onSavePantryGrams(id, 0) }) {
+                    Text("Убрать")
+                }
+            }
+        }
+        OutlinedButton(
+            onClick = { showIngredientPicker = true },
+            modifier = Modifier.fillMaxWidth().testTag("home-pantry-add")
+        ) { Text("Добавить продукт") }
+    }
+
+    if (showIngredientPicker) {
+        AlertDialog(
+            onDismissRequest = { showIngredientPicker = false },
+            title = { Text("Какой продукт есть дома?") },
+            text = {
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    OfflineRecipes.ingredients.keys.sortedBy {
+                        ShoppingDisplayNames.forIngredient(it)
+                    }.forEach { id ->
+                        TextButton(
+                            onClick = {
+                                editingIngredientId = id
+                                amountText = pantryGrams[id]?.takeIf { it > 0 }?.toString().orEmpty()
+                                showIngredientPicker = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag("pantry-choice-$id")
+                        ) {
+                            Text(ShoppingDisplayNames.forIngredient(id))
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showIngredientPicker = false }) { Text("Закрыть") }
+            }
+        )
+    }
+
+    editingIngredientId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { editingIngredientId = null },
+            title = { Text(ShoppingDisplayNames.forIngredient(id)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = amountText,
+                        onValueChange = { input ->
+                            if (input.length <= 6 && input.all { it in '0'..'9' })
+                                amountText = input
+                        },
+                        label = { Text("Остаток, г") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth().testTag("home-pantry-amount")
+                    )
+                    Text("Введите массу пригодного к использованию продукта. " +
+                        "Допустимо от 0 до 500 000 г.",
+                        style = MaterialTheme.typography.bodySmall)
+                    if (amountText.isNotEmpty() && amount == null)
+                        Text("Укажите целое число в граммах.",
+                            color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = canSaveAmount,
+                    onClick = {
+                        val grams = amount ?: return@Button
+                        onSavePantryGrams(id, grams)
+                        editingIngredientId = null
+                    },
+                    modifier = Modifier.testTag("home-pantry-save")
+                ) { Text("Сохранить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingIngredientId = null }) { Text("Отмена") }
+            }
+        )
     }
 }

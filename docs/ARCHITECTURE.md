@@ -9,6 +9,23 @@ Android Kotlin + Jetpack Compose, offline-first и проверяемые рас
 4. Data: проверенный локальный каталог, кэш источников пищевой ценности, отдельные адаптеры цен российских сетей.
 5. Integrations: только opt-in; ненадёжный или отозванный источник цен не блокирует локальный каталог.
 
+## Текущая исполняемая интеграция
+
+`MainActivity/FoodPlanApp` читает профиль, вкусовые оценки, домашние запасы,
+ценовые наблюдения и сохранённый выбор из Android DataStore. Основной маршрут
+идёт через `FoodPlanHomeScreen` → `RecipeConstructor.constructWeek` →
+`SevenDayPlanner`/`RecipeRanker`/`MacroBalanceChooser` →
+`ShoppingAggregation`. Выбранные блюда и партия готовки проходят через
+`RecipeBatchPlanner` и сохраняются через `SavedWeekPlanner`. Публичные цены
+попадают в `RetailerOffer`, затем используются `BudgetWeekRefiner` и
+`RetailerBasketPricing`.
+
+Количество домашнего запаса влияет на покупки, но не является командой менять
+закреплённые блюда. Fingerprint недельного выбора исключает остатки, магазин,
+город и бюджет; изменение остатков строит тот же набор блюд с новым списком
+покупок. Ограничения питания, цели, кухня, домохозяйство и оценки вкуса остаются
+частью fingerprint.
+
 ## Модель
 Profile(id, age, sex, bodyMeasures, activity, goal, budget, city, stores[], diet, allergens[], exclusions[], household, kitchen, cookingEffort, cookingMinutes).
 Recipe(id, ingredientRefs[quantity,basis], steps, yield, tags, allergens, completeness, nutritionSource, provenance).

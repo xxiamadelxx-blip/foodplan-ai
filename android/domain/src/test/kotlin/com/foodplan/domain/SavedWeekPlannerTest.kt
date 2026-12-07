@@ -78,13 +78,32 @@ class SavedWeekPlannerTest {
         assertNotEquals(newBase.shopping,changed.shopping)
     }
 
-    @Test fun differentPantryOrTasteVotesInvalidateSelections() {
+    @Test fun pantryChangesRecalculateShoppingWithoutReplacingTheSelectedWeek() {
+        val p=profile()
+        val original=base(p)
+        val selected = MealReplacement.alternatives(p,emptyMap(),original,0,1)
+            .first { it.id != original.days[0].meals[1].recipe.id }
+        val edited = RecipeBatchPlanner.apply(p,emptyMap(),original,0,1,
+            selected.id,1,CookingEffort.ALL_OUT) as PlanningResult.Success
+        val saved=SavedWeekPlanner.capture(edited,p,emptyMap(),emptyMap())
+        val stockedIngredient=edited.shopping.first { it.grams > 0 }.ingredient.id
+        val pantry=mapOf(stockedIngredient to 500_000)
+        val freshBaseline=SevenDayPlanner.plan(p,emptyMap(),pantry)
+            as PlanningResult.Success
+        val restored=SavedWeekPlanner.restore(
+            p,emptyMap(),pantry,freshBaseline,saved) as PlanningResult.Success
+
+        assertEquals("Changing stock must preserve the user's selected meals",
+            edited.days,restored.days)
+        assertEquals("Purchases must be recalculated from the new stock",
+            ShoppingAggregation.fromDays(edited.days,2,pantry),restored.shopping)
+        assertNotEquals(edited.shopping,restored.shopping)
+        assertEquals(0,restored.shopping.first { it.ingredient.id==stockedIngredient }.grams)
+    }
+
+    @Test fun tasteVoteChangesStillInvalidateSelections() {
         val p=profile()
         val saved=SavedWeekPlanner.capture(base(p),p,emptyMap(),emptyMap())
-        val pantry=mapOf("rice" to 500)
-        val pantryBase=SevenDayPlanner.plan(p,emptyMap(),pantry)
-        assertEquals(pantryBase,SavedWeekPlanner.restore(
-            p,emptyMap(),pantry,pantryBase,saved))
         val votes=mapOf("ramen" to TasteRating.DISLIKE)
         val voteBase=SevenDayPlanner.plan(p,votes)
         assertEquals(voteBase,SavedWeekPlanner.restore(

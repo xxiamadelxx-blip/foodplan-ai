@@ -47,6 +47,50 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Пересмотреть пищевые предпочтения").assertExists()
     }
 
+    @Test fun editingHomeStockRecalculatesPurchasesAndKeepsTheChosenWeek() {
+        val baseline = com.foodplan.domain.RecipeConstructor.constructWeek(
+            profile, emptyMap()) as com.foodplan.domain.PlanningResult.Success
+        val replacement = com.foodplan.domain.RecipeConstructor.suggestReplacements(
+            profile, emptyMap(), baseline, 0, 1, CookingEffort.ALL_OUT
+        ).first { it.previewShopping != baseline.shopping }
+        val selectedWeek = com.foodplan.domain.RecipeBatchPlanner.apply(
+            profile, emptyMap(), baseline, 0, 1, replacement.recipe.id, 1,
+            CookingEffort.ALL_OUT) as com.foodplan.domain.PlanningResult.Success
+        val savedSelection = com.foodplan.domain.SavedWeekPlanner.capture(
+            selectedWeek, profile, emptyMap(), emptyMap())
+        val stockedNeed = selectedWeek.shopping.first { it.grams > 0 }
+        val stockedName = com.foodplan.domain.ShoppingDisplayNames.forIngredient(
+            stockedNeed.ingredient.id)
+        val stock = mutableStateOf(emptyMap<String, Int>())
+
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(),
+                pantryGrams = stock.value,
+                savedWeekSelection = savedSelection,
+                automaticCatalogReadingEnabled = false,
+                onSavePantryGrams = { id, grams ->
+                    stock.value = if (grams == 0) stock.value - id
+                        else stock.value + (id to grams)
+                }
+            )
+        } }
+
+        rule.onNodeWithText("Настройки").performClick()
+        rule.onNodeWithTag("home-pantry-add").performScrollTo().performClick()
+        rule.onNodeWithTag("pantry-choice-${stockedNeed.ingredient.id}")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-pantry-amount").performTextReplacement("500000")
+        rule.onNodeWithTag("home-pantry-save").performClick()
+        rule.onNodeWithTag("home-pantry-line-${stockedNeed.ingredient.id}")
+            .performScrollTo().assertExists()
+
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithText(replacement.recipe.name).assertExists()
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithText(stockedName).assertDoesNotExist()
+    }
+
     @Test fun recipesScreenExplainsWhenDailyEnergyEstimateMissesProfileTarget() {
         val highTargetProfile = profile.copy(
             heightCm = "250", weightKg = "400", activity = "Очень высокая",

@@ -192,9 +192,9 @@ class ProfileStore(private val context: Context) {
     suspend fun savePantryGrams(id: String, grams: Int) {
         require(id in OfflineRecipes.ingredients && grams in 0..500000)
         context.profileDataStore.edit { prefs ->
-            prefs[Key.pantryGrams] =
-                (prefs[Key.pantryGrams] ?: emptySet()).filterNot { it.startsWith("$id|") }
-                    .toSet() + "$id|$grams"
+            val remaining = (prefs[Key.pantryGrams] ?: emptySet())
+                .filterNot { it.startsWith("$id|") }.toSet()
+            prefs[Key.pantryGrams] = if (grams == 0) remaining else remaining + "$id|$grams"
         }
     }
     suspend fun saveManualPrice(city: String, store: String, id: String, kopeks: Long) {

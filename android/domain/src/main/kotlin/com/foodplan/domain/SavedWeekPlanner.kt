@@ -26,15 +26,17 @@ object SavedWeekPlanner {
     const val VERSION = 1
 
     /**
-     * Changing only shop/city/weekly budget should NOT erase chosen dishes.
-     * Changes to food safety, personal goals, equipment, household, votes or
-     * pantry invalidate a stale plan instead of silently keeping unsafe choices.
+     * Changing only shop/city/weekly budget or pantry quantities should NOT
+     * erase chosen dishes. Inventory changes affect purchase quantities, not
+     * the user's meal decisions. Safety, goals, equipment, household size and
+     * taste votes still invalidate a stale plan.
      */
     fun profileFingerprint(
         profile: FoodProfile,
         votes: Map<String, TasteRating>,
         pantryGrams: Map<String, Int>
     ): String {
+        require(pantryGrams.values.all { it >= 0 })
         // Preferences DataStore may deserialize Sets in a different order after
         // a cold restart. Canonical ordering keeps the same plan fingerprint.
         val identity = profile.copy(budgetRub = "", city = "",
@@ -46,11 +48,6 @@ object SavedWeekPlanner {
             votes.toSortedMap().forEach { (id, vote) ->
                 append(id.length).append(':').append(id)
                 append('=').append(vote.name).append(';')
-            }
-            append("|pantry:")
-            pantryGrams.toSortedMap().forEach { (id, grams) ->
-                append(id.length).append(':').append(id)
-                append('=').append(grams).append(';')
             }
         }
         val bytes = MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8))
