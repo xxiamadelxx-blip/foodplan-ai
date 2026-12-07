@@ -16,10 +16,11 @@ internal fun approximatePurchaseQuantityText(
     val minimum = requireNotNull(estimate.minimumWholePackages)
     val maximum = requireNotNull(estimate.maximumWholePackages)
     val count = if (minimum == maximum) minimum.toString() else "$minimum–$maximum"
+    val nounNumber = if (minimum == maximum) minimum else maximum
     val noun = when (pack.unit) {
-        PurchaseUnit.PIECE -> "$count ${russianCountNoun(minimum, "коробка", "коробки", "коробок")} по ${pack.quantity} шт."
-        PurchaseUnit.MILLILITRE -> "$count ${russianCountNoun(minimum, "бутылка", "бутылки", "бутылок")} по ${pack.quantity} мл"
-        PurchaseUnit.GRAM -> "$count ${russianCountNoun(minimum, "упаковка", "упаковки", "упаковок")} по ${pack.quantity} г"
+        PurchaseUnit.PIECE -> "$count ${russianCountNoun(nounNumber, "коробка", "коробки", "коробок")} по ${pack.quantity} шт."
+        PurchaseUnit.MILLILITRE -> "$count ${russianCountNoun(nounNumber, "бутылка", "бутылки", "бутылок")} по ${pack.quantity} мл"
+        PurchaseUnit.GRAM -> "$count ${russianCountNoun(nounNumber, "упаковка", "упаковки", "упаковок")} по ${pack.quantity} г"
         PurchaseUnit.UNPEELED_GRAM -> "$count кг с кожурой"
         PurchaseUnit.NET_WITH_LIQUID_GRAM -> "$count банок по ${pack.quantity} г с заливкой"
     }

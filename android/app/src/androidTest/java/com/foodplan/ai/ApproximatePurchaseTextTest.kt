@@ -22,6 +22,11 @@ class ApproximatePurchaseTextTest {
         assertEquals("≈2 коробки по 10 шт.",
             approximatePurchaseQuantityText(eggs, eggsPack))
 
+        val rangedEggs = requireNotNull(ApproximatePurchaseConversions.estimate(
+            "egg", 500, eggsPack, 9_999L))
+        assertEquals("≈1–2 коробки по 10 шт.",
+            approximatePurchaseQuantityText(rangedEggs, eggsPack))
+
         val oilPack = PurchasePack(PurchaseUnit.MILLILITRE, 900)
         val oil = requireNotNull(ApproximatePurchaseConversions.estimate(
             "oil", 119, oilPack, 9_999L))
