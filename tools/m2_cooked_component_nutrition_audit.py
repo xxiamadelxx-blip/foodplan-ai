@@ -902,6 +902,19 @@ def main():
         f"{report['status']}; overall M2 remains OPEN."
     )
     if report["status"] != "PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION":
+        failed_records = [
+            {
+                "recipe_id": record.get("recipe_id"),
+                "ingredient_id": record.get("ingredient_id"),
+                "issues": record.get("issues", []),
+            }
+            for record in report["records"]
+            if record.get("status") != "PASS"
+        ]
+        print(
+            "M2 cooked component audit failures: " +
+            json.dumps(failed_records, ensure_ascii=False, sort_keys=True)
+        )
         raise SystemExit(1)
 
 

@@ -162,6 +162,7 @@ jobs:
           path: m2-documentary-audit/validation.json
           if-no-files-found: error
       - name: Upload independent M2 cooked-component recalculation
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: m2-independent-cooked-component-recalculation
