@@ -47,6 +47,24 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Пересмотреть пищевые предпочтения").assertExists()
     }
 
+    @Test fun recipesScreenExplainsWhenDailyEnergyEstimateMissesProfileTarget() {
+        val highTargetProfile = profile.copy(
+            heightCm = "250", weightKg = "400", activity = "Очень высокая",
+            goal = "Набор массы"
+        )
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                highTargetProfile, emptyMap(), automaticCatalogReadingEnabled = false
+            )
+        } }
+
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithTag("home-energy-target-gap")
+            .performScrollTo()
+            .assertExists()
+        rule.onNodeWithText("День 1: меню даёт", substring = true).assertExists()
+    }
+
     @Test fun cancelNewWeekKeepsExistingMenuAndConfirmClearsOnlyWeek() {
         var clears = 0
         var savedProfile = 0

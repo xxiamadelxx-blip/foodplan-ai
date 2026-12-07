@@ -87,6 +87,20 @@ class WeeklyPlanScreenTest {
         rule.onNodeWithText("Куриное яйцо (съедобная часть)").assertDoesNotExist()
         rule.onNodeWithText("Недельный лимит на всю корзину: 5000 ₽. Если товаров или подтверждения наличия нет, нельзя заявлять, что бюджет выполнен.").assertExists()
     }
+
+    @Test fun energyTargetWarningIsScopedToTheSelectedDay() {
+        val highTargetProfile = profile.copy(
+            heightCm = "250", weightKg = "400", activity = "Очень высокая",
+            goal = "Набор массы"
+        )
+        rule.setContent { MaterialTheme {
+            WeeklyPlanScreen(highTargetProfile, emptyMap(), onClose = {})
+        } }
+
+        rule.onNodeWithText("День 1: меню даёт", substring = true).assertExists()
+        rule.onNodeWithText("День 2: меню даёт", substring = true).assertDoesNotExist()
+    }
+
     @Test fun replacementDialogOffersProductFirstControlsAndNoFakeBudgetApproval() {
         rule.setContent { MaterialTheme {
             WeeklyPlanScreen(profile, emptyMap(), onClose = {})

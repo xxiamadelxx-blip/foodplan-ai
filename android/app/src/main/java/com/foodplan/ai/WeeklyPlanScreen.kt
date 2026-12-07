@@ -137,7 +137,10 @@ fun WeeklyPlanScreen(
                             }
                         }
                         Spacer(Modifier.height(5.dp))
-                        screenResult.warnings.forEach {
+                        screenResult.warnings.filter { warning ->
+                            !warning.startsWith("День ") ||
+                                warning.startsWith("День ${dayIndex + 1}:")
+                        }.forEach {
                             Text(it, style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error)
                         }

@@ -344,6 +344,14 @@ fun FoodPlanHomeScreen(
                                         "Полноценность недели не подтверждена. При аллергии проверяйте состав упаковки.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.error)
+                                    result.warnings.filter { warning ->
+                                        warning.startsWith("День ${dayIndex + 1}:")
+                                    }.forEach { warning ->
+                                        Text(warning,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.testTag("home-energy-target-gap"))
+                                    }
                                 }
                             }
                         }

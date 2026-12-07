@@ -1,6 +1,6 @@
 package com.foodplan.domain
 
-import kotlin.math.ceil
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 data class PlannedMeal(
@@ -141,9 +141,24 @@ object SevenDayPlanner {
             })
         }
         val lines = ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
-        return PlanningResult.Success(days,lines,kcalTarget,listOf(estimatedWarning,priceWarning,
+        val warnings = listOf(estimatedWarning,priceWarning,
             "Пропорции БЖУ ориентировочные: без измеренного выхода блюд и проверки состава не подтверждают полноценность рациона.",
-            "Прототип меню не является медицинским назначением. Для аллергий обязательно проверяйте состав упаковки и следы аллергенов."))
+            "Прототип меню не является медицинским назначением. Для аллергий обязательно проверяйте состав упаковки и следы аллергенов.") +
+            energyTargetWarnings(days, kcalTarget)
+        return PlanningResult.Success(days,lines,kcalTarget,warnings)
+    }
+
+    private fun energyTargetWarnings(days: List<PlannedDay>, targetKcal: Int?): List<String> {
+        if (targetKcal == null || targetKcal <= 0) return emptyList()
+        return days.mapNotNull { day ->
+            val dailyEstimate = day.nutrition.kcal.roundToInt()
+            val difference = dailyEstimate - targetKcal
+            if (abs(difference) <= 1) return@mapNotNull null
+            val direction = if (difference < 0) "ниже" else "выше"
+            "День ${day.index + 1}: меню даёт около $dailyEstimate ккал — на " +
+                "${abs(difference)} ккал $direction расчётного ориентира около " +
+                "$targetKcal ккал. Это предварительная оценка по сырьевым данным."
+        }
     }
 
     private fun targetCalories(profile: FoodProfile): Int? {
