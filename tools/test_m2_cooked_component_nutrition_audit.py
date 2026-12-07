@@ -166,6 +166,27 @@ COMPONENT_FIXTURES = (
             "discuss a 2.4–2.6 ratio."
         ),
     },
+    {
+        "recipe_id": "cur_baked_potato_cottage_cucumber",
+        "ingredient": "potato",
+        "cooked_path": "docs/qa/evidence/m2-cooked-potato-fdc-170093-sr-legacy-201804-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-potato-fdc-170026-sr-legacy-201804-20261207.json",
+        "raw_fdc_id": 170026,
+        "raw_state": "Raw potato with flesh and skin",
+        "grams": 320,
+        "yield": 0.81,
+        "source_value": 0.81,
+        "yield_unit": "RATIO",
+        "steps": "1, 2",
+        "yield_url": "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+        "yield_fact": (
+            "Bognár (2002), Table 21: “Potato, with peel, baked, barbecue”; raw product FR o.Z; "
+            "cooking e/g. Yield factor including waste 0.81 ± 0.03; edible-part yield 0.68 ± 0.03; "
+            "n=4. The report defines the yield factor as cooked weight divided by ready-to-cook "
+            "ingredient weight, excluding cooking medium. Codes: e = oven hot-air cooking; "
+            "g = grill/broil/barbecue."
+        ),
+    },
 )
 
 
@@ -337,18 +358,36 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
             writer.writeheader()
             writer.writerows(self.rows)
 
-    def test_pork_and_pasta_components_are_required_by_independent_audit(self):
+    def test_pork_pasta_and_potato_components_are_required_by_independent_audit(self):
         self.assertIn(("cur_pork_buckwheat", "pork"), REQUIRED_COMPONENTS)
         self.assertIn(("cur_mushroom_pasta", "pasta"), REQUIRED_COMPONENTS)
+        self.assertIn(("cur_baked_potato_cottage_cucumber", "potato"), REQUIRED_COMPONENTS)
 
     def test_recalculates_all_required_components_from_pinned_fdc_evidence(self):
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertEqual("PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION", report["status"])
         self.assertEqual(150, report["authored_recipe_count"])
-        self.assertEqual(7, report["cooked_component_records_checked"])
+        self.assertEqual(8, report["cooked_component_records_checked"])
         self.assertEqual(0, report["failed_component_or_queue_records"])
         self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
-        self.assertEqual(7, report["required_component_record_count"])
+        self.assertEqual(8, report["required_component_record_count"])
+        potato = next(
+            r for r in report["records"]
+            if r.get("recipe_id") == "cur_baked_potato_cottage_cucumber"
+        )
+        self.assertEqual(170026, potato["raw_fdc_id"])
+        self.assertEqual(170093, potato["fdc_id"])
+        self.assertEqual(11352, potato["raw_fdc_ndb_number"])
+        self.assertEqual(11674, potato["cooked_fdc_ndb_number"])
+        self.assertEqual(SR_LEGACY_CSV_SOURCE_FORMAT, potato["fdc_source_format"])
+        self.assertEqual(SR_LEGACY_ARCHIVE_SHA256, potato["fdc_archive_sha256"])
+        self.assertEqual("Vegetables and Vegetable Products", potato["raw_fdc_food_category"])
+        self.assertEqual("Vegetables and Vegetable Products", potato["cooked_fdc_food_group"])
+        self.assertAlmostEqual(259.2, potato["independent_component_calculation"]["grams"])
+        self.assertAlmostEqual(241.056, potato["independent_component_calculation"]["kcal"])
+        self.assertAlmostEqual(6.48, potato["independent_component_calculation"]["protein"])
+        self.assertAlmostEqual(0.33696, potato["independent_component_calculation"]["fat"])
+        self.assertAlmostEqual(54.8208, potato["independent_component_calculation"]["carbs"])
         buckwheat = next(r for r in report["records"] if r.get("ingredient_id") == "buckwheat")
         self.assertEqual(170685, buckwheat["raw_fdc_id"])
         self.assertEqual(170686, buckwheat["fdc_id"])
@@ -602,6 +641,30 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         pasta = next(row for row in report["records"] if row.get("ingredient_id") == "pasta")
         self.assertEqual("FAIL", pasta["status"])
         self.assertIn("COOKED_AND_RAW_FDC_NDB_NUMBER_MISMATCH", pasta["issues"])
+
+    def test_potato_ndb_pair_mismatch_fails_even_when_snapshot_is_repinned(self):
+        root = Path(self.tmp.name) / "potato-ndb-repo"
+        for relative in (*PINNED_FDC_SNAPSHOTS, *PINNED_RAW_FDC_SNAPSHOTS):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+
+        relative = "docs/qa/evidence/m2-cooked-potato-fdc-170093-sr-legacy-201804-20261207.json"
+        target = root / relative
+        record = json.loads(target.read_text(encoding="utf-8"))
+        record["ndbNumber"] = 11675
+        record["srLegacyFoodRow"]["NDB_number"] = "11675"
+        payload = json.dumps(record, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+        target.write_bytes(payload)
+
+        repinned = copy.deepcopy(PINNED_FDC_SNAPSHOTS[relative])
+        repinned["sha256"] = hashlib.sha256(payload).hexdigest()
+        with patch.dict(PINNED_FDC_SNAPSHOTS, {relative: repinned}):
+            report = audit_cooked_component_queue(self.queue, root)
+
+        potato = next(row for row in report["records"] if row.get("ingredient_id") == "potato")
+        self.assertEqual("FAIL", potato["status"])
+        self.assertIn("COOKED_AND_RAW_FDC_NDB_NUMBER_MISMATCH", potato["issues"])
 
     def test_rice_taxonomy_mismatch_fails_even_when_tampered_source_is_repinned(self):
         root = Path(self.tmp.name) / "rice-taxonomy-repo"

@@ -42,6 +42,13 @@ PINNED_FDC_SNAPSHOTS = {
         "sha256": "5f5e6557c13b4147b9eb612eb6b33b7598cd66ccb77ab9551ce35dc5712f029c",
         "method_limit": "The FDC record identifies the item as stewed but does not specify its time, temperature, cooking medium, piece size, or batch conditions.",
     },
+    "docs/qa/evidence/m2-cooked-potato-fdc-170093-sr-legacy-201804-20261207.json": {
+        "fdc_id": 170093,
+        "sha256": "7896429596b7db8325c28709bbd62579951c261128fe656f874bb8b6429e99f4",
+        "source_format": SR_LEGACY_CSV_SOURCE_FORMAT,
+        "archive_sha256": SR_LEGACY_ARCHIVE_SHA256,
+        "method_limit": "The record identifies baked potato with flesh and skin, without salt, but does not state cultivar, cut geometry, oven time, temperature, endpoint, or cooking batch conditions.",
+    },
     "docs/qa/evidence/m2-cooked-rice-fdc-169757-20261207.json": {
         "fdc_id": 169757,
         "sha256": "3e27b78ccba425f1c564da65c66111244732d20e8013c251b670035c5e5f6fc6",
@@ -141,6 +148,19 @@ PINNED_RAW_FDC_SNAPSHOTS = {
         "raw_ndb_number": 20420,
         "cooked_ndb_number": 20421,
     },
+    "docs/qa/evidence/m2-raw-potato-fdc-170026-sr-legacy-201804-20261207.json": {
+        "fdc_id": 170026,
+        "sha256": "d045dcb2749c77ce6ca2ccc6cb55bf5397b3c8dfc96386632f46452b0f4f777f",
+        "ingredient": "potato",
+        "identity_mode": "description_category_and_ndb_pair",
+        "source_format": SR_LEGACY_CSV_SOURCE_FORMAT,
+        "archive_sha256": SR_LEGACY_ARCHIVE_SHA256,
+        "raw_description": "Potatoes, flesh and skin, raw",
+        "cooked_description": "Potatoes, baked, flesh and skin, without salt",
+        "category": "Vegetables and Vegetable Products",
+        "raw_ndb_number": 11352,
+        "cooked_ndb_number": 11674,
+    },
 }
 REQUIRED_COMPONENTS = {
     ("cur_pork_buckwheat", "buckwheat"),
@@ -150,6 +170,7 @@ REQUIRED_COMPONENTS = {
     ("cur_salmon_tomato_millet_bake", "salmon"),
     ("cur_pork_buckwheat", "pork"),
     ("cur_mushroom_pasta", "pasta"),
+    ("cur_baked_potato_cottage_cucumber", "potato"),
 }
 PINNED_YIELD_EVIDENCE = {
     ("cur_mushroom_pasta", "pasta"): {
@@ -207,6 +228,14 @@ PINNED_YIELD_EVIDENCE = {
         "unit": "PERCENT",
         "steps": {3},
         "source_fact_sha256": "dd8056f3f3d3b7130276d72c2571901c24d2b37813e5a1cebe922bb4887aa1dc",
+    },
+    ("cur_baked_potato_cottage_cucumber", "potato"): {
+        "source_url": "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+        "factor": 0.81,
+        "source_value": 0.81,
+        "unit": "RATIO",
+        "steps": {1, 2},
+        "source_fact_sha256": "f32fb8362dcaf276098aefd84a5196653c36b377a90f6a38452f200c541fa727",
     },
 }
 FDC_NUTRIENTS = (
