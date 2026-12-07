@@ -27,6 +27,8 @@ EXPECTED_COLUMNS = (
     "independent_raw_protein_g", "independent_raw_fat_g",
     "independent_raw_carbs_g", "published_ingredient_factor_sources_legacy_url_only",
     "published_ingredient_cooking_factor_evidence_optional",
+    "published_cooked_component_nutrition_evidence_optional",
+    "estimated_cooked_component_nutrition_optional",
     "independent_cooked_kcal_optional", "independent_cooked_protein_g_optional",
     "independent_cooked_fat_g_optional", "independent_cooked_carbs_g_optional",
     "estimated_finished_yield_grams_optional", "estimated_yield_source_legacy_optional",
@@ -208,7 +210,8 @@ def audit_documentary_queue(path):
         },
         "scope_limit": (
             "This audit checks documentary method records and consistency of exported "
-            "raw-input calculation fields. It does not establish full cooked-dish yield/nutrition, "
+            "raw-input calculation fields; optional component-only cooked estimates are retained "
+            "but not validated here. It does not establish full cooked-dish yield/nutrition, "
             "retail SKU allergen traces, M3 adequacy or affordability, or full M2 acceptance."
         ),
         "records": records,
