@@ -19,15 +19,15 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Текущая рабочая ветка · 7 декабря 2026 · source/test SHA 86aa8a4
+## Текущая рабочая ветка · 7 декабря 2026 · source/test SHA e72cd6a
 
-- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [86aa8a46a5921cf874dbe95b0798fb5afe0e4785](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/86aa8a46a5921cf874dbe95b0798fb5afe0e4785). [Exact-SHA Gauntlet](docs/qa/GAUNTLET_20261207_86AA8A4.md).
-- Exact Android CI [#47870216488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870216488) passed JVM/APK and emulator jobs; Android UI 88/88 and M5 force-stop/cold relaunch 8/8 on an emulator [artifact #16083217221](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870216488/artifacts/16083217221). Physical Android remains unverified.
-- M2 gates: documentary methods 150/150, raw K/P/F/C 150/150 across 36 ingredient IDs / 37 sources, cooked components 7/7. USDA NDB 23654 supports only an approximate 0.81 flank-beef component yield (153.9 g from 190 g raw); whole-dish cooked nutrition/retention and SKU allergens remain unknown. Full M2 remains OPEN.
-- M3 export: 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`. A live 356 ₽ pilot selected 7 needs and left 24 uncovered; it does not establish dietary adequacy or complete-week affordability.
-- M4 live run [#47870038369](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870038369) on this SHA read 35/35 product pages. Actual-week exact pack coverage is 28/31 and known subtotal is 7,807.96 ₽; banana, egg and oil conversions remain modeled/unknown, full-week total null. [Evidence](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md).
-- M6 [#47870035911](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47870035911) passed emulator update/profile restore from versionCode 8→9. It used an ephemeral signer; persistent signing and public release remain blocked.
-- QA/debug APK: [download app-debug.apk](/workspace/foodplan-ai-debug-86aa8a4/app-debug.apk), 12,341,631 bytes, SHA-256 `5d8f9d57b4bebe108b6f3e6f5d455a20efd73f8ab545fc2e87e96b4408dc23b5`. It is not a release APK.
+- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [e72cd6ac2e857f920f0c138c6171d05acc6a7f1a](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e72cd6ac2e857f920f0c138c6171d05acc6a7f1a). [Exact-SHA Gauntlet](docs/qa/GAUNTLET_20261207_E72CD6A.md).
+- Exact Android CI [#47877400291](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400291) passed JVM/APK and emulator jobs; Android UI 88/88, M5 force-stop/cold relaunch 8/8 on emulator [artifact #16085668336](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400291/artifacts/16085668336). Physical Android remains unverified.
+- M2 gates remain 150/150 documentary methods, 150/150 raw K/P/F/C across 36 ingredient IDs / 37 sources, and 7/7 cooked-component records. USDA evidence adds only an approximate 0.67 beef-component factor for the braise: about 134 g from 200 g raw beef. Full-dish yield/nutrition, retention and SKU label/traces remain unknown; full M2 remains OPEN.
+- M3 export remains 7 days / 21 meals / 31 ingredients, `PASS_AGGREGATION_ONLY`; a 356 ₽ live partial basket selected 7 needs and left 24 uncovered.
+- M4 PR/offline gate [#47877400764](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400764) passed; live reads were skipped by the PR guard. The latest separate live capture is 86aa8a4: 35/35 product pages, 28/31 exact week units, 7,807.96 ₽ known subtotal; full-week total remains unknown. [Evidence](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261207_86AA8A4.md).
+- M6 [#47877400685](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400685) passed update/profile restore from actual main versionCode 8→9 on emulator with an ephemeral signer. Persistent signing and public release remain blocked.
+- QA/debug APK: [download app-debug.apk](/workspace/foodplan-ai-debug-e72cd6a/app-debug.apk), 12,341,631 bytes, SHA-256 `627ffd5a53681093713e008e095f22dac66225f5812d0d67337fc135769c5038`. It is not a release APK.
 
 ## Предыдущий checkpoint · source/test SHA c193907
 

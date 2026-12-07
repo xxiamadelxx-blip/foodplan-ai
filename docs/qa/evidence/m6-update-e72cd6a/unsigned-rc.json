@@ -1,0 +1,20 @@
+{
+  "package_name": "com.foodplan.ai",
+  "version_code": 9,
+  "bytes": 9103507,
+  "sha256": "e2321b8bd179a28054b4819b7475f12faeff15ac08778c6dfbbe45281a77fa57",
+  "debuggable": false,
+  "verified_signature": false,
+  "installable": false,
+  "technical_packaging_gate": "PASS_NON_DEBUGGABLE_UNSIGNED_BUILD",
+  "release_gate": "BLOCKED",
+  "outstanding_external_acceptance": [
+    "M2_150_INDEPENDENT_RECIPE_REVIEWS",
+    "M3_PROVEN_NUTRITIONAL_ADEQUACY",
+    "M4_COMPLETE_REAL_WEEK_PRICE_COVERAGE",
+    "M5_PHYSICAL_ANDROID_FORCE_STOP_REOPEN",
+    "REUSABLE_SECURE_RELEASE_KEYSTORE_AND_SIGNING",
+    "FINAL_USER_ACCEPTANCE"
+  ],
+  "checked_at_utc": "2026-12-07T17:23:32.313924+00:00"
+}

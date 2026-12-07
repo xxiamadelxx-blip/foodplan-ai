@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-07 · exact code/test SHA e72cd6a
+
+Source/test SHA [`e72cd6ac2e857f920f0c138c6171d05acc6a7f1a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e72cd6ac2e857f920f0c138c6171d05acc6a7f1a); [exact Gauntlet](docs/qa/GAUNTLET_20261207_E72CD6A.md).
+
+- Added bounded USDA ARS braised boneless-retail-beef yield evidence for `cur_beef_chickpea_braise`: 200 g raw × 0.67 ≈ 134 g beef component, with the source sample range mapped to 112–168 g. The source is not flank-specific or a FoodPlan measurement; whole-dish yield, cooked K/P/F/C, retention and exact SKU allergens remain UNKNOWN.
+- Exact Android CI [#47877400291](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400291) passed JVM/APK, Android UI 88/88 and M5 emulator force-stop/cold relaunch 8/8. M2 remained 150/150 method reviews, raw macros 150/150, cooked components 7/7; full M2 remains OPEN.
+- M4 offline PR gate [#47877400764](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400764) passed; live public-page reads were skipped by the PR guard. M6 [#47877400685](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400685) passed emulator update/profile restore using an ephemeral signer; persistent signing and public release remain blocked.
+- Local Python suite 211/211 and focused braised-yield tests 7/7 passed; source audit, M0 and no-runtime-AI audits passed. Debug QA APK [#16086600644](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400291/artifacts/16086600644), local copy [/workspace/foodplan-ai-debug-e72cd6a/app-debug.apk](/workspace/foodplan-ai-debug-e72cd6a/app-debug.apk), 12,341,631 bytes, SHA-256 `627ffd5a53681093713e008e095f22dac66225f5812d0d67337fc135769c5038`. QA/debug only; not a release APK.
+
 ## 2026-12-07 · exact code/test SHA 86aa8a4
 
 Source/test SHA [`86aa8a46a5921cf874dbe95b0798fb5afe0e4785`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/86aa8a46a5921cf874dbe95b0798fb5afe0e4785); [exact Gauntlet](docs/qa/GAUNTLET_20261207_86AA8A4.md).
