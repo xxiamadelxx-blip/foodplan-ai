@@ -232,6 +232,19 @@ object M2PublishedMethodBulkNinth20261205 {
                     sourceNumericValue = 2.40,
                     sourceNumericUnit = PublishedCookingFactorUnit.RATIO
                 )
+            ),
+            publishedCookedComponentNutritionEvidence = listOf(
+                PublishedCookedComponentNutritionEvidence(
+                    ingredientId = "millet",
+                    coveredRecipeStepNumbers = setOf(1),
+                    sourceReference = "https://fdc.nal.usda.gov/food-details/168871/nutrients",
+                    sourceRecordLocator = "USDA FDC 168871, SR Legacy, per 100 g; downloaded record snapshot: docs/qa/evidence/m2-cooked-millet-fdc-168871-20261207.json",
+                    cookedIngredientState = "USDA generic ‘Millet, cooked’; FoodPlan: millet rinsed and boiled separately at recipe step 1",
+                    nutritionPer100g = Nutrition(119.0, 3.51, 1.0, 23.67),
+                    applicabilityNotes = "Approximate component-only composition. FDC identifies generic cooked millet but provides no cultivar, cooking method, water ratio, salt/spice, endpoint, or draining; its energy and carbohydrate values are calculated/imputed with zero data points. Combined with the separate Bognár n=3 yield analogue, this is not a FoodPlan batch measurement or a nutrient-retention factor. Do not infer whole-recipe cooked K/P/F/C.",
+                    sourceFactSnapshot = "USDA FoodData Central FDC 168871, “Millet, cooked” (SR Legacy; published 2019-04-01), per 100 g: energy 119 kcal (calculated/imputed, 0 data points); protein 3.51 g (1 point); total lipid 1.00 g (1 point); carbohydrate by difference 23.67 g (calculated/imputed, 0 data points); water 71.41 g (1 point). The record does not specify a cooking method.",
+                    sourceFactSha256 = "9b0084dcac53f817467d7e12d06fcf7c88d4c7533bc4d4ece584c50ef4796f50"
+                )
             )
         ),
         RecipeDocumentaryReview(

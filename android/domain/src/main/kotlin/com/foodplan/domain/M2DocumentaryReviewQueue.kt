@@ -51,6 +51,8 @@ object M2DocumentaryReviewQueue {
             "independent_raw_carbs_g",
             "published_ingredient_factor_sources_legacy_url_only",
             "published_ingredient_cooking_factor_evidence_optional",
+            "published_cooked_component_nutrition_evidence_optional",
+            "estimated_cooked_component_nutrition_optional",
             "independent_cooked_kcal_optional",
             "independent_cooked_protein_g_optional",
             "independent_cooked_fat_g_optional",
@@ -112,6 +114,25 @@ object M2DocumentaryReviewQueue {
                         "applicability=${factor.applicabilityNotes}; " +
                         "captured_fact=${factor.sourceFactSnapshot}; " +
                         "fact_sha256=${factor.sourceFactSha256}"
+                } ?: "",
+                reviewed?.publishedCookedComponentNutritionEvidence?.joinToString(" | ") { evidence ->
+                    "${evidence.ingredientId}:steps=${evidence.coveredRecipeStepNumbers.sorted()}:" +
+                        "per100g=${evidence.nutritionPer100g}; ${evidence.sourceReference}; " +
+                        "${evidence.sourceRecordLocator}; state=${evidence.cookedIngredientState}; " +
+                        "applicability=${evidence.applicabilityNotes}; " +
+                        "captured_fact=${evidence.sourceFactSnapshot}; " +
+                        "fact_sha256=${evidence.sourceFactSha256}"
+                } ?: "",
+                reviewed?.publishedCookedComponentNutritionEvidence?.mapNotNull { evidence ->
+                    RecipeCookingFactorCalculator.estimateCookedComponentNutrition(
+                        recipe, evidence, reviewed.publishedCookingFactors
+                    )
+                }?.joinToString(" | ") { estimate ->
+                    "${estimate.ingredientId}:estimated_component_g=${estimate.estimatedCookedWeightGrams}; " +
+                        "component_kcal=${estimate.nutrition.kcal}; " +
+                        "component_protein_g=${estimate.nutrition.protein}; " +
+                        "component_fat_g=${estimate.nutrition.fat}; " +
+                        "component_carbs_g=${estimate.nutrition.carbs}"
                 } ?: "",
                 reviewed?.independentlyRecalculatedCookedNutrition?.kcal ?: "",
                 reviewed?.independentlyRecalculatedCookedNutrition?.protein ?: "",

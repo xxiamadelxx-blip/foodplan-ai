@@ -8,6 +8,35 @@ import kotlin.math.roundToInt
  * returns UNKNOWN; no yield multiplier is applied to the mixed dish.
  */
 object RecipeCookingFactorCalculator {
+    /** Estimates one cooked component from its own cooked-food composition record. */
+    fun estimateCookedComponentNutrition(
+        recipe: OfflineRecipe,
+        evidence: PublishedCookedComponentNutritionEvidence,
+        factors: List<PublishedCookingFactorEvidence>
+    ): EstimatedCookedComponentNutrition? {
+        if (evidence.ingredientId !in recipe.ingredients.map { it.id }) return null
+        val yieldFactor = factors.singleOrNull {
+            it.ingredientId == evidence.ingredientId &&
+                it.factorType == PublishedCookingFactorType.FINISHED_YIELD
+        } ?: return null
+        if (yieldFactor.coveredRecipeStepNumbers != evidence.coveredRecipeStepNumbers ||
+            !isValidFactorValue(yieldFactor.factorType, yieldFactor.factorValue)
+        ) return null
+        val componentMass = estimateIngredientCookedWeightGrams(
+            recipe, evidence.ingredientId, factors
+        ) ?: return null
+        val per100g = evidence.nutritionPer100g
+        val nutrition = per100g * (componentMass / 100.0)
+        if (listOf(nutrition.kcal, nutrition.protein, nutrition.fat, nutrition.carbs)
+                .any { !it.isFinite() || it < 0.0 }
+        ) return null
+        return EstimatedCookedComponentNutrition(
+            evidence.ingredientId,
+            componentMass,
+            nutrition
+        )
+    }
+
     /**
      * Returns an approximate component weight only. It must not be summed into
      * a finished mixed-recipe mass unless all recipe mass changes are evidenced.
