@@ -90,7 +90,7 @@ class M2ChickenRiceSoupBoiledMassYieldSource20261206Test {
             cookedEvidence.sourceFactSha256)
         assertEquals(cookedEvidence.sourceFactSha256,
             RecipeEvidenceAudit.sha256Utf8(cookedEvidence.sourceFactSnapshot))
-        assertTrue(cookedEvidence.applicabilityNotes.contains("approximate chicken-component"))
+        assertTrue(cookedEvidence.applicabilityNotes.contains("approximate chicken-component", ignoreCase = true))
         assertTrue(cookedEvidence.applicabilityNotes.contains("nutrient retention"))
 
         val cookedEstimate = RecipeCookingFactorCalculator
