@@ -39,9 +39,9 @@ class M2BuckwheatMassYieldSource20261206Test {
         assertEquals(212.0, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "buckwheat", review.publishedCookingFactors
         )!!, 0.000001)
-        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+        assertEquals(128.16, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "pork", review.publishedCookingFactors
-        ))
+        )!!, 0.000001)
         assertNull(RecipeCookingFactorCalculator.estimateFinishedYieldGrams(
             recipe, review.publishedCookingFactors
         ))
