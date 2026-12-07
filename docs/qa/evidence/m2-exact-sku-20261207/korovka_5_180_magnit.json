@@ -29,12 +29,31 @@
     "product_image_sha256": "acf86f864359c3bfeeb5c3ed7aa56cd6d9b95c99ec98415544538df356edb8ca",
     "image_observation": "Front of product pack only; no SKU/GTIN mapping or reverse label panel."
   },
-  "limited_observation": "The exact retailer listing identifies a 5% 180 g product by brand and manufacturer; the corresponding official manufacturer page publishes milk-containing ingredients. This supports a product-composition observation, not a verified exact-package label or trace-allergen review.",
+  "limited_observation": "The Magnit listing identifies a 5% 180 g product by brand and manufacturer; the manufacturer page publishes milk-containing ingredients. A Roskachestvo 2024 product card separately lists the same brand, fat percentage, weight, manufacturer, ingredients and EAN 4602358004653. Magnit does not expose the EAN, and no retrieved source exposes the current Magnit package back-panel or precautionary trace statement. The exact-package label/traces assessment therefore remains unverified.",
   "unverified": [
-    "Exact producer GTIN/barcode mapping to retailer SKU 1000091079",
-    "Reverse-side package composition and precautionary trace statements",
+    "Direct mapping of EAN 4602358004653 to Magnit SKU 1000091079 (Magnit listing does not expose the EAN)",
+    "Current exact-package reverse-side label and precautionary trace statements",
     "Exact physical package/batch currently supplied by the retailer",
     "Medical safety for any person with an allergy"
   ],
-  "decision": "Do not create ProductLabelEvidence clearance. Preserve MISSING_OR_UNVERIFIED_LABEL and keep allergy plans fail-closed."
+  "decision": "Do not create ProductLabelEvidence clearance. Preserve MISSING_OR_UNVERIFIED_LABEL and keep allergy plans fail-closed.",
+  "corroborating_product_record": {
+    "source_name": "Роскачество, карточка испытанного товара",
+    "source_url": "https://rskrf.ru/goods/tvorog-massovaya-dolya-zhira-5-korovka-iz-korenovki-/",
+    "recorded_at_utc": "2026-12-07",
+    "capture_method": "Firecrawl page-text extraction; original response bytes are not archived in this record.",
+    "captured_fact_excerpt": "Роскачество, карточка товара 2024 года: «Творог, массовая доля жира 5%, “Коровка из Кореновки”»; вес 180 г; состав: обезжиренное молоко, цельное молоко с использованием закваски на основе молочнокислых микроорганизмов; штрихкоды: 4602358004653; производитель: ЗАО «Кореновский молочно-консервный комбинат»; образец приобретён в магазине «Ашан», Москва.",
+    "captured_fact_excerpt_sha256": "b34aa7734bfe745f60c774953c9ffa4c0647c77d3b14fa158f4d05a270529858",
+    "sample_year": 2024,
+    "weight_g": 180,
+    "fat_percent": 5,
+    "ean_13": "4602358004653",
+    "manufacturer": "ЗАО «Кореновский молочно-консервный комбинат»",
+    "ingredients_as_published": "Обезжиренное молоко, цельное молоко с использованием закваски на основе молочнокислых микроорганизмов",
+    "sample_retailer": "Ашан",
+    "sample_city": "Москва",
+    "limitation": "This product card corroborates one 5%/180 g marketed item and its EAN; Magnit SKU 1000091079 itself does not expose an EAN, and the card does not publish a current package back-panel or precautionary trace statement.",
+    "product_image_url": "https://rskrf.ru/upload/iblock/8a5/ysq1sc0ovhxm393t8n5znrgq4ww85og9.jpg",
+    "image_visually_reviewed": false
+  }
 }
