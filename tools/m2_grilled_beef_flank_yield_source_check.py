@@ -11,15 +11,13 @@ DEFAULT_EVIDENCE = ROOT / "docs/qa/evidence/m2-grilled-beef-flank-yield-candidat
 DEFAULT_SOURCE = ROOT / "docs/qa/evidence/m2-grilled-beef-flank-yield-20261207/usda-cooking-yields-release1.pdf"
 EXPECTED_SOURCE_SHA256 = "5a13eb6a371970f25e4dda4406442adb4377a16e0e64f034aaa118771b4bfc36"
 EXPECTED_FACT = (
-    'USDA ARS, USDA Table of Cooking Yields for Meat and Poultry (2012), Beef Selected Cuts table, '
-    'food group 13/NDB 23654 (PDF p. 31): “Beef, flank, separable lean only, trimmed to 0" fat, '
-    'all grades”; method “Broiled or Grilled”; cooking yield 81%; n=20; SD=4.1 percentage points; '
-    'range 74–89%; moisture change −24.1%; fat change 0.01%. The table defines cooking yield as '
-    '100 × hot cooked sample weight / raw sample weight. The same report states flank steaks were '
-    'broiled on electric Farberware Open-Hearth Broilers (model 350A) to 149°F/65°C and weighed '
+    'USDA ARS (2012), Beef Selected Cuts, group 13/NDB 23654, PDF p.31: “Beef, flank, separable '
+    'lean only, trimmed to 0" fat, all grades”; method “Broiled or Grilled”; yield 81%; n=20; SD '
+    '4.1 pp; range 74–89%; moisture −24.1%; fat 0.01%. Yield = hot cooked weight/raw weight. '
+    'Flank steaks were broiled on electric Farberware Open-Hearth Broilers to 65°C and weighed '
     'after a short rest.'
 )
-EXPECTED_FACT_SHA256 = "22a5864877ae8691800b3d8f9bbf32a266cfb14160c7efee9ead36ed90ccfd06"
+EXPECTED_FACT_SHA256 = "28339c96594d145cf1ca1837077aafb0726e9797c3466a5d27b53fd5a74ae6ad"
 EXPECTED_MEASUREMENTS = {
     "food_group_code": 13,
     "ndb_number": 23654,

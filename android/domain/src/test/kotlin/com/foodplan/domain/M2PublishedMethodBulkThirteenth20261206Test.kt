@@ -182,7 +182,7 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertTrue(cookedRice.sourceFactSnapshot.contains("does not specify its cooking method"))
         assertNull(review.estimatedFinishedYieldGrams)
         assertTrue(review.reviewRecordReference.endsWith(
-            "M2_RICE_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md"
+            "M2_GRILLED_BEEF_FLANK_YIELD_SOURCE_CHECK_20261207.md"
         ))
     }
 
