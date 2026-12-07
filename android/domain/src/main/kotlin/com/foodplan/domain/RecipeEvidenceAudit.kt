@@ -245,7 +245,9 @@ object RecipeEvidenceAudit {
         snapshot: String,
         snapshotSha256: String
     ): Boolean = locator.trim() == locator && locator.length in 3..200 &&
-        snapshot.length in 20..500 && validSha(snapshotSha256) &&
+        // Full USDA nutrient row captures can exceed 500 chars once their row
+        // IDs, data-point counts, derivation IDs and method limits are retained.
+        snapshot.length in 20..800 && validSha(snapshotSha256) &&
         sha256Utf8(snapshot).equals(snapshotSha256, ignoreCase = true)
 
     private fun sourceSnapshotContainsNumericValue(

@@ -75,10 +75,12 @@ class M2JacketPotatoBakedMassYieldSource20261206Test {
         assertEquals("https://fdc.nal.usda.gov/food-details/170093/nutrients",
             cookedEvidence.sourceReference)
         assertTrue(cookedEvidence.sourceRecordLocator.contains("FDC 170093"))
-        assertTrue(cookedEvidence.sourceFactSnapshot.length <= 500)
+        assertTrue(cookedEvidence.sourceFactSnapshot.length in 501..800)
         assertTrue(cookedEvidence.sourceFactSnapshot.contains("NDB 11674"))
-        assertTrue(cookedEvidence.sourceFactSnapshot.contains("row 1494294"))
-        assertEquals("870300944c5815ddd4e97c5fa9e81f2c39c7e834dd1483f0280b212b7f2caa99",
+        assertTrue(cookedEvidence.sourceFactSnapshot.contains("published 2019-04-01"))
+        assertTrue(cookedEvidence.sourceFactSnapshot.contains("row 1494294; dp=0; d=49"))
+        assertTrue(cookedEvidence.sourceFactSnapshot.contains("row 1494271; dp=21; d=1"))
+        assertEquals("ade7ffb0fe02361518748a7ef17ea88155f29da920bf378109272ab435a82113",
             cookedEvidence.sourceFactSha256)
         assertEquals(cookedEvidence.sourceFactSha256,
             RecipeEvidenceAudit.sha256Utf8(cookedEvidence.sourceFactSnapshot))
