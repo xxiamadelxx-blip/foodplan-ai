@@ -93,7 +93,24 @@ object M2PublishedMethodBulkFourth20261025 {
             nutritionBasis = RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE,
             nutritionCalculationNotes = "Independently recomputed edible-raw food totals, kcal, protein, fat and carbohydrate from the fixed FoodData Central/producer ingredient reference per 100g in OfflineRecipes.ingredients: beef 200g; chickpeas 170g; tomato 170g; onion 70g; carrot 90g; oil 10g. Dry grains remain dry, meat raw, eggs exclude shell, oil entered at full recipe-input weight; no post-cooking yield or individual SKU allergen certification.",
             independentlyRecalculatedRawNutrition =
-                Nutrition(718.2, 58.528, 27.915, 60.074)
+                Nutrition(718.2, 58.528, 27.915, 60.074),
+            publishedCookingFactors = listOf(
+                PublishedCookingFactorEvidence(
+                    ingredientId = "beef",
+                    coveredRecipeStepNumbers = setOf(2, 3),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.67,
+                    sourceReference = "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/USDA_CookingYields_MeatPoultry.pdf",
+                    sourceRecordLocator = "USDA ARS (2012), Beef Selected Cuts, group 13, PDF p.32/printed p.30, Braised row.",
+                    ingredientState = "FoodPlan FDC 168609: choice flank, lean-only, 0-inch trim; USDA row: all boneless retail cuts",
+                    cookingMethod = "USDA: brown whole cuts, cover with water and braise to 85°C; FoodPlan: brown lean-flank pieces, then braise covered with vegetables and water until tender.",
+                    applicabilityNotes = "Approximate beef-component estimate only. The USDA aggregate is braised boneless retail cuts, not flank-specific; the study braised arm roast, bottom round steak and brisket while flank was broiled. The row does not identify lean-only trim or grade; FoodPlan uses choice flank, separable lean only, trimmed to 0-inch fat. USDA cooked whole cuts in distilled water to 85°C; FoodPlan cooks small pieces in a mixed tomato, onion and carrot dish until tender. The 67% mean has a 56–84% sample range. Do not infer whole-dish mass, cooked K/P/F/C, nutrient retention, exact SKU identity or allergen clearance.",
+                    sourceFactSnapshot = "USDA ARS (2012), Beef Selected Cuts, group 13, PDF p.32/printed p.30: “Beef, retail cuts, all, boneless”; method “Braised”; yield 67%; n=361; SD 7.4 pp; range 56–84%; year 2011. Yield = hot cooked sample weight/raw sample weight after a short rest. Braising method: browned cuts, covered in water, simmered to 85°C.",
+                    sourceFactSha256 = "fe797f820d44d842b45447ae099c214a96e02a3d8e10fa720c78810dc83c9e01",
+                    sourceNumericValue = 67.0,
+                    sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
+                )
+            )
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_vegetable_chickpea_pilaf",

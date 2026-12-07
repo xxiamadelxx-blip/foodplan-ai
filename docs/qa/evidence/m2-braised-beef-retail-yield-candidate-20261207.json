@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "source": {
+    "title": "USDA Table of Cooking Yields for Meat and Poultry",
+    "author": "USDA Agricultural Research Service, Nutrient Data Laboratory",
+    "release": "Release 1, December 2012",
+    "url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/USDA_CookingYields_MeatPoultry.pdf",
+    "table_locator": "Beef Selected Cuts, group 13, beef retail cuts all boneless, Braised, PDF p.32/printed p.30",
+    "method_locator": "Beef Selected Cuts Study, printed pp.5-6 (PDF pp.7-8)",
+    "captured_source_bytes": 162957,
+    "captured_source_sha256": "5a13eb6a371970f25e4dda4406442adb4377a16e0e64f034aaa118771b4bfc36",
+    "local_source_path": "docs/qa/evidence/m2-grilled-beef-flank-yield-20261207/usda-cooking-yields-release1.pdf"
+  },
+  "source_fact_snapshot": "USDA ARS (2012), Beef Selected Cuts, group 13, PDF p.32/printed p.30: “Beef, retail cuts, all, boneless”; method “Braised”; yield 67%; n=361; SD 7.4 pp; range 56–84%; year 2011. Yield = hot cooked sample weight/raw sample weight after a short rest. Braising method: browned cuts, covered in water, simmered to 85°C.",
+  "source_fact_snapshot_sha256": "fe797f820d44d842b45447ae099c214a96e02a3d8e10fa720c78810dc83c9e01",
+  "published_measurements": {
+    "food_group_code": 13,
+    "ndb_number": null,
+    "yield_description": "Beef, retail cuts, all, boneless",
+    "preparation_method": "Braised",
+    "cooking_yield_percent": 67.0,
+    "sample_count": 361,
+    "standard_deviation_percentage_points": 7.4,
+    "minimum_yield_percent": 56.0,
+    "maximum_yield_percent": 84.0,
+    "study_year": 2011,
+    "yield_denominator": "raw sample weight before cooking",
+    "yield_numerator": "hot cooked sample weight after a short rest",
+    "braising_protocol": "Beef Selected Cuts study braised arm roast, bottom round steak and brisket; browned 4-8 minutes, covered with 90-180 mL distilled water and simmered to 185°F/85°C."
+  },
+  "foodplan_candidate": {
+    "recipe_id": "cur_beef_chickpea_braise",
+    "ingredient_id": "beef",
+    "fooddata_central_id": 168609,
+    "raw_ingredient_state": "Beef, flank, steak, separable lean only, trimmed to 0\" fat, choice, raw",
+    "raw_input_grams": 200,
+    "covered_recipe_step_numbers": [2, 3],
+    "authored_method": "Brown small lean-flank pieces with oil, then braise covered with vegetables and water until tender.",
+    "component_yield_estimate_grams": 134.0,
+    "nutrition_basis": "RAW_EDIBLE_INPUT_ESTIMATE"
+  },
+  "applicability_review": {
+    "matched_features": [
+      "The source covers boneless beef retail cuts and the FoodPlan input is a boneless beef flank retail cut.",
+      "Both source and recipe use a braising sequence: browning followed by covered simmering with liquid.",
+      "The source defines yield from raw sample weight to hot cooked sample weight after a short rest."
+    ],
+    "known_differences": [
+      "The aggregate row is not flank-specific: the USDA study braised arm roast, bottom round steak and brisket, while flank steak was broiled in that study.",
+      "The aggregate row does not identify lean-only trim or grade; FoodPlan FDC 168609 is choice flank, separable lean only, trimmed to 0-inch fat.",
+      "USDA cooked whole cuts in distilled water to 85°C; FoodPlan braises small pieces in a mixed tomato, onion and carrot dish until tender.",
+      "FoodPlan's recipe does not record a measured cooked-beef component or a final dish weight."
+    ],
+    "decision": "ADMITTED_APPROXIMATE_COMPONENT_ONLY",
+    "transferred_factor": 0.67,
+    "transferred_factor_unit": "ratio",
+    "source_numeric_value": 67.0,
+    "source_numeric_unit": "percent",
+    "estimated_cooked_component_grams": 134.0,
+    "observed_sample_component_range_grams": {
+      "minimum": 112.0,
+      "maximum": 168.0
+    },
+    "cooked_component_state": "APPROXIMATE_COMPONENT_ESTIMATE",
+    "whole_dish_finished_yield_grams": null,
+    "cooked_macronutrients": null,
+    "nutrient_retention": null,
+    "retail_sku_equivalence": "UNKNOWN",
+    "allergen_label_clearance": "UNKNOWN",
+    "physical_foodplan_trial": false
+  },
+  "scope_limit": "The broad USDA braised boneless-retail-cut mean supports only an approximate beef-component mass estimate for this recipe. It is not a flank-specific factor or FoodPlan batch measurement and does not establish whole-dish yield, cooked K/P/F/C, nutrient retention, exact Russian retail SKU equivalence, package allergens/traces, or physical cooking. Nutrition remains RAW_EDIBLE_INPUT_ESTIMATE and overall M2 remains OPEN."
+}

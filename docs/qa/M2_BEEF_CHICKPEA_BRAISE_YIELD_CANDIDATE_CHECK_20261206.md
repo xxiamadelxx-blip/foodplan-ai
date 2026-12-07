@@ -1,5 +1,7 @@
 # M2 source check: beef and chickpea braise yield candidate · 6 December 2026
 
+**Follow-up:** The 7 December screen found a broad USDA braised boneless-retail-cut row. It supports an approximate beef-component estimate only, as documented in [the follow-up source check](M2_BEEF_CHICKPEA_BRAISE_YIELD_SOURCE_CHECK_20261207.md). The NDB 13948/23654 direct-heat rows described below remain rejected for this braise.
+
 **Decision: no yield factor applied.** The USDA flank-steak row does not match both FoodPlan's raw food state and braising method.
 
 ## FoodPlan ingredient and method
