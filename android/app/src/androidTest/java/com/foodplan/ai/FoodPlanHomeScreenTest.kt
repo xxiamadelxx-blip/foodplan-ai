@@ -43,6 +43,7 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Завтрак").assertExists()
         rule.onNodeWithText("Обед").assertExists()
         rule.onNodeWithText("Ужин").assertExists()
+        ScreenshotEvidence.capture("foodplan-week.png")
         rule.onNodeWithText("Настройки").performClick()
         rule.onNodeWithText("Изменить настройки").assertExists()
         rule.onNodeWithText("Пересмотреть пищевые предпочтения").assertExists()

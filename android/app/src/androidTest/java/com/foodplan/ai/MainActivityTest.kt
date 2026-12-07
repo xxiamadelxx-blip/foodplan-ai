@@ -26,7 +26,7 @@ class MainActivityTest {
     @Test fun onboardingCollectsDietAndKitchenBeforeTasteSurvey() {
         rule.onNodeWithText("Далее").performClick()
         rule.onNodeWithText("Далее").performClick()
-        rule.onNodeWithText("Тип питания и ограничения").assertExists()
+        rule.onNodeWithText("Тип питания и строгие ограничения").assertExists()
         rule.onNodeWithText("Аллергены (через запятую)").assertExists()
         rule.onNodeWithText("Далее").performClick()
         rule.onNodeWithText("Привычки и кухня").assertExists()

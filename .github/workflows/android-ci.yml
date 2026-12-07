@@ -288,6 +288,10 @@ jobs:
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             cd android && gradle --no-daemon :app:connectedDebugAndroidTest
+            mkdir -p "$GITHUB_WORKSPACE/ui-screenshots"
+            adb pull /sdcard/Android/data/com.foodplan.ai/files/foodplan-week.png \
+              "$GITHUB_WORKSPACE/ui-screenshots/foodplan-week.png"
+            test -s "$GITHUB_WORKSPACE/ui-screenshots/foodplan-week.png"
             # The AndroidTest suite itself includes a 320x550dp @ 180%-font
             # Compose test. Separate OS-level font-scale instrumentation is
             # BLOCKED: Gradle uninstalls the test runner after this command.
@@ -299,4 +303,11 @@ jobs:
         with:
           name: m5-emulator-force-stop-cold-relaunch-evidence
           path: m5-cold-restart-evidence/
+          if-no-files-found: warn
+      - name: Upload actual Android UI screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foodplan-android-ui-screenshot
+          path: ui-screenshots/foodplan-week.png
           if-no-files-found: warn

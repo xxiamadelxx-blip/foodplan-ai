@@ -58,8 +58,10 @@ fun FoodPlanHomeScreen(
     val planningFingerprint = profile.copy(
         budgetRub = "", city = "", stores = emptySet())
     val readyForPlanning = WeeklyBudget.parse(profile.budgetRub) != null
-    var planned by remember(planningFingerprint, readyForPlanning, votes, pantryGrams,
-        favoriteRecipeIds) {
+    // A favorite is a preference for future plans and replacements. Toggling it
+    // must not regenerate or otherwise disturb the user's already chosen week.
+    // A new week is rebuilt only through the explicit reset flow below.
+    var planned by remember(planningFingerprint, readyForPlanning, votes, pantryGrams) {
         val initial = RecipeConstructor.constructWeek(profile, votes, pantryGrams,
             favoriteRecipeIds = favoriteRecipeIds)
         mutableStateOf(SavedWeekPlanner.restore(profile, votes, pantryGrams,
