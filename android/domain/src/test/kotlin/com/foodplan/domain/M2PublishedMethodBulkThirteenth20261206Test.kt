@@ -130,10 +130,24 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_beef_zucchini_rice" }
         val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
 
-        assertEquals(210.0, recipe.ingredients.single { it.ingredientId == "zucchini" }.grams, 0.000001)
+        assertEquals(210, recipe.ingredients.single { it.id == "zucchini" }.grams)
         assertTrue(review.publishedCookingFactors.none { it.ingredientId == "zucchini" })
         assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "zucchini", review.publishedCookingFactors
+        ))
+        assertNull(review.estimatedFinishedYieldGrams)
+        assertNull(recipe.cookedYieldGrams)
+        assertEquals(RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE, review.nutritionBasis)
+    }
+
+    @Test fun grilledTomatoCandidateDoesNotBecomeARecipeYieldFactor() {
+        val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_beef_zucchini_rice" }
+        val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
+
+        assertEquals(140, recipe.ingredients.single { it.id == "tomato" }.grams)
+        assertTrue(review.publishedCookingFactors.none { it.ingredientId == "tomato" })
+        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+            recipe, "tomato", review.publishedCookingFactors
         ))
         assertNull(review.estimatedFinishedYieldGrams)
         assertNull(recipe.cookedYieldGrams)
