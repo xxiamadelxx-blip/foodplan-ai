@@ -26,8 +26,11 @@ on:
       - 'tools/test_verify_ru_supplier_variants.py'
       - 'tools/m2_documentary_queue_audit.py'
       - 'tools/test_m2_documentary_queue_audit.py'
+      - 'tools/m2_cooked_component_nutrition_audit.py'
+      - 'tools/test_m2_cooked_component_nutrition_audit.py'
       - 'tools/m2_independent_raw_nutrition_audit.py'
       - 'tools/test_m2_independent_raw_nutrition_audit.py'
+      - 'docs/qa/evidence/m2-*-fdc-*-20261207.json'
       - 'tools/m4_public_search_scan.py'
       - 'tools/test_m4_public_search_scan.py'
       - 'contracts/**'
@@ -42,8 +45,11 @@ on:
       - 'tools/test_m5_physical_cold_restart.py'
       - 'tools/m2_documentary_queue_audit.py'
       - 'tools/test_m2_documentary_queue_audit.py'
+      - 'tools/m2_cooked_component_nutrition_audit.py'
+      - 'tools/test_m2_cooked_component_nutrition_audit.py'
       - 'tools/m2_independent_raw_nutrition_audit.py'
       - 'tools/test_m2_independent_raw_nutrition_audit.py'
+      - 'docs/qa/evidence/m2-*-fdc-*-20261207.json'
       - 'tools/test_m6_signed_internal_gate.py'
       - '.github/workflows/m6-signed-internal-qa.yml'
       - 'tools/audit_m3_actual_week.py'
@@ -80,6 +86,7 @@ jobs:
           python tools/audit_no_runtime_ai.py
           python -m unittest discover -s tools -p "test_m2_gap_manifest.py" -v
           python -m unittest discover -s tools -p "test_m2_documentary_queue_audit.py" -v
+          python -m unittest discover -s tools -p "test_m2_cooked_component_nutrition_audit.py" -v
           python -m unittest discover -s tools -p "test_m2_independent_raw_nutrition_audit.py" -v
           python -m unittest discover -s tools -p "test_audit_m3_actual_week.py" -v
           python -m unittest discover -s tools -p "test_m4_public_search_scan.py" -v
@@ -117,6 +124,12 @@ jobs:
           python tools/m2_documentary_queue_audit.py \
             android/domain/build/reports/m2/documentary-review-queue.csv \
             --output m2-documentary-audit/validation.json
+      - name: Independently recalculate published cooked-component nutrition
+        run: |
+          python tools/m2_cooked_component_nutrition_audit.py \
+            android/domain/build/reports/m2/documentary-review-queue.csv \
+            --repo-root . \
+            --output m2-cooked-component-audit/validation.json
       - name: Independently recalculate raw K/P/F/C for every authored recipe
         run: |
           python tools/m2_independent_raw_nutrition_audit.py \
@@ -147,6 +160,12 @@ jobs:
         with:
           name: m2-documentary-method-gate
           path: m2-documentary-audit/validation.json
+          if-no-files-found: error
+      - name: Upload independent M2 cooked-component recalculation
+        uses: actions/upload-artifact@v4
+        with:
+          name: m2-independent-cooked-component-recalculation
+          path: m2-cooked-component-audit/validation.json
           if-no-files-found: error
       - name: Upload independent M2 raw nutrition recalculation
         uses: actions/upload-artifact@v4

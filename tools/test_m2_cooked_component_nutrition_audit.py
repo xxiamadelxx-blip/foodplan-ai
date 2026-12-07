@@ -1,0 +1,277 @@
+import csv
+import hashlib
+import json
+import shutil
+import tempfile
+import unittest
+from datetime import datetime
+from pathlib import Path
+
+from m2_cooked_component_nutrition_audit import (
+    PINNED_FDC_SNAPSHOTS,
+    PINNED_RAW_FDC_SNAPSHOTS,
+    PINNED_YIELD_EVIDENCE,
+    audit_cooked_component_queue,
+)
+from m2_documentary_queue_audit import EXPECTED_COLUMNS
+
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPONENT_FIXTURES = (
+    {
+        "recipe_id": "cur_pork_buckwheat",
+        "ingredient": "buckwheat",
+        "cooked_path": "docs/qa/evidence/m2-cooked-buckwheat-fdc-170686-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-buckwheat-fdc-170685-20261207.json",
+        "raw_fdc_id": 170685,
+        "grams": 80,
+        "yield": 2.65,
+        "yield_url": "https://ageconsearch.umn.edu/record/257642/files/18-6-Korzeniowska.pdf",
+        "yield_fact": (
+            "Table 2: 100 g dry whole roasted buckwheat (KL) cooked in 200 mL water "
+            "yielded 264.52 g cooked grain (reported yield 2.65×). Method: add to boiling water, "
+            "gently boil 7–10 min, then rest off heat 20 min until absorbed. Mean of three trials; no salt."
+        ),
+    },
+    {
+        "recipe_id": "cur_salmon_tomato_millet_bake",
+        "ingredient": "millet",
+        "cooked_path": "docs/qa/evidence/m2-cooked-millet-fdc-168871-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-millet-fdc-169702-20261207.json",
+        "raw_fdc_id": 169702,
+        "grams": 80,
+        "yield": 2.4,
+        "yield_url": "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+        "yield_fact": (
+            "Bognár (2002), Table 29, PDF p. 38: “Millet (shacked corn), boiled”; TR m.S, "
+            "cooking code a; edible-part yield factor 2.40 ± 0.02, n=3. Legend: TR=dried, raw; "
+            "a=boil or pressure boil; m.S=with salt and spice. The report defines ± as a confidence "
+            "interval at p=0.05 and says yield inputs are ready-to-cook ingredients without boiling water."
+        ),
+    },
+)
+
+
+def nutrients_for(record):
+    wanted = {
+        "Energy": ("kcal", "kcal"),
+        "Protein": ("g", "protein"),
+        "Total lipid (fat)": ("g", "fat"),
+        "Carbohydrate, by difference": ("g", "carbs"),
+        "Water": ("g", "water"),
+    }
+    values = {}
+    for item in record["foodNutrients"]:
+        nutrient = item["nutrient"]
+        spec = wanted.get(nutrient["name"])
+        if spec and nutrient["unitName"] == spec[0]:
+            values[spec[1]] = item["amount"]
+    return values
+
+
+def points_for(record, name, unit):
+    nutrient = next(
+        item for item in record["foodNutrients"]
+        if item["nutrient"]["name"] == name and item["nutrient"]["unitName"] == unit
+    )
+    points = nutrient["dataPoints"]
+    derivation = (nutrient.get("foodNutrientDerivation") or {}).get("description")
+    if points == 0 and derivation in {"Calculated", "Imputed"}:
+        return "calculated/imputed, 0 data points"
+    return f"{points} {'point' if points == 1 else 'points'}"
+
+
+def component_row_data(spec):
+    cooked = json.loads((ROOT / spec["cooked_path"]).read_text(encoding="utf-8"))
+    macros = nutrients_for(cooked)
+    published = datetime.strptime(cooked["publicationDate"], "%m/%d/%Y").strftime("%Y-%m-%d")
+    captured_fact = (
+        f"USDA FoodData Central FDC {cooked['fdcId']}, ‘{cooked['description']}’ "
+        f"(SR Legacy; published {published}), per 100 g: "
+        f"energy {macros['kcal']} kcal ({points_for(cooked, 'Energy', 'kcal')}); "
+        f"protein {macros['protein']} g ({points_for(cooked, 'Protein', 'g')}); "
+        f"total lipid {macros['fat']} g ({points_for(cooked, 'Total lipid (fat)', 'g')}); "
+        f"carbohydrate by difference {macros['carbs']} g "
+        f"({points_for(cooked, 'Carbohydrate, by difference', 'g')}); "
+        f"water {macros['water']} g ({points_for(cooked, 'Water', 'g')}). "
+        "The record does not specify a cooking method."
+    )
+    fact_sha = hashlib.sha256(captured_fact.encode("utf-8")).hexdigest()
+    locator = (
+        f"USDA FDC {cooked['fdcId']}, SR Legacy, per 100 g; "
+        f"downloaded record snapshot: {spec['cooked_path']}"
+    )
+    component = (
+        f"{spec['ingredient']}:steps=[1]:per100g=Nutrition(kcal={macros['kcal']}, "
+        f"protein={macros['protein']}, fat={macros['fat']}, carbs={macros['carbs']}); "
+        f"https://fdc.nal.usda.gov/food-details/{cooked['fdcId']}/nutrients; {locator}; "
+        f"state=USDA cooked {spec['ingredient']} FDC {cooked['fdcId']}; "
+        f"applicability=Approximate component only; no matched batch or retention; "
+        f"captured_fact={captured_fact}; fact_sha256={fact_sha}"
+    )
+    yield_fact = spec["yield_fact"]
+    yield_sha = hashlib.sha256(yield_fact.encode("utf-8")).hexdigest()
+    yield_pin = PINNED_YIELD_EVIDENCE[(spec["recipe_id"], spec["ingredient"])]
+    if yield_sha != yield_pin["source_fact_sha256"]:
+        raise AssertionError(f"yield fixture does not match pinned captured fact for {spec['ingredient']}")
+    factor = (
+        f"{spec['ingredient']}:steps=[1]:FINISHED_YIELD={spec['yield']}; "
+        f"source_value={spec['yield']} RATIO; {spec['yield_url']}; "
+        f"Table 1; state=dry {spec['ingredient']}; method=Published method; "
+        f"applicability=Approximate component factor; captured_fact={yield_fact}; "
+        f"fact_sha256={yield_sha}"
+    )
+    estimated_grams = spec["grams"] * spec["yield"]
+    estimate = (
+        f"{spec['ingredient']}:estimated_component_g={estimated_grams}; "
+        f"component_kcal={macros['kcal'] * estimated_grams / 100}; "
+        f"component_protein_g={macros['protein'] * estimated_grams / 100}; "
+        f"component_fat_g={macros['fat'] * estimated_grams / 100}; "
+        f"component_carbs_g={macros['carbs'] * estimated_grams / 100}"
+    )
+    raw_source = f"https://fdc.nal.usda.gov/food-details/{spec['raw_fdc_id']}/nutrients"
+    raw_ingredient = (
+        f"{spec['ingredient']}:{spec['grams']}g (Dry {spec['ingredient']}; dry input; {raw_source})"
+    )
+    return {
+        "raw": raw_ingredient,
+        "yield": factor,
+        "component": component,
+        "estimate": estimate,
+    }
+
+
+class M2CookedComponentNutritionAuditTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.queue = Path(self.tmp.name) / "queue.csv"
+        self.rows = []
+        for index in range(150):
+            row = dict.fromkeys(EXPECTED_COLUMNS, "")
+            row.update(recipe_id=f"fixture-{index:03}", recipe_title=f"Home meal {index}")
+            self.rows.append(row)
+        self.fixture_data = [component_row_data(item) for item in COMPONENT_FIXTURES]
+        for item, data in zip(COMPONENT_FIXTURES, self.fixture_data):
+            row = self.rows[len([x for x in self.rows if x["recipe_id"].startswith("cur_")])]
+            row["recipe_id"] = item["recipe_id"]
+            row["recipe_title"] = f"Fixture {item['ingredient']} meal"
+            row["raw_ingredient_weights_and_source_references"] = data["raw"]
+            row["published_ingredient_cooking_factor_evidence_optional"] = data["yield"]
+            row["published_cooked_component_nutrition_evidence_optional"] = data["component"]
+            row["estimated_cooked_component_nutrition_optional"] = data["estimate"]
+        self.write()
+
+    def write(self):
+        with self.queue.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=EXPECTED_COLUMNS)
+            writer.writeheader()
+            writer.writerows(self.rows)
+
+    def test_recalculates_buckwheat_and_millet_components_from_pinned_fdc_json(self):
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertEqual("PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION", report["status"])
+        self.assertEqual(150, report["authored_recipe_count"])
+        self.assertEqual(2, report["cooked_component_records_checked"])
+        self.assertEqual(0, report["failed_component_or_queue_records"])
+        self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
+        buckwheat = next(r for r in report["records"] if r.get("ingredient_id") == "buckwheat")
+        self.assertEqual(170685, buckwheat["raw_fdc_id"])
+        self.assertEqual(170686, buckwheat["fdc_id"])
+        self.assertEqual("Fagopyrum esculentum", buckwheat["raw_fdc_species"])
+        self.assertAlmostEqual(212.0, buckwheat["independent_component_calculation"]["grams"])
+
+    def test_component_macro_mismatch_fails_closed(self):
+        self.rows[0]["estimated_cooked_component_nutrition_optional"] = (
+            self.fixture_data[0]["estimate"].replace("component_kcal=195.04", "component_kcal=190.0")
+        )
+        self.write()
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertEqual("FAIL", report["status"])
+        self.assertIn("COOKED_COMPONENT_KCAL_RECALCULATION_MISMATCH", report["records"][0]["issues"])
+
+    def test_per_100g_values_are_compared_to_pinned_fdc_record(self):
+        self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = (
+            self.fixture_data[0]["component"].replace("kcal=92.0", "kcal=93.0")
+        )
+        self.write()
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertIn("COOKED_COMPONENT_PER100G_KCAL_MISMATCH", report["records"][0]["issues"])
+
+    def test_factor_step_must_match_component_step(self):
+        self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = (
+            self.fixture_data[0]["component"].replace("steps=[1]", "steps=[2]")
+        )
+        self.write()
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertIn("COOKED_COMPONENT_YIELD_STEP_MISMATCH", report["records"][0]["issues"])
+
+    def test_rehashed_yield_fact_still_must_match_pinned_source_fact(self):
+        evidence = self.fixture_data[0]["yield"]
+        old_fact = "Mean of three trials; no salt."
+        changed_fact = "Mean of four trials; no salt."
+        changed_evidence = evidence.replace(old_fact, changed_fact)
+        changed_digest = hashlib.sha256(changed_evidence.rsplit("captured_fact=", 1)[1].split(
+            "; fact_sha256=", 1
+        )[0].encode("utf-8")).hexdigest()
+        changed_evidence = changed_evidence.rsplit("fact_sha256=", 1)[0] + f"fact_sha256={changed_digest}"
+        self.rows[0]["published_ingredient_cooking_factor_evidence_optional"] = changed_evidence
+        self.write()
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertIn("COOKED_COMPONENT_YIELD_FACT_PIN_MISMATCH", report["records"][0]["issues"])
+
+    def test_yield_source_url_must_match_pinned_evidence(self):
+        self.rows[0]["published_ingredient_cooking_factor_evidence_optional"] = (
+            self.fixture_data[0]["yield"].replace(
+                "ageconsearch.umn.edu/record/257642/files/18-6-Korzeniowska.pdf",
+                "example.org/other.pdf",
+            )
+        )
+        self.write()
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertIn("COOKED_COMPONENT_YIELD_SOURCE_URL_MISMATCH", report["records"][0]["issues"])
+
+    def test_fact_snapshot_digest_must_match(self):
+        evidence = self.fixture_data[0]["component"]
+        old_digest = evidence.rsplit("fact_sha256=", 1)[1]
+        self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = (
+            evidence.replace(old_digest, "0" * 64)
+        )
+        self.write()
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertEqual("FAIL", report["status"])
+        self.assertIn("COOKED_COMPONENT_FACT_SHA256_MISMATCH", report["records"][0]["issues"])
+
+    def test_raw_fdc_reference_must_match_the_pinned_dry_ingredient_record(self):
+        self.rows[0]["raw_ingredient_weights_and_source_references"] = (
+            self.fixture_data[0]["raw"].replace("170685", "170686")
+        )
+        self.write()
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertIn("RAW_INGREDIENT_FDC_ID_MISMATCH", report["records"][0]["issues"])
+
+    def test_missing_required_component_keeps_gate_open(self):
+        self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = ""
+        self.rows[0]["estimated_cooked_component_nutrition_optional"] = ""
+        self.write()
+        report = audit_cooked_component_queue(self.queue, ROOT)
+        self.assertEqual("FAIL", report["status"])
+        self.assertTrue(any(
+            "REQUIRED_COOKED_COMPONENT_EVIDENCE_MISSING" in item["issues"]
+            for item in report["records"]
+        ))
+
+    def test_cited_snapshot_byte_change_is_rejected(self):
+        root = Path(self.tmp.name) / "repo"
+        for path in (*PINNED_FDC_SNAPSHOTS, *PINNED_RAW_FDC_SNAPSHOTS):
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / path, target)
+        cooked = root / COMPONENT_FIXTURES[0]["cooked_path"]
+        cooked.write_bytes(cooked.read_bytes() + b" ")
+        report = audit_cooked_component_queue(self.queue, root)
+        self.assertIn("FDC_SNAPSHOT_SHA256_MISMATCH", report["records"][0]["issues"])
+
+
+if __name__ == "__main__":
+    unittest.main()
