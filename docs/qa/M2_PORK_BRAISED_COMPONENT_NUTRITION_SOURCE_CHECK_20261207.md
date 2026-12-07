@@ -44,4 +44,8 @@ The composition record and yield study are not a matched cooking experiment. The
 
 ## Independent audit
 
-The cooked-component audit pins both normalized snapshot hashes and the upstream archive digest. It checks the archive provenance metadata, original selected CSV rows against the normalized values, the FDC/NDB raw-to-cooked pair, source-fact qualifiers, yield source and step alignment, and component-only recalculation. The source/test SHA's exact CI result is recorded in the Gauntlet report after that workflow completes. Passing this bounded check will not close full M2.
+The cooked-component audit pins both normalized snapshot hashes and the upstream archive digest. It checks the archive provenance metadata, original selected CSV rows against the normalized values, the FDC/NDB raw-to-cooked pair, source-fact qualifiers, yield source and step alignment, and component-only recalculation.
+
+On exact source/test SHA [`de35bd1c248b6a26c7b375a883947b010a1941b1`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/de35bd1c248b6a26c7b375a883947b010a1941b1), Android CI [#47823917844](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917844) independently recalculated **6/6 required component records**, with zero failures. The cooked-component artifact is [#16062795022](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917844/artifacts/16062795022); the retained exact JSON is [m2-cooked-component-audit-de35bd1.json](evidence/m2-cooked-component-audit-de35bd1.json), SHA-256 `eb7803b0c58f12046a20a61e7dd57c77bcb57aed9dec91c811048c2d5d98fae5`. The queue hash is `9968bfafc02240ef2522cc0da905018ca24602045ada1624043a7b30a9c0996a`.
+
+This passing bounded check does not close full M2 or establish the study factor's applicability to the FoodPlan method, finished-dish yield, cooked whole-dish nutrition, nutrient retention, or SKU equivalence.

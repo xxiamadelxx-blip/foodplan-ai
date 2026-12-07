@@ -1,0 +1,4818 @@
+{
+  "status": "PASS_INDEPENDENT_RAW_MACRO_RECALCULATION",
+  "source_sha256": "9968bfafc02240ef2522cc0da905018ca24602045ada1624043a7b30a9c0996a",
+  "nutrient_evidence_sha256": {
+    "m2_fdc_reference_evidence.json": "c9f038c9c9cce7cd1fc6441bb498392c61efe944f340a8537f7dc186a97f24dd",
+    "m2_sr_legacy_evidence.json": "d9639a79fe11f8ddad281aec6cbd9f077f0bc98febaaa58d93e3a09ef10a461c",
+    "m2_russian_tvorog_candidate.json": "1484a39937d5d62ee7640f53299caab0109fa254de2420048d6a0a0d4c8bf7bd"
+  },
+  "authored_recipe_count": 150,
+  "recipes_recalculated": 150,
+  "recipes_with_mismatches_or_missing_values": 0,
+  "distinct_recipe_ingredient_count": 36,
+  "pinned_nutrient_source_count": 37,
+  "missing_referenced_sources": [],
+  "scope_limit": "Recomputes raw edible-input K/P/F/C from pinned per-100g evidence and exported ingredient weights. It does not certify recipe quality, cooked nutrition/yield/retention, retail SKU allergens/traces, dietary adequacy, affordability, or overall M2 acceptance.",
+  "records": [
+    {
+      "recipe_id": "b4_banana_cottage_oven_pancakes",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 568.6,
+          "exported": 568.6,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 41.404,
+          "exported": 41.404,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 18.211000000000002,
+          "exported": 18.211,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 63.205,
+          "exported": 63.205,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_beef_broccoli_patties",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 653.47,
+          "exported": 653.47,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 53.912,
+          "exported": 53.912,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 23.909499999999998,
+          "exported": 23.9095,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 56.83299999999999,
+          "exported": 56.833,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_beef_zucchini_meatballs",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 755.98,
+          "exported": 755.98,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 60.340500000000006,
+          "exported": 60.3405,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 26.121000000000002,
+          "exported": 26.121,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 69.0145,
+          "exported": 69.0145,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_buckwheat_apple_cups",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 494.5,
+          "exported": 494.5,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 19.811000000000003,
+          "exported": 19.811,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.255,
+          "exported": 10.255,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 86.9945,
+          "exported": 86.9945,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_chicken_broccoli_oat_balls",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 522.9929,
+          "exported": 522.9929,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 57.35675,
+          "exported": 57.35675,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 18.4859,
+          "exported": 18.4859,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 36.126,
+          "exported": 36.126,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_chicken_cabbage_noodle_soup",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 525.2900999999999,
+          "exported": 525.2901,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 48.622249999999994,
+          "exported": 48.62225,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 4.8076,
+          "exported": 4.8076,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 72.50850000000001,
+          "exported": 72.5085,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_cod_broccoli_yogurt_bake",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 414.78955,
+          "exported": 414.78955,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 42.39387500000001,
+          "exported": 42.393875,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.20175,
+          "exported": 10.20175,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 44.86749999999999,
+          "exported": 44.8675,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_cod_stuffed_tomatoes",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 520.5844999999999,
+          "exported": 520.5845,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 39.902695,
+          "exported": 39.902695,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.6281,
+          "exported": 10.6281,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 71.003205,
+          "exported": 71.003205,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_egg_cucumber_buckwheat_breakfast",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 452.27049999999997,
+          "exported": 452.2705,
+          "delta": 5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 24.461000000000002,
+          "exported": 24.461,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.726500000000001,
+          "exported": 14.7265,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 59.9845,
+          "exported": 59.9845,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_lentil_pepper_millet_stuff",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 438.3,
+          "exported": 438.3,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 18.9225,
+          "exported": 18.9225,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 7.994,
+          "exported": 7.994,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 77.698,
+          "exported": 77.698,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_lentil_zucchini_cakes",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 658.5799999999999,
+          "exported": 658.58,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 32.8055,
+          "exported": 32.8055,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 16.538,
+          "exported": 16.538,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 98.8825,
+          "exported": 98.8825,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_millet_pear_pudding",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 548.858885,
+          "exported": 548.858885,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 21.673625,
+          "exported": 21.673625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 15.950885,
+          "exported": 15.950885,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 79.08023,
+          "exported": 79.08023,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_mushroom_buckwheat_cream_soup",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 483.71,
+          "exported": 483.71,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 21.1627,
+          "exported": 21.1627,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.5233,
+          "exported": 14.5233,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 76.05799999999999,
+          "exported": 76.058,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_oat_crepes_pear",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 593.708885,
+          "exported": 593.708885,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 23.106125,
+          "exported": 23.106125,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 22.442885,
+          "exported": 22.442885,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 75.71473,
+          "exported": 75.71473,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_pork_oat_schnitzel",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 842.04125,
+          "exported": 842.04125,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 55.272,
+          "exported": 55.272,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 47.832249999999995,
+          "exported": 47.83225,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 45.91975000000001,
+          "exported": 45.91975,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_pork_potato_roast_lemon",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 715.5899999999999,
+          "exported": 715.59,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 43.91439999999999,
+          "exported": 43.9144,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 36.1896,
+          "exported": 36.1896,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 52.69499999999999,
+          "exported": 52.695,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_rice_tomato_breakfast_cakes",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 603.88825,
+          "exported": 603.88825,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 28.5322525,
+          "exported": 28.5322525,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 28.949450000000002,
+          "exported": 28.94945,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 58.3635475,
+          "exported": 58.3635475,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_rolled_cottage_omelette",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 412.38,
+          "exported": 412.38,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 34.8145,
+          "exported": 34.8145,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 26.522500000000004,
+          "exported": 26.5225,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 9.572000000000001,
+          "exported": 9.572,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_salmon_millet_fish_soup",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 847.6645,
+          "exported": 847.6645,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 48.30981250000001,
+          "exported": 48.3098125,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 31.317999999999998,
+          "exported": 31.318,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 95.34949999999999,
+          "exported": 95.3495,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_salmon_zucchini_oven_fritters",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 705.9592,
+          "exported": 705.9592,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 52.332750000000004,
+          "exported": 52.33275,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 39.25,
+          "exported": 39.25,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 38.451,
+          "exported": 38.451,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_savory_carrot_oat_bake",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 537.4,
+          "exported": 537.4,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 27.694,
+          "exported": 27.694,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 22.1835,
+          "exported": 22.1835,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 58.045,
+          "exported": 58.045,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_tofu_cabbage_rolls",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 379.52462499999996,
+          "exported": 379.524625,
+          "delta": 5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 23.224437499999997,
+          "exported": 23.2244375,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 17.669124999999998,
+          "exported": 17.669125,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 37.890812499999996,
+          "exported": 37.8908125,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_tofu_mushroom_millet_soup",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 556.92,
+          "exported": 556.92,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 29.5335,
+          "exported": 29.5335,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 18.5815,
+          "exported": 18.5815,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 74.695,
+          "exported": 74.695,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_turkey_millet_cabbage_soup",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 581.848125,
+          "exported": 581.848125,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 49.2916875,
+          "exported": 49.2916875,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 6.214125,
+          "exported": 6.214125,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 80.2710625,
+          "exported": 80.2710625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_turkey_mushroom_roulade",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 657.8199999999999,
+          "exported": 657.82,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 65.9375,
+          "exported": 65.9375,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 23.866,
+          "exported": 23.866,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 45.574,
+          "exported": 45.574,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_apple_yogurt_layer_crepes",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 665.84,
+          "exported": 665.84,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 26.4775,
+          "exported": 26.4775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 22.983,
+          "exported": 22.983,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 90.99249999999999,
+          "exported": 90.9925,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_baked_tomato_eggs_cottage",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 443.09,
+          "exported": 443.09,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 38.4465,
+          "exported": 38.4465,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 24.331,
+          "exported": 24.331,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 21.4225,
+          "exported": 21.4225,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_beef_millet_tomato_bake",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 805.92,
+          "exported": 805.92,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 62.317,
+          "exported": 62.317,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 30.0475,
+          "exported": 30.0475,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 70.2615,
+          "exported": 70.2615,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_beef_stuffed_mushroom_caps",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 657.63,
+          "exported": 657.63,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 65.95,
+          "exported": 65.95,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 37.478,
+          "exported": 37.478,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 16.555999999999997,
+          "exported": 16.556,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_berry_banana_smoothie_bowl",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 585.3000000000001,
+          "exported": 585.3,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 20.003000000000004,
+          "exported": 20.003,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.3445,
+          "exported": 14.3445,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 100.2005,
+          "exported": 100.2005,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_buckwheat_banana_casserole",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 578.55,
+          "exported": 578.55,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 24.06,
+          "exported": 24.06,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.951,
+          "exported": 14.951,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 94.83850000000001,
+          "exported": 94.8385,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_chicken_pepper_skewers",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 681.5037,
+          "exported": 681.5037,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 56.835829999999994,
+          "exported": 56.83583,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 16.1836,
+          "exported": 16.1836,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 80.87451999999999,
+          "exported": 80.87452,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_chicken_zucchini_boats_millet",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 602.6912000000001,
+          "exported": 602.6912,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 53.5655,
+          "exported": 53.5655,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.619200000000001,
+          "exported": 14.6192,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 68.432,
+          "exported": 68.432,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_chickpea_potato_gratin",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 842.61,
+          "exported": 842.61,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 36.4985,
+          "exported": 36.4985,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 30.545500000000004,
+          "exported": 30.5455,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 110.94800000000001,
+          "exported": 110.948,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_cod_lentil_cucumber_salad",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 555.383725,
+          "exported": 555.383725,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 54.3695625,
+          "exported": 54.3695625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 11.736625,
+          "exported": 11.736625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 63.434,
+          "exported": 63.434,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_cod_zucchini_roulades",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 459.32955000000004,
+          "exported": 459.32955,
+          "delta": -5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 44.14257500000001,
+          "exported": 44.142575,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 11.752550000000001,
+          "exported": 11.75255,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 50.08,
+          "exported": 50.08,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_lazy_cottage_dumplings_pear",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 656.7919499999999,
+          "exported": 656.79195,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 46.69775,
+          "exported": 46.69775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 18.33195,
+          "exported": 18.33195,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 76.3531,
+          "exported": 76.3531,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_lentil_cabbage_pepper_soup",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 564.685,
+          "exported": 564.685,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 28.391399999999997,
+          "exported": 28.3914,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.2326,
+          "exported": 10.2326,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 95.11,
+          "exported": 95.11,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_mushroom_zucchini_stuffed_potatoes",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 629.72,
+          "exported": 629.72,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 32.995000000000005,
+          "exported": 32.995,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 28.538,
+          "exported": 28.538,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 66.0865,
+          "exported": 66.0865,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_pork_apple_rice_skillet",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 841.424,
+          "exported": 841.424,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 43.32308,
+          "exported": 43.32308,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 33.4329,
+          "exported": 33.4329,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 92.19402,
+          "exported": 92.19402,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_pork_millet_meatballs",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 813.73,
+          "exported": 813.73,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 52.89999999999999,
+          "exported": 52.9,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 38.632,
+          "exported": 38.632,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 62.4135,
+          "exported": 62.4135,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_potato_egg_nests_oven",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 536.8299999999999,
+          "exported": 536.83,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 27.586,
+          "exported": 27.586,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 27.112000000000002,
+          "exported": 27.112,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 47.830499999999994,
+          "exported": 47.8305,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_salmon_mushroom_rice_milk_soup",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 758.908,
+          "exported": 758.908,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 51.055507500000004,
+          "exported": 51.0555075,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 29.4701,
+          "exported": 29.4701,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 76.50820499999999,
+          "exported": 76.508205,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_salmon_stuffed_peppers",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 932.6674,
+          "exported": 932.6674,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 57.600882500000004,
+          "exported": 57.6008825,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 45.4046,
+          "exported": 45.4046,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 78.750705,
+          "exported": 78.750705,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_savory_millet_mushrooms",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 540.98,
+          "exported": 540.98,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 23.68,
+          "exported": 23.68,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 21.73,
+          "exported": 21.73,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 64.94449999999999,
+          "exported": 64.9445,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_tofu_broccoli_oat_cutlets",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 561.3000000000001,
+          "exported": 561.3,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 31.819,
+          "exported": 31.819,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 23.207,
+          "exported": 23.207,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 64.60100000000001,
+          "exported": 64.601,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_tofu_cabbage_tomato_pasta",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 682.4477499999999,
+          "exported": 682.44775,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 33.702625,
+          "exported": 33.702625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 20.68975,
+          "exported": 20.68975,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 94.545875,
+          "exported": 94.545875,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_turkey_broccoli_rice_milk_soup",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 641.4435,
+          "exported": 641.4435,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 55.052695,
+          "exported": 55.052695,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 9.8671,
+          "exported": 9.8671,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 84.51920499999999,
+          "exported": 84.519205,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_turkey_cabbage_oven_patties",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 590.44675,
+          "exported": 590.44675,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 60.951125,
+          "exported": 60.951125,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 18.19375,
+          "exported": 18.19375,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 44.618874999999996,
+          "exported": 44.618875,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_warm_chickpea_mushroom_broccoli_salad",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 528.3,
+          "exported": 528.3,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 27.477,
+          "exported": 27.477,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 17.845,
+          "exported": 17.845,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 74.023,
+          "exported": 74.023,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_apple_cottage_cheese_bake",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 512.35,
+          "exported": 512.35,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 41.998000000000005,
+          "exported": 41.998,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 17.7875,
+          "exported": 17.7875,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 48.4095,
+          "exported": 48.4095,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_apple_oats",
+      "status": "PASS",
+      "ingredient_count": 3,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 388.4,
+          "exported": 388.4,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 11.684000000000001,
+          "exported": 11.684,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 7.876,
+          "exported": 7.876,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 71.671,
+          "exported": 71.671,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_cottage_berries",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 480.05999999999995,
+          "exported": 480.06,
+          "delta": 5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 41.312999999999995,
+          "exported": 41.313,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 20.022,
+          "exported": 20.022,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 34.969,
+          "exported": 34.969,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_pear_cottage_berries",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 334.55647,
+          "exported": 334.55647,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 23.58175,
+          "exported": 23.58175,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 9.06447,
+          "exported": 9.06447,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 40.45556,
+          "exported": 40.45556,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_potato_chickpeas",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 648.94,
+          "exported": 648.94,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 21.258999999999997,
+          "exported": 21.259,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 16.603,
+          "exported": 16.603,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 108.93199999999999,
+          "exported": 108.932,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_potato_cottage_cucumber",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 469.53900000000004,
+          "exported": 469.539,
+          "delta": -5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 31.1495,
+          "exported": 31.1495,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 9.0575,
+          "exported": 9.0575,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 67.53399999999999,
+          "exported": 67.534,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_cabbage_rolls",
+      "status": "PASS",
+      "ingredient_count": 7,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 889.73125,
+          "exported": 889.73125,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 55.199887499999996,
+          "exported": 55.1998875,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 27.75125,
+          "exported": 27.75125,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 105.3321125,
+          "exported": 105.3321125,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_cabbage_shchi",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 558.57325,
+          "exported": 558.57325,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 43.827374999999996,
+          "exported": 43.827375,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 17.605249999999998,
+          "exported": 17.60525,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 55.922625,
+          "exported": 55.922625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_chickpea_braise",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 718.1999999999999,
+          "exported": 718.2,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 58.528,
+          "exported": 58.528,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 27.915,
+          "exported": 27.915,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 60.074,
+          "exported": 60.074,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_mushroom_stew",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 623.0,
+          "exported": 623.0,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 53.774,
+          "exported": 53.774,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 23.402,
+          "exported": 23.402,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 51.166000000000004,
+          "exported": 51.166,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_mushroom_yogurt_buckwheat",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 698.77,
+          "exported": 698.77,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 54.933499999999995,
+          "exported": 54.9335,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 24.215,
+          "exported": 24.215,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 70.9015,
+          "exported": 70.9015,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_zucchini_rice",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 737.2992499999999,
+          "exported": 737.29925,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 51.024022499999994,
+          "exported": 51.0240225,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 23.781049999999997,
+          "exported": 23.78105,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 80.2431775,
+          "exported": 80.2431775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_broccoli_cheese_pasta_sauce",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 647.28,
+          "exported": 647.28,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 33.6132,
+          "exported": 33.6132,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 19.5858,
+          "exported": 19.5858,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 86.55,
+          "exported": 86.55,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_broccoli_cheese_puree",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 518.28,
+          "exported": 518.28,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 25.832,
+          "exported": 25.832,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 23.339000000000002,
+          "exported": 23.339,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 57.644,
+          "exported": 57.644,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_broccoli_egg_bake",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 615.92,
+          "exported": 615.92,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 41.0705,
+          "exported": 41.0705,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 41.9495,
+          "exported": 41.9495,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 23.06,
+          "exported": 23.06,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_broccoli_pepper_eggs",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 308.53000000000003,
+          "exported": 308.53,
+          "delta": -5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 19.91,
+          "exported": 19.91,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 20.194000000000003,
+          "exported": 20.194,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 15.42,
+          "exported": 15.42,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_buckwheat_mushroom",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 487.04,
+          "exported": 487.04,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 18.18,
+          "exported": 18.18,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.262,
+          "exported": 14.262,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 81.632,
+          "exported": 81.632,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_buckwheat_mushroom_potato_soup",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 496.79,
+          "exported": 496.79,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 17.101,
+          "exported": 17.101,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 8.677,
+          "exported": 8.677,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 96.201,
+          "exported": 96.201,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cabbage_carrot_egg_nests",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 407.55675,
+          "exported": 407.55675,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 24.744625,
+          "exported": 24.744625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 25.51875,
+          "exported": 25.51875,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 20.723375,
+          "exported": 20.723375,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cabbage_lentil_lazy_rolls",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 665.16325,
+          "exported": 665.16325,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 28.708982499999998,
+          "exported": 28.7089825,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.33685,
+          "exported": 10.33685,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 118.3824175,
+          "exported": 118.3824175,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cabbage_mushroom_dumplings",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 753.1895,
+          "exported": 753.1895,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 25.435749999999995,
+          "exported": 25.43575,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 16.5325,
+          "exported": 16.5325,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 129.75975,
+          "exported": 129.75975,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_cabbage_stew",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 450.7327,
+          "exported": 450.7327,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 46.01925,
+          "exported": 46.01925,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 13.6857,
+          "exported": 13.6857,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 39.22175,
+          "exported": 39.22175,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_lentil_bowl",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 695.7212,
+          "exported": 695.7212,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 67.4525,
+          "exported": 67.4525,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.3082,
+          "exported": 14.3082,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 80.861,
+          "exported": 80.861,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_mushroom_pasta",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 655.5661,
+          "exported": 655.5661,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 55.69925,
+          "exported": 55.69925,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 16.8756,
+          "exported": 16.8756,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 72.22749999999999,
+          "exported": 72.2275,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_pilaf_carrot",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 777.67435,
+          "exported": 777.67435,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 52.25100749999999,
+          "exported": 52.2510075,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 20.10735,
+          "exported": 20.10735,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 99.90449249999999,
+          "exported": 99.9044925,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_potato_gratin",
+      "status": "PASS",
+      "ingredient_count": 8,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 1020.1463,
+          "exported": 1020.1463,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 81.28475,
+          "exported": 81.28475,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 41.274300000000004,
+          "exported": 41.2743,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 87.045,
+          "exported": 87.045,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_rice_soup",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 558.0257,
+          "exported": 558.0257,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 43.75556,
+          "exported": 43.75556,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 4.0405,
+          "exported": 4.0405,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 89.12789,
+          "exported": 89.12789,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_tomato_rice",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 617.3852,
+          "exported": 617.3852,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 48.59608,
+          "exported": 48.59608,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 13.7676,
+          "exported": 13.7676,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 77.63452,
+          "exported": 77.63452,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_broccoli_skilet",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 515.03,
+          "exported": 515.03,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 22.3324,
+          "exported": 22.3324,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 20.145599999999998,
+          "exported": 20.1456,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 67.631,
+          "exported": 67.631,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_pasta",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 692.92,
+          "exported": 692.92,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 26.0854,
+          "exported": 26.0854,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 15.716099999999999,
+          "exported": 15.7161,
+          "delta": 1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 114.1665,
+          "exported": 114.1665,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_roasted_carrot_pepper",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 496.86999999999995,
+          "exported": 496.87,
+          "delta": 5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 19.4045,
+          "exported": 19.4045,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 16.8775,
+          "exported": 16.8775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 72.45400000000001,
+          "exported": 72.454,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_salad",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 427.56125000000003,
+          "exported": 427.56125,
+          "delta": -5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 16.886499999999998,
+          "exported": 16.8865,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 16.34325,
+          "exported": 16.34325,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 56.798750000000005,
+          "exported": 56.79875,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_veg_patties",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 662.22,
+          "exported": 662.22,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 23.618,
+          "exported": 23.618,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 20.854,
+          "exported": 20.854,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 99.511,
+          "exported": 99.511,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cod_fish_soup",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 443.80955,
+          "exported": 443.80955,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 40.30737500000001,
+          "exported": 40.307375,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 7.94775,
+          "exported": 7.94775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 57.769999999999996,
+          "exported": 57.77,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cod_potato_tray",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 490.84955,
+          "exported": 490.84955,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 41.662375000000004,
+          "exported": 41.662375,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.22975,
+          "exported": 14.22975,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 54.56999999999999,
+          "exported": 54.57,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cod_rice_fishballs",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 658.398075,
+          "exported": 658.398075,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 49.088835,
+          "exported": 49.088835,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 15.120175000000001,
+          "exported": 15.120175,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 85.4031775,
+          "exported": 85.4031775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cod_tomato_pan",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 344.14955000000003,
+          "exported": 344.14955,
+          "delta": -5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 38.848375000000004,
+          "exported": 38.848375,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.55875,
+          "exported": 14.55875,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 20.771,
+          "exported": 20.771,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cottage_apple",
+      "status": "PASS",
+      "ingredient_count": 3,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 315.09999999999997,
+          "exported": 315.1,
+          "delta": 5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 29.646,
+          "exported": 29.646,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.688,
+          "exported": 10.688,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 27.23,
+          "exported": 27.23,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cottage_banana_bowl",
+      "status": "PASS",
+      "ingredient_count": 3,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 315.95,
+          "exported": 315.95,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 21.3655,
+          "exported": 21.3655,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 7.513,
+          "exported": 7.513,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 42.683,
+          "exported": 42.683,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cottage_pear_millet_bowl",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 596.4258199999999,
+          "exported": 596.42582,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 33.3615,
+          "exported": 33.3615,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.55182,
+          "exported": 14.55182,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 82.26136,
+          "exported": 82.26136,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_egg_cabbage_skilet",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 411.75149999999996,
+          "exported": 411.7515,
+          "delta": 5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 23.038249999999998,
+          "exported": 23.03825,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 24.1525,
+          "exported": 24.1525,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 29.03675,
+          "exported": 29.03675,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_egg_mushroom_roll",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 299.43,
+          "exported": 299.43,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 21.0805,
+          "exported": 21.0805,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 21.784500000000005,
+          "exported": 21.7845,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 6.931,
+          "exported": 6.931,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_egg_potato_hash",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 472.25,
+          "exported": 472.25,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 20.419999999999998,
+          "exported": 20.42,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 22.012,
+          "exported": 22.012,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 51.216,
+          "exported": 51.216,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_greek_salad",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 469.9135,
+          "exported": 469.9135,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 22.855,
+          "exported": 22.855,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 33.6695,
+          "exported": 33.6695,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 22.170500000000004,
+          "exported": 22.1705,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lemon_chicken_rice",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 636.2469,
+          "exported": 636.2469,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 49.20723,
+          "exported": 49.20723,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 13.8029,
+          "exported": 13.8029,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 81.07352,
+          "exported": 81.07352,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lemon_cod_millet_broccoli",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 569.4881,
+          "exported": 569.4881,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 48.279250000000005,
+          "exported": 48.27925,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 13.3885,
+          "exported": 13.3885,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 68.344,
+          "exported": 68.344,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_carrot_cream_soup",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 529.28,
+          "exported": 529.28,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 27.188,
+          "exported": 27.188,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.760000000000002,
+          "exported": 10.76,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 85.484,
+          "exported": 85.484,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_cucumber_salad",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 465.9935,
+          "exported": 465.9935,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 25.667499999999997,
+          "exported": 25.6675,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.5865,
+          "exported": 10.5865,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 70.554,
+          "exported": 70.554,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_mushroom_soup",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 576.88,
+          "exported": 576.88,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 30.815499999999997,
+          "exported": 30.8155,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 8.895000000000001,
+          "exported": 8.895,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 100.3175,
+          "exported": 100.3175,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_tomato_soup",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 454.38,
+          "exported": 454.38,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 24.016499999999997,
+          "exported": 24.0165,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 8.537,
+          "exported": 8.537,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 75.07549999999999,
+          "exported": 75.0755,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_vegetable_curry",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 557.01,
+          "exported": 557.01,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 29.185399999999998,
+          "exported": 29.1854,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 12.031600000000001,
+          "exported": 12.0316,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 89.58200000000001,
+          "exported": 89.582,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_millet_apple_fritters",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 562.9200000000001,
+          "exported": 562.92,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 17.954,
+          "exported": 17.954,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 17.3735,
+          "exported": 17.3735,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 85.222,
+          "exported": 85.222,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_millet_pumpkinless_pear",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 487.59195,
+          "exported": 487.59195,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 15.51175,
+          "exported": 15.51175,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 11.127949999999998,
+          "exported": 11.12795,
+          "delta": 1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 80.8556,
+          "exported": 80.8556,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_mushroom_cheese_buckwheat_bake",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 822.9100000000001,
+          "exported": 822.91,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 44.272000000000006,
+          "exported": 44.272,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 39.243,
+          "exported": 39.243,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 82.80199999999999,
+          "exported": 82.802,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_mushroom_pasta",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 504.31000000000006,
+          "exported": 504.31,
+          "delta": -5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 19.345399999999998,
+          "exported": 19.3454,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 12.3576,
+          "exported": 12.3576,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 82.047,
+          "exported": 82.047,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_oat_apple_pear_porridge",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 462.2113,
+          "exported": 462.2113,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 14.173000000000002,
+          "exported": 14.173,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.0198,
+          "exported": 10.0198,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 80.9209,
+          "exported": 80.9209,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_oat_pancakes",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 500.77,
+          "exported": 500.77,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 17.186500000000002,
+          "exported": 17.1865,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 18.576999999999998,
+          "exported": 18.577,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 69.705,
+          "exported": 69.705,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_oat_waffles_pear",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 535.4335599999999,
+          "exported": 535.43356,
+          "delta": 1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 19.855,
+          "exported": 19.855,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 19.92856,
+          "exported": 19.92856,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 69.98888000000001,
+          "exported": 69.98888,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_omelette_tomato",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 270.64,
+          "exported": 270.64,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 17.195999999999998,
+          "exported": 17.196,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 19.5,
+          "exported": 19.5,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 7.732,
+          "exported": 7.732,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_oven_chicken_vegetables",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 589.548,
+          "exported": 589.548,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 52.485,
+          "exported": 52.485,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 16.747,
+          "exported": 16.747,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 62.102,
+          "exported": 62.102,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_buckwheat",
+      "status": "PASS",
+      "ingredient_count": 7,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 829.0600000000001,
+          "exported": 829.06,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 51.495999999999995,
+          "exported": 51.496,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 34.801,
+          "exported": 34.801,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 84.4,
+          "exported": 84.4,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_cabbage",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 580.16875,
+          "exported": 580.16875,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 39.339124999999996,
+          "exported": 39.339125,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 33.46475,
+          "exported": 33.46475,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 29.227375000000002,
+          "exported": 29.227375,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_millet_carrot_ragout",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 846.13,
+          "exported": 846.13,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 48.7845,
+          "exported": 48.7845,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 34.362,
+          "exported": 34.362,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 84.8165,
+          "exported": 84.8165,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_mushroom_pasta",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 859.51,
+          "exported": 859.51,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 55.535999999999994,
+          "exported": 55.536,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 35.079499999999996,
+          "exported": 35.0795,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 80.6695,
+          "exported": 80.6695,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_pepper_wok",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 800.09925,
+          "exported": 800.09925,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 41.9390225,
+          "exported": 41.9390225,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 32.83905,
+          "exported": 32.83905,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 84.5881775,
+          "exported": 84.5881775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_potato_broccoli_soup",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 626.04,
+          "exported": 626.04,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 29.679000000000002,
+          "exported": 29.679,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 27.001,
+          "exported": 27.001,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 71.396,
+          "exported": 71.396,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_potato_egg_cucumber_salad",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 453.697375,
+          "exported": 453.697375,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 23.78225,
+          "exported": 23.78225,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.615875,
+          "exported": 14.615875,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 58.446625,
+          "exported": 58.446625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_rice_egg_veg",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 611.164,
+          "exported": 611.164,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 23.449080000000002,
+          "exported": 23.44908,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 22.4404,
+          "exported": 22.4404,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 82.10552,
+          "exported": 82.10552,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_rice_milk_banana",
+      "status": "PASS",
+      "ingredient_count": 3,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 481.90825,
+          "exported": 481.90825,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 13.3887525,
+          "exported": 13.3887525,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 8.89895,
+          "exported": 8.89895,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 89.9415475,
+          "exported": 89.9415475,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_rice_pear_pudding",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 533.267135,
+          "exported": 533.267135,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 18.7683775,
+          "exported": 18.7683775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 13.725835,
+          "exported": 13.725835,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 83.7522775,
+          "exported": 83.7522775,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_broccoli_tray",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 674.3292,
+          "exported": 674.3292,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 46.841750000000005,
+          "exported": 46.84175,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 34.594,
+          "exported": 34.594,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 50.07599999999999,
+          "exported": 50.076,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_fishcakes",
+      "status": "PASS",
+      "ingredient_count": 7,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 708.8185000000001,
+          "exported": 708.8185,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 46.095125,
+          "exported": 46.095125,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 35.7725,
+          "exported": 35.7725,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 52.6785,
+          "exported": 52.6785,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_lentil_salad",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 799.0397,
+          "exported": 799.0397,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 59.61625,
+          "exported": 59.61625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 36.027499999999996,
+          "exported": 36.0275,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 63.42699999999999,
+          "exported": 63.427,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_potato_salad",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 717.7251500000001,
+          "exported": 717.72515,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 47.153687500000004,
+          "exported": 47.1536875,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 35.84125,
+          "exported": 35.84125,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 54.32975,
+          "exported": 54.32975,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_tomato_millet_bake",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 777.8386,
+          "exported": 777.8386,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 49.313625,
+          "exported": 49.313625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 35.714999999999996,
+          "exported": 35.715,
+          "delta": 7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 66.6435,
+          "exported": 66.6435,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_zucchini_pasta",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 790.3492000000001,
+          "exported": 790.3492,
+          "delta": -1.1368683772161603e-13,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 50.487750000000005,
+          "exported": 50.48775,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 33.533,
+          "exported": 33.533,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 72.801,
+          "exported": 72.801,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_savory_oat_mushroom_flatbreads",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 582.88,
+          "exported": 582.88,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 30.4835,
+          "exported": 30.4835,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 28.941000000000003,
+          "exported": 28.941,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 52.929,
+          "exported": 52.929,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_savory_oats_egg_mushroom",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 529.08,
+          "exported": 529.08,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 27.302000000000003,
+          "exported": 27.302,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 23.002000000000002,
+          "exported": 23.002,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 56.42,
+          "exported": 56.42,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_scrambled_mushrooms",
+      "status": "PASS",
+      "ingredient_count": 3,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 251.04,
+          "exported": 251.04,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 18.587999999999997,
+          "exported": 18.588,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 18.36,
+          "exported": 18.36,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 5.063999999999999,
+          "exported": 5.064,
+          "delta": 8.881784197001252e-16,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_shakshuka",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 334.32,
+          "exported": 334.32,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 18.598,
+          "exported": 18.598,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 20.797,
+          "exported": 20.797,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 21.869,
+          "exported": 21.869,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_syrniki",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 504.17,
+          "exported": 504.17,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 40.409,
+          "exported": 40.409,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 24.267,
+          "exported": 24.267,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 31.474,
+          "exported": 31.474,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tofu_garlic_rice_cucumber",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 567.876625,
+          "exported": 567.876625,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 25.5576725,
+          "exported": 25.5576725,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 17.537525,
+          "exported": 17.537525,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 80.8118025,
+          "exported": 80.8118025,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tofu_pepper_buckwheat",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 643.16,
+          "exported": 643.16,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 32.7954,
+          "exported": 32.7954,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 22.2181,
+          "exported": 22.2181,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 90.3455,
+          "exported": 90.3455,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tofu_tomato_pasta",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 625.76,
+          "exported": 625.76,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 31.286399999999997,
+          "exported": 31.2864,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 19.7181,
+          "exported": 19.7181,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 85.0985,
+          "exported": 85.0985,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tofu_veg_rice",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 579.60875,
+          "exported": 579.60875,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 28.3823375,
+          "exported": 28.3823375,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 19.74955,
+          "exported": 19.74955,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 78.94886249999999,
+          "exported": 78.9488625,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tomato_baked_eggs_cheese",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 510.03,
+          "exported": 510.03,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 32.939,
+          "exported": 32.939,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 36.544000000000004,
+          "exported": 36.544,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 14.961000000000002,
+          "exported": 14.961,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tomato_lentil_pasta",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 723.01,
+          "exported": 723.01,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 31.9309,
+          "exported": 31.9309,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 12.5146,
+          "exported": 12.5146,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 123.4625,
+          "exported": 123.4625,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_buckwheat",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 647.42,
+          "exported": 647.42,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 54.4105,
+          "exported": 54.4105,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 13.3535,
+          "exported": 13.3535,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 82.0415,
+          "exported": 82.0415,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_lentil_stew",
+      "status": "PASS",
+      "ingredient_count": 7,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 670.9,
+          "exported": 670.9,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 63.804500000000004,
+          "exported": 63.8045,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.48,
+          "exported": 14.48,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 74.91250000000001,
+          "exported": 74.9125,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_millet_soup",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 644.65,
+          "exported": 644.65,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 50.5225,
+          "exported": 50.5225,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 10.575,
+          "exported": 10.575,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 85.81649999999999,
+          "exported": 85.8165,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_potato_cheese_bake",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 417.34999999999997,
+          "exported": 417.35,
+          "delta": 5.684341886080802e-14,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 51.5735,
+          "exported": 51.5735,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 12.3135,
+          "exported": 12.3135,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 26.226499999999998,
+          "exported": 26.2265,
+          "delta": 3.552713678800501e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_potato_roast",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 632.94,
+          "exported": 632.94,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 55.985,
+          "exported": 55.985,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.764,
+          "exported": 14.764,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 70.54899999999999,
+          "exported": 70.549,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_stuffed_peppers",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 657.0935,
+          "exported": 657.0935,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 51.893195,
+          "exported": 51.893195,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.4721,
+          "exported": 14.4721,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 82.09020499999998,
+          "exported": 82.090205,
+          "delta": 1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_zucchini_pasta",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 640.13,
+          "exported": 640.13,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 54.123200000000004,
+          "exported": 54.1232,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 14.462299999999999,
+          "exported": 14.4623,
+          "delta": 1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 71.6195,
+          "exported": 71.6195,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_vegetable_chickpea_pilaf",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 803.9545,
+          "exported": 803.9545,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 22.240965,
+          "exported": 22.240965,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 19.6567,
+          "exported": 19.6567,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 139.88583500000001,
+          "exported": 139.885835,
+          "delta": -2.842170943040401e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_vegetable_chickpea_stew",
+      "status": "PASS",
+      "ingredient_count": 6,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 508.0,
+          "exported": 508.0,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 20.933,
+          "exported": 20.933,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 17.400000000000002,
+          "exported": 17.4,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 74.01400000000001,
+          "exported": 74.014,
+          "delta": -1.4210854715202004e-14,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_yogurt_berries_oat",
+      "status": "PASS",
+      "ingredient_count": 3,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 301.85,
+          "exported": 301.85,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 12.666500000000001,
+          "exported": 12.6665,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 9.542,
+          "exported": 9.542,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 43.077,
+          "exported": 43.077,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_zucchini_cheese_omelette",
+      "status": "PASS",
+      "ingredient_count": 4,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 419.19,
+          "exported": 419.19,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 28.659,
+          "exported": 28.659,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 31.310000000000002,
+          "exported": 31.31,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 7.175,
+          "exported": 7.175,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_zucchini_fritters",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 462.73,
+          "exported": 462.73,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 19.85,
+          "exported": 19.85,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 23.028000000000002,
+          "exported": 23.028,
+          "delta": -3.552713678800501e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 46.785000000000004,
+          "exported": 46.785,
+          "delta": -7.105427357601002e-15,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_zucchini_lentil_tomato_boats",
+      "status": "PASS",
+      "ingredient_count": 5,
+      "raw_macro_comparisons": {
+        "energy_kcal": {
+          "recalculated": 539.5,
+          "exported": 539.5,
+          "delta": 0.0,
+          "tolerance": 0.00051
+        },
+        "protein_g": {
+          "recalculated": 36.016,
+          "exported": 36.016,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        },
+        "fat_g": {
+          "recalculated": 13.312000000000001,
+          "exported": 13.312,
+          "delta": -1.7763568394002505e-15,
+          "tolerance": 1e-06
+        },
+        "carbs_g": {
+          "recalculated": 75.0985,
+          "exported": 75.0985,
+          "delta": 0.0,
+          "tolerance": 1e-06
+        }
+      },
+      "issues": []
+    }
+  ]
+}

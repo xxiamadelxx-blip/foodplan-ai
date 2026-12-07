@@ -19,16 +19,15 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Текущая рабочая ветка · 7 декабря 2026 · проверенный source/test SHA 3f8b7e0
+## Текущая рабочая ветка · 7 декабря 2026 · проверенный source/test SHA de35bd1
 
-- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [3f8b7e0d4122cc7786ad1419593f8cd976606cd7](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3f8b7e0d4122cc7786ad1419593f8cd976606cd7). См. [Gauntlet](docs/qa/GAUNTLET_20261207_3F8B7E0.md).
-- Исправлена ограниченная M3-корзина: динамический предел упаковок и fallback при отсутствии сопоставимых ценовых предложений. Регрессионный тест на 35 упаковок проходит.
-- Android CI [#47815018382](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47815018382) прошёл static/JVM/APK и emulator jobs: UI 87/87, force-stop/cold relaunch 8/8 на эмуляторе. Физический телефон не тестировался.
-- M2: методы 150/150, сырьевой независимый K/P/F/C пересчёт 150/150, cooked components 5/5; полный M2 остаётся OPEN по finished-dish доказательствам и exact SKU labels.
-- M3 live partial-price baskets на 100, 356, 2 500 и 25 000 ₽ прошли независимые проверки; оставляют 28, 24, 13 и 6 потребностей непокрытыми. Полная стоимость и пищевая достаточность неизвестны. [Отчёт](docs/qa/M3_LIMITED_BUDGET_LIVE_PILOT_20261207.md).
-- M4 [#47815018854](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47815018854): 35/35 публичных цен, 28/31 точных покупок для реальной недели; 7 807,96 ₽ известной стоимости, 8 143,45 ₽ частичная модельная сумма, полная стоимость UNKNOWN.
-- M6 [#47815018392](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47815018392) прошёл emulator update/profile restore с ephemeral signer: versionCode 8 → 9. Публичный релиз заблокирован.
-- Debug QA APK: [artifact #16058360713](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47815018382/artifacts/16058360713), локальная копия [/workspace/foodplan-ai-debug-3f8b7e0/app-debug.apk](/workspace/foodplan-ai-debug-3f8b7e0/app-debug.apk), SHA-256 `8107ed4f25c6bae4ec88b92c9f7140fbffca076a56cf08207599aeab9e4c8576`. Это debug QA APK, не публичный релиз.
+- Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [de35bd1c248b6a26c7b375a883947b010a1941b1](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/de35bd1c248b6a26c7b375a883947b010a1941b1). См. [Gauntlet](docs/qa/GAUNTLET_20261207_DE35BD1.md).
+- Android CI [#47823917844](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917844) прошёл static/JVM/APK и emulator jobs: UI 87/87, 0 пропусков/сбоев; M5 force-stop/cold relaunch 8/8 на эмуляторе. Физический телефон не тестировался.
+- M2: documentary methods 150/150, сырьевой независимый K/P/F/C 150/150 (36 ingredient IDs / 37 sources), cooked components 6/6; полный M2 остаётся OPEN. Новая оценка свинины относится только к компоненту.
+- M3 exact SHA: неделя 7 дней / 21 блюдо / 31 ингредиент, `PASS_AGGREGATION_ONLY`. Полная цена и пищевая достаточность не подтверждены. Ранее зафиксированные частичные корзины оставляют 28/24/13/6 потребностей непокрытыми при бюджетах 100/356/2 500/25 000 ₽.
+- M4 offline workflow #47823917951 прошёл, но PR guard пропустил live reads. Последняя live-проверка 3f8b7e0: 35/35 страниц и 28/31 точная фасовка; полный итог остаётся UNKNOWN.
+- M6 [#47823917821](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917821) проверил update 8→9 и восстановление synthetic profile на эмуляторе с временной CI-подписью. Постоянная подпись релиза и публичный выпуск заблокированы.
+- Debug QA APK: [скачать app-debug.apk](/workspace/foodplan-ai-debug-de35bd1/app-debug.apk), SHA-256 `bebad1bd976db2962051eef5b2b7c9fdca941b5955f3563f083bf98795154bf3`. Это debug QA build, не release APK.
 
 ## Предыдущий checkpoint · source/test SHA 0c25cc2
 

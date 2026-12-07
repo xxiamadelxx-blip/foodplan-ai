@@ -1,0 +1,315 @@
+{
+  "status": "PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION",
+  "queue_sha256": "9968bfafc02240ef2522cc0da905018ca24602045ada1624043a7b30a9c0996a",
+  "authored_recipe_count": 150,
+  "cooked_component_records_checked": 6,
+  "failed_component_or_queue_records": 0,
+  "required_component_records_present": 6,
+  "required_component_record_count": 6,
+  "overall_m2_acceptance": "OPEN_NOT_EVALUATED_BY_THIS_CHECK",
+  "scope_limit": "Independently verifies pinned cooked FDC snapshot identity/hash/nutrients, official SR Legacy CSV archive provenance and selected source-row consistency when applicable, captured fact hash, matching ingredient/step yield evidence, and component-only mass/K/P/F/C arithmetic. It does not certify source-method applicability, full-recipe yield or nutrition, nutrient retention, retail SKU allergen traces, M3 adequacy/affordability, or overall M2 acceptance.",
+  "records": [
+    {
+      "recipe_id": "cur_beef_zucchini_rice",
+      "ingredient_id": "rice",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 169757,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-rice-fdc-169757-20261207.json",
+      "fdc_snapshot_sha256": "3e27b78ccba425f1c564da65c66111244732d20e8013c251b670035c5e5f6fc6",
+      "fdc_source_format": "FDC_JSON_SNAPSHOT",
+      "fdc_archive_sha256": null,
+      "raw_fdc_id": 2512381,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-rice-fdc-2512381-20261207.json",
+      "raw_fdc_snapshot_sha256": "03981c9b59688db0935f90fd4901ad6777b501f339a3a49b6a507699d518d4a4",
+      "raw_fdc_species": null,
+      "raw_fdc_taxon": "http://purl.obolibrary.org/obo/NCBITaxon_4530",
+      "raw_fdc_food_category": "long-grain white rice (uncooked)",
+      "raw_fdc_food_group": "Cereal Grains and Pasta",
+      "raw_fdc_description": "Rice, white, long grain, unenriched, raw",
+      "cooked_fdc_species": "Oryza sativa",
+      "cooked_fdc_taxon": "http://purl.obolibrary.org/obo/NCBITaxon_4530",
+      "raw_fdc_ndb_number": 20444,
+      "cooked_fdc_ndb_number": 20445,
+      "cooked_fdc_food_category": "long-grain white rice (cooked)",
+      "cooked_fdc_food_group": "Cereal Grains and Pasta",
+      "raw_component_input_grams": 85,
+      "yield_factor": 3.01,
+      "yield_factor_steps": [
+        1
+      ],
+      "source_per100g": {
+        "kcal": 130.0,
+        "protein": 2.69,
+        "fat": 0.28,
+        "carbs": 28.2
+      },
+      "independent_component_calculation": {
+        "grams": 255.85,
+        "kcal": 332.605,
+        "protein": 6.882365,
+        "fat": 0.71638,
+        "carbs": 72.1497
+      },
+      "exported_component_estimate": {
+        "grams": 255.85,
+        "kcal": 332.605,
+        "protein": 6.882365,
+        "fat": 0.71638,
+        "carbs": 72.1497
+      }
+    },
+    {
+      "recipe_id": "cur_chicken_rice_soup",
+      "ingredient_id": "chicken",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 171478,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-chicken-fdc-171478-20261207.json",
+      "fdc_snapshot_sha256": "5f5e6557c13b4147b9eb612eb6b33b7598cd66ccb77ab9551ce35dc5712f029c",
+      "fdc_source_format": "FDC_JSON_SNAPSHOT",
+      "fdc_archive_sha256": null,
+      "raw_fdc_id": 2646170,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-chicken-fdc-2646170-20261207.json",
+      "raw_fdc_snapshot_sha256": "fcdc3712c2fa07a2b099e50fcfa1a0beb9c7cf97f97f9d305308e61b76e90e15",
+      "raw_fdc_species": null,
+      "raw_fdc_taxon": null,
+      "raw_fdc_food_category": "Poultry Products",
+      "raw_fdc_food_group": "Poultry Products",
+      "raw_fdc_description": "Chicken, breast, boneless, skinless, raw",
+      "cooked_fdc_species": "Gallus gallus",
+      "cooked_fdc_taxon": null,
+      "raw_fdc_ndb_number": 100304,
+      "cooked_fdc_ndb_number": 5065,
+      "cooked_fdc_food_category": "piece of chicken breast (skinless)",
+      "cooked_fdc_food_group": "Poultry Products",
+      "raw_component_input_grams": 155,
+      "yield_factor": 0.6949,
+      "yield_factor_steps": [
+        2,
+        3,
+        4
+      ],
+      "source_per100g": {
+        "kcal": 151.0,
+        "protein": 28.98,
+        "fat": 3.03,
+        "carbs": 0.0
+      },
+      "independent_component_calculation": {
+        "grams": 107.70949999999999,
+        "kcal": 162.64134499999997,
+        "protein": 31.2142131,
+        "fat": 3.263597849999999,
+        "carbs": 0.0
+      },
+      "exported_component_estimate": {
+        "grams": 107.70949999999999,
+        "kcal": 162.641345,
+        "protein": 31.2142131,
+        "fat": 3.2635978499999996,
+        "carbs": 0.0
+      }
+    },
+    {
+      "recipe_id": "cur_pork_buckwheat",
+      "ingredient_id": "buckwheat",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 170686,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-buckwheat-fdc-170686-20261207.json",
+      "fdc_snapshot_sha256": "94aae2fc4a935bb91ab25fd3d23268580b698d8b571aa536a96c2383fcafd44b",
+      "fdc_source_format": "FDC_JSON_SNAPSHOT",
+      "fdc_archive_sha256": null,
+      "raw_fdc_id": 170685,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-buckwheat-fdc-170685-20261207.json",
+      "raw_fdc_snapshot_sha256": "f830bd3b2ebb5faa3a71a560a9638300fe5094a80a2b3eefa304c8814eeb2a3a",
+      "raw_fdc_species": "Fagopyrum esculentum",
+      "raw_fdc_taxon": null,
+      "raw_fdc_food_category": "buckwheat groat",
+      "raw_fdc_food_group": "Cereal Grains and Pasta",
+      "raw_fdc_description": null,
+      "cooked_fdc_species": "Fagopyrum esculentum",
+      "cooked_fdc_taxon": null,
+      "raw_fdc_ndb_number": 20009,
+      "cooked_fdc_ndb_number": 20010,
+      "cooked_fdc_food_category": "buckwheat groat",
+      "cooked_fdc_food_group": "Cereal Grains and Pasta",
+      "raw_component_input_grams": 80,
+      "yield_factor": 2.65,
+      "yield_factor_steps": [
+        1
+      ],
+      "source_per100g": {
+        "kcal": 92.0,
+        "protein": 3.38,
+        "fat": 0.62,
+        "carbs": 19.94
+      },
+      "independent_component_calculation": {
+        "grams": 212.0,
+        "kcal": 195.04,
+        "protein": 7.1655999999999995,
+        "fat": 1.3144,
+        "carbs": 42.272800000000004
+      },
+      "exported_component_estimate": {
+        "grams": 212.0,
+        "kcal": 195.04000000000002,
+        "protein": 7.1656,
+        "fat": 1.3144,
+        "carbs": 42.272800000000004
+      }
+    },
+    {
+      "recipe_id": "cur_pork_buckwheat",
+      "ingredient_id": "pork",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 167819,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-pork-fdc-167819-sr-legacy-201804-20261207.json",
+      "fdc_snapshot_sha256": "d37541fbbd44d6278f52a38f97060e520b293713198d725e25427a788a0f813b",
+      "fdc_source_format": "FDC_SR_LEGACY_CSV_ARCHIVE_EXTRACT",
+      "fdc_archive_sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+      "raw_fdc_id": 167818,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-pork-fdc-167818-sr-legacy-201804-20261207.json",
+      "raw_fdc_snapshot_sha256": "6d6921b3e9f1873f59b51f5983edc960043b5fe67ab5dfb8b66baf6d21a4cb99",
+      "raw_fdc_species": null,
+      "raw_fdc_taxon": null,
+      "raw_fdc_food_category": "Pork Products",
+      "raw_fdc_food_group": "Pork Products",
+      "raw_fdc_description": "Pork, fresh, loin, whole, separable lean and fat, raw",
+      "cooked_fdc_species": null,
+      "cooked_fdc_taxon": null,
+      "raw_fdc_ndb_number": 10020,
+      "cooked_fdc_ndb_number": 10021,
+      "cooked_fdc_food_category": null,
+      "cooked_fdc_food_group": "Pork Products",
+      "raw_component_input_grams": 180,
+      "yield_factor": 0.712,
+      "yield_factor_steps": [
+        4
+      ],
+      "source_per100g": {
+        "kcal": 239.0,
+        "protein": 27.23,
+        "fat": 13.62,
+        "carbs": 0.0
+      },
+      "independent_component_calculation": {
+        "grams": 128.16,
+        "kcal": 306.3024,
+        "protein": 34.897968,
+        "fat": 17.455392,
+        "carbs": 0.0
+      },
+      "exported_component_estimate": {
+        "grams": 128.16,
+        "kcal": 306.30240000000003,
+        "protein": 34.897968000000006,
+        "fat": 17.455392,
+        "carbs": 0.0
+      }
+    },
+    {
+      "recipe_id": "cur_salmon_tomato_millet_bake",
+      "ingredient_id": "millet",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 168871,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-millet-fdc-168871-20261207.json",
+      "fdc_snapshot_sha256": "94e3ae74bd5bc8920f442ef6a47c559352d844edf3946ba0d208b24808f26f2b",
+      "fdc_source_format": "FDC_JSON_SNAPSHOT",
+      "fdc_archive_sha256": null,
+      "raw_fdc_id": 169702,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-millet-fdc-169702-20261207.json",
+      "raw_fdc_snapshot_sha256": "54eb5ecae1a5066c32563cc46cd3e873fd9dfba62f65e3a546d78d716ccdc2dc",
+      "raw_fdc_species": "Poaceae",
+      "raw_fdc_taxon": null,
+      "raw_fdc_food_category": "millet seed (dried)",
+      "raw_fdc_food_group": "Cereal Grains and Pasta",
+      "raw_fdc_description": null,
+      "cooked_fdc_species": "Poaceae",
+      "cooked_fdc_taxon": null,
+      "raw_fdc_ndb_number": 20031,
+      "cooked_fdc_ndb_number": 20032,
+      "cooked_fdc_food_category": "millet seed",
+      "cooked_fdc_food_group": "Cereal Grains and Pasta",
+      "raw_component_input_grams": 80,
+      "yield_factor": 2.4,
+      "yield_factor_steps": [
+        1
+      ],
+      "source_per100g": {
+        "kcal": 119.0,
+        "protein": 3.51,
+        "fat": 1.0,
+        "carbs": 23.67
+      },
+      "independent_component_calculation": {
+        "grams": 192.0,
+        "kcal": 228.48,
+        "protein": 6.739199999999999,
+        "fat": 1.92,
+        "carbs": 45.446400000000004
+      },
+      "exported_component_estimate": {
+        "grams": 192.0,
+        "kcal": 228.48,
+        "protein": 6.739199999999999,
+        "fat": 1.92,
+        "carbs": 45.446400000000004
+      }
+    },
+    {
+      "recipe_id": "cur_salmon_tomato_millet_bake",
+      "ingredient_id": "salmon",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 175168,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-salmon-fdc-175168-20261207.json",
+      "fdc_snapshot_sha256": "a3419b59da0b0c110fe6e3f64ea1b4e1aec40ff55d5f04724c4535f96e91d349",
+      "fdc_source_format": "FDC_JSON_SNAPSHOT",
+      "fdc_archive_sha256": null,
+      "raw_fdc_id": 2684441,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-salmon-fdc-2684441-20261207.json",
+      "raw_fdc_snapshot_sha256": "f1d89588dba2edc25d7f7a538aace870fc424147dc95dc1a07c2e73e16f28141",
+      "raw_fdc_species": null,
+      "raw_fdc_taxon": "http://purl.obolibrary.org/obo/NCBITaxon_8030",
+      "raw_fdc_food_category": "atlantic salmon (raw)",
+      "raw_fdc_food_group": "Finfish and Shellfish Products",
+      "raw_fdc_description": "Fish, salmon, Atlantic, farm raised, raw",
+      "cooked_fdc_species": null,
+      "cooked_fdc_taxon": null,
+      "raw_fdc_ndb_number": 15236,
+      "cooked_fdc_ndb_number": 15237,
+      "cooked_fdc_food_category": null,
+      "cooked_fdc_food_group": "Finfish and Shellfish Products",
+      "raw_component_input_grams": 190,
+      "yield_factor": 0.884,
+      "yield_factor_steps": [
+        3
+      ],
+      "source_per100g": {
+        "kcal": 206.0,
+        "protein": 22.1,
+        "fat": 12.4,
+        "carbs": 0.0
+      },
+      "independent_component_calculation": {
+        "grams": 167.96,
+        "kcal": 345.99760000000003,
+        "protein": 37.11916000000001,
+        "fat": 20.82704,
+        "carbs": 0.0
+      },
+      "exported_component_estimate": {
+        "grams": 167.96,
+        "kcal": 345.9976,
+        "protein": 37.11916,
+        "fat": 20.82704,
+        "carbs": 0.0
+      }
+    }
+  ]
+}
