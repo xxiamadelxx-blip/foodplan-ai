@@ -121,7 +121,7 @@ class SevenDayPlannerTest {
 
         assertTrue(planned.warnings.any {
             it.contains("День ${unreachableDay.index + 1}") &&
-                it.contains("расчётный ориентир") &&
+                it.contains("расчётного ориентира") &&
                 it.contains("ккал")
         })
     }
