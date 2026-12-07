@@ -1,6 +1,18 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 07 December 2026 · source/test SHA d32a1a2
+## Current PR branch checkpoint · 07 December 2026 · source/test SHA 9027f0d
+
+Exact branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; tested source/test SHA [9027f0d71564eee92fe772892ef690d37d567fee](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/9027f0d71564eee92fe772892ef690d37d567fee). See [exact-SHA Gauntlet](GAUNTLET_20261207_9027F0D.md). PRs #1/#2/#3 remain open and unmerged.
+
+- Android CI [#47749175578](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578) passed static/JVM/APK and emulator smoke. Android UI **87/87**, 0 skipped/failed. M5 force-stop/cold relaunch **8/8 on an emulator only**; [evidence #16029123038](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578/artifacts/16029123038) records `physical_android_verified=false`.
+- M2 documentary gate [#16029741799](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578/artifacts/16029741799): **150/150**. Independent raw macro recalculation [#16028922981](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578/artifacts/16028922981): **150/150**, 0 mismatches, 36 ingredient IDs. New approximate component-only pork loin estimate: 180 g × 0.712 ≈ **128.16 g**. Full dish yield, cooked nutrition/retention and exact SKU allergen clearance stay UNKNOWN; overall M2 remains OPEN.
+- M3 export [#16029656445](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578/artifacts/16029656445): **7 days / 21 meals / 31 ingredients**, `PASS_AGGREGATION_ONLY`. This does not establish individualized adequacy or full-week affordability.
+- M4 offline workflow [#47749175559](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175559) passed. Live product reads were skipped by the PR guard. Existing price evidence remains 35/35 public observations, 28/31 exact week units, known subtotal **7,802.96 ₽**; exact total and budget fit are UNKNOWN because banana/egg/oil conversions are unresolved. The 5 ₽ discrepancy with old manual output remains open.
+- M6 [#47749175528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175528) passed emulator installed-update/profile restore with ephemeral signer and test-only baseline SHA `5358945767d22cfaf56b55772ac0b2c1b8a3d7ed`. Artifact [#16030330092](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175528/artifacts/16030330092) is unsigned/non-installable; persistent signing and public release remain blocked.
+- Debug QA APK artifact [#16029167223](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578/artifacts/16029167223). Direct download into the Cloud workspace returned Forbidden/URL error, so no local copy of this SHA is recorded.
+- Next: review an exact-SKU ingredient/allergen label from an official producer or accessible official retailer page; keep UNKNOWN when product identity or label applicability is not proven.
+
+## Previous PR branch checkpoint · 07 December 2026 · source/test SHA d32a1a2
 
 Exact branch m4/integrated-retail-20261022, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base m2/sku-evidence-gap-inventory-20261020; tested code SHA d32a1a21ce757e4e4f1157002b182b223c62b64d. PRs #1/#2/#3 remain open and unmerged.
 

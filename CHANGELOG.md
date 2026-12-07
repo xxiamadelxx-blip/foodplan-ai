@@ -2,7 +2,19 @@
 
 ## 2026-12-07
 
-Latest exact code/test checkpoint: d32a1a21ce757e4e4f1157002b182b223c62b64d; exact evidence: [GAUNTLET_20261207_D32A1A2.md](docs/qa/GAUNTLET_20261207_D32A1A2.md).
+Latest verified source/test checkpoint: `9027f0d71564eee92fe772892ef690d37d567fee`; exact evidence: [GAUNTLET_20261207_9027F0D.md](docs/qa/GAUNTLET_20261207_9027F0D.md).
+
+- Added a Nebraska Swine Reports (University of Nebraska–Lincoln) cooking-yield source for a limited pork component estimate in `cur_pork_buckwheat`: 180 g raw loin × 0.712 ≈ 128.16 g component. Its covered whole-roast oven braise differs from FoodPlan's seared bite-size stovetop braise. Full-dish yield, cooked K/P/F/C and retention remain UNKNOWN. Source report: [pork-loin component check](docs/qa/M2_PORK_LOIN_BRAISE_COMPONENT_YIELD_SOURCE_CHECK_20261207.md).
+- Added regression coverage for source/hash integrity, the numeric factor, component arithmetic, full-dish UNKNOWN state and source tampering. Existing buckwheat assertions now select the ingredient-specific factor; no prior yield assumptions are silently retained.
+- Exact Android CI [#47749175578](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578) passed JVM/APK/static work, Android UI **87/87**, and M5 emulator cold restart **8/8**. [M5 evidence #16029123038](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578/artifacts/16029123038) confirms emulator-only validation.
+- M2 documentary method and raw macro gates each passed **150/150**, raw K/P/F/C with zero mismatches across 36 ingredient IDs; overall M2 remains OPEN. M3 week export passed aggregation only: 7 days / 21 meals / 31 ingredients.
+- Exact-SHA M4 offline [#47749175559](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175559) passed; live public reads were skipped by the PR guard. Exact weekly affordability remains UNKNOWN for banana, egg and oil conversions.
+- M6 [#47749175528](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175528) passed emulator update/profile restore with an ephemeral signer. Artifact [#16030330092](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175528/artifacts/16030330092) is unsigned/non-installable; persistent signing and public release remain blocked.
+- Debug QA artifact [#16029167223](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47749175578/artifacts/16029167223) was produced by the exact run. Direct Cloud workspace download failed with Forbidden/URL error; the debug APK is not a signed release.
+
+### Previous exact source/test checkpoint · d32a1a2
+
+The preceding [d32a1a2 Gauntlet](docs/qa/GAUNTLET_20261207_D32A1A2.md) covers the brined-chickpea Android regression and the budget stress grid. Its CI and APK evidence remain historical and are not relabeled as the current SHA.
 
 - Android UI regression `brinedChickpeaPackShowsUnitGapAndAddsNoNutritionToAffordableBasket` covers the partial-budget user flow: a brined canned pack cannot satisfy drained chickpea grams or inflate basket nutrition. The domain fix is in parent [b59b51e](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/b59b51e80593651a59002d74e5554249f17d4770).
 - Exact Android CI [#47744172834](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47744172834) passed static/JVM/APK and emulator jobs: JVM suite 413 tests; Android UI 87/87, 0 skipped/failed; M5 emulator force-stop/cold relaunch 8/8. Transient emulator startup warnings recovered during the job.
