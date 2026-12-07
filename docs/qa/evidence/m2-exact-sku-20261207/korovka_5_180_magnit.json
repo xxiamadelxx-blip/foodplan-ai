@@ -1,0 +1,40 @@
+{
+  "checked_at_utc": "2026-12-07T04:49:09Z",
+  "reviewed_by": "Codex exact-source review; not an independent human label audit",
+  "status": "MISSING_OR_UNVERIFIED_LABEL",
+  "retailer": {
+    "name": "Magnit public product page",
+    "url": "https://magnit.ru/product/1000091079-korovka_iz_korenovki_tvorog_5_180g_fl_p_kmkk_12",
+    "response_html_sha256": "114a3250abe90424924f51cf4af27af6a766d4cf37a67021c69ddbb5449e112c",
+    "schema_org_sku": "1000091079",
+    "title": "Творог Коровка из Кореновки 5% 180г",
+    "manufacturer": "Кореновский МКК",
+    "brand": "Коровка из Кореновки",
+    "net_weight_kg": "0.18",
+    "fat_percent": "5",
+    "description": "Творог из цельного и обезжиренного молока на закваске молочнокислых микроорганизмов.",
+    "product_image_url": "https://images-foodtech.magnit.ru/NfUAvOryR3zdLdrd6V_cMosSS45zmFg0jgD_MTlwz3Y/rs:fit:1600:1600/plain/s3://img-dostavka/catalog/uf/28d/28d97858d6cce72be6a61625d53ff01a/eb936135c9b33278b311f959af9bdee3.jpeg@webp",
+    "product_image_sha256": "cd0a68956749330525c450d3675df799de7277dcf9811493fb7dee86905406a3",
+    "image_observation": "Front of 5% flow-pack only; composition and trace warning are not visible."
+  },
+  "manufacturer": {
+    "name": "Коровка из Кореновки / Кореновский молочно-консервный комбинат",
+    "url": "https://kizk.ru/catalog/molochnye-produkty/tvorog-tvorozhnye-syrki/tvorog-5-180-g/",
+    "response_html_sha256": "3c1fb309f9745004eb50b1ba489d9af6f9533b1f2496a5a745ad187c9d06cf90",
+    "product_page_id": "177",
+    "product_title": "Творог 5%",
+    "net_weight_g": 180,
+    "ingredients_as_published": "обезжиренное молоко, цельное молоко, с использованием закваски на основе молочнокислых микроорганизмов",
+    "product_image_url": "https://kizk.ru/upload/iblock/cbd/cbdb83152bf1132e6cabf219911dd7e6.png",
+    "product_image_sha256": "acf86f864359c3bfeeb5c3ed7aa56cd6d9b95c99ec98415544538df356edb8ca",
+    "image_observation": "Front of product pack only; no SKU/GTIN mapping or reverse label panel."
+  },
+  "limited_observation": "The exact retailer listing identifies a 5% 180 g product by brand and manufacturer; the corresponding official manufacturer page publishes milk-containing ingredients. This supports a product-composition observation, not a verified exact-package label or trace-allergen review.",
+  "unverified": [
+    "Exact producer GTIN/barcode mapping to retailer SKU 1000091079",
+    "Reverse-side package composition and precautionary trace statements",
+    "Exact physical package/batch currently supplied by the retailer",
+    "Medical safety for any person with an allergy"
+  ],
+  "decision": "Do not create ProductLabelEvidence clearance. Preserve MISSING_OR_UNVERIFIED_LABEL and keep allergy plans fail-closed."
+}
