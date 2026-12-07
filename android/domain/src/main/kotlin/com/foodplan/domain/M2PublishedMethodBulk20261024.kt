@@ -286,6 +286,21 @@ object M2PublishedMethodBulk20261024 {
                     sourceFactSha256 = "2eb748dccf2babc2f9b81d6f2bb500b3f81a5f9584e6f61bfc247b36f42a71ff",
                     sourceNumericValue = 2.73,
                     sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                ),
+                PublishedCookingFactorEvidence(
+                    ingredientId = "onion",
+                    coveredRecipeStepNumbers = setOf(2),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.83,
+                    sourceReference = "https://www.fao.org/uploads/media/bognar_bfe-r-02-03.pdf",
+                    sourceRecordLocator = "Bognár (2002), Table 17, PDF p. 28, row ‘Onion, transparent, roasted’; docs/qa/M2_ONION_LENTIL_CURRY_PAN_FRY_MASS_YIELD_SOURCE_CHECK_20261207.md",
+                    ingredientState = "fresh/raw onion (USDA FDC 170000)",
+                    cookingMethod = "Pan-fry fresh/raw onion with chopped bell pepper in measured sunflower oil in FoodPlan step 2; source endpoint is transparent onion",
+                    applicabilityNotes = "Limited approximate intermediate component-only estimate. FoodPlan step 2 pan-fries 75 g raw onion with bell pepper in 10 g sunflower oil before later adding lentils, tomato, garlic and water and simmering the combined dish. Bognár's ‘Onion, transparent, roasted’ FR m.F row uses pan-frying and includes fat uptake, but the transparent endpoint and common German recipe do not exactly match FoodPlan's shared pan or quantify its oil uptake; n=3. This estimates the onion only at the end of step 2, before the later simmer changes it. Do not treat it as final served onion, whole-recipe yield, cooked nutrition, nutrient retention or retail SKU equivalence.",
+                    sourceFactSnapshot = "Bognár (2002), Table 17 PDF page 28: Onion, transparent, roasted; raw state FR m.F; cooking code d; edible-part yield 0.83 ± 0.02; n=3. Legend: FR=fresh/raw; m.F=with ingredients and fat uptake, common German recipe; d=pan-frying.",
+                    sourceFactSha256 = "ba3cb290384006c5b1bc5fc904f668759533b89311a468bdd88d6eb60458854c",
+                    sourceNumericValue = 0.83,
+                    sourceNumericUnit = PublishedCookingFactorUnit.RATIO
                 )
             )
         ),
