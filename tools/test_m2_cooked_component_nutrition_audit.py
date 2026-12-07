@@ -13,6 +13,9 @@ from m2_cooked_component_nutrition_audit import (
     PINNED_FDC_SNAPSHOTS,
     PINNED_RAW_FDC_SNAPSHOTS,
     PINNED_YIELD_EVIDENCE,
+    REQUIRED_COMPONENTS,
+    SR_LEGACY_ARCHIVE_SHA256,
+    SR_LEGACY_CSV_SOURCE_FORMAT,
     audit_cooked_component_queue,
 )
 from m2_documentary_queue_audit import EXPECTED_COLUMNS
@@ -37,6 +40,26 @@ COMPONENT_FIXTURES = (
             "Table 2: 100 g dry whole roasted buckwheat (KL) cooked in 200 mL water "
             "yielded 264.52 g cooked grain (reported yield 2.65×). Method: add to boiling water, "
             "gently boil 7–10 min, then rest off heat 20 min until absorbed. Mean of three trials; no salt."
+        ),
+    },
+    {
+        "recipe_id": "cur_pork_buckwheat",
+        "ingredient": "pork",
+        "cooked_path": "docs/qa/evidence/m2-cooked-pork-fdc-167819-sr-legacy-201804-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-pork-fdc-167818-sr-legacy-201804-20261207.json",
+        "raw_fdc_id": 167818,
+        "raw_state": "Whole pork loin, separable lean and fat, raw",
+        "grams": 180,
+        "yield": 0.712,
+        "source_value": 71.2,
+        "yield_unit": "PERCENT",
+        "steps": "4",
+        "yield_url": "https://digitalcommons.unl.edu/coopext_swine/192",
+        "yield_fact": (
+            "Hamouz et al. (1996), Table 1, Nebraska Swine Reports 192: boneless Chef's Prime pork "
+            "loin roasts trimmed to 1/8-inch fat; covered oven braise at 325°F (163°C) with 1.5 lb "
+            "water per 3 lb roast; cooking yield 71.2% ± 2.42 percentage points, least-squares mean "
+            "± standard error; four replications. Yield was calculated from raw and cooked roast weights."
         ),
     },
     {
@@ -150,6 +173,12 @@ def points_for(record, name, unit):
          (item["nutrient"].get("nutrientUnit") or {}).get("name")) == unit
     )
     points = nutrient["dataPoints"]
+    if record.get("sourceFormat") == SR_LEGACY_CSV_SOURCE_FORMAT:
+        source_row = nutrient["sourceRow"]
+        derivation_id = source_row.get("derivation_id") or "blank"
+        return (
+            f"row {source_row['id']}; dp={points}; d={derivation_id}"
+        )
     derivation = (nutrient.get("foodNutrientDerivation") or {}).get("description")
     if points == 0 and derivation in {"Calculated", "Imputed"}:
         return "calculated/imputed, 0 data points"
@@ -165,9 +194,15 @@ def component_row_data(spec):
         cooked.get("publicationDate") or cooked["lastUpdated"], "%m/%d/%Y"
     ).strftime("%Y-%m-%d")
     method_limit = PINNED_FDC_SNAPSHOTS[spec["cooked_path"]]["method_limit"]
+    if cooked.get("sourceFormat") == SR_LEGACY_CSV_SOURCE_FORMAT:
+        source_prefix = (
+            f"USDA FoodData Central SR Legacy CSV archive release 2018-04, "
+            f"FDC {cooked['fdcId']} (NDB {cooked['ndbNumber']}), "
+        )
+    else:
+        source_prefix = f"USDA FoodData Central FDC {cooked['fdcId']}, "
     captured_fact = (
-        f"USDA FoodData Central FDC {cooked['fdcId']}, “{cooked['description']}” "
-        f"(SR Legacy; published {published}), per 100 g: "
+        f"{source_prefix}“{cooked['description']}” (SR Legacy; published {published}), per 100 g: "
         f"energy {macros['kcal']} kcal ({points_for(cooked, 'Energy', 'kcal')}); "
         f"protein {macros['protein']} g ({points_for(cooked, 'Protein', 'g')}); "
         f"total lipid {macros['fat']} g ({points_for(cooked, 'Total lipid (fat)', 'g')}); "
@@ -180,12 +215,25 @@ def component_row_data(spec):
         f"USDA FDC {cooked['fdcId']}, SR Legacy, per 100 g; "
         f"downloaded record snapshot: {spec['cooked_path']}"
     )
+    state = (
+        f"USDA cooked/braised pork loin FDC {cooked['fdcId']}; "
+        "FoodPlan raw pork loin FDC 167818, step 4"
+        if spec["ingredient"] == "pork" else
+        f"USDA cooked {spec['ingredient']} FDC {cooked['fdcId']}"
+    )
+    applicability = (
+        "Approximate pork component only. USDA cooked/braised pork composition is paired by NDB "
+        "item with the raw whole-loin record; the separate 71.2% oven-roast yield study does not "
+        "match FoodPlan's seared, bite-size stovetop braise. No matched batch or nutrient retention; "
+        "do not infer the full dish."
+        if spec["ingredient"] == "pork" else
+        "Approximate component only; no matched batch or retention"
+    )
     component = (
         f"{spec['ingredient']}:steps=[{spec['steps']}]:per100g=Nutrition(kcal={macros['kcal']}, "
         f"protein={macros['protein']}, fat={macros['fat']}, carbs={macros['carbs']}); "
         f"https://fdc.nal.usda.gov/food-details/{cooked['fdcId']}/nutrients; {locator}; "
-        f"state=USDA cooked {spec['ingredient']} FDC {cooked['fdcId']}; "
-        f"applicability=Approximate component only; no matched batch or retention; "
+        f"state={state}; applicability={applicability}; "
         f"captured_fact={captured_fact}; fact_sha256={fact_sha}"
     )
     yield_fact = spec["yield_fact"]
@@ -218,6 +266,15 @@ def component_row_data(spec):
         "component": component,
         "estimate": estimate,
     }
+
+
+def replace_joined_entry(value, ingredient, replacement):
+    entries = value.split(" | ")
+    for index, entry in enumerate(entries):
+        if entry.startswith(f"{ingredient}:"):
+            entries[index] = replacement
+            return " | ".join(entries)
+    raise AssertionError(f"{ingredient} entry missing")
 
 
 class M2CookedComponentNutritionAuditTests(unittest.TestCase):
@@ -256,14 +313,17 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
             writer.writeheader()
             writer.writerows(self.rows)
 
-    def test_recalculates_all_required_components_from_pinned_fdc_json(self):
+    def test_pork_braise_component_is_required_by_independent_audit(self):
+        self.assertIn(("cur_pork_buckwheat", "pork"), REQUIRED_COMPONENTS)
+
+    def test_recalculates_all_required_components_from_pinned_fdc_evidence(self):
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertEqual("PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION", report["status"])
         self.assertEqual(150, report["authored_recipe_count"])
-        self.assertEqual(5, report["cooked_component_records_checked"])
+        self.assertEqual(6, report["cooked_component_records_checked"])
         self.assertEqual(0, report["failed_component_or_queue_records"])
         self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
-        self.assertEqual(5, report["required_component_record_count"])
+        self.assertEqual(6, report["required_component_record_count"])
         buckwheat = next(r for r in report["records"] if r.get("ingredient_id") == "buckwheat")
         self.assertEqual(170685, buckwheat["raw_fdc_id"])
         self.assertEqual(170686, buckwheat["fdc_id"])
@@ -313,6 +373,28 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertAlmostEqual(37.11916, salmon["independent_component_calculation"]["protein"])
         self.assertAlmostEqual(20.82704, salmon["independent_component_calculation"]["fat"])
         self.assertAlmostEqual(0.0, salmon["independent_component_calculation"]["carbs"])
+        pork = next(r for r in report["records"] if r.get("ingredient_id") == "pork")
+        self.assertEqual(167818, pork["raw_fdc_id"])
+        self.assertEqual(167819, pork["fdc_id"])
+        self.assertEqual(SR_LEGACY_CSV_SOURCE_FORMAT, pork["fdc_source_format"])
+        self.assertEqual(SR_LEGACY_ARCHIVE_SHA256, pork["fdc_archive_sha256"])
+        self.assertEqual(10020, pork["raw_fdc_ndb_number"])
+        self.assertEqual(10021, pork["cooked_fdc_ndb_number"])
+        self.assertEqual("Pork Products", pork["raw_fdc_food_category"])
+        self.assertEqual("Pork Products", pork["cooked_fdc_food_group"])
+        self.assertAlmostEqual(128.16, pork["independent_component_calculation"]["grams"])
+        self.assertAlmostEqual(306.3024, pork["independent_component_calculation"]["kcal"])
+        self.assertAlmostEqual(34.897968, pork["independent_component_calculation"]["protein"])
+        self.assertAlmostEqual(17.455392, pork["independent_component_calculation"]["fat"])
+        self.assertAlmostEqual(0.0, pork["independent_component_calculation"]["carbs"])
+
+    def test_pork_snapshot_preserves_archive_lineage_and_row_qualifiers(self):
+        data = next(item for item in self.fixture_data if item["component"].startswith("pork:"))
+        captured_fact = data["component"].rsplit("captured_fact=", 1)[1].rsplit("; fact_sha256=", 1)[0]
+        self.assertIn("SR Legacy CSV archive release 2018-04", captured_fact)
+        self.assertIn("FDC 167819 (NDB 10021)", captured_fact)
+        self.assertIn("dp=0; d=49", captured_fact)
+        self.assertIn("reports no detailed cooking protocol", captured_fact)
 
     def test_salmon_cooked_method_and_assumed_zero_are_explicit(self):
         data = next(item for item in self.fixture_data if item["component"].startswith("salmon:"))
@@ -329,8 +411,11 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertNotIn("does not specify a cooking method", evidence)
 
     def test_component_macro_mismatch_fails_closed(self):
-        self.rows[0]["estimated_cooked_component_nutrition_optional"] = (
-            self.fixture_data[0]["estimate"].replace("component_kcal=195.04", "component_kcal=190.0")
+        current = self.rows[0]["estimated_cooked_component_nutrition_optional"]
+        self.rows[0]["estimated_cooked_component_nutrition_optional"] = replace_joined_entry(
+            current, "buckwheat", self.fixture_data[0]["estimate"].replace(
+                "component_kcal=195.04", "component_kcal=190.0"
+            )
         )
         self.write()
         report = audit_cooked_component_queue(self.queue, ROOT)
@@ -338,16 +423,22 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertIn("COOKED_COMPONENT_KCAL_RECALCULATION_MISMATCH", report["records"][0]["issues"])
 
     def test_per_100g_values_are_compared_to_pinned_fdc_record(self):
-        self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = (
-            self.fixture_data[0]["component"].replace("kcal=92.0", "kcal=93.0")
+        current = self.rows[0]["published_cooked_component_nutrition_evidence_optional"]
+        self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = replace_joined_entry(
+            current, "buckwheat", self.fixture_data[0]["component"].replace(
+                "kcal=92.0", "kcal=93.0"
+            )
         )
         self.write()
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertIn("COOKED_COMPONENT_PER100G_KCAL_MISMATCH", report["records"][0]["issues"])
 
     def test_factor_step_must_match_component_step(self):
-        self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = (
-            self.fixture_data[0]["component"].replace("steps=[1]", "steps=[2]")
+        current = self.rows[0]["published_cooked_component_nutrition_evidence_optional"]
+        self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = replace_joined_entry(
+            current, "buckwheat", self.fixture_data[0]["component"].replace(
+                "steps=[1]", "steps=[2]"
+            )
         )
         self.write()
         report = audit_cooked_component_queue(self.queue, ROOT)
@@ -362,14 +453,18 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
             "; fact_sha256=", 1
         )[0].encode("utf-8")).hexdigest()
         changed_evidence = changed_evidence.rsplit("fact_sha256=", 1)[0] + f"fact_sha256={changed_digest}"
-        self.rows[0]["published_ingredient_cooking_factor_evidence_optional"] = changed_evidence
+        current = self.rows[0]["published_ingredient_cooking_factor_evidence_optional"]
+        self.rows[0]["published_ingredient_cooking_factor_evidence_optional"] = replace_joined_entry(
+            current, "buckwheat", changed_evidence
+        )
         self.write()
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertIn("COOKED_COMPONENT_YIELD_FACT_PIN_MISMATCH", report["records"][0]["issues"])
 
     def test_yield_source_url_must_match_pinned_evidence(self):
-        self.rows[0]["published_ingredient_cooking_factor_evidence_optional"] = (
-            self.fixture_data[0]["yield"].replace(
+        current = self.rows[0]["published_ingredient_cooking_factor_evidence_optional"]
+        self.rows[0]["published_ingredient_cooking_factor_evidence_optional"] = replace_joined_entry(
+            current, "buckwheat", self.fixture_data[0]["yield"].replace(
                 "ageconsearch.umn.edu/record/257642/files/18-6-Korzeniowska.pdf",
                 "example.org/other.pdf",
             )
@@ -381,8 +476,12 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
     def test_fact_snapshot_digest_must_match(self):
         evidence = self.fixture_data[0]["component"]
         old_digest = evidence.rsplit("fact_sha256=", 1)[1]
+        changed = evidence
         self.rows[0]["published_cooked_component_nutrition_evidence_optional"] = (
-            evidence.replace(old_digest, "0" * 64)
+            replace_joined_entry(
+                self.rows[0]["published_cooked_component_nutrition_evidence_optional"],
+                "buckwheat", changed.replace(old_digest, "0" * 64)
+            )
         )
         self.write()
         report = audit_cooked_component_queue(self.queue, ROOT)
@@ -418,6 +517,30 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         cooked.write_bytes(cooked.read_bytes() + b" ")
         report = audit_cooked_component_queue(self.queue, root)
         self.assertIn("FDC_SNAPSHOT_SHA256_MISMATCH", report["records"][0]["issues"])
+
+    def test_pork_archive_normalization_mismatch_fails_even_when_snapshot_is_repinned(self):
+        root = Path(self.tmp.name) / "pork-archive-repo"
+        for relative in (*PINNED_FDC_SNAPSHOTS, *PINNED_RAW_FDC_SNAPSHOTS):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+
+        relative = "docs/qa/evidence/m2-raw-pork-fdc-167818-sr-legacy-201804-20261207.json"
+        target = root / relative
+        record = json.loads(target.read_text(encoding="utf-8"))
+        energy = next(item for item in record["foodNutrients"] if item["nutrient"]["name"] == "Energy")
+        energy["amount"] += 1
+        payload = json.dumps(record, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+        target.write_bytes(payload)
+
+        repinned = copy.deepcopy(PINNED_RAW_FDC_SNAPSHOTS[relative])
+        repinned["sha256"] = hashlib.sha256(payload).hexdigest()
+        with patch.dict(PINNED_RAW_FDC_SNAPSHOTS, {relative: repinned}):
+            report = audit_cooked_component_queue(self.queue, root)
+
+        pork = next(row for row in report["records"] if row.get("ingredient_id") == "pork")
+        self.assertEqual("FAIL", pork["status"])
+        self.assertIn("FDC_SR_LEGACY_NUTRIENT_ROW_MISMATCH", pork["issues"])
 
     def test_rice_taxonomy_mismatch_fails_even_when_tampered_source_is_repinned(self):
         root = Path(self.tmp.name) / "rice-taxonomy-repo"

@@ -121,6 +121,17 @@ object M2PublishedMethodBulkThirteenth20261206 {
                     applicabilityNotes = "Approximate component-only composition. FDC identifies roasted cooked buckwheat and the species Fagopyrum esculentum, matching the raw ingredient category, but gives no water ratio, heating/rest, salt, or endpoint. The separate n=3 mass-yield analogue uses a different water basis and longer rest. This is not a matched batch or retention factor; do not infer whole-recipe cooked K/P/F/C or finished yield.",
                     sourceFactSnapshot = "USDA FoodData Central FDC 170686, “Buckwheat groats, roasted, cooked” (SR Legacy; published 2019-04-01), per 100 g: energy 92 kcal (calculated/imputed, 0 data points); protein 3.38 g (5 points); total lipid 0.62 g (8 points); carbohydrate by difference 19.94 g (calculated/imputed, 0 data points); water 75.63 g (5 points). The record does not specify a cooking method.",
                     sourceFactSha256 = "e80e86645d46edf22642405477f017b1be805cf97ae7d55872718201e453d894"
+                ),
+                PublishedCookedComponentNutritionEvidence(
+                    ingredientId = "pork",
+                    coveredRecipeStepNumbers = setOf(4),
+                    sourceReference = "https://fdc.nal.usda.gov/food-details/167819/nutrients",
+                    sourceRecordLocator = "USDA FDC 167819, SR Legacy CSV archive release 2018-04; downloaded record snapshot: docs/qa/evidence/m2-cooked-pork-fdc-167819-sr-legacy-201804-20261207.json",
+                    cookedIngredientState = "USDA pork loin, whole, separable lean and fat, cooked, braised FDC 167819 (NDB 10021); paired raw item FDC 167818 (NDB 10020); FoodPlan braises pork at step 4",
+                    nutritionPer100g = Nutrition(239.0, 27.23, 13.62, 0.0),
+                    applicabilityNotes = "Approximate pork-component composition only. USDA SR Legacy pairs cooked-braised whole pork loin with its raw whole-loin NDB item, but does not report the cooking batch details. The separate 71.2% yield analogue is a covered oven-braised whole roast, while FoodPlan sears bite-size pieces and stovetop-braises them with vegetables. Do not treat the estimates as matched-batch nutrition or nutrient retention; do not infer whole-dish cooked K/P/F/C, finished yield, or SKU equivalence.",
+                    sourceFactSnapshot = "USDA FoodData Central SR Legacy CSV archive release 2018-04, FDC 167819 (NDB 10021), “Pork, fresh, loin, whole, separable lean and fat, cooked, braised” (SR Legacy; published 2019-04-01), per 100 g: energy 239.0 kcal (row 1307142; dp=0; d=49); protein 27.23 g (row 1307112; dp=0; d=blank); total lipid 13.62 g (row 1307140; dp=0; d=blank); carbohydrate by difference 0.0 g (row 1307141; dp=0; d=68); water 58.27 g (row 1307143; dp=0; d=blank). The source reports no detailed cooking protocol.",
+                    sourceFactSha256 = "ad1feb1104b07aa5e10cc2922fb08660ca64e4b5c103199003740985eaa18157"
                 )
             ),
             methodBasis = RecipeMethodBasis.COMPOSED_PUBLISHED_TECHNIQUES,
