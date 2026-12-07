@@ -1,6 +1,14 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 07 December 2026 · source/test SHA f4a3042
+## Current exact source/test checkpoint · 7 December 2026 · SHA 8f5c105
+
+- Branch m4/integrated-retail-20261022, draft PR #3. Source/test SHA [8f5c105e9107f5804a93eda94928d63cf8543a28](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f5c105e9107f5804a93eda94928d63cf8543a28). Exact report: [GAUNTLET_20261207_8F5C105.md](GAUNTLET_20261207_8F5C105.md).
+- Local: JVM 432/432; Python 218/218; M2 documentary 150/150, raw K/P/F/C 150/150, cooked components 9/9; M0 static and no-runtime-AI audits PASS; debug APK build PASS; M3 export PASS_AGGREGATION_ONLY (7 days / 21 meals / 31 ingredients).
+- Exact-SHA Android CI [#47900413749](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47900413749) is queued with no jobs. GitHub Status component Actions reported major_outage (updated 19:29:21 UTC). Same-SHA M2/M6 PR workflows ended startup_failure with no jobs/logs. Current-SHA UI and emulator restart have not been verified.
+- Debug QA APK SHA-256 ded349338cf205dad0517d7274cfa9068d7d7063d6a7dcb3ef4e2dfa6de48c8f, package com.foodplan.ai, versionCode 9; [local artifact](</workspace/foodplan-artifacts/foodplan-ai-debug-8f5c105.apk>). M2 full acceptance remains OPEN; no full-dish or SKU trace claim is made.
+
+## Previous exact-SHA checkpoint · 7 December 2026 · SHA f4a3042
+
 
 Exact source/test SHA [f4a304261c35894f60978781d9d7f576852dd046](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f4a304261c35894f60978781d9d7f576852dd046), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full exact report: [GAUNTLET_20261207_F4A3042.md](GAUNTLET_20261207_F4A3042.md).
 
@@ -36,7 +44,7 @@ Exact source/test SHA [e72cd6ac2e857f920f0c138c6171d05acc6a7f1a](https://github.
 - Local Python suite **211/211**, focused source regressions **7/7**, USDA source audit, M0, no-runtime-AI, YAML parse, local report-link check and `git diff --check` passed. Debug QA APK artifact [#16086600644](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47877400291/artifacts/16086600644), local copy [/workspace/foodplan-ai-debug-e72cd6a/app-debug.apk](/workspace/foodplan-ai-debug-e72cd6a/app-debug.apk), SHA-256 `627ffd5a53681093713e008e095f22dac66225f5812d0d67337fc135769c5038`. QA/debug only; not a release APK.
 - Next task: screen a different planned packaged ingredient for a primary exact retailer SKU plus readable composition and trace label. Do not repeat the `1000091079` lookup without new source material; keep missing evidence UNKNOWN.
 
-## Current PR branch checkpoint · 07 December 2026 · source/test SHA 86aa8a4
+## Previous PR branch checkpoint · 07 December 2026 · source/test SHA 86aa8a4
 
 Exact source/test SHA [86aa8a46a5921cf874dbe95b0798fb5afe0e4785](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/86aa8a46a5921cf874dbe95b0798fb5afe0e4785), branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`. Full exact report: [GAUNTLET_20261207_86AA8A4.md](GAUNTLET_20261207_86AA8A4.md).
 

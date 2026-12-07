@@ -9,7 +9,16 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md), M0 → M1 → M2 → M3 → M4 → M5 → M6. **Не придумывать M7/M8/M9 как обязательные этапы текущей дорожной карты.**
 
-## Текущая техническая контрольная точка · 07.12.2026 · source/test SHA f4a3042
+## Current technical checkpoint · 7 December 2026 · source/test SHA 8f5c105
+
+- Working branch m4/integrated-retail-20261022; draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base m2/sku-evidence-gap-inventory-20261020. Exact source/test SHA [8f5c105e9107f5804a93eda94928d63cf8543a28](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f5c105e9107f5804a93eda94928d63cf8543a28). [Exact Gauntlet](docs/qa/GAUNTLET_20261207_8F5C105.md).
+- Added a pinned boiled-broccoli component composition record and independent yield arithmetic. 235 g raw × 1.11 is an approximate 260.85 g broccoli component only; whole-dish mass/nutrition and nutrient retention remain UNKNOWN. [Source check](docs/qa/M2_COOKED_BROCCOLI_COMPONENT_NUTRITION_SOURCE_CHECK_20261207.md).
+- Local checks on this exact source SHA: domain/JVM 432/432, Python 218/218, M2 methods 150/150, raw macros 150/150, cooked components 9/9, M0 static audit PASS, no-runtime-AI audit PASS, M3 aggregation export PASS. Debug APK package com.foodplan.ai / versionCode 9 / SHA-256 ded349338cf205dad0517d7274cfa9068d7d7063d6a7dcb3ef4e2dfa6de48c8f: [download](/workspace/foodplan-artifacts/foodplan-ai-debug-8f5c105.apk).
+- Exact GitHub Android CI run [#47900413749](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47900413749) is queued without jobs; GitHub Status reported Actions major_outage. Current-SHA UI/emulator/M5 checks remain pending; previous f4a3042 emulator results are not carried forward.
+- M2 remains OPEN for full-dish yield/cooked nutrition/retention and exact SKU composition/traces. M3 is aggregation-only, M4 full-week cost UNKNOWN, physical Android unverified, M6 permanent release signing BLOCKED. Continue after exact CI starts; do not invent missing evidence.
+
+## Previous technical checkpoint · 7 December 2026 · source/test SHA f4a3042
+
 
 - Рабочая ветка `m4/integrated-retail-20261022`; draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3) открыт против `m2/sku-evidence-gap-inventory-20261020`. Source/test SHA [f4a304261c35894f60978781d9d7f576852dd046](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f4a304261c35894f60978781d9d7f576852dd046). [Точный Gauntlet](docs/qa/GAUNTLET_20261207_F4A3042.md).
 - Добавлен восьмой source-pinned cooked-component nutrition расчёт: FDC 170093 / NDB 11674 для печёного картофеля. Для 320 г сырого картофеля 0.81 factor Bognár даёт около 259.2 г компонента, с независимой арифметикой 241.056 kcal, P 6.48 g, F 0.33696 g, C 54.8208 g. Это approximate component estimate из двух отдельных источников, не matched batch, физическое измерение или nutrition всего блюда. [Source check](docs/qa/M2_BAKED_POTATO_COOKED_COMPONENT_SOURCE_CHECK_20261207.md).

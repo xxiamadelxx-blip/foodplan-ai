@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-07 · exact code/test source SHA 8f5c105
+
+Source/test SHA [8f5c105e9107f5804a93eda94928d63cf8543a28](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f5c105e9107f5804a93eda94928d63cf8543a28); [exact Gauntlet](docs/qa/GAUNTLET_20261207_8F5C105.md).
+
+- Added pinned USDA cooked broccoli composition for one component in cur_broccoli_cheese_pasta_sauce and independent Python source/yield audit coverage. Estimated component only: 260.85 g, 91.2975 kcal, 6.20823 g protein, 1.069485 g fat and 18.72903 g carbohydrate. No whole-dish yield, cooked nutrition or retention claim.
+- Local exact-SHA Gauntlet: Gradle domain/JVM 432/432; debug APK build PASS; M2 documentary methods 150/150, raw macros 150/150, cooked components 9/9; M3 7-day export PASS_AGGREGATION_ONLY; Python 218/218; static M0 and no-runtime-AI audits PASS.
+- Debug QA APK package com.foodplan.ai, versionCode 9, SHA-256 ded349338cf205dad0517d7274cfa9068d7d7063d6a7dcb3ef4e2dfa6de48c8f. This is not a release APK.
+- Exact Android CI [#47900413749](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47900413749) did not start during the GitHub Actions major outage; it is queued without jobs. Same-SHA M2/M6 workflows ended startup_failure with no jobs. UI/M5 emulator results remain unverified on 8f5c105.
+- M2 full acceptance stays OPEN for whole-dish yield/nutrition, retention and exact-SKU labels/traces. M3 affordability/adequacy, full M4 price and permanent M6 signing remain open.
+
 ## 2026-12-07 · exact code/test SHA f4a3042
 
 Source/test SHA [`f4a304261c35894f60978781d9d7f576852dd046`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f4a304261c35894f60978781d9d7f576852dd046); [exact Gauntlet](docs/qa/GAUNTLET_20261207_F4A3042.md).

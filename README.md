@@ -19,7 +19,15 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Текущая рабочая ветка · 7 декабря 2026 · source/test SHA f4a3042
+## Current working checkpoint · 7 December 2026 · code/test source SHA 8f5c105
+
+- Branch m4/integrated-retail-20261022, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base m2/sku-evidence-gap-inventory-20261020. Exact local verification report: [Gauntlet 8f5c105](docs/qa/GAUNTLET_20261207_8F5C105.md).
+- Local exact-SHA results: JVM 432/432; Python 218/218; M2 methods 150/150, raw macros 150/150 and cooked components 9/9; M3 export 7 days / 21 meals / 31 ingredients, aggregation-only.
+- Debug QA APK: [download](</workspace/foodplan-artifacts/foodplan-ai-debug-8f5c105.apk>), package com.foodplan.ai, versionCode 9, SHA-256 ded349338cf205dad0517d7274cfa9068d7d7063d6a7dcb3ef4e2dfa6de48c8f. It is not a release APK.
+- Exact Android CI [#47900413749](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47900413749) is queued with no jobs during the GitHub Actions major outage. Current-SHA emulator/UI and M5 restart checks are pending; the prior f4a3042 UI 88/88 and M5 8/8 results are historical only.
+- Full M2, personalized M3 adequacy and affordability, complete M4 weekly price, current-SHA M5 emulator verification, and permanent M6 release signing remain open.
+
+## Historical checkpoint · 7 декабря 2026 · source/test SHA f4a3042
 
 - Ветка `m4/integrated-retail-20261022`, draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), base `m2/sku-evidence-gap-inventory-20261020`; exact source/test SHA [f4a304261c35894f60978781d9d7f576852dd046](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f4a304261c35894f60978781d9d7f576852dd046). [Exact-SHA Gauntlet](docs/qa/GAUNTLET_20261207_F4A3042.md).
 - Android CI [#47893901761](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761) passed static/JVM/APK and emulator jobs: Android UI **88/88**, 0 failed/skipped; M5 force-stop/cold relaunch restored the profile, saved week and shopping list **8/8 on emulator** [artifact #16091704818](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47893901761/artifacts/16091704818). Physical Android remains unverified.
