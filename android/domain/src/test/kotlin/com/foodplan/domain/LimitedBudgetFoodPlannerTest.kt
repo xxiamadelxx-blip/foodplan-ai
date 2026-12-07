@@ -1,5 +1,6 @@
 package com.foodplan.domain
 
+import java.time.Instant
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -226,5 +227,75 @@ class LimitedBudgetFoodPlannerTest {
                 line.packageGrams * line.packages / 100.0
         }
         assertEquals(safeKcal, result.totalNutritionEstimate.kcal, 0.001)
+    }
+
+    @Test fun currentMagnitPartialBasketCoversActualWeekNeedsBeforeBuyingExtraOats() {
+        val evaluatedAt = Instant.parse("2026-12-07T10:35:00Z").toEpochMilli()
+        fun publishedOffer(
+            id: String,
+            title: String,
+            url: String,
+            grams: Int,
+            priceKopeks: Long,
+            observedAt: String
+        ) = RetailerOffer(
+            ingredientId = id,
+            storeName = "Магнит",
+            city = "Санкт-Петербург",
+            productName = title,
+            productUrl = url,
+            packGrams = grams,
+            priceKopeks = priceKopeks,
+            observedAtEpochMs = Instant.parse(observedAt).toEpochMilli(),
+            addressSelectedByUser = false,
+            availability = ListingAvailability.UNKNOWN
+        )
+
+        // These are exact official-page observations retained with the 7 Dec
+        // production-week M4 evidence; they are indicative prices, not checkout
+        // offers. Current production-week requirements come from its M3 export.
+        val result = LimitedBudgetFoodPlanner.choose(
+            profile("356"), "Магнит", listOf(
+                publishedOffer(
+                    "oats", "Хлопья Моя цена Геркулес овсяные 400г",
+                    "https://magnit.ru/product/3284010204-moya_tsena_krupa_gerkules_fas_400g_6",
+                    400, 1_999L, "2026-12-07T10:31:52.590081Z"
+                ),
+                publishedOffer(
+                    "rice", "Рис длиннозерный 800г",
+                    "https://magnit.ru/product/3152910005-ris_dlinnozernyy_2_sort_800g_6",
+                    800, 5_499L, "2026-12-07T10:31:42.522397Z"
+                ),
+                publishedOffer(
+                    "carrot", "Морковь мытая 1кг",
+                    "https://magnit.ru/product/1445100176-morkov_mytaya_fasovannaya_1upak",
+                    1_000, 9_999L, "2026-12-07T10:32:17.117493Z"
+                ),
+                publishedOffer(
+                    "milk", "Молоко ультрапастеризованное Вкуснотеево 3.2% 900г",
+                    "https://magnit.ru/product/1000091750-moloko_vkusnoteevo_ultrapasterizovannoe_3_2_900g",
+                    900, 11_999L, "2026-12-07T10:33:43.452430Z"
+                ),
+                publishedOffer(
+                    "tofu", "Продукт пищевой соевый Тофу классический Сельский дом 4.8% 250г",
+                    "https://magnit.ru/product/1000237883-syr_tofu_selskiy_dom_klassicheskiy_4_8_250g",
+                    250, 13_999L, "2026-12-07T10:32:55.155550Z"
+                )
+            ), emptyMap(), evaluatedAt,
+            plannedNeeds = listOf(
+                need("oats", 98), need("rice", 85), need("carrot", 693),
+                need("milk", 832), need("tofu", 427)
+            )
+        )
+
+        val packages = result.lines.associate { it.ingredientId to it.packages }
+        assertEquals(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD, result.status)
+        assertEquals(mapOf("oats" to 1, "rice" to 1, "carrot" to 1, "milk" to 1), packages)
+        assertEquals(listOf("oats", "milk", "carrot", "rice"),
+            result.lines.map { it.ingredientId })
+        assertEquals(29_496L, result.spentKopeks)
+        assertTrue(result.spentKopeks <= result.budgetKopeks)
+        assertEquals(427, result.uncoveredWeeklyNeeds.single { it.ingredientId == "tofu" }.uncoveredGrams)
+        assertTrue(result.warnings.any { it.contains("не полноценный рацион") })
     }
 }

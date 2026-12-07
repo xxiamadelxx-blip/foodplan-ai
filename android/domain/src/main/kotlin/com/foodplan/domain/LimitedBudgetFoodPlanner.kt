@@ -133,16 +133,30 @@ object LimitedBudgetFoodPlanner {
                 "Нет актуальных наблюдаемых цен или введённых вручную цен для допустимых продуктов. Цены не придумываются.")
         val selected=mutableListOf<Candidate>()
         var spent=0L
+        val plannedGramsByIngredient = plannedNeeds.groupBy { it.ingredient.id }
+            .mapValues { (_, needs) ->
+                needs.sumOf { it.grams.coerceAtLeast(0).toLong() }
+                    .coerceAtMost(Int.MAX_VALUE.toLong())
+            }
+        val selectedGramsByIngredient = mutableMapOf<String, Long>()
         // Only priced full packages are purchased. No fractional package or free food.
-        // Cover an affordable staple, protein, and vegetable first. Within each
-        // stage, prefer the pack with the highest raw-energy estimate per ruble.
-        // Once the available groups are represented, continue with the best
-        // energy value; ingredient diversity breaks exact ties.
-        repeat(30) {
+        // When a real weekly list is available, prioritize its still-uncovered
+        // comparable needs by incremental share covered per kopek. This avoids
+        // spending a partial budget on repeat packs of one cheap food while
+        // leaving other planned purchases untouched. Without a weekly list,
+        // preserve the energy-value fallback and its staple/protein/vegetable
+        // coverage order.
+        while (selected.size < 30) {
             val affordable=candidates.filter { it.price<=budget-spent }
-            if (affordable.isEmpty()) return@repeat
+            if (affordable.isEmpty()) break
             val purchasedIds=selected.map { it.id }.toSet()
-            val options = when {
+            val unmetNeedOptions = affordable.filter { candidate ->
+                val required = plannedGramsByIngredient[candidate.id]
+                    ?: return@filter false
+                val selectedGrams = selectedGramsByIngredient[candidate.id] ?: 0L
+                candidate.id !in nonComparableRetailUnits && selectedGrams < required
+            }
+            val groupPriorityOptions = when {
                 selected.isEmpty() && affordable.any { it.id in staples } ->
                     affordable.filter { it.id in staples }
                 selected.isNotEmpty() && purchasedIds.none { it in proteins } &&
@@ -151,18 +165,43 @@ object LimitedBudgetFoodPlanner {
                 selected.isNotEmpty() && purchasedIds.none { it in vegetables } &&
                     affordable.any { it.id in vegetables } ->
                     affordable.filter { it.id in vegetables }
+                else -> emptyList()
+            }
+            val neededGroupOptions = groupPriorityOptions.filter { it in unmetNeedOptions }
+            val options = when {
+                neededGroupOptions.isNotEmpty() -> neededGroupOptions
+                groupPriorityOptions.isNotEmpty() -> groupPriorityOptions
+                unmetNeedOptions.isNotEmpty() -> unmetNeedOptions
+                plannedGramsByIngredient.isNotEmpty() -> emptyList()
                 else -> affordable
             }
-            val best=options.minWithOrNull(
-                compareByDescending<Candidate> {
-                    OfflineRecipes.ingredients.getValue(it.id).kcal100 *
-                        it.grams / 100.0 / it.price
-                }
-                    .thenBy { it.id in purchasedIds }
-                    .thenBy { it.id }
-            ) ?: return@repeat
+            if (options.isEmpty()) break
+            val best = if (options.any { it in unmetNeedOptions }) {
+                options.minWithOrNull(
+                    compareByDescending<Candidate> { candidate ->
+                        val required = plannedGramsByIngredient.getValue(candidate.id)
+                        val acquired = selectedGramsByIngredient[candidate.id] ?: 0L
+                        val incrementalGrams = minOf(
+                            candidate.grams.toLong(), required - acquired
+                        )
+                        incrementalGrams.toDouble() / required.toDouble() /
+                            candidate.price.toDouble()
+                    }.thenBy { it.price }.thenBy { it.id }
+                )
+            } else {
+                options.minWithOrNull(
+                    compareByDescending<Candidate> {
+                        OfflineRecipes.ingredients.getValue(it.id).kcal100 *
+                            it.grams / 100.0 / it.price
+                    }
+                        .thenBy { it.id in purchasedIds }
+                        .thenBy { it.id }
+                )
+            } ?: break
             selected+=best
             spent+=best.price
+            selectedGramsByIngredient[best.id] =
+                (selectedGramsByIngredient[best.id] ?: 0L) + best.grams
         }
         if (selected.isEmpty())
             return blocked(budget,LimitedFoodStatus.NOTHING_AFFORDABLE,

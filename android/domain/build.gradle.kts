@@ -22,6 +22,23 @@ tasks.register<JavaExec>("exportM3ActualWeek") {
     )
 }
 
+tasks.register<JavaExec>("runM3LiveBudgetPilot") {
+    group = "verification"
+    description = "Run the production limited-budget basket against captured current public offers"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.foodplan.domain.M3LimitedBudgetActualWeekExport")
+    doFirst {
+        val offers = providers.gradleProperty("m3OfferTsv").orNull
+            ?: error("Pass -Pm3OfferTsv=<captured official-price TSV>")
+        val budget = providers.gradleProperty("m3BudgetRub").orNull ?: "356"
+        val now = providers.gradleProperty("m3NowEpochMs").orNull
+            ?: System.currentTimeMillis().toString()
+        val output = layout.buildDirectory.file("reports/m3/limited-budget-live.json")
+            .get().asFile.absolutePath
+        args(offers, budget, now, output)
+    }
+}
+
 tasks.register<JavaExec>("generateM2DocumentaryReviewQueue") {
     group = "verification"
     description = "Export 150 authored recipes for sourced documentary method/nutrition checks, no physical cooking required"

@@ -11,6 +11,14 @@ on:
       - 'tools/test_m4_live_pilot_basket.py'
       - 'tools/m4_actual_week_coverage.py'
       - 'tools/test_m4_actual_week_coverage.py'
+      - 'tools/m3_live_budget_public_price_export.py'
+      - 'tools/test_m3_live_budget_public_price_export.py'
+      - 'tools/m3_live_budget_pilot_audit.py'
+      - 'tools/test_m3_live_budget_pilot_audit.py'
+      - 'android/domain/build.gradle.kts'
+      - 'android/domain/src/main/kotlin/com/foodplan/domain/M3LimitedBudgetActualWeekExport.kt'
+      - 'android/domain/src/main/kotlin/com/foodplan/domain/LimitedBudgetFoodPlanner.kt'
+      - 'android/domain/src/test/kotlin/com/foodplan/domain/LimitedBudgetFoodPlannerTest.kt'
       - 'android/domain/src/test/kotlin/com/foodplan/domain/M4ActualWeekShoppingExportTest.kt'
       - '.github/workflows/m4-public-chain-price.yml'
 permissions:
@@ -53,6 +61,8 @@ jobs:
             --output m4-live-chain-price/two-ingredient-pilot.json
       - name: Full real-week coverage negative tests
         run: python -m unittest discover -s tools -p "test_m4_actual_week_coverage.py" -v
+      - name: M3 live-price evidence exporter and audit tests
+        run: python -m unittest discover -s tools -p "test_m3_live_budget_*.py" -v
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -67,6 +77,32 @@ jobs:
       - name: Generate ACTUAL 7-day shopping list from production Kotlin planner
         working-directory: android
         run: gradle --no-daemon :domain:test --tests com.foodplan.domain.M4ActualWeekShoppingExportTest
+      - name: Export actual production week for M3 budget evidence
+        working-directory: android
+        run: gradle --no-daemon :domain:exportM3ActualWeek
+      - name: Export captured official offers for the M3 budget pilot
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python tools/m3_live_budget_public_price_export.py \
+            --source-dir m4-live-chain-price \
+            --offers-tsv m4-live-chain-price/m3-live-budget-offers.tsv \
+            --summary-json m4-live-chain-price/m3-live-budget-source-summary.json
+      - name: Run production M3 partial basket against public offers
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: android
+        run: |
+          gradle --no-daemon :domain:runM3LiveBudgetPilot \
+            -Pm3OfferTsv="$GITHUB_WORKSPACE/m4-live-chain-price/m3-live-budget-offers.tsv" \
+            -Pm3BudgetRub=356 \
+            -Pm3NowEpochMs="$(date +%s%3N)"
+      - name: Independently audit live M3 limited-budget result
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python tools/m3_live_budget_pilot_audit.py \
+            --result-json android/domain/build/reports/m3/limited-budget-live.json \
+            --week-shopping-csv android/domain/build/reports/m3/actual-week-shopping.csv \
+            --source-summary-json m4-live-chain-price/m3-live-budget-source-summary.json \
+            --output-json m4-live-chain-price/m3-live-budget-audit.json
       - name: Compare ACTUAL week with independently read public store prices
         if: github.event_name == 'workflow_dispatch'
         run: |
@@ -106,7 +142,10 @@ jobs:
           name: m4-chain-price-public-evidence
           path: |
             m4-live-chain-price/*.json
+            m4-live-chain-price/m3-live-budget-offers.tsv
             android/domain/build/reports/m4-actual-week/shopping.json
+            android/domain/build/reports/m3/*.csv
+            android/domain/build/reports/m3/limited-budget-live.json
           if-no-files-found: warn
       - name: Independent public price acceptance gate
         if: github.event_name == 'workflow_dispatch'
