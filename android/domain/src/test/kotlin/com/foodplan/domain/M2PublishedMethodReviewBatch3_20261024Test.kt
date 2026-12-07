@@ -142,4 +142,53 @@ class M2PublishedMethodReviewBatch3_20261024Test {
         assertFalse(audit.physicalTrialDocumented)
         assertFalse(audit.skuLabelCleared)
     }
+
+    @Test fun usdaCompositionSupportsOnlyAnApproximateCookedPastaComponent() {
+        val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_mushroom_pasta" }
+        val review = M2PublishedMethodReviews.reviews.getValue(recipe.id)
+        val evidence = review.publishedCookedComponentNutritionEvidence.single {
+            it.ingredientId == "pasta"
+        }
+        val sourceSnapshot =
+            "USDA FoodData Central SR Legacy CSV archive release 2018-04, FDC 168928 (NDB 20421), “Pasta, cooked, unenriched, without added salt” (SR Legacy; published 2019-04-01), per 100 g: energy 158.0 kcal (row 1399757; dp=0; d=49); protein 5.8 g (row 1399739; dp=19; d=1); total lipid 0.93 g (row 1399729; dp=19; d=1); carbohydrate by difference 30.86 g (row 1399756; dp=0; d=49); water 62.13 g (row 1399728; dp=26; d=1). The record does not specify its cooking method."
+
+        assertEquals(setOf(1), evidence.coveredRecipeStepNumbers)
+        assertEquals("https://fdc.nal.usda.gov/food-details/168928/nutrients", evidence.sourceReference)
+        assertTrue(evidence.sourceRecordLocator.contains("m2-cooked-pasta-fdc-168928-sr-legacy-201804-20261207.json"))
+        assertTrue(evidence.cookedIngredientState.contains("NDB 20420"))
+        assertTrue(evidence.cookedIngredientState.contains("NDB 20421"))
+        assertEquals(Nutrition(158.0, 5.8, 0.93, 30.86), evidence.nutritionPer100g)
+        assertEquals(sourceSnapshot, evidence.sourceFactSnapshot)
+        assertEquals("99d04ac1b0b216464a341a1458749558cc88f8f981c4c0b60ea3beba82a60548",
+            evidence.sourceFactSha256)
+        assertEquals(evidence.sourceFactSha256,
+            RecipeEvidenceAudit.sha256Utf8(evidence.sourceFactSnapshot))
+        assertTrue(evidence.applicabilityNotes.contains("not a matched FoodPlan batch"))
+        assertTrue(evidence.applicabilityNotes.contains("No nutrient retention"))
+
+        val estimate = RecipeCookingFactorCalculator.estimateCookedComponentNutrition(
+            recipe, evidence, review.publishedCookingFactors
+        )!!
+        assertEquals(220.5, estimate.estimatedCookedWeightGrams, 0.000001)
+        assertEquals(348.39, estimate.nutrition.kcal, 0.000001)
+        assertEquals(12.789, estimate.nutrition.protein, 0.000001)
+        assertEquals(2.05065, estimate.nutrition.fat, 0.000001)
+        assertEquals(68.0463, estimate.nutrition.carbs, 0.000001)
+        assertNull(RecipeCookingFactorCalculator.estimateCookedNutrition(
+            recipe, review.publishedCookingFactors
+        ))
+        assertNull(RecipeCookingFactorCalculator.estimateFinishedYieldGrams(
+            recipe, review.publishedCookingFactors
+        ))
+        assertNull(review.independentlyRecalculatedCookedNutrition)
+        assertNull(review.estimatedFinishedYieldGrams)
+        assertNull(recipe.cookedYieldGrams)
+
+        val audit = RecipeEvidenceAudit.inspect(recipe, review)
+        assertTrue(audit.issues.toString(), audit.documentedReady)
+        assertFalse(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
+        assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
+        assertFalse(audit.physicalTrialDocumented)
+        assertFalse(audit.skuLabelCleared)
+    }
 }

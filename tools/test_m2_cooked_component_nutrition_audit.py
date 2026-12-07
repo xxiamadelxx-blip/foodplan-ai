@@ -144,6 +144,28 @@ COMPONENT_FIXTURES = (
             "were three replicates (nine fillets); Table 1 n is ambiguous."
         ),
     },
+    {
+        "recipe_id": "cur_mushroom_pasta",
+        "ingredient": "pasta",
+        "cooked_path": "docs/qa/evidence/m2-cooked-pasta-fdc-168928-sr-legacy-201804-20261207.json",
+        "raw_path": "docs/qa/evidence/m2-raw-pasta-fdc-168927-sr-legacy-201804-20261207.json",
+        "raw_fdc_id": 168927,
+        "raw_state": "Dry unenriched pasta",
+        "grams": 90,
+        "yield": 2.45,
+        "source_value": 2.45,
+        "yield_unit": "RATIO",
+        "steps": "1",
+        "yield_url": "https://doi.org/10.3389/frfst.2024.1416654",
+        "yield_fact_sha256": "2459133fe91eccfa6745de444c27a10bcca58ccbfa1437d8966be4123399af26",
+        "yield_fact": (
+            "Carpentieri, Larrea-Wachtendorff & Ferrari (2024), §2.7 defines water absorption as "
+            "cooked-vs-dry weight gain (%). Table 6, t=0 min (n=10), reports commercial durum spaghetti "
+            "A/B/C means of 141 ± 8, 146 ± 13 and 148 ± 10 g gain/100 g dry pasta. Their mean is "
+            "145 g/100 g, so (100 + 145)/100 = 2.45 estimated cooked/dry component ratio. The results "
+            "discuss a 2.4–2.6 ratio."
+        ),
+    },
 )
 
 
@@ -238,8 +260,10 @@ def component_row_data(spec):
     )
     yield_fact = spec["yield_fact"]
     yield_sha = hashlib.sha256(yield_fact.encode("utf-8")).hexdigest()
-    yield_pin = PINNED_YIELD_EVIDENCE[(spec["recipe_id"], spec["ingredient"])]
-    if yield_sha != yield_pin["source_fact_sha256"]:
+    yield_pin = PINNED_YIELD_EVIDENCE.get((spec["recipe_id"], spec["ingredient"]))
+    expected_yield_sha = (yield_pin["source_fact_sha256"] if yield_pin else
+                          spec.get("yield_fact_sha256"))
+    if yield_sha != expected_yield_sha:
         raise AssertionError(f"yield fixture does not match pinned captured fact for {spec['ingredient']}")
     factor = (
         f"{spec['ingredient']}:steps=[{spec['steps']}]:FINISHED_YIELD={spec['yield']}; "
@@ -313,17 +337,18 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
             writer.writeheader()
             writer.writerows(self.rows)
 
-    def test_pork_braise_component_is_required_by_independent_audit(self):
+    def test_pork_and_pasta_components_are_required_by_independent_audit(self):
         self.assertIn(("cur_pork_buckwheat", "pork"), REQUIRED_COMPONENTS)
+        self.assertIn(("cur_mushroom_pasta", "pasta"), REQUIRED_COMPONENTS)
 
     def test_recalculates_all_required_components_from_pinned_fdc_evidence(self):
         report = audit_cooked_component_queue(self.queue, ROOT)
         self.assertEqual("PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION", report["status"])
         self.assertEqual(150, report["authored_recipe_count"])
-        self.assertEqual(6, report["cooked_component_records_checked"])
+        self.assertEqual(7, report["cooked_component_records_checked"])
         self.assertEqual(0, report["failed_component_or_queue_records"])
         self.assertEqual("OPEN_NOT_EVALUATED_BY_THIS_CHECK", report["overall_m2_acceptance"])
-        self.assertEqual(6, report["required_component_record_count"])
+        self.assertEqual(7, report["required_component_record_count"])
         buckwheat = next(r for r in report["records"] if r.get("ingredient_id") == "buckwheat")
         self.assertEqual(170685, buckwheat["raw_fdc_id"])
         self.assertEqual(170686, buckwheat["fdc_id"])
@@ -357,6 +382,18 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         self.assertAlmostEqual(6.882365, rice["independent_component_calculation"]["protein"])
         self.assertAlmostEqual(0.71638, rice["independent_component_calculation"]["fat"])
         self.assertAlmostEqual(72.1497, rice["independent_component_calculation"]["carbs"])
+        pasta = next(r for r in report["records"] if r.get("ingredient_id") == "pasta")
+        self.assertEqual("cur_mushroom_pasta", pasta["recipe_id"])
+        self.assertEqual(168927, pasta["raw_fdc_id"])
+        self.assertEqual(168928, pasta["fdc_id"])
+        self.assertEqual(20420, pasta["raw_fdc_ndb_number"])
+        self.assertEqual(20421, pasta["cooked_fdc_ndb_number"])
+        self.assertEqual("Cereal Grains and Pasta", pasta["raw_fdc_food_group"])
+        self.assertAlmostEqual(220.5, pasta["independent_component_calculation"]["grams"])
+        self.assertAlmostEqual(348.39, pasta["independent_component_calculation"]["kcal"])
+        self.assertAlmostEqual(12.789, pasta["independent_component_calculation"]["protein"])
+        self.assertAlmostEqual(2.05065, pasta["independent_component_calculation"]["fat"])
+        self.assertAlmostEqual(68.0463, pasta["independent_component_calculation"]["carbs"])
         salmon = next(r for r in report["records"] if r.get("ingredient_id") == "salmon")
         self.assertEqual(2684441, salmon["raw_fdc_id"])
         self.assertEqual(175168, salmon["fdc_id"])
@@ -541,6 +578,30 @@ class M2CookedComponentNutritionAuditTests(unittest.TestCase):
         pork = next(row for row in report["records"] if row.get("ingredient_id") == "pork")
         self.assertEqual("FAIL", pork["status"])
         self.assertIn("FDC_SR_LEGACY_NUTRIENT_ROW_MISMATCH", pork["issues"])
+
+    def test_pasta_ndb_pair_mismatch_fails_even_when_snapshot_is_repinned(self):
+        root = Path(self.tmp.name) / "pasta-ndb-repo"
+        for relative in (*PINNED_FDC_SNAPSHOTS, *PINNED_RAW_FDC_SNAPSHOTS):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+
+        relative = "docs/qa/evidence/m2-cooked-pasta-fdc-168928-sr-legacy-201804-20261207.json"
+        target = root / relative
+        record = json.loads(target.read_text(encoding="utf-8"))
+        record["ndbNumber"] = 20422
+        record["srLegacyFoodRow"]["NDB_number"] = "20422"
+        payload = json.dumps(record, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+        target.write_bytes(payload)
+
+        repinned = copy.deepcopy(PINNED_FDC_SNAPSHOTS[relative])
+        repinned["sha256"] = hashlib.sha256(payload).hexdigest()
+        with patch.dict(PINNED_FDC_SNAPSHOTS, {relative: repinned}):
+            report = audit_cooked_component_queue(self.queue, root)
+
+        pasta = next(row for row in report["records"] if row.get("ingredient_id") == "pasta")
+        self.assertEqual("FAIL", pasta["status"])
+        self.assertIn("COOKED_AND_RAW_FDC_NDB_NUMBER_MISMATCH", pasta["issues"])
 
     def test_rice_taxonomy_mismatch_fails_even_when_tampered_source_is_repinned(self):
         root = Path(self.tmp.name) / "rice-taxonomy-repo"

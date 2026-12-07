@@ -59,6 +59,13 @@ PINNED_FDC_SNAPSHOTS = {
         "archive_sha256": SR_LEGACY_ARCHIVE_SHA256,
         "method_limit": "The source reports no detailed cooking protocol.",
     },
+    "docs/qa/evidence/m2-cooked-pasta-fdc-168928-sr-legacy-201804-20261207.json": {
+        "fdc_id": 168928,
+        "sha256": "4b26c2f55f85d153eefc8049dbd88e0aa4f3971c3e7179cab29d7fa6afbb3a6b",
+        "source_format": SR_LEGACY_CSV_SOURCE_FORMAT,
+        "archive_sha256": SR_LEGACY_ARCHIVE_SHA256,
+        "method_limit": "The record does not specify its cooking method.",
+    },
 }
 PINNED_RAW_FDC_SNAPSHOTS = {
     "docs/qa/evidence/m2-raw-millet-fdc-169702-20261207.json": {
@@ -121,6 +128,19 @@ PINNED_RAW_FDC_SNAPSHOTS = {
         "raw_ndb_number": 10020,
         "cooked_ndb_number": 10021,
     },
+    "docs/qa/evidence/m2-raw-pasta-fdc-168927-sr-legacy-201804-20261207.json": {
+        "fdc_id": 168927,
+        "sha256": "7117aca34e4e676c2b1f5393a852838f469cc25f0ffe4bbdc61fce7ed05fd5c7",
+        "ingredient": "pasta",
+        "identity_mode": "description_category_and_ndb_pair",
+        "source_format": SR_LEGACY_CSV_SOURCE_FORMAT,
+        "archive_sha256": SR_LEGACY_ARCHIVE_SHA256,
+        "raw_description": "Pasta, dry, unenriched",
+        "cooked_description": "Pasta, cooked, unenriched, without added salt",
+        "category": "Cereal Grains and Pasta",
+        "raw_ndb_number": 20420,
+        "cooked_ndb_number": 20421,
+    },
 }
 REQUIRED_COMPONENTS = {
     ("cur_pork_buckwheat", "buckwheat"),
@@ -129,8 +149,17 @@ REQUIRED_COMPONENTS = {
     ("cur_beef_zucchini_rice", "rice"),
     ("cur_salmon_tomato_millet_bake", "salmon"),
     ("cur_pork_buckwheat", "pork"),
+    ("cur_mushroom_pasta", "pasta"),
 }
 PINNED_YIELD_EVIDENCE = {
+    ("cur_mushroom_pasta", "pasta"): {
+        "source_url": "https://doi.org/10.3389/frfst.2024.1416654",
+        "factor": 2.45,
+        "source_value": 2.45,
+        "unit": "RATIO",
+        "steps": {1},
+        "source_fact_sha256": "2459133fe91eccfa6745de444c27a10bcca58ccbfa1437d8966be4123399af26",
+    },
     ("cur_pork_buckwheat", "pork"): {
         "source_url": "https://digitalcommons.unl.edu/coopext_swine/192",
         "factor": 0.712,

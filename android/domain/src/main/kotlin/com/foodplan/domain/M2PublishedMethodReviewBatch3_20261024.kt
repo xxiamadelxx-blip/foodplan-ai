@@ -12,6 +12,10 @@ object M2PublishedMethodReviewBatch3_20261024 {
         "Carpentieri, Larrea-Wachtendorff & Ferrari (2024), §2.7 defines water absorption as cooked-vs-dry weight gain (%). Table 6, t=0 min (n=10), reports commercial durum spaghetti A/B/C means of 141 ± 8, 146 ± 13 and 148 ± 10 g gain/100 g dry pasta. Their mean is 145 g/100 g, so (100 + 145)/100 = 2.45 estimated cooked/dry component ratio. The results discuss a 2.4–2.6 ratio."
     private const val pastaYieldFactSha256 =
         "2459133fe91eccfa6745de444c27a10bcca58ccbfa1437d8966be4123399af26"
+    private const val pastaCookedNutritionFact =
+        "USDA FoodData Central SR Legacy CSV archive release 2018-04, FDC 168928 (NDB 20421), “Pasta, cooked, unenriched, without added salt” (SR Legacy; published 2019-04-01), per 100 g: energy 158.0 kcal (row 1399757; dp=0; d=49); protein 5.8 g (row 1399739; dp=19; d=1); total lipid 0.93 g (row 1399729; dp=19; d=1); carbohydrate by difference 30.86 g (row 1399756; dp=0; d=49); water 62.13 g (row 1399728; dp=26; d=1). The record does not specify its cooking method."
+    private const val pastaCookedNutritionFactSha256 =
+        "99d04ac1b0b216464a341a1458749558cc88f8f981c4c0b60ea3beba82a60548"
 
     val reviews: Map<String, RecipeDocumentaryReview> = listOf(
         RecipeDocumentaryReview(
@@ -69,6 +73,19 @@ object M2PublishedMethodReviewBatch3_20261024 {
                     sourceFactSha256 = "033366ce5303eb1d5d2d6a141dc9b79c26c079b3137c02c036cf8ebde924b7b4",
                     sourceNumericValue = 54.70,
                     sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
+                )
+            ),
+            publishedCookedComponentNutritionEvidence = listOf(
+                PublishedCookedComponentNutritionEvidence(
+                    ingredientId = "pasta",
+                    coveredRecipeStepNumbers = setOf(1),
+                    sourceReference = "https://fdc.nal.usda.gov/food-details/168928/nutrients",
+                    sourceRecordLocator = "USDA FDC 168928; per 100 g; snapshot: docs/qa/evidence/m2-cooked-pasta-fdc-168928-sr-legacy-201804-20261207.json; see docs/qa/M2_PASTA_COOKED_COMPONENT_NUTRITION_SOURCE_CHECK_20261207.md",
+                    cookedIngredientState = "USDA cooked pasta FDC 168928 (NDB 20421); FoodPlan dry pasta FDC 168927 (NDB 20420), step 1",
+                    nutritionPer100g = Nutrition(158.0, 5.8, 0.93, 30.86),
+                    applicabilityNotes = "Approximate cooked-pasta component only. USDA dry and cooked records are separate per-100 g compositions paired by NDB. The 2.45 mass factor comes from commercial durum-wheat spaghetti, not a matched FoodPlan batch. No nutrient retention or whole-dish K/P/F/C is inferred.",
+                    sourceFactSnapshot = pastaCookedNutritionFact,
+                    sourceFactSha256 = pastaCookedNutritionFactSha256
                 )
             ),
             independentlyRecalculatedRawNutrition =
