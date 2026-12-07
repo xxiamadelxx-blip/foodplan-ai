@@ -1,8 +1,9 @@
-"""Make a temporary, lower-version APK source tree for M6 update testing.
+"""Prepare the main APK source tree as an M6 installed-update baseline.
 
 The checkout is created under RUNNER_TEMP from origin/main. This helper edits
-only that disposable worktree's Gradle app configuration; it never changes the
-FoodPlan source checkout or its configured application ID.
+only that disposable worktree's Gradle app configuration when main is not older
+than the candidate. A real older main version stays unchanged and is reported as
+an actual update test. It never changes the FoodPlan source checkout or app ID.
 """
 import argparse
 from datetime import datetime, timezone
@@ -28,15 +29,17 @@ def prepare_baseline(current_gradle: Path, baseline_gradle: Path, baseline_sha: 
         raise ValueError("BASELINE_APPLICATION_ID_MISMATCH")
     if current_version <= 1:
         raise ValueError("CURRENT_VERSION_CODE_CANNOT_BE_DECREMENTED")
-    previous_version = current_version - 1
-    patched, count = re.subn(
-        r"(?m)^(\s*versionCode\s*=\s*)\d+(\s*(?:\n|$))",
-        lambda m: m.group(1) + str(previous_version) + m.group(2),
-        baseline_text,
-    )
-    if count != 1:
-        raise ValueError("BASELINE_VERSION_CODE_PATCH_FAILED")
-    baseline_gradle.write_text(patched, encoding="utf-8")
+    is_test_override = baseline_version >= current_version
+    if is_test_override:
+        previous_version = current_version - 1
+        patched, count = re.subn(
+            r"(?m)^(\s*versionCode\s*=\s*)\d+(\s*(?:\n|$))",
+            lambda m: m.group(1) + str(previous_version) + m.group(2),
+            baseline_text,
+        )
+        if count != 1:
+            raise ValueError("BASELINE_VERSION_CODE_PATCH_FAILED")
+        baseline_gradle.write_text(patched, encoding="utf-8")
     _, patched_app_id, patched_version = gradle_identity(baseline_gradle)
     if patched_app_id != current_app_id or patched_version >= current_version:
         raise ValueError("BASELINE_IDENTITY_OR_VERSION_INVALID")
@@ -59,7 +62,8 @@ def prepare_baseline(current_gradle: Path, baseline_gradle: Path, baseline_sha: 
         "baseline_version_code_before_test_override": baseline_version,
         "baseline_version_code": patched_version,
         "current_version_code": current_version,
-        "baseline_version_code_is_test_override": True,
+        "baseline_version_code_is_test_override": is_test_override,
+        "actual_main_to_candidate_version_increase": current_version > baseline_version,
         "baseline_signer_scope": "EPHEMERAL_PER_CI_RUN",
         "baseline_google_maven_mirror_added_for_ci": mirror_added,
         "persistent_release_signer_verified": False,

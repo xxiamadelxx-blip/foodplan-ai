@@ -17,7 +17,7 @@ class M6UpdateSmokeTests(unittest.TestCase):
         self.baseline = root / "baseline.gradle.kts"
         self.current.write_text(
             'defaultConfig {\n        applicationId = "com.foodplan.ai"\n'
-            '        versionCode = 8\n    }\n', encoding="utf-8")
+            '        versionCode = 9\n    }\n', encoding="utf-8")
         self.baseline.write_text(
             'defaultConfig {\n        applicationId = "com.foodplan.ai"\n'
             '        versionCode = 8\n    }\n', encoding="utf-8")
@@ -29,16 +29,30 @@ class M6UpdateSmokeTests(unittest.TestCase):
         self.apk = root / "candidate.apk"
         self.apk.write_bytes(b"x" * 1_100_000)
 
-    def test_baseline_only_gets_lower_version_in_temporary_source_tree(self):
+    def test_real_main_version_is_preserved_when_candidate_is_newer(self):
         before_current = self.current.read_text(encoding="utf-8")
+        before_baseline = self.baseline.read_text(encoding="utf-8")
         evidence = prepare_baseline(self.current, self.baseline, "b" * 40,
                                     self.settings)
-        self.assertEqual(7, evidence["baseline_version_code"])
-        self.assertEqual(8, evidence["current_version_code"])
-        self.assertTrue(evidence["baseline_version_code_is_test_override"])
+        self.assertEqual(8, evidence["baseline_version_code"])
+        self.assertEqual(9, evidence["current_version_code"])
+        self.assertFalse(evidence["baseline_version_code_is_test_override"])
+        self.assertTrue(evidence["actual_main_to_candidate_version_increase"])
         self.assertTrue(evidence["baseline_google_maven_mirror_added_for_ci"])
         self.assertEqual(2, self.settings.read_text(encoding="utf-8").count(
             "maven-central.storage-download.googleapis.com/maven2"))
+        self.assertEqual(before_current, self.current.read_text(encoding="utf-8"))
+        self.assertEqual(before_baseline, self.baseline.read_text(encoding="utf-8"))
+
+    def test_same_version_baseline_gets_only_a_temporary_test_override(self):
+        self.current.write_text(self.current.read_text(encoding="utf-8").replace(
+            "versionCode = 9", "versionCode = 8"), encoding="utf-8")
+        before_current = self.current.read_text(encoding="utf-8")
+        evidence = prepare_baseline(self.current, self.baseline, "b" * 40)
+        self.assertEqual(7, evidence["baseline_version_code"])
+        self.assertEqual(8, evidence["current_version_code"])
+        self.assertTrue(evidence["baseline_version_code_is_test_override"])
+        self.assertFalse(evidence["actual_main_to_candidate_version_increase"])
         self.assertEqual(before_current, self.current.read_text(encoding="utf-8"))
         self.assertIn("versionCode = 7", self.baseline.read_text(encoding="utf-8"))
 
