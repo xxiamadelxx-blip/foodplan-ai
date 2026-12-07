@@ -37,6 +37,10 @@ on:
       - 'tools/m2_grilled_tomato_yield_source_check.py'
       - 'tools/test_m2_grilled_tomato_yield_source_check.py'
       - 'docs/qa/evidence/m2-grilled-tomato-yield-candidate-20261207.json'
+      - 'tools/m2_grilled_beef_flank_yield_source_check.py'
+      - 'tools/test_m2_grilled_beef_flank_yield_source_check.py'
+      - 'docs/qa/evidence/m2-grilled-beef-flank-yield-candidate-20261207.json'
+      - 'docs/qa/evidence/m2-grilled-beef-flank-yield-20261207/**'
       - 'tools/m2_independent_raw_nutrition_audit.py'
       - 'tools/test_m2_independent_raw_nutrition_audit.py'
       - 'docs/qa/evidence/m2-*-fdc-*-20261207.json'
@@ -65,6 +69,10 @@ on:
       - 'tools/m2_grilled_tomato_yield_source_check.py'
       - 'tools/test_m2_grilled_tomato_yield_source_check.py'
       - 'docs/qa/evidence/m2-grilled-tomato-yield-candidate-20261207.json'
+      - 'tools/m2_grilled_beef_flank_yield_source_check.py'
+      - 'tools/test_m2_grilled_beef_flank_yield_source_check.py'
+      - 'docs/qa/evidence/m2-grilled-beef-flank-yield-candidate-20261207.json'
+      - 'docs/qa/evidence/m2-grilled-beef-flank-yield-20261207/**'
       - 'tools/m2_independent_raw_nutrition_audit.py'
       - 'tools/test_m2_independent_raw_nutrition_audit.py'
       - 'docs/qa/evidence/m2-*-fdc-*-20261207.json'
@@ -111,6 +119,8 @@ jobs:
           python -m unittest discover -s tools -p "test_m2_grilled_zucchini_yield_source_check.py" -v
           python tools/m2_grilled_tomato_yield_source_check.py
           python -m unittest discover -s tools -p "test_m2_grilled_tomato_yield_source_check.py" -v
+          python tools/m2_grilled_beef_flank_yield_source_check.py
+          python -m unittest discover -s tools -p "test_m2_grilled_beef_flank_yield_source_check.py" -v
           python -m unittest discover -s tools -p "test_m2_independent_raw_nutrition_audit.py" -v
           python -m unittest discover -s tools -p "test_audit_m3_actual_week.py" -v
           python -m unittest discover -s tools -p "test_m4_public_search_scan.py" -v

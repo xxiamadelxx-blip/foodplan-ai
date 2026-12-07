@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "source": {
+    "title": "USDA Table of Cooking Yields for Meat and Poultry",
+    "author": "USDA Agricultural Research Service, Nutrient Data Laboratory",
+    "release": "Release 1, December 2012",
+    "url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/USDA_CookingYields_MeatPoultry.pdf",
+    "table_locator": "Beef Selected Cuts, food group 13, NDB 23654, PDF p. 31",
+    "method_locator": "Beef Selected Cuts Study, printed pp. 5–6 (PDF pp. 7–8)",
+    "captured_source_bytes": 162957,
+    "captured_source_sha256": "5a13eb6a371970f25e4dda4406442adb4377a16e0e64f034aaa118771b4bfc36",
+    "local_source_path": "docs/qa/evidence/m2-grilled-beef-flank-yield-20261207/usda-cooking-yields-release1.pdf"
+  },
+  "source_fact_snapshot": "USDA ARS, USDA Table of Cooking Yields for Meat and Poultry (2012), Beef Selected Cuts table, food group 13/NDB 23654 (PDF p. 31): “Beef, flank, separable lean only, trimmed to 0\" fat, all grades”; method “Broiled or Grilled”; cooking yield 81%; n=20; SD=4.1 percentage points; range 74–89%; moisture change −24.1%; fat change 0.01%. The table defines cooking yield as 100 × hot cooked sample weight / raw sample weight. The same report states flank steaks were broiled on electric Farberware Open-Hearth Broilers (model 350A) to 149°F/65°C and weighed after a short rest.",
+  "source_fact_snapshot_sha256": "22a5864877ae8691800b3d8f9bbf32a266cfb14160c7efee9ead36ed90ccfd06",
+  "published_measurements": {
+    "food_group_code": 13,
+    "ndb_number": 23654,
+    "yield_description": "Beef, flank, separable lean only, trimmed to 0\" fat, all grades",
+    "preparation_method": "Broiled or Grilled",
+    "cooking_yield_percent": 81.0,
+    "sample_count": 20,
+    "standard_deviation_percentage_points": 4.1,
+    "minimum_yield_percent": 74.0,
+    "maximum_yield_percent": 89.0,
+    "moisture_change_percent": -24.1,
+    "fat_change_percent": 0.01,
+    "yield_denominator": "raw sample weight before cooking",
+    "yield_numerator": "hot cooked sample weight after a short rest",
+    "study_method_for_flank": "Electric Farberware Open-Hearth Broiler (model 350A), 149°F/65°C internal temperature"
+  },
+  "foodplan_candidate": {
+    "recipe_id": "cur_beef_zucchini_rice",
+    "ingredient_id": "beef",
+    "fooddata_central_id": 168609,
+    "raw_ingredient_state": "Beef, flank, steak, separable lean only, trimmed to 0\" fat, choice, raw",
+    "raw_input_grams": 190,
+    "covered_recipe_step_numbers": [3, 4],
+    "authored_method": "Electric grill, medium direct heat; steak about 4 minutes per side; at least 63°C at the thickest part; rest at least 3 minutes",
+    "component_yield_estimate_grams": 153.9,
+    "nutrition_basis": "RAW_EDIBLE_INPUT_ESTIMATE"
+  },
+  "applicability_review": {
+    "matched_features": [
+      "Same retail cut: flank steak.",
+      "Same raw food state: separable lean only with 0-inch trim; the FoodPlan ingredient is USDA FDC 168609.",
+      "Same broad direct-heat category: the USDA table groups broiled or grilled preparations, and FoodPlan uses an electric grill.",
+      "The source yield denominator is raw sample weight and its numerator is hot cooked sample weight after a short rest."
+    ],
+    "known_differences": [
+      "The specific USDA study broiled flank steaks on an electric open-hearth broiler; FoodPlan uses an electric grill.",
+      "The USDA endpoint was 65°C; FoodPlan specifies a minimum of 63°C plus a 3-minute rest.",
+      "The USDA row represents all grades; FoodPlan's FDC 168609 reference is choice.",
+      "The table excerpt does not give flank sample thickness or sample weight; FoodPlan's raw portion is 190 g."
+    ],
+    "decision": "ADMITTED_APPROXIMATE_COMPONENT_ONLY",
+    "transferred_factor": 0.81,
+    "transferred_factor_unit": "ratio",
+    "source_numeric_value": 81.0,
+    "source_numeric_unit": "percent",
+    "estimated_cooked_component_grams": 153.9,
+    "cooked_component_state": "APPROXIMATE_COMPONENT_ESTIMATE",
+    "whole_dish_finished_yield_grams": null,
+    "cooked_macronutrients": null,
+    "nutrient_retention": null,
+    "retail_sku_equivalence": "UNKNOWN",
+    "allergen_label_clearance": "UNKNOWN",
+    "physical_foodplan_trial": false
+  },
+  "scope_limit": "This USDA factor supports only an approximate cooked flank-beef component mass for this recipe. It is not a FoodPlan batch measurement and does not establish the whole-dish finished yield, cooked K/P/F/C, nutrient retention, exact Russian retail SKU equivalence, package label, allergen traces, or a physical-device test. The recipe remains on RAW_EDIBLE_INPUT_ESTIMATE; overall M2 remains OPEN."
+}

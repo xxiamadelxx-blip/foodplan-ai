@@ -8,12 +8,12 @@
 
 ## USDA table candidate
 
-The USDA ARS, *USDA Table of Cooking Yields for Meat and Poultry* (2012), lists NDB 13948 as “Beef, flank, separable lean and fat, trimmed to 0\" fat, all grades,” cooked by **Broiled or Grilled**. The row reports **81%**, `n=20`, SD **4.128**, range **74–89%**. [Official USDA report](https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/USDA_CookingYields_MeatPoultry.pdf), Release 1, “Beef, Selected Cuts” section and yield table. Downloaded PDF SHA-256: `5a13eb6a371970f25e4dda4406442adb4377a16e0e64f034aaa118771b4bfc36`.
+The USDA ARS, *USDA Table of Cooking Yields for Meat and Poultry* (2012), lists NDB 13948 as “Beef, flank, separable lean and fat, trimmed to 0\" fat, all grades,” cooked by **Broiled or Grilled**. The row reports **81%**, `n=20`, SD **4.1**, range **74–89%**. The same table also lists NDB 23654 for separable lean only. Both rows are direct-heat records; neither supports the braising method in this recipe. [Official USDA report](https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/USDA_CookingYields_MeatPoultry.pdf), Release 1, “Beef, Selected Cuts” section and yield table. Downloaded PDF SHA-256: `5a13eb6a371970f25e4dda4406442adb4377a16e0e64f034aaa118771b4bfc36`.
 
-USDA's methods say flank steak was broiled, while braising in that study applied to other cuts (arm roast, bottom round steak and brisket). The flank row contains **separable lean and fat**; FoodPlan's FDC ingredient contains **separable lean only**. Both cut state and cooking method differ from FoodPlan's lean-only beef braise.
+USDA's methods say flank steak was broiled, while braising in that study applied to other cuts (arm roast, bottom round steak and brisket). NDB 13948 contains **separable lean and fat**; NDB 23654 has **separable lean only**, matching the broad raw state of FoodPlan's FDC 168609 ingredient. Neither row is a braised-beef yield, so the factor is still rejected for this recipe.
 
 ## Applicability decision
 
-The **81% factor is rejected** for `cur_beef_chickpea_braise`. It would combine a broiling result with braising and transfer a lean-plus-fat yield to a lean-only input. No cooked beef mass is calculated. Cooked beef component mass, whole-stew mass, cooked K/B/F/C and retention remain **UNKNOWN**. No food-safety instruction was changed by this source screen.
+The **81% factor is rejected** for `cur_beef_chickpea_braise`: it would transfer a direct-heat result to covered braising. No cooked beef mass is calculated. Cooked beef component mass, whole-stew mass, cooked K/B/F/C and retention remain **UNKNOWN**. The separate lean-only NDB 23654 record is reviewed for the grilled steak bowl in [the 7 December source check](M2_GRILLED_BEEF_FLANK_YIELD_SOURCE_CHECK_20261207.md). No food-safety instruction was changed by this source screen.
 
-This source screen is not independent certification of the recipe or SKU. No code factor was added; the source records the candidate so it will not be reused as if it matched. The recipe's published method record remains unchanged.
+This source screen is not independent certification of the recipe or SKU. No code factor was added for this braise; the source records the candidate so it will not be reused as if it matched. The recipe's published method record remains unchanged.

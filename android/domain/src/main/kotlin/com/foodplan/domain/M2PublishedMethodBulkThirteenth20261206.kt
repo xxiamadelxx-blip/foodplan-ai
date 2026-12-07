@@ -6,6 +6,8 @@ object M2PublishedMethodBulkThirteenth20261206 {
         "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_YAR6_BULK20_THIRTEENTH_20261206.md"
     private const val riceRetentionReviewRecord =
         "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_RICE_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md"
+    private const val grilledBeefYieldReviewRecord =
+        "https://github.com/xxiamadelxx-blip/foodplan-ai/blob/m4/integrated-retail-20261022/docs/qa/M2_GRILLED_BEEF_FLANK_YIELD_SOURCE_CHECK_20261207.md"
     private const val milletYieldSourceReview =
         "https://doi.org/10.1002/cche.10227"
     private const val buckwheatYieldSourceReview =
@@ -22,7 +24,7 @@ object M2PublishedMethodBulkThirteenth20261206 {
     private const val marthaMillet = "https://www.marthastewart.com/1527703/how-cook-millet"
     private const val apTurkeyCutlets = "https://www.post-gazette.com/life/food/2005/02/13/broiled-turkey-cutlets-are-low-fat-nutritious/stories/200502130214/"
     private fun rawInputs(weights: String): String =
-        "Independent raw-edible input arithmetic from pinned per-100 g values in OfflineRecipes: $weights. K/P/F/C is Σ(ingredient grams × source value ÷ 100). Meat is raw edible input, grains are dry input, and listed oil is not measured uptake. Cooked retention and finished yield remain unknown."
+        "Independent raw-edible input arithmetic from pinned per-100 g values in OfflineRecipes: $weights. K/P/F/C is Σ(ingredient grams × source value ÷ 100). Meat is raw edible input, grains are dry input, and listed oil is not measured uptake. Cooked nutrient retention and whole-dish finished yield remain unknown."
 
     val reviews: Map<String, RecipeDocumentaryReview> = listOf(
         RecipeDocumentaryReview(
@@ -50,6 +52,21 @@ object M2PublishedMethodBulkThirteenth20261206 {
                     sourceFactSha256 = "48b6b8cdb85778f0c7c58cbf033de4439fb0ea9105b0fc3ffca2c04145fa2e64",
                     sourceNumericValue = 3.01,
                     sourceNumericUnit = PublishedCookingFactorUnit.RATIO
+                ),
+                PublishedCookingFactorEvidence(
+                    ingredientId = "beef",
+                    coveredRecipeStepNumbers = setOf(3, 4),
+                    factorType = PublishedCookingFactorType.FINISHED_YIELD,
+                    factorValue = 0.81,
+                    sourceReference = "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/USDA_CookingYields_MeatPoultry.pdf",
+                    sourceRecordLocator = "USDA ARS Table of Cooking Yields for Meat and Poultry (2012), Beef Selected Cuts, food group 13/NDB 23654, PDF p. 31; method detail, printed pp. 5–6; pinned PDF: docs/qa/evidence/m2-grilled-beef-flank-yield-20261207/usda-cooking-yields-release1.pdf",
+                    ingredientState = "FoodPlan raw flank steak, separable lean only, USDA FDC 168609 (choice; 190 g); USDA yield row: flank, separable lean only, 0-inch trim, all grades",
+                    cookingMethod = "USDA table category: Broiled or Grilled; study cooked flank steaks on an electric Farberware Open-Hearth Broiler to 149°F/65°C and weighed them after a short rest. FoodPlan uses an electric grill at medium direct heat, at least 63°C, then rests at least 3 minutes.",
+                    applicabilityNotes = "Approximate cooked beef-component estimate only. USDA row NDB 23654 matches flank and separable-lean-only raw basis and groups broiling/grilling as a direct-heat category. The specific study broiled on a different electric appliance to 65°C; FoodPlan grills at a minimum 63°C and rests 3 minutes. Source cut thickness/sample weight are not reported here, and the row is all grades while FDC 168609 is Choice. This 20-sample population estimate is not a FoodPlan batch measurement or a verified retail SKU. Do not infer whole-dish finished mass, cooked K/P/F/C, nutrient retention, package identity, or allergen clearance.",
+                    sourceFactSnapshot = "USDA ARS, USDA Table of Cooking Yields for Meat and Poultry (2012), Beef Selected Cuts table, food group 13/NDB 23654 (PDF p. 31): “Beef, flank, separable lean only, trimmed to 0\" fat, all grades”; method “Broiled or Grilled”; cooking yield 81%; n=20; SD=4.1 percentage points; range 74–89%; moisture change −24.1%; fat change 0.01%. The table defines cooking yield as 100 × hot cooked sample weight / raw sample weight. The same report states flank steaks were broiled on electric Farberware Open-Hearth Broilers (model 350A) to 149°F/65°C and weighed after a short rest.",
+                    sourceFactSha256 = "22a5864877ae8691800b3d8f9bbf32a266cfb14160c7efee9ead36ed90ccfd06",
+                    sourceNumericValue = 81.0,
+                    sourceNumericUnit = PublishedCookingFactorUnit.PERCENT
                 )
             ),
             publishedCookedComponentNutritionEvidence = listOf(
@@ -65,7 +82,7 @@ object M2PublishedMethodBulkThirteenth20261206 {
                     sourceFactSha256 = "de31cacbcf709c459f4d2a8def94b498fc43cbab17c0015c876ff177471bb04f"
                 )
             ),
-            reviewRecordReference = riceRetentionReviewRecord
+            reviewRecordReference = grilledBeefYieldReviewRecord
         ),
         RecipeDocumentaryReview(
             recipeId = "cur_pork_buckwheat",

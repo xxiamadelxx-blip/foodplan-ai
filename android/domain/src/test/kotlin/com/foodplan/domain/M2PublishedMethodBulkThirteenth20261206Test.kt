@@ -39,7 +39,7 @@ class M2PublishedMethodBulkThirteenth20261206Test {
             assertTrue(review.methodApplicabilityNotes.length > 40)
             if (f.id == "cur_beef_zucchini_rice") {
                 assertTrue(review.reviewRecordReference.endsWith(
-                    "M2_RICE_MACRONUTRIENT_RETENTION_SOURCE_CHECK_20261207.md"
+                    "M2_GRILLED_BEEF_FLANK_YIELD_SOURCE_CHECK_20261207.md"
                 ))
             } else {
                 assertTrue(review.reviewRecordReference.endsWith("M2_YAR6_BULK20_THIRTEENTH_20261206.md"))
@@ -90,10 +90,11 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertTrue(review.methodSnapshotText!!.contains("flank steak"))
     }
 
-    @Test fun riceYieldEstimateIsComponentOnlyAndFlankYieldRemainsUnknown() {
+    @Test fun riceAndFlankYieldEstimatesAreComponentOnlyAndKeepWholeDishUnknown() {
         val recipe = OfflineRecipes.curatedDrafts.single { it.id == "cur_beef_zucchini_rice" }
         val review = M2PublishedMethodBulkThirteenth20261206.reviews.getValue(recipe.id)
-        val riceFactor = review.publishedCookingFactors.single()
+        val riceFactor = review.publishedCookingFactors.single { it.ingredientId == "rice" }
+        val beefFactor = review.publishedCookingFactors.single { it.ingredientId == "beef" }
         assertEquals("rice", riceFactor.ingredientId)
         assertEquals(setOf(1), riceFactor.coveredRecipeStepNumbers)
         assertEquals(PublishedCookingFactorType.FINISHED_YIELD, riceFactor.factorType)
@@ -110,9 +111,21 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertEquals(255.85, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "rice", review.publishedCookingFactors
         )!!, 0.000001)
-        assertNull(RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
+        assertEquals(153.9, RecipeCookingFactorCalculator.estimateIngredientCookedWeightGrams(
             recipe, "beef", review.publishedCookingFactors
-        ))
+        )!!, 0.000001)
+        assertEquals(setOf(3, 4), beefFactor.coveredRecipeStepNumbers)
+        assertEquals(0.81, beefFactor.factorValue, 0.000001)
+        assertEquals(PublishedCookingFactorType.FINISHED_YIELD, beefFactor.factorType)
+        assertEquals(81.0, beefFactor.sourceNumericValue, 0.000001)
+        assertEquals(PublishedCookingFactorUnit.PERCENT, beefFactor.sourceNumericUnit)
+        assertTrue(beefFactor.sourceRecordLocator.contains("NDB 23654"))
+        assertTrue(beefFactor.sourceFactSnapshot.contains("separable lean only"))
+        assertTrue(beefFactor.sourceFactSnapshot.contains("n=20"))
+        assertEquals(beefFactor.sourceFactSha256,
+            RecipeEvidenceAudit.sha256Utf8(beefFactor.sourceFactSnapshot))
+        assertTrue(beefFactor.applicabilityNotes.contains("Approximate cooked beef-component"))
+        assertTrue(beefFactor.applicabilityNotes.contains("not a FoodPlan batch measurement"))
         assertEquals(RecipeNutritionBasis.RAW_EDIBLE_INPUT_ESTIMATE, review.nutritionBasis)
         assertNull(review.estimatedFinishedYieldGrams)
         assertNull(review.estimatedYieldSourceReference)
@@ -122,8 +135,8 @@ class M2PublishedMethodBulkThirteenth20261206Test {
         assertTrue(audit.issues.toString(), audit.documentedReady)
         assertFalse(RecipeAuditIssue.COOKING_FACTOR_EVIDENCE_INVALID in audit.issues)
         assertTrue(RecipeAuditNotice.FINISHED_YIELD_UNKNOWN in audit.notices)
-        assertFalse(M2DocumentaryReviewQueue.generateCsv()
-            .contains("beef:steps=[3]:FINISHED_YIELD=0.81"))
+        assertTrue(M2DocumentaryReviewQueue.generateCsv()
+            .contains("beef:steps=[3, 4]:FINISHED_YIELD=0.81"))
     }
 
     @Test fun grilledZucchiniCandidateDoesNotBecomeARecipeYieldFactor() {
