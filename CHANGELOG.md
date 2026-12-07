@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-07
+
+Verified code/test checkpoint: `b8ec3584b523e6545e8ff444486cee562fe583a4`; exact evidence: [GAUNTLET_20261207_B8EC358.md](docs/qa/GAUNTLET_20261207_B8EC358.md).
+
+- M3 limited-budget output now names missing coverage groups for the selected partial basket and states that the list is not a nutrition-adequacy assessment. Android CI [#47719835579](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835579) passed static/JVM/APK and emulator jobs, including **83/83** UI tests and **8/8** M5 emulator restart steps.
+- M2 added bounded, source-linked component estimates for stewed bell pepper, dry lentils and a broad stewed fruit-vegetable category applied to tomato. The tomato source category is not tomato-specific. No whole-dish yield or cooked nutrition is inferred. Documentary methods and raw macro recalculation remain 150/150; M2 overall remains OPEN.
+- M4 offline gates passed in [#47719835520](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835520); official public reads were skipped by the PR guard. Full-week price remains UNKNOWN. M6 emulator update/profile restore passed with an ephemeral signer in [#47719835562](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835562); persistent release signing remains unverified.
+- Debug QA APK artifact #16017565445 is available at `/workspace/foodplan-ai-debug-b8ec358.apk`, SHA-256 `e381d5e7ed409a5ba3e7b8a729e3e855e155412536cddd3f3a545db38de7f526`. It is not a public release APK.
+- The separate onion-yield branch's source, regression test and report are already present in the active branch; no branch changes were lost.
+
 ## 2026-12-06
 
 The latest fully verified code/test SHA is 45395dea61947326b0b466bae8649aa9d425f5d0; exact evidence is in [docs/qa/GAUNTLET_20261206_45395DE.md](docs/qa/GAUNTLET_20261206_45395DE.md).

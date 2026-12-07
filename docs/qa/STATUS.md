@@ -1,6 +1,19 @@
 # FoodPlan AI · Gauntlet CI Evidence · historical archive plus current checkpoint
 
-## Current PR branch checkpoint · 06 December 2026 · source/test SHA 45395de
+## Current PR branch checkpoint · 07 December 2026 · source/test SHA b8ec358
+
+Exact branch `m4/integrated-retail-20261022`, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), tested SHA `b8ec3584b523e6545e8ff444486cee562fe583a4`. PR #1/#2/#3 are open, none merged; there are no open issues. Separate onion-yield branch commits duplicate the code/test/report already present here.
+
+- Android CI [#47719835579](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835579) passed static/JVM/APK and emulator jobs. Android UI tests: **83/83**; M5 ADB force-stop/cold relaunch: **8/8 on emulator only**. [M5 evidence #16017775446](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835579/artifacts/16017775446) records physical Android as unverified.
+- M2 documentary gate [#16017630304](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835579/artifacts/16017630304): **150/150**, 0 pending/invalid. Independent raw macro audit [#16017635259](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835579/artifacts/16017635259): **150/150**, 0 missing/mismatch. Overall M2 remains OPEN; raw-input checks do not certify cooked nutrition, full dish yield, retention or SKU labels/traces.
+- Bognár source-backed component checks are limited to pepper (110 g × 0.74 ≈ 81.4 g), dry lentils (100 g × 2.73 ≈ 273 g), and a broad stewed fruit-vegetable group applied to tomato (170 g × 0.76 ≈ 129.2 g; not tomato-specific). See the exact report and linked source-check notes.
+- M3 export [#16017435584](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835579/artifacts/16017435584): **7 days / 21 meals / 31 ingredients**, `PASS_AGGREGATION_ONLY`. Partial-budget output names missing food groups; it does not establish individualized adequacy or full-week affordability.
+- M4 [#47719835520](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835520) passed offline checks. Live reads were skipped by the PR guard. Saved snapshot: 35/35 observations, 28/31 exact pack lines, known subtotal **7,802.96 ₽**, modeled estimate **8,138.45 ₽**; exact total and budget result UNKNOWN.
+- M6 [#47719835562](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835562) passed emulator update/profile restore for `com.foodplan.ai` using a disposable signer and test-only baseline override. Persistent signing is not verified; public release remains blocked.
+- Debug QA APK artifact [#16017565445](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835579/artifacts/16017565445), SHA-256 `e381d5e7ed409a5ba3e7b8a729e3e855e155412536cddd3f3a545db38de7f526`, local path `/workspace/foodplan-ai-debug-b8ec358.apk`; QA build only. M2 public-page workflow [#47719835521](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47719835521) was skipped by the PR guard; latest actual read [#47710714264](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47710714264) failed closed.
+- Exact Gauntlet: [GAUNTLET_20261207_B8EC358.md](GAUNTLET_20261207_B8EC358.md). Next independent action: audit the remaining M4 egg/oil week-unit conversions against the current week and original sources; retain UNKNOWN wherever the source does not establish the pack conversion. M2 remains first unfinished and OPEN.
+
+## Previous PR branch checkpoint · 06 December 2026 · source/test SHA 45395de
 
 Exact branch m4/integrated-retail-20261022, draft [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3), tested source/test SHA 45395dea61947326b0b466bae8649aa9d425f5d0. See the [exact-SHA Gauntlet](GAUNTLET_20261206_45395DE.md). Draft PRs #1/#2 remain open and no PR is merged.
 
