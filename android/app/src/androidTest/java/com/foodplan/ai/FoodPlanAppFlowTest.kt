@@ -669,7 +669,8 @@ class FoodPlanAppFlowTest {
         val recomputed = SavedWeekPlanner.restore(
             saved.profile, saved.tasteVotes, saved.pantryGrams,
             RecipeConstructor.constructWeek(saved.profile, saved.tasteVotes,
-                saved.pantryGrams, saved.favoriteRecipeIds, saved.recipeFeedback),
+                saved.pantryGrams, favoriteRecipeIds = saved.favoriteRecipeIds,
+                feedback = saved.recipeFeedback),
             saved.savedWeekSelection
         ) as PlanningResult.Success
         assertTrue("The confirmed quantity must reduce that ingredient's required shopping",
