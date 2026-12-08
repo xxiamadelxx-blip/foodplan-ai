@@ -20,6 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
 import com.foodplan.domain.NoveltyPreference
+import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.ShoppingAggregation
 import com.foodplan.domain.ShoppingDisplayNames
@@ -318,8 +319,14 @@ class FoodPlanAppFlowTest {
                 regeneratedWeek.days[day].meals.map { it.recipe.id })
         }
         assertEquals(21, regeneratedWeek.days.sumOf { it.meals.size })
-        assertTrue("Purchases must be derived again from the edited week",
-            regeneratedWeek.shopping != regenerationBaseline.shopping)
+        assertEquals("Shopping must be re-aggregated from the edited week and saved pantry",
+            ShoppingAggregation.fromDays(
+                regeneratedWeek.days,
+                regeneratedSnapshot.profile.household.toInt(),
+                regeneratedSnapshot.pantryGrams
+            ),
+            regeneratedWeek.shopping
+        )
         rule.onNodeWithTag("home-regenerate-day-message")
             .assertTextContains("Список покупок пересчитан", substring = true)
         ScreenshotEvidence.capture("foodplan-regenerated-day.png")
@@ -447,6 +454,97 @@ class FoodPlanAppFlowTest {
         assertTrue("An old, unconstrained meal must not remain visible after adding an allergy",
             rule.onAllNodesWithTag("home-meal-0").fetchSemanticsNodes().isEmpty())
         ScreenshotEvidence.capture("foodplan-allergy-blocked.png")
+    }
+
+    @Test fun editedVeganDietAndStrictExclusionConstrainTheProductionWeek() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "foodplan-vegan-flow-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolatedContext = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        val store = ProfileStore(isolatedContext)
+        rule.setContent { MaterialTheme { FoodPlanApp(store) } }
+
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithText("FoodPlan AI", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Возраст, лет").performTextReplacement("30")
+        rule.onNodeWithText("Рост, см").performScrollTo().performTextReplacement("170")
+        rule.onNodeWithText("Вес, кг").performScrollTo().performTextReplacement("70")
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Тип питания и строгие ограничения").assertExists()
+        rule.onNodeWithText("Веганский").performScrollTo().performClick()
+        rule.onNodeWithTag("portrait-excluded-mushroom")
+            .performScrollTo().performClick()
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Привычки и кухня").assertExists()
+        rule.onNodeWithText("Максимум минут на приготовление")
+            .performScrollTo().performTextReplacement("55")
+        rule.onNodeWithText("Обычная готовка").performScrollTo().performClick()
+        rule.onNodeWithText("Продолжить к выбору блюд").performClick()
+        rule.onNodeWithText("Блюдо 1 из 25 · оценено 0 из 25").assertExists()
+
+        val latest = AtomicReference<ProfileSnapshot?>(null)
+        val observer = CoroutineScope(Dispatchers.IO).launch {
+            store.snapshot.collect { latest.set(it) }
+        }
+        try {
+            for (index in 0 until 25) {
+                rule.onNodeWithTag("taste-choice-NEVER_TRIED").performClick()
+                rule.waitUntil(timeoutMillis = 10_000) {
+                    latest.get()?.tasteVotes?.size == index + 1
+                }
+            }
+        } finally {
+            observer.cancel()
+        }
+
+        rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
+        rule.onNodeWithTag("home-weekly-budget-exact-input")
+            .performTextReplacement("25000")
+        rule.onNodeWithText("Собрать список на неделю")
+            .performScrollTo().performClick()
+        val saved = awaitSnapshot(rule, store, "the strict vegan portrait") {
+            it.profile.budgetRub == "25000" && it.profile.diet == "Веганский" &&
+                "mushroom" in it.profile.foodPortrait.restrictions.excludedIngredientIds &&
+                it.tasteVotes.size == 25
+        }
+        assertEquals(setOf("Пятёрочка"), saved.profile.stores)
+        assertEquals(setOf("Плита", "Сковорода", "Кастрюля"), saved.profile.appliances)
+
+        val result = RecipeConstructor.constructWeek(
+            saved.profile, saved.tasteVotes, saved.pantryGrams,
+            favoriteRecipeIds = saved.favoriteRecipeIds,
+            feedback = saved.recipeFeedback
+        )
+        assertTrue("The actual saved portrait should produce a constrained week",
+            result is PlanningResult.Success)
+        val week = result as PlanningResult.Success
+        val meals = week.days.flatMap { it.meals }
+        assertEquals(7, week.days.size)
+        assertEquals(21, meals.size)
+        assertTrue("Every selected recipe must satisfy the strict vegan diet",
+            meals.all { "Веганский" in OfflineRecipes.diets(it.recipe) })
+        assertTrue("A categorically excluded product must not reach any meal",
+            meals.none { meal -> meal.recipe.ingredients.any { it.id == "mushroom" } })
+        assertTrue("Recipes requiring an unavailable tool must be removed",
+            meals.all { meal -> meal.recipe.preparation.requiredEquipment.all {
+                it in saved.profile.appliances
+            } })
+        assertTrue("The shopping list must come from the constrained week",
+            week.shopping.any { it.grams > 0 })
+
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+            .assertExists()
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithTag("home-day-nutrition").assertExists()
+        rule.onNodeWithTag("home-meal-0").assertExists()
+        ScreenshotEvidence.capture("foodplan-vegan-week.png")
     }
 
 }

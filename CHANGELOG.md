@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-08 · willingness-to-try-new scoring and strict-diet E2E follow-up
+
+- The exact app commit `a0f919f` persists a three-way willingness-to-try-new preference in ProfileStore JSON v3; older v1/v2 profiles migrate to `BALANCED`. The visual survey's `NEVER_TRIED` tags now provide a bounded first-week novelty score; confirmed cooking history remains a soft signal after strict gates.
+- Exact Android CI [#48062840119](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840119): static/JVM/APK/evidence PASS, UI **107/108**, M5 force-stop/cold relaunch **8/8**. The single failure asserted that regenerating a day must change the shopping rows; that implication is false when recipes share the same ingredient quantities. The test now compares the persisted week with a fresh `ShoppingAggregation.fromDays` calculation.
+- M6 installed update and profile restore [#48062840139](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840139) **PASS on emulator** with disposable CI signing. This does not create a production-signed APK.
+- M4 [#48062840037](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840037) exported 7 days / 21 meals / 31 shopping ingredients; prices and cooked-yield safety remain UNKNOWN.
+- Added a second production Compose/DataStore E2E for vegan diet + strict excluded ingredient, including the resulting shopping list. Exact CI for the follow-up change is pending; see [Gauntlet a0f919f](docs/qa/GAUNTLET_20261208_A0F919F.md).
+- MVP remains open for selected-store prices, whole-dish nutrition/yield, exact-SKU allergen evidence, cookware capacity, remaining A–E profiles, physical phone and production signing.
+
 ## 2026-12-08 · M6 update driver tracks the focused field after keyboard scroll
 
 - Exact M6 run [#48052341796](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341796) exposed the UI automation check comparing a height field's focus against its old screen coordinate after Android moved the form to show the keyboard. The profile entry had not reached the in-place update step.

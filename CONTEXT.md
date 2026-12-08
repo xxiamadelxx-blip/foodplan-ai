@@ -11,6 +11,36 @@
 `docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md`. Старые M0–M6 результаты остаются
 историей QA и не меняют новый порядок.
 
+### Продуктовая спецификация, подтверждённая 08.12.2026
+
+Главный результат — работающий пользовательский путь через существующее
+Android-приложение, а не новые демонстрационные экраны или рост числа рецептов.
+Пищевой портрет должен различать строгие ограничения и гибкие предпочтения и
+влиять на выдачу: любимые/нежелательные продукты и блюда, кухни, вкусы, способы
+приготовления, аллергии/непереносимости, режим будней/выходных, число приёмов,
+цели, семья, время, навык, готовность пробовать новое, повторы и готовка заранее.
+Его нужно редактировать и сохранять. Аллергии, строгая диета и исключения
+всегда проверяются до ранжирования, бюджета и остатков.
+
+Профиль кухни должен представлять доступную технику и инвентарь; рецептам нужны
+обязательные/необязательные инструменты и проверенные альтернативы, а также
+ограничения вместимости, хранения и разогрева там, где они значимы. Магазин,
+товар, цена, фасовка и пользовательский запас должны участвовать в едином
+расчёте. Сумма использованных граммов не равна сумме покупки целых упаковок;
+неизвестные цены, масса и ассортимент остаются UNKNOWN, пока их не подтвердит
+источник или пользователь. Нельзя выдумывать цену, скидку, наличие или упаковку.
+
+Планировщик должен детерминированно построить неделю, проверить строгие
+ограничения и оборудование, рассчитать порции/КБЖУ/стоимость, оптимизировать
+целые упаковки и разнообразие, использовать домашние запасы без авто-списания,
+сформировать объяснимые блюда и список покупок. Замена/перегенерация дня,
+порции, бюджет, магазин и инвентарь пересчитывают только зависимые результаты,
+сохраняя закреплённые совместимые блюда. Feedback различает вкус, цену, время,
+сложность, оборудование и доступность; одиночный отказ не становится запретом.
+Сквозная проверка должна включать профили A–E и контрфакты бюджета, магазина,
+оборудования, аллергена, порций, запасов и перезапуска. Этапы и открытые
+критерии ведутся только в [MILESTONES.md](MILESTONES.md).
+
 Изменение домашних запасов должно обновлять необходимое количество покупок,
 сохраняя выбранные пользователем блюда. Само создание плана не списывает
 запас; списание возможно только после подтверждения приготовления/расхода.
@@ -24,50 +54,40 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Current development checkpoint · 8 December 2026 · repo head c5a9b1d, app source f9c2f19
+## Current development checkpoint · 8 December 2026 · exact pushed head `a0f919f`
 
-- Existing checkout: `m4/integrated-retail-20261022`, draft PR #3. No new
-  repository or parallel app was created. Current pushed repository head is
-  [`c5a9b1d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c5a9b1d2be7aaa617d78b41cb876c6ee5066c610);
-  Android application source remains the exact-tested
-  [`f9c2f19`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f9c2f19a687dfd21534ae517590dfb4b3dee215f).
-- Android CI [#48052341766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341766)
-  static/JVM/APK/evidence passed; emulator UI was **105/106**, with one timeout
-  waiting for persisted cooking feedback after the confirmation tap. M5
-  force-stop/cold relaunch passed **8/8 on an emulator**. Prior run
-  [#48050026502](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026502)
-  instead timed out waiting for pinned-slot persistence. App source was
-  unchanged between the runs; the next E2E will expose the visible callback
-  result and fuller saved DataStore state before any product change.
-  No physical-phone test is claimed.
-- Production UI + DataStore journey on `f9c2f19`: profile, 25 visual votes,
-  exact 356 ₽, Pyaterochka selection, 7 days / 21 meals, single-meal
-  replacement, cook, pin, day regeneration, portion/purchase recalculation,
-  pantry save that reduces the purchase list, then saved milk-allergy edit
-  that safely blocks the stale unconstrained plan. Full nutrition adequacy and
-  store affordability were not established.
-- M6 installed update [#48052341796](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341796)
-  built/audited the APK but failed while entering the baseline profile, before
-  the in-place update. The height input received focus, then Android scrolled
-  the form after the IME opened; the driver checked the old tap coordinate
-  against the moved layout. The driver now matches the focused editable to its
-  visible label. M6 focused tests **14/14**, full Python suite **234/234**,
-  M0 static and no-runtime-AI audits and `git diff --check` pass locally. This
-  exact driver correction still needs a new emulator update run.
-- M4 run [#48052341779](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341779)
-  exported the actual 7-day / 21-meal / 31-ingredient production week and
-  explicitly left all prices and cooked-yield safety UNKNOWN; it added no new
-  retailer price observations. Earlier read-only Magnit evidence
-  [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
-  on earlier code SHA `0e2f3f5`: 34/35 public prices, known subtotal
-  **7,450.98 ₽**, full week UNKNOWN. These prices are not mapped to the
-  selected Pyaterochka basket. Details:
-  [public price report](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261208.md).
-- Screenshots, debug APK and M5 evidence are linked from
-  [Gauntlet f9c2f19](docs/qa/GAUNTLET_20261208_F9C2F19.md). Profiles A–E are
-  not all independently verified. Complete-week affordability, dietary
-  adequacy, exact-SKU allergen evidence, cookware capacity, physical Android
-  and permanent release signing remain open. Recipe expansion stays paused.
+- Checkout remains the existing repository `xxiamadelxx-blip/foodplan-ai`,
+  branch `m4/integrated-retail-20261022`, draft PR #3. Current exact pushed head
+  [`a0f919f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a0f919f87f2c8766ba0fd1c2dc27c752285b5265).
+- The app adds willingness-to-try-new preference to onboarding and editable
+  settings. Visual `NEVER_TRIED` tags and confirmed COOKED history affect only
+  soft ranking after hard safety/diet/kitchen/time checks. Profile JSON v3
+  persists the field; v1/v2 records migrate to `BALANCED`.
+- Exact Android CI [#48062840119](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840119)
+  passed static audit, JVM, debug APK and evidence exports. Emulator UI was
+  **107/108**: one test required a regenerated day to always alter the basket,
+  although changed meals can share the same ingredient totals. The follow-up
+  compares purchases to a fresh aggregation. M5 OS force-stop/cold relaunch
+  passed **8/8 on an emulator**. No physical-phone test is claimed.
+- Exact M6 installed-update run
+  [#48062840139](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840139)
+  passed: it installed the main baseline, updated the app in place and restored
+  the profile. CI used a disposable signer; production release signing remains
+  unavailable.
+- M4 run [#48062840037](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840037)
+  exported **7 days / 21 meals / 31 shopping ingredients**. Prices and
+  cooked-yield safety are **UNKNOWN**, so full basket affordability and
+  nutritional adequacy are not established.
+- Local checks on the source before the follow-up instrumentation change:
+  domain **501/501**, Python **234/234**, M0 static audit, no-runtime-AI audit
+  and `git diff --check` passed. Exact evidence and artifacts are in
+  [Gauntlet a0f919f](docs/qa/GAUNTLET_20261208_A0F919F.md).
+- The current worktree adds a production UI/DataStore E2E for a vegan diet,
+  strict mushroom exclusion and the resulting menu/shopping list; its exact
+  Android result is pending. Profiles A–E are not all independently verified.
+  Selected-store complete pricing, whole-dish nutrition/yield, exact-SKU
+  allergen evidence, cookware capacity, physical Android and production
+  signing remain open. Recipe expansion stays paused.
 
 ## Previous development checkpoint · 8 December 2026 · source/test SHA 2718383
 
