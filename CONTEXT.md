@@ -24,7 +24,35 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Latest committed code checkpoint · 8 December 2026 · source/test SHA ed89fc6
+## Latest committed code checkpoint · 8 December 2026 · source/test SHA 5382b81
+
+- Working branch `m4/integrated-retail-20261022`; draft PR #3. Code commit
+  [`5382b81e9954fe7dfc79964db2ab3bb33f67bf68`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5382b81e9954fe7dfc79964db2ab3bb33f67bf68).
+- M4 connects fresh, city/store-scoped user price + package weight inputs to
+  `BudgetWeekRefiner`. `BudgetBasketOptimizer` fills only gaps without an
+  eligible retailer offer, records `USER_ENTERED`, leaves SKU identity/stock
+  unknown, and calculates whole packages. Current retailer observations win;
+  eggs, banana, oil and drained chickpeas stay unpriced by gram conversion.
+- The active Products screen now passes persisted manual price maps and save
+  callback to its grocery panel. The automatic refiner rejects entries older
+  than 30 days or from another city/store. A Compose regression covers the
+  user-price-to-menu path; Android runtime is still pending.
+- Local verification on `5382b81`: domain **463/463**, Python **226/226**,
+  M0 audit, no-runtime-AI audit and `git diff --check` PASS. Android CI is
+  pending push. The exact parent workflow on documentation SHA `e40e0fc`
+  exposed a compile error: the active grocery composable referenced price data
+  without receiving its parameters ([Android run #47966607924](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966607924),
+  [M6 packaging run #47966608019](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966608019)).
+  `5382b81` fixes the wiring and adds the menu-refiner tests; exact CI must
+  confirm it.
+- M4 gate [#47966608048](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966608048)
+  passed offline/negative checks on `e40e0fc`; public source reads were skipped
+  by the PR guard, so it supplies no current-price evidence. The earlier M5
+  force-stop/cold relaunch passed **8/8 on emulator** on parent `a9c9d68`, not
+  on this SHA. Physical-device verification, complete affordability and signed
+  release APK remain open. See [Gauntlet 5382b81](docs/qa/GAUNTLET_20261208_5382B81.md).
+
+## Previous technical checkpoint · 8 December 2026 · source/test SHA ed89fc6
 
 - Working branch `m4/integrated-retail-20261022`; draft PR #3. Code commit
   [`ed89fc67f5ea52c1481edf42d270ecb2963dab4f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/ed89fc67f5ea52c1481edf42d270ecb2963dab4f).

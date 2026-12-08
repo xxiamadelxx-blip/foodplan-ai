@@ -26,7 +26,32 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · source/test SHA ed89fc6
+## Current development checkpoint · 8 December 2026 · source/test SHA 5382b81
+
+- Branch `m4/integrated-retail-20261022`, draft PR #3. Exact code commit
+  [`5382b81e9954fe7dfc79964db2ab3bb33f67bf68`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5382b81e9954fe7dfc79964db2ab3bb33f67bf68).
+- Fresh user-entered price + explicit package weight now pass through the
+  active grocery screen into `BudgetWeekRefiner`. The planner labels that source
+  separately, uses it only when no eligible retailer price exists, preserves
+  unknown SKU/stock, and changes only unlocked meals when known costs prove the
+  plan over budget. Price input is city/store-scoped and expires after 30 days.
+- Local exact-code checks: domain **463/463**, Python **226/226**, M0 audit,
+  no-runtime-AI audit and `git diff --check` PASS. A Compose regression verifies
+  manual estimate → automatic menu change, but Android CI has not run for this
+  SHA. Parent `e40e0fc` compile failed because the grocery screen did not receive
+  the manual-price parameters; the wiring fix is in this commit.
+- Parent Android CI [#47966607924](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966607924)
+  and M6 [#47966608019](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966608019)
+  are compile failures on `e40e0fc`. Parent M4 offline gates
+  [#47966608048](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966608048)
+  passed; public price reads were skipped by the PR guard. The previous 8/8 M5
+  cold relaunch and screenshot artifact are on `a9c9d68`, not this SHA.
+- Full onboarding E2E, manual-price UI path, Android emulator, M5 cold restart,
+  M6 update, complete-week affordability, nutritional adequacy, physical-device
+  testing and signed release APK remain open. See [Gauntlet 5382b81](docs/qa/GAUNTLET_20261208_5382B81.md)
+  and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
+
+## Previous development checkpoint · 8 December 2026 · source/test SHA ed89fc6
 
 - Branch `m4/integrated-retail-20261022`, draft PR #3. Code commit
   [`ed89fc67f5ea52c1481edf42d270ecb2963dab4f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/ed89fc67f5ea52c1481edf42d270ecb2963dab4f).
