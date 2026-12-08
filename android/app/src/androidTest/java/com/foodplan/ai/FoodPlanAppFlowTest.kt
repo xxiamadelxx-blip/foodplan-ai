@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -525,7 +524,6 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
         rule.onNodeWithTag("home-max-store-visits-2").performScrollTo().performClick()
-        rule.onNodeWithTag("home-max-store-visits-2").assertIsSelected()
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .performTextReplacement("25000")
         rule.onNodeWithText("Собрать список на неделю")

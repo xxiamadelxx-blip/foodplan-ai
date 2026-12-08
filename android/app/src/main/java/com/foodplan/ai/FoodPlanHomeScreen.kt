@@ -1333,7 +1333,11 @@ private fun GroceriesHome(
                         modifier = Modifier.testTag("home-retailer-price-not-supported"),
                         style = MaterialTheme.typography.bodySmall)
                 }
-                val pricingNow = remember(profile.city, selectedStores) {
+                // Refresh the freshness cutoff whenever this store's quote data
+                // changes. A timestamp captured on first entry can predate a
+                // price fetched or saved moments later and incorrectly hide it.
+                val pricingNow = remember(profile.city, selectedStores, retailerOffers,
+                    manualPrices, manualPricePackGrams, manualPriceUpdatedAtEpochMs) {
                     System.currentTimeMillis()
                 }
                 val scopedPricePrefix = "${profile.city}|$shop|"
