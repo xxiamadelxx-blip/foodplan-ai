@@ -12,7 +12,9 @@ data class PantryEntry(
     val ingredientId: String,
     val grams: Int,
     /** ISO-8601 calendar date (yyyy-MM-dd), inclusive through that day. */
-    val bestBeforeIsoDate: String? = null
+    val bestBeforeIsoDate: String? = null,
+    /** Stable ID for a separately confirmed package purchase; null for user-entered stock. */
+    val lotId: String? = null
 )
 
 data class PantryConsumptionResult(
@@ -27,6 +29,7 @@ object PantryInventory {
     fun isValid(entry: PantryEntry): Boolean =
         entry.ingredientId in OfflineRecipes.ingredients &&
             entry.grams in 0..500_000 &&
+            (entry.lotId == null || entry.lotId.matches(Regex("[A-Za-z0-9_-]{1,128}"))) &&
             (entry.bestBeforeIsoDate == null || parseDate(entry.bestBeforeIsoDate) != null)
 
     /** Only unexpired declared quantities reduce shopping; expired stock stays visible to edit. */

@@ -38,6 +38,13 @@ fun FoodPlanHomeScreen(
         onSavePantryGrams(id, grams)
         saved(true)
     },
+    onSavePantryLotItem: (String, String?, Int, String?, (Boolean) -> Unit) -> Unit =
+        { id, _, grams, expiry, completed -> onSavePantryItem(id, grams, expiry, completed) },
+    onRemovePantryLotItem: (String, String?, (Boolean) -> Unit) -> Unit =
+        { id, lotId, completed -> onSavePantryLotItem(id, lotId, 0, null, completed) },
+    onAddConfirmedPurchaseToPantry: (
+        String, String, Int, (Boolean) -> Unit
+    ) -> Unit = { _, _, _, completed -> completed(false) },
     retailerOffers: List<RetailerOffer> = emptyList(),
     manualPrices: Map<String, Long> = emptyMap(),
     manualPricePackGrams: Map<String, Int> = emptyMap(),
@@ -387,6 +394,7 @@ fun FoodPlanHomeScreen(
                     manualPricePackGrams = manualPricePackGrams,
                     manualPriceUpdatedAtEpochMs = manualPriceUpdatedAtEpochMs,
                     onSaveManualPrice = onSaveManualPrice,
+                    onAddConfirmedPurchaseToPantry = onAddConfirmedPurchaseToPantry,
                     automaticMealChangesUsedManualPrices =
                         automaticMealChangesUsedManualPrices,
                     automaticMealChangesUsedRetailerPrices =
@@ -633,7 +641,8 @@ fun FoodPlanHomeScreen(
                         Text("Не люблю: ${profile.disliked.ifBlank { "не указано" }}")
                         Text("Человек: ${profile.household}")
                         Text("Техника: ${profile.appliances.sorted().joinToString(", ")}")
-                        HomePantryStockSection(pantryItems, onSavePantryItem)
+                        HomePantryStockSection(pantryItems, onSavePantryLotItem,
+                            onRemovePantryLotItem)
                         Text("Оценено блюд: ${votes.size} из 25")
                         Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
                             Text("Изменить настройки")
@@ -1188,6 +1197,9 @@ private fun GroceriesHome(
     manualPricePackGrams: Map<String, Int> = emptyMap(),
     manualPriceUpdatedAtEpochMs: Map<String, Long> = emptyMap(),
     onSaveManualPrice: (String, String, String, Long, Int) -> Unit = { _, _, _, _, _ -> },
+    onAddConfirmedPurchaseToPantry: (
+        String, String, Int, (Boolean) -> Unit
+    ) -> Unit = { _, _, _, completed -> completed(false) },
     automaticMealChangesUsedManualPrices: Boolean = false,
     automaticMealChangesUsedRetailerPrices: Boolean = false,
     autoQuote: RetailWeekQuote? = null,
@@ -1200,6 +1212,11 @@ private fun GroceriesHome(
         mutableStateOf(WeeklyBudget.parse(profile.budgetRub) == null)
     }
     var expandedManualPriceIngredientId by remember { mutableStateOf<String?>(null) }
+    var purchaseDialogIngredientId by remember { mutableStateOf<String?>(null) }
+    var purchaseAmountText by remember { mutableStateOf("") }
+    var purchaseConfirmationId by remember { mutableStateOf("") }
+    var purchaseSaving by remember { mutableStateOf(false) }
+    var purchaseError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(profile.budgetRub, profile.city, profile.stores) {
         // After the first save, start on the actual groceries instead of
         // forcing users through the configuration form every visit.
@@ -1556,6 +1573,22 @@ private fun GroceriesHome(
                         Text("По рецептам: ${need.grams} г",
                             style = MaterialTheme.typography.bodySmall)
                     }
+                    val packagePurchaseGrams = if (verifiedPackGrams != null &&
+                        verifiedPackCount != null) {
+                        (verifiedPackGrams.toLong() * verifiedPackCount)
+                            .takeIf { it in 1L..500_000L }?.toString().orEmpty()
+                    } else ""
+                    TextButton(
+                        onClick = {
+                            purchaseDialogIngredientId = need.ingredient.id
+                            purchaseAmountText = packagePurchaseGrams
+                            purchaseConfirmationId = java.util.UUID.randomUUID()
+                                .toString().replace("-", "")
+                            purchaseError = null
+                        },
+                        modifier = Modifier.testTag(
+                            "home-confirm-purchase-${need.ingredient.id}")
+                    ) { Text("Я купил(а) — добавить в запасы") }
                     if (shop == "ВкусВилл") {
                         val references = publicSearchResult?.candidates
                             ?.get(need.ingredient.id).orEmpty()
@@ -1694,26 +1727,91 @@ private fun GroceriesHome(
             }
         }
     }
+
+    purchaseDialogIngredientId?.let { ingredientId ->
+        val grams = purchaseAmountText.toIntOrNull()?.takeIf { it in 1..500_000 }
+        AlertDialog(
+            onDismissRequest = {
+                if (!purchaseSaving) purchaseDialogIngredientId = null
+            },
+            title = { Text("Добавить купленный продукт в запасы?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(ShoppingDisplayNames.forIngredient(ingredientId))
+                    OutlinedTextField(
+                        value = purchaseAmountText,
+                        onValueChange = { input ->
+                            if (input.length <= 6 && input.all { it in '0'..'9' })
+                                purchaseAmountText = input
+                        },
+                        label = { Text("Фактически куплено, г") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth().testTag("home-purchase-grams")
+                    )
+                    Text("Сверьте массу с упаковкой. Если фасовка неизвестна, введите " +
+                        "фактически купленное количество; приложение не угадывает её.",
+                        style = MaterialTheme.typography.bodySmall)
+                    purchaseError?.let { message ->
+                        Text(message, color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("home-purchase-error"))
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = grams != null && !purchaseSaving,
+                    modifier = Modifier.testTag("home-purchase-confirm"),
+                    onClick = {
+                        val quantity = grams ?: return@Button
+                        purchaseSaving = true
+                        onAddConfirmedPurchaseToPantry(
+                            purchaseConfirmationId, ingredientId, quantity
+                        ) { saved ->
+                            purchaseSaving = false
+                            if (saved) {
+                                purchaseDialogIngredientId = null
+                                purchaseError = null
+                            } else {
+                                purchaseError = "Не удалось сохранить покупку в запасах. " +
+                                    "Проверьте количество и повторите."
+                            }
+                        }
+                    }
+                ) { Text(if (purchaseSaving) "Сохраняем…" else "Подтвердить покупку") }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !purchaseSaving,
+                    onClick = { purchaseDialogIngredientId = null }
+                ) { Text("Отмена") }
+            }
+        )
+    }
 }
 
 @Composable
 private fun HomePantryStockSection(
     pantryItems: List<PantryEntry>,
-    onSavePantryItem: (String, Int, String?, (Boolean) -> Unit) -> Unit
+    onSavePantryLotItem: (String, String?, Int, String?, (Boolean) -> Unit) -> Unit,
+    onRemovePantryLotItem: (String, String?, (Boolean) -> Unit) -> Unit
 ) {
     var showIngredientPicker by remember { mutableStateOf(false) }
     var editingIngredientId by remember { mutableStateOf<String?>(null) }
-    var saveError by remember(editingIngredientId) { mutableStateOf<String?>(null) }
-    val pantryById = pantryItems.associateBy { it.ingredientId }
-    var amountText by remember(editingIngredientId, pantryItems) {
-        mutableStateOf(editingIngredientId?.let { pantryById[it]?.grams?.toString() }.orEmpty())
+    var editingLotId by remember { mutableStateOf<String?>(null) }
+    var saveError by remember(editingIngredientId, editingLotId) { mutableStateOf<String?>(null) }
+    val editingEntry = pantryItems.firstOrNull {
+        it.ingredientId == editingIngredientId && it.lotId == editingLotId
     }
-    var bestBeforeText by remember(editingIngredientId, pantryItems) {
-        mutableStateOf(editingIngredientId?.let { pantryById[it]?.bestBeforeIsoDate }.orEmpty())
+    var amountText by remember(editingIngredientId, editingLotId, pantryItems) {
+        mutableStateOf(editingEntry?.grams?.toString().orEmpty())
+    }
+    var bestBeforeText by remember(editingIngredientId, editingLotId, pantryItems) {
+        mutableStateOf(editingEntry?.bestBeforeIsoDate.orEmpty())
     }
     val amount = amountText.toIntOrNull()
     val canSaveAmount = amount != null && amount in 0..500_000 &&
-        (amount > 0 || editingIngredientId?.let { it in pantryById } == true) &&
+        (amount > 0 || editingEntry != null) &&
         (bestBeforeText.isBlank() || PantryInventory.parseDate(bestBeforeText) != null)
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1722,25 +1820,32 @@ private fun HomePantryStockSection(
         Text("Укажите остаток и срок годности, если он известен. Просроченное не " +
             "уменьшает покупки; меню само по себе не списывает запас.",
             style = MaterialTheme.typography.bodySmall)
-        pantryItems.filter { it.grams > 0 }.sortedBy { it.ingredientId }.forEach { entry ->
+        pantryItems.filter { it.grams > 0 }
+            .sortedWith(compareBy<PantryEntry> { it.ingredientId }
+                .thenBy { it.bestBeforeIsoDate.orEmpty() }.thenBy { it.lotId.orEmpty() })
+            .forEach { entry ->
             val id = entry.ingredientId
             val grams = entry.grams
+            val lotCount = pantryItems.count { it.ingredientId == id }
+            val lotSuffix = if (lotCount == 1) "" else
+                "-lot-${entry.lotId ?: entry.bestBeforeIsoDate ?: grams}"
             val expiryText = entry.bestBeforeIsoDate?.let { date ->
                 val expired = PantryInventory.parseDate(date)
                     ?.isBefore(java.time.LocalDate.now()) == true
                 if (expired) " · просрочено $date" else " · годен до $date"
-            }.orEmpty()
+            } ?: if (entry.lotId != null) " · срок годности не указан" else ""
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("${ShoppingDisplayNames.forIngredient(id)} · ${grams} г$expiryText",
-                    modifier = Modifier.weight(1f).testTag("home-pantry-line-$id"))
+                    modifier = Modifier.weight(1f).testTag("home-pantry-line-$id$lotSuffix"))
                 TextButton(onClick = {
                     editingIngredientId = id
+                    editingLotId = entry.lotId
                     amountText = grams.toString()
                     bestBeforeText = entry.bestBeforeIsoDate.orEmpty()
                 }) { Text("Изменить") }
                 TextButton(onClick = {
                     saveError = null
-                    onSavePantryItem(id, 0, null) { saved ->
+                    onRemovePantryLotItem(id, entry.lotId) { saved ->
                         if (!saved)
                             saveError = "Не удалось сохранить запас. Проверьте данные и повторите."
                     }
@@ -1773,8 +1878,12 @@ private fun HomePantryStockSection(
                         TextButton(
                             onClick = {
                                 editingIngredientId = id
-                                amountText = pantryById[id]?.grams?.takeIf { it > 0 }?.toString().orEmpty()
-                                bestBeforeText = pantryById[id]?.bestBeforeIsoDate.orEmpty()
+                                val manualEntry = pantryItems.firstOrNull {
+                                    it.ingredientId == id && it.lotId == null
+                                }
+                                editingLotId = manualEntry?.lotId
+                                amountText = manualEntry?.grams?.takeIf { it > 0 }?.toString().orEmpty()
+                                bestBeforeText = manualEntry?.bestBeforeIsoDate.orEmpty()
                                 showIngredientPicker = false
                             },
                             modifier = Modifier.fillMaxWidth()
@@ -1843,7 +1952,8 @@ private fun HomePantryStockSection(
                     onClick = {
                         val grams = amount ?: return@Button
                         saveError = null
-                        onSavePantryItem(id, grams, bestBeforeText.ifBlank { null }) { saved ->
+                        onSavePantryLotItem(id, editingLotId, grams,
+                            bestBeforeText.ifBlank { null }) { saved ->
                             if (saved) editingIngredientId = null
                             else saveError = "Не удалось сохранить запас. Проверьте данные и повторите."
                         }

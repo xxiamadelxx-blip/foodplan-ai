@@ -74,6 +74,7 @@ class ProfileStore(private val context: Context) {
         val manualPricePackGrams = stringSetPreferencesKey("manual_price_pack_grams_v1")
         val manualPriceUpdatedAt = stringSetPreferencesKey("manual_price_updated_at_v1")
         val pantryInventory = stringSetPreferencesKey("pantry_inventory_v1")
+        val confirmedPantryPurchases = stringSetPreferencesKey("confirmed_pantry_purchases_v1")
         /** Read-only migration source for the former ingredient|grams format. */
         val pantryGrams = stringSetPreferencesKey("pantry_grams")
         val retailerOffers = stringSetPreferencesKey("retailer_offers")
@@ -314,6 +315,82 @@ class ProfileStore(private val context: Context) {
             prefs.remove(Key.pantryGrams)
         }
     }
+    /** Edit one identified stock lot without rewriting its sibling lots. */
+    suspend fun savePantryLotItem(
+        id: String, lotId: String?, grams: Int, bestBeforeIsoDate: String?
+    ) {
+        val entry = PantryEntry(id, grams, bestBeforeIsoDate?.takeIf { it.isNotBlank() }, lotId)
+        require(PantryInventory.isValid(entry))
+        context.profileDataStore.edit { prefs ->
+            val existing = decodePantryEntries(
+                prefs[Key.pantryInventory], prefs[Key.pantryGrams]
+            )
+            require(grams == 0 || existing.any {
+                it.ingredientId == id && it.lotId == lotId
+            } || lotId == null)
+            val remaining = existing.filterNot { it.ingredientId == id && it.lotId == lotId }
+            val updated = if (grams == 0) remaining else remaining + entry
+            prefs[Key.pantryInventory] = updated.map(::encodePantryEntry).toSet()
+            prefs.remove(Key.pantryGrams)
+        }
+    }
+
+    suspend fun removePantryLotItem(id: String, lotId: String?) {
+        require(id in OfflineRecipes.ingredients)
+        context.profileDataStore.edit { prefs ->
+            val remaining = decodePantryEntries(
+                prefs[Key.pantryInventory], prefs[Key.pantryGrams]
+            ).filterNot { it.ingredientId == id && it.lotId == lotId }
+            prefs[Key.pantryInventory] = remaining.map(::encodePantryEntry).toSet()
+            prefs.remove(Key.pantryGrams)
+        }
+    }
+
+    /** Add a package quantity only after explicit user confirmation. */
+    suspend fun addConfirmedPurchaseToPantry(
+        purchaseId: String,
+        ingredientId: String,
+        grams: Int
+    ): Boolean {
+        require(purchaseId.matches(Regex("[A-Za-z0-9_-]{1,128}"))) {
+            "Invalid purchase confirmation id"
+        }
+        require(ingredientId in OfflineRecipes.ingredients && grams in 1..500_000) {
+            "Invalid purchased pantry quantity"
+        }
+        val now = System.currentTimeMillis()
+        var added = false
+        context.profileDataStore.edit { prefs ->
+            val confirmedEvents = prefs[Key.confirmedPantryPurchases].orEmpty()
+            val previousIds = confirmedEvents.mapNotNull { raw ->
+                val parts = raw.split('|')
+                if (parts.size == 2 && parts[1].toLongOrNull() != null &&
+                    parts[0].matches(Regex("[A-Za-z0-9_-]{1,128}"))) parts[0] else null
+            }.toSet()
+            if (purchaseId !in previousIds) {
+                val entries = decodePantryEntries(
+                    prefs[Key.pantryInventory], prefs[Key.pantryGrams]
+                )
+                val currentUsable = PantryInventory.usableGrams(entries)[ingredientId] ?: 0
+                Math.addExact(currentUsable, grams)
+                val purchaseLot = PantryEntry(ingredientId, grams, null, purchaseId)
+                require(PantryInventory.isValid(purchaseLot))
+                prefs[Key.pantryInventory] = (entries + purchaseLot)
+                    .map(::encodePantryEntry).toSet()
+                prefs.remove(Key.pantryGrams)
+                prefs[Key.confirmedPantryPurchases] = (confirmedEvents +
+                    "$purchaseId|$now").mapNotNull { raw ->
+                    val parts = raw.split('|')
+                    val timestamp = parts.getOrNull(1)?.toLongOrNull()
+                    if (parts.size == 2 && timestamp != null) timestamp to raw else null
+                }.sortedBy { it.first }.takeLast(MAX_CONFIRMED_PANTRY_PURCHASES)
+                    .map { it.second }.toSet()
+                added = true
+            }
+        }
+        return added
+    }
+
     suspend fun saveManualPrice(city: String, store: String, id: String, kopeks: Long) {
         require(kopeks >= 0)
         require(!city.contains('|') && !store.contains('|') && !id.contains('|'))
@@ -408,6 +485,7 @@ class ProfileStore(private val context: Context) {
 
     private companion object {
         const val MAX_RECIPE_FEEDBACK_EVENTS = 120
+        const val MAX_CONFIRMED_PANTRY_PURCHASES = 500
         const val FEEDBACK_RETENTION_MS = 180L * 24 * 60 * 60 * 1000
     }
 
@@ -441,6 +519,7 @@ private fun encodePantryEntry(entry: PantryEntry): String = JSONObject()
     .put("ingredientId", entry.ingredientId)
     .put("grams", entry.grams)
     .put("bestBefore", entry.bestBeforeIsoDate ?: JSONObject.NULL)
+    .put("lotId", entry.lotId ?: JSONObject.NULL)
     .toString()
 
 private fun decodePantryEntries(
@@ -455,7 +534,10 @@ private fun decodePantryEntries(
                     ingredientId = json.getString("ingredientId"),
                     grams = json.getInt("grams"),
                     bestBeforeIsoDate = if (json.isNull("bestBefore")) null
-                    else json.optString("bestBefore").takeIf { it.isNotBlank() }
+                    else json.optString("bestBefore").takeIf { it.isNotBlank() },
+                    lotId = json.optString("lotId").takeIf {
+                        it.isNotBlank() && it != JSONObject.NULL.toString()
+                    }
                 ).takeIf(PantryInventory::isValid)
             } catch (_: Exception) {
                 null
@@ -468,7 +550,10 @@ private fun decodePantryEntries(
             if (grams == null) null else PantryEntry(id, grams).takeIf(PantryInventory::isValid)
         }
     }
-    return decoded.distinctBy { it.ingredientId }.sortedBy { it.ingredientId }
+    return decoded.distinctBy {
+        it.lotId ?: "${it.ingredientId}|${it.grams}|${it.bestBeforeIsoDate.orEmpty()}"
+    }.sortedWith(compareBy<PantryEntry> { it.ingredientId }
+        .thenBy { it.bestBeforeIsoDate.orEmpty() }.thenBy { it.lotId.orEmpty() })
 }
 
 /** Versioned, additive JSON storage keeps all new portrait fields in one key. */

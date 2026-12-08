@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
+import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.SavedWeekPlanner
@@ -524,10 +525,12 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
         rule.onNodeWithTag("home-max-store-visits-2").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-visit-summary")
+            .assertTextContains("максимум 2")
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .performTextReplacement("25000")
         rule.onNodeWithText("Собрать список на неделю")
-            .performScrollTo().performClick()
+            .performScrollTo().assertIsEnabled().performClick()
         val saved = awaitSnapshot(rule, store, "the strict vegan portrait") {
             it.profile.budgetRub == "25000" && it.profile.diet == "Веганский" &&
                 "mushroom" in it.profile.foodPortrait.restrictions.excludedIngredientIds &&
@@ -619,6 +622,63 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-day-nutrition").assertExists()
         rule.onNodeWithTag("home-meal-0").assertExists()
         ScreenshotEvidence.capture("foodplan-vegan-week.png")
+    }
+
+    @Test fun confirmedPurchaseFlowsThroughTheRealAppIntoPantryAndShopping() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "foodplan-purchase-flow-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolatedContext = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        val store = ProfileStore(isolatedContext)
+        val profile = FoodProfile(
+            age = "30", heightCm = "170", weightKg = "70", budgetRub = "63218",
+            city = "Санкт-Петербург", stores = setOf("Пятёрочка"), household = "1",
+            mealsPerDay = "3", cookingMinutes = "60"
+        )
+        val planned = RecipeConstructor.constructWeek(profile, emptyMap())
+            as PlanningResult.Success
+        val purchasedNeed = planned.shopping.first { it.grams in 1..500_000 }
+        runBlocking {
+            store.save(profile)
+            store.saveWeekSelection(SavedWeekPlanner.capture(
+                planned, profile, emptyMap(), emptyMap()))
+        }
+
+        rule.setContent { MaterialTheme {
+            FoodPlanApp(store, automaticCatalogReadingEnabled = false)
+        } }
+        val purchaseTag = "home-confirm-purchase-${purchasedNeed.ingredient.id}"
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithTag(purchaseTag).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag(purchaseTag).performScrollTo().performClick()
+        rule.onNodeWithTag("home-purchase-grams")
+            .performTextReplacement(purchasedNeed.grams.toString())
+        rule.onNodeWithTag("home-purchase-confirm").assertIsEnabled().performClick()
+
+        val saved = awaitSnapshot(rule, store, "the confirmed package in household stock") {
+            it.pantryGrams[purchasedNeed.ingredient.id] == purchasedNeed.grams &&
+                it.savedWeekSelection != null
+        }
+        assertEquals(purchasedNeed.grams, saved.pantryItems.single {
+            it.ingredientId == purchasedNeed.ingredient.id && it.lotId != null
+        }.grams)
+        val recomputed = SavedWeekPlanner.restore(
+            saved.profile, saved.tasteVotes, saved.pantryGrams,
+            RecipeConstructor.constructWeek(saved.profile, saved.tasteVotes,
+                saved.pantryGrams, saved.favoriteRecipeIds, saved.recipeFeedback),
+            saved.savedWeekSelection
+        ) as PlanningResult.Success
+        assertTrue("The confirmed quantity must reduce that ingredient's required shopping",
+            recomputed.shopping.none { it.ingredient.id == purchasedNeed.ingredient.id })
+        assertEquals(planned.days.flatMap { it.meals }.map { it.recipe.id },
+            recomputed.days.flatMap { it.meals }.map { it.recipe.id })
+        rule.waitForIdle()
+        ScreenshotEvidence.capture("foodplan-after-purchase.png")
+        rule.onNodeWithTag(purchaseTag).assertDoesNotExist()
     }
 
 }

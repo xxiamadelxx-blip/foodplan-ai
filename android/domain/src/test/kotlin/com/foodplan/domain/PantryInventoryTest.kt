@@ -36,6 +36,8 @@ class PantryInventoryTest {
         assertFalse(PantryInventory.isValid(PantryEntry("rice", 500_001)))
         assertFalse(PantryInventory.isValid(PantryEntry("rice", 20, "2026-02-30")))
         assertFalse(PantryInventory.isValid(PantryEntry("rice", 20, "08.12.2026")))
+        assertFalse(PantryInventory.isValid(PantryEntry("rice", 20,
+            lotId = "bad|receipt")))
         assertTrue(PantryInventory.isValid(PantryEntry("rice", 20, "2026-12-08")))
     }
 
@@ -70,6 +72,19 @@ class PantryInventoryTest {
         assertEquals(listOf(PantryEntry("rice", 300, "2026-12-07")), result.updatedEntries)
         assertEquals(mapOf("rice" to 125), result.consumedGrams)
         assertEquals(mapOf("rice" to 275), result.untrackedGrams)
+    }
+
+    @Test fun confirmedPurchaseLotKeepsItsIdentityUntilTheStockIsCooked() {
+        val today = LocalDate.parse("2026-12-08")
+        val purchased = PantryEntry("rice", 900, null, "receipt-123")
+        val result = PantryInventory.consume(
+            listOf(PantryEntry("rice", 200), purchased),
+            mapOf("rice" to 300), today
+        )
+
+        assertEquals(listOf(PantryEntry("rice", 800, null, "receipt-123")),
+            result.updatedEntries)
+        assertEquals("receipt-123", result.updatedEntries.single().lotId)
     }
 
     @Test fun confirmedUseRejectsInvalidRequestsAndLeavesZeroRequestsUntouched() {

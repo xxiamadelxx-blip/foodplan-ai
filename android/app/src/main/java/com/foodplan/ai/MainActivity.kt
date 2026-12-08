@@ -78,6 +78,30 @@ fun FoodPlanApp(
                     completed(saved)
                 }
             },
+            onSavePantryLotItem = { ingredientId, lotId, grams, bestBefore, completed ->
+                scope.launch {
+                    val saved = runCatching {
+                        store.savePantryLotItem(ingredientId, lotId, grams, bestBefore)
+                    }.isSuccess
+                    completed(saved)
+                }
+            },
+            onRemovePantryLotItem = { ingredientId, lotId, completed ->
+                scope.launch {
+                    val saved = runCatching {
+                        store.removePantryLotItem(ingredientId, lotId)
+                    }.isSuccess
+                    completed(saved)
+                }
+            },
+            onAddConfirmedPurchaseToPantry = { purchaseId, ingredientId, grams, completed ->
+                scope.launch {
+                    val saved = runCatching {
+                        store.addConfirmedPurchaseToPantry(purchaseId, ingredientId, grams)
+                    }.getOrDefault(false)
+                    completed(saved)
+                }
+            },
             retailerOffers = loaded.retailerOffers,
             automaticCatalogReadingEnabled = automaticCatalogReadingEnabled,
             onSaveRetailerOffer = { offer ->

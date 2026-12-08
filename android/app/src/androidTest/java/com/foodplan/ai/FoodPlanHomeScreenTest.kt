@@ -218,6 +218,34 @@ class FoodPlanHomeScreenTest {
             .performScrollTo().assertExists()
     }
 
+    @Test fun addingPurchasedQuantityRequiresConfirmationAndUsesTheTypedAmount() {
+        val plan = com.foodplan.domain.RecipeConstructor.constructWeek(profile, emptyMap())
+            as com.foodplan.domain.PlanningResult.Success
+        val need = plan.shopping.first { it.grams > 0 }
+        var saved: Triple<String, String, Int>? = null
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(), automaticCatalogReadingEnabled = false,
+                onAddConfirmedPurchaseToPantry = { purchaseId, ingredientId, grams, complete ->
+                    saved = Triple(purchaseId, ingredientId, grams)
+                    complete(true)
+                }
+            )
+        } }
+
+        rule.onNodeWithTag("home-confirm-purchase-${need.ingredient.id}")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-purchase-grams")
+            .performTextReplacement("900")
+        rule.onNodeWithTag("home-purchase-confirm")
+            .assertIsEnabled().performClick()
+
+        assertEquals(need.ingredient.id, saved?.second)
+        assertEquals(900, saved?.third)
+        assertTrue("The receipt identity makes retrying the purchase write safe",
+            !saved?.first.isNullOrBlank())
+    }
+
     @Test fun recipesScreenExplainsWhenDailyEnergyEstimateMissesProfileTarget() {
         val highTargetProfile = profile.copy(
             heightCm = "250", weightKg = "400", activity = "Очень высокая",

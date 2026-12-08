@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -309,6 +310,37 @@ class ProfilePersistenceTest {
         val reopened = ProfileStore(context).snapshot.first()
         assertEquals(750, reopened.pantryGrams["rice"])
         assertEquals(null, reopened.pantryItems.first { it.ingredientId == "rice" }.bestBeforeIsoDate)
+    }
+
+    @Test fun explicitlyConfirmedPurchaseAddsAPersistentLotWithoutReplacingHomeStock() = runBlocking {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "pantry-purchase-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolated = object : ContextWrapper(target) {
+            override fun getApplicationContext(): android.content.Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        val store = ProfileStore(isolated)
+        val expiry = java.time.LocalDate.now().plusDays(4).toString()
+        val purchaseId = "receipt-${System.nanoTime()}"
+        store.savePantryItem("rice", 300, expiry)
+
+        assertTrue(store.addConfirmedPurchaseToPantry(purchaseId, "rice", 900))
+        assertFalse("A retried DataStore transaction must not duplicate the lot",
+            store.addConfirmedPurchaseToPantry(purchaseId, "rice", 900))
+
+        val reopened = ProfileStore(isolated).snapshot.first()
+        assertEquals(1_200, reopened.pantryGrams["rice"])
+        assertEquals(2, reopened.pantryItems.count { it.ingredientId == "rice" })
+        assertEquals(expiry, reopened.pantryItems.single {
+            it.ingredientId == "rice" && it.lotId == null
+        }.bestBeforeIsoDate)
+        assertEquals(900, reopened.pantryItems.single {
+            it.ingredientId == "rice" && it.lotId == purchaseId
+        }.grams)
+        assertEquals(null, reopened.pantryItems.single {
+            it.ingredientId == "rice" && it.lotId == purchaseId
+        }.bestBeforeIsoDate)
     }
 
     @Test fun savedWebSitePriceRemainsAnnotatedWithSkuAndRegion() = runBlocking {
