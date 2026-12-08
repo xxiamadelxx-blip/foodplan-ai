@@ -24,42 +24,34 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Latest committed code checkpoint · 8 December 2026 · source/test SHA 95adcb5
+## Latest committed code checkpoint · 8 December 2026 · source/test SHA ed89fc6
 
-- Working branch `m4/integrated-retail-20261022`; draft PR #3. Exact commit
-  [`95adcb533261b577569e4d0d79c3a2d170fdc48e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/95adcb533261b577569e4d0d79c3a2d170fdc48e).
-- This includes the M2 routine model (weekdays/weekends, repeat preference,
-  cook-ahead default) and a full emulator UI journey test using production
-  `FoodPlanApp` + `ProfileStore`: onboarding, 25 taste choices, exact budget,
-  seven-day plan, one-meal replacement and updated shopping. That test passed
-  in exact run [#47956683751](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47956683751).
-- On exact run `f383d20`, static/JVM/APK passed; 91/93 Android tests passed. Two pre-existing
-  Activity onboarding tests saw profile state left by the new flow because its
-  ContextWrapper still reached the installed app's DataStore. As a result the
-  screenshot extraction and M5 force-stop were not run. Commit `95adcb5` moves
-  E2E DataStore to the instrumentation package and runs screenshot/M5 evidence
-  even when tests fail. Exact Android CI [#47961450094](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47961450094)
-  is running.
-- Exact predecessor Android CI at `c982cd3`, [#47953085309](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47953085309),
-  passed static/JVM/APK and **92/92** emulator UI tests. The workflow failed
-  after tests because Gradle uninstalled `com.foodplan.ai` before screenshot
-  extraction; the M5 force-stop probe did not run. M6 [#47953085150](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47953085150)
-  passed APK identity and update/profile restore with a temporary test signer.
-- The first full-flow test commit `1c03e3d` failed before launching an emulator:
-  Android test compilation found one invalid `assertExists` import. The import
-  fix in `f383d20` allowed the route to run successfully; see the suite failure
-  above for the remaining test-order defect.
-- Exact M6 update run [#47961450074](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47961450074)
-  and M4 run [#47961450117](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47961450117)
-  are still in progress. M2 public-page evidence was skipped by the PR guard.
-- Committed M3 package adds optional pantry best-before dates with legacy
-  gram-record reading; expired declared stock no longer reduces shopping. The
-  pantry editor shows/validates the date and saves through DataStore. Domain
-  tests **452/452**, Python **226/226**, M0 static and no-runtime-AI audits PASS.
-  Android app/test compilation and emulator checks for this local package await
-  CI; the workspace has no Android SDK. No physical-device result is claimed.
-  Permanent release signing remains blocked; QA debug APK is not a release. See
-  [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
+- Working branch `m4/integrated-retail-20261022`; draft PR #3. Code commit
+  [`ed89fc67f5ea52c1481edf42d270ecb2963dab4f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/ed89fc67f5ea52c1481edf42d270ecb2963dab4f).
+- M3 now carries user-entered product prices through the active Products screen,
+  DataStore and limited-budget fallback. Each estimate is scoped to city/store,
+  requires a user-declared package weight, shows full-package cost and leftover,
+  and expires from calculation after 30 days. Price-only legacy records remain
+  stored but are not treated as purchased packages. User input never overrides
+  a current retailer observation; pieces, peel, can liquid and non-comparable
+  units remain UNKNOWN.
+- `ProfileStore.savePantryGrams` now clears an old expiry date because this
+  quantity-only API has no date field. The production UI's explicit stock editor
+  keeps the date through `savePantryItem`. E2E now has its own filesDir and
+  applicationContext, so it cannot write into the installed app's DataStore.
+- Local verification on `ed89fc6`: domain **459/459**, Python **226/226**,
+  M0 audit, no-runtime-AI audit and whitespace check PASS. Exact Android CI is
+  pending a push. On parent `a9c9d68`, [#47962105700](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47962105700)
+  passed static/JVM/APK but the UI suite was **92/95**: E2E used a Context with
+  no applicationContext (NPE), and two DataStore assertions exposed an old
+  expired-date carryover. The independent M5 force-stop/cold relaunch passed
+  **8/8 on an emulator**; screenshot artifact [#16124337692](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47962105700/artifacts/16124337692).
+- M6 update/profile restore [#47962105686](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47962105686)
+  passed with a temporary test signer. M4 offline gates [#47962105685](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47962105685)
+  passed; public retailer reads were skipped by the PR guard, so no new current
+  prices are claimed. Full MVP acceptance, physical-device testing and signed
+  release APK remain open. See [Gauntlet ed89fc6](docs/qa/GAUNTLET_20261208_ED89FC6.md)
+  and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
 
 ## Previous technical checkpoint · 7 December 2026 · source/test SHA fc8c549
 
