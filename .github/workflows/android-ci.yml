@@ -287,15 +287,17 @@ jobs:
           target: google_apis
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            cd android && gradle --no-daemon :app:connectedDebugAndroidTest
+            cd android && gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb shell am instrument -w -r com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$GITHUB_WORKSPACE/android-instrumentation.log"
+            grep -Eq 'OK \([1-9][0-9]* tests?\)' "$GITHUB_WORKSPACE/android-instrumentation.log"
+            if grep -q 'FAILURES!!!' "$GITHUB_WORKSPACE/android-instrumentation.log"; then exit 1; fi
             mkdir -p "$GITHUB_WORKSPACE/ui-screenshots"
-            adb exec-out run-as com.foodplan.ai cat files/foodplan-week.png \
-              > "$GITHUB_WORKSPACE/ui-screenshots/foodplan-week.png"
-            test -s "$GITHUB_WORKSPACE/ui-screenshots/foodplan-week.png"
-            # The AndroidTest suite itself includes a 320x550dp @ 180%-font
-            # Compose test. Separate OS-level font-scale instrumentation is
-            # BLOCKED: Gradle uninstalls the test runner after this command.
-            # Do not rerun that incomplete probe or break the M5 cold-start gate.
+            for screenshot in foodplan-week.png foodplan-profile.png foodplan-tastes.png foodplan-menu.png foodplan-replace.png foodplan-shopping.png; do adb exec-out run-as com.foodplan.ai cat "files/$screenshot" > "$GITHUB_WORKSPACE/ui-screenshots/$screenshot"; test -s "$GITHUB_WORKSPACE/ui-screenshots/$screenshot"; done
+            # Install + am instrument deliberately keep the app package present
+            # for screenshot extraction and the independent OS force-stop probe.
+            # The suite includes a 320x550dp @ 180%-font Compose layout test.
             python tools/m5_emulator_cold_restart.py --output m5-cold-restart-evidence
       - name: Publish M5 actual ADB force-stop proof, including FAIL if necessary
         if: always()

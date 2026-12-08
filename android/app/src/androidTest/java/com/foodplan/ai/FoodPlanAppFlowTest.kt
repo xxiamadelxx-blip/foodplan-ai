@@ -1,0 +1,152 @@
+package com.foodplan.ai
+
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.foodplan.domain.PlanningResult
+import com.foodplan.domain.RecipeConstructor
+import com.foodplan.domain.SavedWeekPlanner
+import com.foodplan.domain.ShoppingDisplayNames
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The production Compose entry point and DataStore, hosted by the emulator UI test runner. */
+@RunWith(AndroidJUnit4::class)
+class FoodPlanAppFlowTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun newUserCanSetProfileChooseBudgetGenerateWeekReplaceMealAndSeeShopping() {
+        val appContext = isolatedDataStoreContext()
+        val store = ProfileStore(appContext)
+        rule.setContent { MaterialTheme { FoodPlanApp(store) } }
+
+        // First run: personal details, goal, restrictions/preferences and kitchen.
+        rule.onNodeWithText("FoodPlan AI").assertExists()
+        rule.onNodeWithText("Возраст, лет").performTextReplacement("30")
+        rule.onNodeWithText("Рост, см").performScrollTo().performTextReplacement("170")
+        rule.onNodeWithText("Вес, кг").performScrollTo().performTextReplacement("70")
+        ScreenshotEvidence.capture("foodplan-profile.png")
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Цель питания").assertExists()
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Тип питания и строгие ограничения").assertExists()
+        rule.onNodeWithTag("portrait-liked-rice").performScrollTo().performClick()
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Привычки и кухня").assertExists()
+        rule.onNodeWithTag("routine-weekends").performScrollTo().assertExists()
+        rule.onNodeWithText("Духовка").performScrollTo().assertExists()
+        rule.onNodeWithText("Продолжить к выбору блюд").performClick()
+
+        // The visual taste survey records all 25 real choices, not a seeded fixture.
+        rule.onNodeWithText("Блюдо 1 из 25 · оценено 0 из 25").assertExists()
+        ScreenshotEvidence.capture("foodplan-tastes.png")
+        for (index in 0 until 25) {
+            rule.onNodeWithTag(
+                if (index == 0) "taste-choice-LIKE" else "taste-choice-NEVER_TRIED"
+            ).performClick()
+        }
+        val surveyed = runBlocking {
+            withTimeout(30_000) { store.snapshot.first { it.tasteVotes.size == 25 } }
+        }
+        assertTrue("The saved portrait must include the selected flexible preference",
+            "rice" in surveyed.profile.foodPortrait.preferences.likedIngredientIds)
+        rule.onNodeWithText("Продукты").assertExists()
+
+        // Set an exact arbitrary budget and store through the actual Products section.
+        rule.onNodeWithTag("home-weekly-budget-exact-input")
+            .performTextReplacement("2500")
+        rule.onNodeWithText("Собрать список на неделю").performClick()
+        val configured = runBlocking {
+            withTimeout(30_000) { store.snapshot.first { it.profile.budgetRub == "2500" } }
+        }
+        assertEquals(setOf("Пятёрочка"), configured.profile.stores)
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+            .assertExists()
+
+        // Check the production planner result for this saved UI profile, then use the UI to edit one meal.
+        val baselineResult = RecipeConstructor.constructWeek(
+            configured.profile, configured.tasteVotes, configured.pantryGrams
+        )
+        assertTrue("A valid profile must produce a plan rather than a mock week",
+            baselineResult is PlanningResult.Success)
+        val baseline = baselineResult as PlanningResult.Success
+        assertEquals(7, baseline.days.size)
+        assertEquals(21, baseline.days.sumOf { it.meals.size })
+        val previews = RecipeConstructor.suggestReplacements(
+            configured.profile, configured.tasteVotes, baseline, 0, 0,
+            configured.profile.cookingEffort,
+            configured.profile.foodPortrait.routine.defaultCookAheadDays,
+            configured.pantryGrams,
+            maxResults = 12
+        )
+        val replacement = previews.firstOrNull { it.previewShopping != baseline.shopping }
+        assertNotNull("The current profile must have a compatible single-meal replacement",
+            replacement)
+        val selected = requireNotNull(replacement)
+
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithText("День 1").assertExists()
+        rule.onNodeWithTag("home-day-nutrition").assertExists()
+        ScreenshotEvidence.capture("foodplan-menu.png")
+        rule.onNodeWithTag("home-meal-0").performClick()
+        rule.onNodeWithTag("home-open-replacement").performClick()
+        rule.onNodeWithTag("home-replacement-${selected.recipe.id}")
+            .performScrollTo()
+        ScreenshotEvidence.capture("foodplan-replace.png")
+        rule.onNodeWithTag("home-replacement-${selected.recipe.id}").performClick()
+        rule.onNodeWithText(selected.recipe.name).assertExists()
+
+        val saved = runBlocking {
+            withTimeout(30_000) { store.snapshot.first { it.savedWeekSelection != null } }
+        }
+        val restored = SavedWeekPlanner.restore(
+            saved.profile, saved.tasteVotes, saved.pantryGrams,
+            baseline, saved.savedWeekSelection
+        ) as PlanningResult.Success
+        assertEquals(selected.recipe.id, restored.days[0].meals[0].recipe.id)
+        assertEquals(selected.previewShopping, restored.shopping)
+        assertTrue("Replacing one dish must recalculate whole-week purchases",
+            baseline.shopping != restored.shopping)
+
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        ScreenshotEvidence.capture("foodplan-shopping.png")
+        val addedProduct = selected.newIngredientIds.firstOrNull()
+        if (addedProduct != null) {
+            rule.onNodeWithText(ShoppingDisplayNames.forIngredient(addedProduct))
+                .performScrollTo().assertExists()
+        }
+        assertEquals("A public page was not read for the selected unsupported store", 0,
+            saved.retailerOffers.size)
+    }
+
+    /** Keeps the real ProfileStore/DataStore codec while isolating user state per test. */
+    private fun isolatedDataStoreContext(): Context {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val files = File(target.cacheDir, "foodplan-e2e-${UUID.randomUUID()}/files")
+            .apply { mkdirs() }
+        return object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = files
+        }
+    }
+}
