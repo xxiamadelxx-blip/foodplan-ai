@@ -25,6 +25,8 @@ data class RankedCandidates(
 )
 
 object RecipeRanker {
+    private const val MAX_PANTRY_PREFERENCE_BONUS = 10
+
     private fun terms(value: String): Set<String> =
         value.split(',', ';', '\n').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
 
@@ -91,10 +93,12 @@ object RecipeRanker {
                 // The authored drafts have distinct instructions; keep the generic templates
                 // as fallbacks. Unverified is NOT equivalent to nutritionally safe.
                 val draftBonus = if (recipe.evidenceStatus == RecipeEvidenceStatus.CURATED_DRAFT) 12 else 0
-                // Only eligible recipes can receive a graph boost. A second available
-                // substantive ingredient gives a larger boost, never an exemption
-                // from allergy, exclusion, diet or equipment checks.
-                val productGraphBonus = (ingredientNetworkBonus[recipe.id] ?: 0).coerceIn(0,60)
+                // Inventory is only a gentle waste-reduction hint. It cannot
+                // outweigh a direct liked-ingredient signal (14 points) or a
+                // favorite (48 points); hard safety and suitability gates above
+                // remain absolute.
+                val productGraphBonus = (ingredientNetworkBonus[recipe.id] ?: 0)
+                    .coerceIn(0, MAX_PANTRY_PREFERENCE_BONUS)
                 val favoriteBonus = if (recipe.id in explicitFavorites) 48 else 0
                 val likedIngredientBonus = (preferredIngredients intersect ingredients).size * 14
                 val dislikedIngredientPenalty = (dislikedIngredients intersect ingredients).size * 14

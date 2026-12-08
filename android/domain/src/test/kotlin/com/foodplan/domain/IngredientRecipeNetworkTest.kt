@@ -90,10 +90,10 @@ class IngredientRecipeNetworkTest {
     @Test fun pantryMatchesDoNotOutrankAnExplicitFavorite() {
         val favorite = recipe("favorite", "potato" to 200)
         val pantryRich = recipe("pantry_rich", "rice" to 100, "chicken" to 200,
-            "tomato" to 100, "broccoli" to 100, "potato" to 200)
+            "tomato" to 100, "broccoli" to 100, "tofu" to 200)
         val candidates = listOf(favorite, pantryRich)
         val available = mapOf("rice" to 100, "chicken" to 200, "tomato" to 100,
-            "broccoli" to 100, "potato" to 200)
+            "broccoli" to 100, "tofu" to 200)
         val bonus = IngredientRecipeNetwork.build(candidates).scoreBonuses(available)
 
         val ranked = RecipeRanker.rank(profile(), candidates.map(OfflineRecipes::toCandidate),
@@ -106,10 +106,10 @@ class IngredientRecipeNetworkTest {
     @Test fun pantryMatchesDoNotOutrankALikedIngredient() {
         val liked = recipe("liked", "apple" to 100)
         val pantryRich = recipe("pantry_rich", "rice" to 100, "chicken" to 200,
-            "tomato" to 100, "broccoli" to 100, "potato" to 200)
+            "tomato" to 100, "broccoli" to 100, "tofu" to 200)
         val candidates = listOf(liked, pantryRich)
         val available = mapOf("rice" to 100, "chicken" to 200, "tomato" to 100,
-            "broccoli" to 100, "potato" to 200)
+            "broccoli" to 100, "tofu" to 200)
         val bonus = IngredientRecipeNetwork.build(candidates).scoreBonuses(available)
         val tastes = FoodProfile().foodPortrait.copy(preferences = FoodPreferences(
             likedIngredientIds = setOf("apple")))
