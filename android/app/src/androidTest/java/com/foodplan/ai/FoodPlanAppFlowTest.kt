@@ -1,8 +1,7 @@
 package com.foodplan.ai
 
 import android.content.Context
-import android.content.ContextWrapper
-import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -32,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.concurrent.atomic.AtomicReference
@@ -46,6 +46,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class FoodPlanAppFlowTest {
     @get:Rule val rule = createComposeRule()
+    private companion object {
+        val testDataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    }
+
+    private fun isolatedStore(context: Context, label: String): ProfileStore {
+        val directory = File(context.cacheDir, "$label-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val dataStore = PreferenceDataStoreFactory.create(
+            scope = testDataStoreScope
+        ) { File(directory, "foodplan_profile.preferences_pb") }
+        return ProfileStore(context, dataStore)
+    }
 
     private fun selectMaxStoreVisits(rule: ComposeContentTestRule, visits: Int) {
         val selector = rule.onNodeWithTag("home-max-store-visits-$visits")
@@ -100,19 +112,8 @@ class FoodPlanAppFlowTest {
     }
 
     @Test fun newUserCanSetProfileChooseBudgetGenerateWeekReplaceMealAndSeeShopping() {
-        // Isolate the real DataStore file from the installed app. Returning
-        // this wrapper as applicationContext is essential: the Preferences
-        // delegate otherwise resolves the target app's filesDir and pollutes
-        // other Activity / persistence tests in the same emulator process.
         val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val isolatedFiles = File(target.cacheDir, "foodplan-flow-${System.nanoTime()}")
-            .apply { check(mkdirs() || isDirectory) }
-        val isolatedContext = object : ContextWrapper(target) {
-            override fun getApplicationContext(): Context = this
-            override fun getFilesDir(): File = isolatedFiles
-        }
-        runBlocking { isolatedContext.profileDataStore.edit { it.clear() } }
-        val store = ProfileStore(isolatedContext)
+        val store = isolatedStore(target, "foodplan-flow")
         val initialSnapshot = runBlocking { store.snapshot.first() }
         assertTrue("A new flow test must start with an empty DataStore",
             !initialSnapshot.previouslySaved)
@@ -491,13 +492,7 @@ class FoodPlanAppFlowTest {
 
     @Test fun editedVeganDietAndStrictExclusionConstrainTheProductionWeek() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val isolatedFiles = File(target.cacheDir, "foodplan-vegan-flow-${System.nanoTime()}")
-            .apply { check(mkdirs() || isDirectory) }
-        val isolatedContext = object : ContextWrapper(target) {
-            override fun getApplicationContext(): Context = this
-            override fun getFilesDir(): File = isolatedFiles
-        }
-        val store = ProfileStore(isolatedContext)
+        val store = isolatedStore(target, "foodplan-vegan-flow")
         rule.setContent { MaterialTheme { FoodPlanApp(store,
             automaticCatalogReadingEnabled = false) } }
 
@@ -641,13 +636,7 @@ class FoodPlanAppFlowTest {
 
     @Test fun confirmedPurchaseFlowsThroughTheRealAppIntoPantryAndShopping() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val isolatedFiles = File(target.cacheDir, "foodplan-purchase-flow-${System.nanoTime()}")
-            .apply { check(mkdirs() || isDirectory) }
-        val isolatedContext = object : ContextWrapper(target) {
-            override fun getApplicationContext(): Context = this
-            override fun getFilesDir(): File = isolatedFiles
-        }
-        val store = ProfileStore(isolatedContext)
+        val store = isolatedStore(target, "foodplan-purchase-flow")
         val profile = FoodProfile(
             age = "30", heightCm = "170", weightKg = "70", budgetRub = "63218",
             city = "Санкт-Петербург", stores = setOf("Пятёрочка"), household = "1",

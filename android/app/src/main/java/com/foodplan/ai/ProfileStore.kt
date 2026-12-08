@@ -1,7 +1,9 @@
 package com.foodplan.ai
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -66,7 +68,10 @@ data class MealCookingConfirmation(
 )
 
 /** Small on-device profile is stored transactionally. Recipe/price history will use Room. */
-class ProfileStore(private val context: Context) {
+class ProfileStore(
+    context: Context,
+    private val dataStore: DataStore<Preferences> = context.profileDataStore
+) {
     private object Key {
         val saved = booleanPreferencesKey("saved")
         val tasteVotes = stringSetPreferencesKey("taste_votes")
@@ -102,7 +107,7 @@ class ProfileStore(private val context: Context) {
         val cookingEffort = stringPreferencesKey("cookingEffort")
         val appliances = stringSetPreferencesKey("appliances")
     }
-    val snapshot: Flow<ProfileSnapshot> = context.profileDataStore.data.map { pref ->
+    val snapshot: Flow<ProfileSnapshot> = dataStore.data.map { pref ->
         val fallback = FoodProfile()
         val decodedPortrait = FoodPortraitCodec.decode(pref[Key.foodPortrait])
         val pantryItems = decodePantryEntries(
@@ -200,7 +205,7 @@ class ProfileStore(private val context: Context) {
         require(OfflineRecipes.recipes.any { it.id == recipeId }) {
             "Unknown recipe cannot be added to favorites"
         }
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val existing = prefs[Key.favoriteRecipeIds] ?: emptySet()
             val updated = if (favorite) existing + recipeId else existing - recipeId
             prefs[Key.favoriteRecipeIds] = updated
@@ -210,13 +215,13 @@ class ProfileStore(private val context: Context) {
     /** Atomic on-device persistence of recipe picks, never live retailer prices. */
     suspend fun saveWeekSelection(selection: SavedWeekSelection) {
         val serialized = SavedWeekSelectionCodec.encode(selection)
-        context.profileDataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[Key.savedWeekSelection] = serialized
         }
     }
 
     suspend fun clearWeekSelection() {
-        context.profileDataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences.remove(Key.savedWeekSelection)
             preferences.remove(Key.preparedMealKeys)
         }
@@ -241,7 +246,7 @@ class ProfileStore(private val context: Context) {
         val serializedSelection = SavedWeekSelectionCodec.encode(selection)
         val now = System.currentTimeMillis()
         var outcome: MealCookingConfirmation? = null
-        context.profileDataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             val confirmed = preferences[Key.preparedMealKeys] ?: emptySet()
             val existing = decodePantryEntries(
                 preferences[Key.pantryInventory], preferences[Key.pantryGrams]
@@ -282,7 +287,7 @@ class ProfileStore(private val context: Context) {
             .put("availability",offer.availability.name)
             .put("stars",offer.ratingStars ?: JSONObject.NULL)
             .put("reviewCount",offer.reviewCount ?: JSONObject.NULL).toString()
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val kept=(prefs[Key.retailerOffers] ?: emptySet()).filterNot { old ->
                 try {
                     val j=JSONObject(old)
@@ -306,7 +311,7 @@ class ProfileStore(private val context: Context) {
     suspend fun savePantryItem(id: String, grams: Int, bestBeforeIsoDate: String?) {
         val entry = PantryEntry(id, grams, bestBeforeIsoDate?.takeIf { it.isNotBlank() })
         require(PantryInventory.isValid(entry))
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val remaining = decodePantryEntries(
                 prefs[Key.pantryInventory], prefs[Key.pantryGrams]
             ).filterNot { it.ingredientId == id }
@@ -321,7 +326,7 @@ class ProfileStore(private val context: Context) {
     ) {
         val entry = PantryEntry(id, grams, bestBeforeIsoDate?.takeIf { it.isNotBlank() }, lotId)
         require(PantryInventory.isValid(entry))
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val existing = decodePantryEntries(
                 prefs[Key.pantryInventory], prefs[Key.pantryGrams]
             )
@@ -337,7 +342,7 @@ class ProfileStore(private val context: Context) {
 
     suspend fun removePantryLotItem(id: String, lotId: String?) {
         require(id in OfflineRecipes.ingredients)
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val remaining = decodePantryEntries(
                 prefs[Key.pantryInventory], prefs[Key.pantryGrams]
             ).filterNot { it.ingredientId == id && it.lotId == lotId }
@@ -360,7 +365,7 @@ class ProfileStore(private val context: Context) {
         }
         val now = System.currentTimeMillis()
         var added = false
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val confirmedEvents = prefs[Key.confirmedPantryPurchases].orEmpty()
             val previousIds = confirmedEvents.mapNotNull { raw ->
                 val parts = raw.split('|')
@@ -395,7 +400,7 @@ class ProfileStore(private val context: Context) {
         require(kopeks >= 0)
         require(!city.contains('|') && !store.contains('|') && !id.contains('|'))
         val key = "$city|$store|$id"
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[Key.manualPrices] =
                 (prefs[Key.manualPrices] ?: emptySet()).filterNot { it.startsWith("$key|") }
                     .toSet() + "$key|$kopeks"
@@ -416,7 +421,7 @@ class ProfileStore(private val context: Context) {
         require(!city.contains('|') && !store.contains('|') && !id.contains('|'))
         val key = "$city|$store|$id"
         val now = System.currentTimeMillis()
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[Key.manualPrices] =
                 (prefs[Key.manualPrices] ?: emptySet()).filterNot { it.startsWith("$key|") }
                     .toSet() + "$key|$kopeks"
@@ -430,7 +435,7 @@ class ProfileStore(private val context: Context) {
     }
     suspend fun saveTasteVote(dishId: String, rating: TasteRating) {
         require(TasteSurvey.dishes.any { it.id == dishId }) { "Unknown dish id" }
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val old = prefs[Key.tasteVotes] ?: emptySet()
             prefs[Key.tasteVotes] = old.filterNot { it.startsWith("$dishId:") }.toSet() +
                 "$dishId:${rating.name}"
@@ -441,7 +446,7 @@ class ProfileStore(private val context: Context) {
     suspend fun recordRecipeFeedback(recipeId: String, reason: FeedbackReason) {
         require(OfflineRecipes.recipes.any { it.id == recipeId }) { "Unknown recipe id" }
         val now = System.currentTimeMillis()
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             appendRecipeFeedback(prefs, RecipeFeedback(recipeId, reason, now), now)
         }
     }
@@ -490,7 +495,7 @@ class ProfileStore(private val context: Context) {
     }
 
     suspend fun save(p: FoodProfile) {
-        context.profileDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[Key.sex] = p.sex
             prefs[Key.age] = p.age
             prefs[Key.height] = p.heightCm
