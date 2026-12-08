@@ -59,7 +59,9 @@ fun FoodPlanHomeScreen(
     manualPrices: Map<String, Long> = emptyMap(),
     manualPricePackGrams: Map<String, Int> = emptyMap(),
     manualPriceUpdatedAtEpochMs: Map<String, Long> = emptyMap(),
-    onSaveManualPrice: (String, String, String, Long, Int) -> Unit = { _, _, _, _, _ -> },
+    onSaveManualPrice: (
+        String, String, String, Long, Int, (Boolean) -> Unit
+    ) -> Unit = { _, _, _, _, _, completed -> completed(false) },
     onSaveProfile: (FoodProfile, (Boolean) -> Unit) -> Unit = { _, completed ->
         completed(false)
     },
@@ -70,7 +72,8 @@ fun FoodPlanHomeScreen(
     onConfirmMealCooked: (
         String, Map<String, Int>, SavedWeekSelection, (Boolean) -> Unit
     ) -> Unit = { _, _, _, completed -> completed(false) },
-    onSaveWeekSelection: (SavedWeekSelection) -> Unit = {},
+    onSaveWeekSelection: (SavedWeekSelection, (Boolean) -> Unit) -> Unit =
+        { _, completed -> completed(false) },
     /** Persisted user favorite IDs, separate from general taste-survey tags. */
     favoriteRecipeIds: Set<String> = emptySet(),
     /** Explicit reasons for replaced recipes; never treated as ingredient exclusions. */
@@ -139,6 +142,10 @@ fun FoodPlanHomeScreen(
     var automaticMealChanges by remember { mutableIntStateOf(0) }
     var automaticMealChangesUsedManualPrices by remember { mutableStateOf(false) }
     var automaticMealChangesUsedRetailerPrices by remember { mutableStateOf(false) }
+    var weekSelectionSaving by remember { mutableStateOf(false) }
+    var weekSelectionSaveError by remember { mutableStateOf<String?>(null) }
+    var weekSelectionSaveMessage by remember { mutableStateOf<String?>(null) }
+    var weekSelectionSaveRequest by remember { mutableIntStateOf(0) }
     fun commitWeekPlan(
         updated: PlanningResult.Success,
         automaticChanges: Int = 0,
@@ -150,7 +157,23 @@ fun FoodPlanHomeScreen(
         automaticMealChangesUsedManualPrices = usedManualPriceEstimates
         automaticMealChangesUsedRetailerPrices = usedRetailerPrices
         planned = updated
-        onSaveWeekSelection(SavedWeekPlanner.capture(updated, profile, votes, pantryGrams))
+        weekSelectionSaveRequest++
+        val request = weekSelectionSaveRequest
+        weekSelectionSaving = true
+        weekSelectionSaveError = null
+        weekSelectionSaveMessage = null
+        val selection = SavedWeekPlanner.capture(updated, profile, votes, pantryGrams)
+        onSaveWeekSelection(selection) { saved ->
+            if (request == weekSelectionSaveRequest) {
+                weekSelectionSaving = false
+                if (saved) {
+                    weekSelectionSaveMessage = "Изменения меню сохранены на устройстве."
+                } else {
+                    weekSelectionSaveError = "Не удалось сохранить изменения меню. " +
+                        "Повторите действие."
+                }
+            }
+        }
     }
     var dayIndex by remember { mutableIntStateOf(0) }
     var selectedSlot by remember { mutableStateOf<Int?>(null) }
@@ -490,6 +513,23 @@ fun FoodPlanHomeScreen(
                         is PlanningResult.Success -> {
                             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (weekSelectionSaving) Text(
+                                    "Сохраняем изменения меню…",
+                                    modifier = Modifier.testTag("home-week-save-pending"),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                weekSelectionSaveMessage?.let { message ->
+                                    Text(message,
+                                        modifier = Modifier.testTag("home-week-save-saved"),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary)
+                                }
+                                weekSelectionSaveError?.let { message ->
+                                    Text(message,
+                                        modifier = Modifier.testTag("home-week-save-error"),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error)
+                                }
                                 Row(Modifier.fillMaxWidth()
                                     .horizontalScroll(rememberScrollState())
                                     .testTag("home-day-selector"),
@@ -1154,7 +1194,8 @@ fun FoodPlanHomeScreen(
                                     recipeProblem = null
                                 }
                             ) { Text("Другое блюдо") }
-                            Button(modifier = Modifier.testTag("home-save-meal-selection"),
+                            Button(enabled = !weekSelectionSaving,
+                                modifier = Modifier.testTag("home-save-meal-selection"),
                                 onClick = {
                                 val updated = RecipeBatchPlanner.apply(profile,votes,
                                     current,dayIndex,slot,meal.recipe.id,cookDays,recipeEffort,pantryGrams)
@@ -1166,7 +1207,7 @@ fun FoodPlanHomeScreen(
                                     is PlanningResult.Blocked ->
                                         recipeProblem = updated.reasons.joinToString("; ")
                                 }
-                            }) { Text("Сохранить") }
+                            }) { Text(if (weekSelectionSaving) "Сохраняем…" else "Сохранить") }
                         }
                     }
                 },
@@ -1304,6 +1345,9 @@ private fun GroceriesHome(
     var purchaseSaving by remember { mutableStateOf(false) }
     var purchaseError by remember { mutableStateOf<String?>(null) }
     var purchaseSavedMessage by remember { mutableStateOf<String?>(null) }
+    var manualPriceSavingIngredientId by remember { mutableStateOf<String?>(null) }
+    var manualPriceError by remember { mutableStateOf<String?>(null) }
+    var manualPriceSavedMessage by remember { mutableStateOf<String?>(null) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val shoppingScrollState = rememberScrollState()
     LaunchedEffect(profile.budgetRub, profile.city, profile.stores,
@@ -1348,6 +1392,11 @@ private fun GroceriesHome(
         }
         purchaseSavedMessage?.let { message ->
             Text(message, modifier = Modifier.testTag("home-purchase-saved"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary)
+        }
+        manualPriceSavedMessage?.let { message ->
+            Text(message, modifier = Modifier.testTag("home-manual-price-saved"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary)
         }
@@ -1792,6 +1841,10 @@ private fun GroceriesHome(
                                 modifier = Modifier.fillMaxWidth()
                                     .testTag("home-manual-pack-$ingredientId")
                             )
+                            manualPriceError?.let { message ->
+                                Text(message, color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.testTag("home-manual-price-error"))
+                            }
                             val typedKopeks = ManualBasketPrices.fromRubles(manualPriceText)
                             val typedPackGrams = manualPackText.toIntOrNull()
                                 ?.takeIf { it in 1..50_000 }
@@ -1805,17 +1858,34 @@ private fun GroceriesHome(
                             }
                             Button(
                                 enabled = typedKopeks != null && typedPackGrams != null &&
+                                    manualPriceSavingIngredientId != ingredientId &&
                                     (typedKopeks != storedPrice || typedPackGrams != storedPackGrams ||
                                         !storedPriceFresh),
                                 onClick = {
                                     if (typedKopeks != null && typedPackGrams != null) {
+                                        manualPriceSavingIngredientId = ingredientId
+                                        manualPriceError = null
+                                        manualPriceSavedMessage = null
                                         onSaveManualPrice(profile.city, shop, ingredientId,
-                                            typedKopeks, typedPackGrams)
-                                        expandedManualPriceIngredientId = null
+                                            typedKopeks, typedPackGrams) { saved ->
+                                            if (manualPriceSavingIngredientId == ingredientId) {
+                                                manualPriceSavingIngredientId = null
+                                            }
+                                            if (saved) {
+                                                expandedManualPriceIngredientId = null
+                                                manualPriceSavedMessage =
+                                                    "Сохранили вашу цену и фасовку для " +
+                                                        ShoppingDisplayNames.forIngredient(ingredientId)
+                                            } else {
+                                                manualPriceError = "Не удалось сохранить цену и " +
+                                                    "фасовку. Проверьте данные и повторите."
+                                            }
+                                        }
                                     }
                                 },
                                 modifier = Modifier.testTag("home-save-manual-price-$ingredientId")
-                            ) { Text("Сохранить мою цену и фасовку") }
+                            ) { Text(if (manualPriceSavingIngredientId == ingredientId)
+                                "Сохраняем…" else "Сохранить мою цену и фасовку") }
                             Text("Оценка учитывается 30 дней после сохранения. " +
                                 "Сверьте цену и вес по этикетке.",
                                 style = MaterialTheme.typography.bodySmall)

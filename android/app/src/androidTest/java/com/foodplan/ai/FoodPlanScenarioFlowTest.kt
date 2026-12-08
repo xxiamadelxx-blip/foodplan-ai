@@ -43,6 +43,55 @@ import org.junit.runner.RunWith
 class FoodPlanScenarioFlowTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun smallBudgetMinimalKitchenAndSoftDislikeReachTheProductionUi() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-profile-a")
+        val profile = FoodProfile(
+            age = "31", heightCm = "168", weightKg = "66", budgetRub = "356",
+            city = "Санкт-Петербург", stores = setOf("Пятёрочка"), household = "2",
+            mealsPerDay = "3", cookingMinutes = "60",
+            cookingEffort = CookingEffort.INVOLVED,
+            appliances = setOf("Плита", "Сковорода", "Кастрюля"),
+            foodPortrait = FoodPortrait(preferences = FoodPreferences(
+                dislikedIngredientIds = setOf("salmon")
+            ))
+        )
+        runBlocking { store.save(profile) }
+        val saved = runBlocking { store.snapshot.first() }
+        assertEquals(profile, saved.profile)
+
+        val productionWeek = RecipeConstructor.constructWeek(
+            saved.profile, saved.tasteVotes, saved.pantryGrams
+        ) as PlanningResult.Success
+        assertEquals(7, productionWeek.days.size)
+        assertEquals(21, productionWeek.days.sumOf { it.meals.size })
+        assertTrue("Every recipe must fit the minimal available kitchen",
+            productionWeek.days.flatMap { it.meals }.all { meal ->
+                meal.recipe.preparation.requiredEquipment.all { it in profile.appliances }
+            })
+        assertEquals(setOf("salmon"),
+            saved.profile.foodPortrait.preferences.dislikedIngredientIds)
+
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        rule.onNodeWithText("На неделю: 356 ₽", substring = true).assertExists()
+        rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+            .assertExists()
+        rule.onNodeWithText("Пока нет достаточных актуальных цен", substring = true)
+            .assertExists()
+        rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
+        rule.onNodeWithTag("home-meal-0")
+            .assertTextContains(productionWeek.days[0].meals[0].recipe.name, substring = true)
+        ScreenshotEvidence.capture("foodplan-profile-a-week.png")
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+            .assertExists()
+        ScreenshotEvidence.capture("foodplan-profile-a-shopping.png")
+    }
+
     @Test fun highBudgetFullKitchenAndWeekendRoutineReachTheProductionMenu() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
         val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-profile-b")
@@ -143,6 +192,10 @@ class FoodPlanScenarioFlowTest {
             snapshot.savedWeekSelection?.mealsByDay?.getOrNull(0)?.getOrNull(0)
                 ?.batchDays == 3
         }
+        FoodPlanFlowTestSupport.awaitText(
+            rule, "Изменения меню сохранены на устройстве", substring = true)
+        rule.onNodeWithTag("home-week-save-saved")
+            .assertTextContains("Изменения меню сохранены", substring = true)
         val selection = requireNotNull(batched.savedWeekSelection)
         assertEquals("The first day must anchor the batch", 0,
             selection.mealsByDay[0][0].batchStartDay)

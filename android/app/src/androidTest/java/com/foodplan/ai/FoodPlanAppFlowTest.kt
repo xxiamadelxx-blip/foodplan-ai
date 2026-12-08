@@ -541,6 +541,10 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Пока нет достаточных актуальных цен", substring = true)
             .assertExists()
         rule.onNodeWithTag("home-multistore-assignment").assertExists()
+        val manualPriceStore = saved.profile.stores.sorted().first()
+        rule.onNodeWithTag("home-price-entry-store-$manualPriceStore")
+            .performScrollTo().performClick().assertIsSelected()
+        rule.waitForIdle()
         rule.onNodeWithTag("home-toggle-manual-price-$manuallyPricedIngredient")
             .performScrollTo().performClick()
         rule.onNodeWithTag("home-manual-price-$manuallyPricedIngredient")
@@ -548,13 +552,15 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-manual-pack-$manuallyPricedIngredient")
             .performScrollTo().performTextReplacement("500")
         rule.onNodeWithTag("home-save-manual-price-$manuallyPricedIngredient")
-            .performScrollTo().performClick()
-        val manualPriceStore = saved.profile.stores.sorted().first()
+            .performScrollTo().assertIsEnabled().performClick()
         val priceKey = "${saved.profile.city}|$manualPriceStore|$manuallyPricedIngredient"
         FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the explicit user price and package size") {
             it.manualPrices[priceKey] != null &&
                 it.manualPricePackGrams[priceKey] == 500
         }
+        FoodPlanFlowTestSupport.awaitText(rule, "Сохранили вашу цену и фасовку", substring = true)
+        rule.onNodeWithTag("home-manual-price-saved")
+            .assertTextContains("Сохранили вашу цену", substring = true)
         rule.onNodeWithTag("home-manual-quote-$manuallyPricedIngredient")
             .assertTextContains("Оценка по вашей цене", substring = true)
 

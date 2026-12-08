@@ -120,9 +120,21 @@ fun FoodPlanApp(
             manualPrices = loaded.manualPrices,
             manualPricePackGrams = loaded.manualPricePackGrams,
             manualPriceUpdatedAtEpochMs = loaded.manualPriceUpdatedAtEpochMs,
-            onSaveManualPrice = { city, storeName, ingredientId, kopeks, packGrams ->
+            onSaveManualPrice = { city, storeName, ingredientId, kopeks, packGrams, completed ->
                 scope.launch {
-                    store.saveManualPrice(city, storeName, ingredientId, kopeks, packGrams)
+                    val key = "$city|$storeName|$ingredientId"
+                    val saved = try {
+                        store.saveManualPrice(city, storeName, ingredientId, kopeks, packGrams)
+                        val snapshot = store.snapshot.first()
+                        snapshot.manualPrices[key] == kopeks &&
+                            snapshot.manualPricePackGrams[key] == packGrams &&
+                            snapshot.manualPriceUpdatedAtEpochMs[key] != null
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
                 }
             },
             onSaveProfile = { profile, completed ->
@@ -158,8 +170,18 @@ fun FoodPlanApp(
                     completed(saved)
                 }
             },
-            onSaveWeekSelection = { selected ->
-                scope.launch { store.saveWeekSelection(selected) }
+            onSaveWeekSelection = { selected, completed ->
+                scope.launch {
+                    val saved = try {
+                        store.saveWeekSelection(selected)
+                        store.snapshot.first().savedWeekSelection == selected
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
             },
             onStartNewWeek = { onCleared ->
                 scope.launch {

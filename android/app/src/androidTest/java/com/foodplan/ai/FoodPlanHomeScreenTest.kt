@@ -244,12 +244,13 @@ class FoodPlanHomeScreenTest {
                 manualPricePackGrams = packs.value,
                 manualPriceUpdatedAtEpochMs = updated.value,
                 automaticCatalogReadingEnabled = false,
-                onSaveManualPrice = { city, store, ingredientId, kopeks, packGrams ->
+                onSaveManualPrice = { city, store, ingredientId, kopeks, packGrams, completed ->
                     val key = "$city|$store|$ingredientId"
                     callbackValue = Triple(ingredientId, kopeks, packGrams)
                     prices.value = prices.value + (key to kopeks)
                     packs.value = packs.value + (key to packGrams)
                     updated.value = updated.value + (key to System.currentTimeMillis())
+                    completed(true)
                 }
             )
         } }
@@ -265,11 +266,42 @@ class FoodPlanHomeScreenTest {
             .performScrollTo().performClick()
 
         assertEquals(Triple(need.ingredient.id, 1_000L, need.grams), callbackValue)
+        rule.onNodeWithTag("home-manual-price-saved")
+            .assertTextContains("Сохранили вашу цену", substring = true)
         rule.onNodeWithTag("home-manual-price-${need.ingredient.id}").assertDoesNotExist()
         rule.onNodeWithTag("home-manual-quote-${need.ingredient.id}")
             .performScrollTo().assertExists()
         rule.onNodeWithText("Оценка по вашей цене: 1 уп. по ${need.grams} г · ~10.00 ₽")
             .performScrollTo().assertExists()
+    }
+
+    @Test fun failedManualPriceWriteKeepsTheEditorOpenAndExplainsTheFailure() {
+        val plan = com.foodplan.domain.RecipeConstructor.constructWeek(profile, emptyMap())
+            as com.foodplan.domain.PlanningResult.Success
+        val need = plan.shopping.first {
+            it.grams > 0 && it.ingredient.id !in setOf("banana", "egg", "oil", "milk", "chickpeas")
+        }
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(), automaticCatalogReadingEnabled = false,
+                onSaveManualPrice = { _, _, _, _, _, completed -> completed(false) }
+            )
+        } }
+        awaitPlanSettled()
+
+        rule.onNodeWithTag("home-toggle-manual-price-${need.ingredient.id}")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-manual-price-${need.ingredient.id}")
+            .performScrollTo().performTextReplacement("10")
+        rule.onNodeWithTag("home-manual-pack-${need.ingredient.id}")
+            .performScrollTo().performTextReplacement(need.grams.toString())
+        rule.onNodeWithTag("home-save-manual-price-${need.ingredient.id}")
+            .performScrollTo().assertIsEnabled().performClick()
+
+        rule.onNodeWithTag("home-manual-price-error")
+            .assertTextContains("Не удалось сохранить", substring = true)
+        rule.onNodeWithTag("home-manual-price-${need.ingredient.id}").assertExists()
+        rule.onNodeWithTag("home-manual-pack-${need.ingredient.id}").assertExists()
     }
 
     @Test fun addingPurchasedQuantityRequiresConfirmationAndUsesTheTypedAmount() {
@@ -434,7 +466,10 @@ class FoodPlanHomeScreenTest {
             FoodPlanHomeScreen(options,emptyMap(),retailerOffers=offers,
                 savedWeekSelection=saved,
                 automaticCatalogReadingEnabled = false,
-                onSaveWeekSelection={ savedAutomatically=true })
+                onSaveWeekSelection={ _, completed ->
+                    savedAutomatically=true
+                    completed(true)
+                })
         } }
         rule.waitUntil(timeoutMillis=90_000) {
             rule.onAllNodesWithTag("home-budget-auto-refined")
@@ -494,7 +529,10 @@ class FoodPlanHomeScreenTest {
                 manualPrices=scopedPrices,manualPricePackGrams=scopedPacks,
                 manualPriceUpdatedAtEpochMs=scopedUpdated,
                 savedWeekSelection=saved,automaticCatalogReadingEnabled=false,
-                onSaveWeekSelection={ savedAutomatically=true }
+                onSaveWeekSelection={ _, completed ->
+                    savedAutomatically=true
+                    completed(true)
+                }
             )
         } }
 
@@ -554,9 +592,10 @@ class FoodPlanHomeScreenTest {
             key(generation.intValue) {
                 FoodPlanHomeScreen(profile, emptyMap(),
                     savedWeekSelection = snapshot.value,
-                    onSaveWeekSelection = {
-                        snapshot.value = it
+                    onSaveWeekSelection = { selected, completed ->
+                        snapshot.value = selected
                         generation.intValue++
+                        completed(true)
                     })
             }
         } }
@@ -901,10 +940,11 @@ class FoodPlanHomeScreenTest {
                     retailerOffers = emptyList(),
                     automaticCatalogReadingEnabled = false,
                     savedWeekSelection = persisted.value,
-                    onSaveWeekSelection = {
-                        persisted.value = it
+                    onSaveWeekSelection = { selected, completed ->
+                        persisted.value = selected
                         // Completely discard Compose state, as at a fresh entry.
                         recreation.intValue++
+                        completed(true)
                     }
                 )
             }
