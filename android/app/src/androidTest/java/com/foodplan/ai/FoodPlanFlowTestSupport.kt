@@ -78,7 +78,8 @@ internal object FoodPlanFlowTestSupport {
                 "home-store-choice-0", "home-store-choice-1",
                 "home-max-store-visits-1", "home-max-store-visits-2",
                 "home-store-visit-summary", "home-save-shopping-choices",
-                "home-edit-shopping", "home-plan-settled"
+                "home-edit-shopping", "home-plan-settled", "home-purchase-error",
+                "home-purchase-saved", "home-purchase-confirm", "home-purchase-grams"
             )
             val uiState = diagnosticTags.mapNotNull { tag ->
                 val nodes = rule.onAllNodesWithTag(tag, useUnmergedTree = true)

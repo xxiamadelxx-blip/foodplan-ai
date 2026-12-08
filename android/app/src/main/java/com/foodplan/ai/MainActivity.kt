@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.ProfileValidator
 import com.foodplan.domain.SavedWeekSelection
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.CancellationException
 
@@ -97,9 +98,17 @@ fun FoodPlanApp(
             },
             onAddConfirmedPurchaseToPantry = { purchaseId, ingredientId, grams, completed ->
                 scope.launch {
-                    val saved = runCatching {
+                    val saved = try {
                         store.addConfirmedPurchaseToPantry(purchaseId, ingredientId, grams)
-                    }.getOrDefault(false)
+                        store.snapshot.first().pantryItems.any {
+                            it.lotId == purchaseId && it.ingredientId == ingredientId &&
+                                it.grams == grams
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
                     completed(saved)
                 }
             },

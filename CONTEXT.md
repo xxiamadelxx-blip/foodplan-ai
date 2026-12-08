@@ -72,20 +72,22 @@ exact-SHA доказательства ведутся в `MILESTONES.md` и фу
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Current development checkpoint · 8 December 2026 · exact pushed head `8fed8ea`
+## Current development checkpoint · 8 December 2026 · exact pushed head `c265db5`
 
 - Checkout remains the existing repository `xxiamadelxx-blip/foodplan-ai`,
   branch `m4/integrated-retail-20261022`, draft PR #3. Current exact pushed head
-  [`8fed8ea`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8fed8ea9f8b07be892aa6f8cf21a9a8bb1a97274).
+  [`c265db5`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c265db527d0523f1c7c45a9a5c3f7922330e33f5).
 - The app adds willingness-to-try-new preference to onboarding and editable
   settings. Visual `NEVER_TRIED` tags and confirmed COOKED history affect only
   soft ranking after hard safety/diet/kitchen/time checks. Profile JSON v3
   persists the field; v1/v2 records migrate to `BALANCED`.
-- Exact Android CI [#48144250001](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48144250001)
+- Exact Android CI [#48149447070](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48149447070)
   passed static audit, JVM, debug APK and evidence exports. Emulator UI was
-  **115/116**; the remaining E2E showed the shopping editor displaying a new
-  retailer while the independently observed DataStore snapshot still held the
-  old retailer set. M5 OS force-stop/cold relaunch passed **9/9 on an emulator**.
+  **116/117**; the confirmed-purchase E2E timed out with the saved week intact
+  but `pantryGrams={}`. The failure screenshot showed the normal shopping page
+  without the purchase dialog; the old diagnostics did not record dialog status,
+  so callback completion versus readable persistence was not distinguished.
+  M5 OS force-stop/cold relaunch passed **9/9 on an emulator**.
   No physical-phone test is claimed.
 - Exact M6 installed-update run
   [#48144249912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48144249912)
@@ -100,18 +102,20 @@ exact-SHA доказательства ведутся в `MILESTONES.md` и фу
   **236/236**, M0 static audit, no-runtime-AI audit and `git diff --check` passed.
   This cloud shell has no local Gradle or Android SDK; use GitHub Actions for
   exact Android compile/emulator verification.
-- The current worktree makes budget/store save completion explicit: close the
-  editor only after DataStore confirms success; retain it and show an error on
-  failure. A Compose failure-path test and production-flow success assertion
-  are added; exact Android result is pending.
+- The current worktree reads the exact purchase lot back from `ProfileStore`
+  before closing the dialog, shows a success message only after that read, and
+  includes purchase-dialog tags in the failure diagnostics. Exact Android
+  verification is pending. A separate local Profile A production E2E remains
+  preserved in `FoodPlanScenarioFlowTest.kt` and is not included in the current
+  diagnostic commit.
 - Profiles A–E are not all independently verified.
   Selected-store complete pricing, whole-dish nutrition/yield, exact-SKU
   allergen evidence, cookware capacity, physical Android and production
   signing remain open. Recipe expansion stays paused.
 
-The exact preceding CI finding and pending save-result fix are tracked in
-`MILESTONES.md`; do not treat the pending source change as verified until its
-exact Android workflow completes.
+The exact preceding CI finding and read-back candidate are tracked in
+`MILESTONES.md` and [Gauntlet c265db5](docs/qa/GAUNTLET_20261208_C265DB5.md);
+do not treat the candidate as verified until its exact Android workflow completes.
 
 ## Previous development checkpoint · 8 December 2026 · source/test SHA 2718383
 

@@ -661,6 +661,8 @@ class FoodPlanAppFlowTest {
             it.pantryGrams[purchasedNeed.ingredient.id] == purchasedNeed.grams &&
                 it.savedWeekSelection != null
         }
+        rule.onNodeWithTag("home-purchase-saved").performScrollTo()
+            .assertTextContains("Добавили", substring = true)
         assertEquals(purchasedNeed.grams, saved.pantryItems.single {
             it.ingredientId == purchasedNeed.ingredient.id && it.lotId != null
         }.grams)

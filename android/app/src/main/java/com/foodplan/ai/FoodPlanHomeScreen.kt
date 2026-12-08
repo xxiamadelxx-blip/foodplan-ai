@@ -1303,6 +1303,7 @@ private fun GroceriesHome(
     var purchaseConfirmationId by remember { mutableStateOf("") }
     var purchaseSaving by remember { mutableStateOf(false) }
     var purchaseError by remember { mutableStateOf<String?>(null) }
+    var purchaseSavedMessage by remember { mutableStateOf<String?>(null) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val shoppingScrollState = rememberScrollState()
     LaunchedEffect(profile.budgetRub, profile.city, profile.stores,
@@ -1342,6 +1343,11 @@ private fun GroceriesHome(
         shoppingChoiceSaveMessage?.let { message ->
             if (!editingShoppingChoices) Text(message,
                 modifier = Modifier.testTag("home-shopping-choice-save-status"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary)
+        }
+        purchaseSavedMessage?.let { message ->
+            Text(message, modifier = Modifier.testTag("home-purchase-saved"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary)
         }
@@ -1718,6 +1724,7 @@ private fun GroceriesHome(
                             purchaseConfirmationId = java.util.UUID.randomUUID()
                                 .toString().replace("-", "")
                             purchaseError = null
+                            purchaseSavedMessage = null
                         },
                         modifier = Modifier.testTag(
                             "home-confirm-purchase-${need.ingredient.id}")
@@ -1905,6 +1912,9 @@ private fun GroceriesHome(
                             if (saved) {
                                 purchaseDialogIngredientId = null
                                 purchaseError = null
+                                purchaseSavedMessage =
+                                    "Добавили ${ShoppingDisplayNames.forIngredient(ingredientId)} " +
+                                    "в домашние запасы"
                             } else {
                                 purchaseError = "Не удалось сохранить покупку в запасах. " +
                                     "Проверьте количество и повторите."
