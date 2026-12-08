@@ -6,6 +6,10 @@ from unittest.mock import patch
 
 from m6_prepare_update_baseline import prepare_baseline
 from m6_installed_update_smoke import (
+    _await_focused_field,
+    _contains_point,
+    _enter_field,
+    _is_focused_editable,
     inspect_apk,
     validate_baseline_evidence,
     validate_update_pair,
@@ -92,6 +96,29 @@ class M6UpdateSmokeTests(unittest.TestCase):
             validate_update_pair(baseline, {**current, "version_code": 7})
         with self.assertRaisesRegex(ValueError, "BASELINE_APPLICATION_ID_MISMATCH"):
             validate_update_pair({**baseline, "package_name": "other.app"}, current)
+
+    def test_profile_field_requires_enabled_focused_editable_control(self):
+        focused = {"class": "android.widget.EditText", "focused": "true",
+                   "enabled": "true"}
+        self.assertTrue(_is_focused_editable(focused))
+        self.assertFalse(_is_focused_editable({**focused, "focused": "false"}))
+        self.assertFalse(_is_focused_editable({**focused, "enabled": "false"}))
+        self.assertFalse(_is_focused_editable(
+            {**focused, "class": "android.widget.TextView"}))
+        self.assertTrue(_contains_point("[10,20][110,80]", (50, 50)))
+        self.assertFalse(_contains_point("[10,20][110,80]", (120, 50)))
+
+    @patch("m6_installed_update_smoke._await_focused_field",
+           side_effect=RuntimeError("UI_FIELD_NOT_FOCUSED"))
+    @patch("m6_installed_update_smoke._tap", return_value=(80, 60))
+    @patch("m6_installed_update_smoke._await_text", return_value=[{"text": "Рост, см"}])
+    @patch("m6_installed_update_smoke._adb")
+    def test_profile_helper_stops_before_back_when_field_did_not_focus(
+            self, adb, await_text, tap, focused):
+        with self.assertRaisesRegex(RuntimeError, "UI_FIELD_NOT_FOCUSED"):
+            _enter_field("Рост, см", "175")
+        commands = [call.args for call in adb.call_args_list]
+        self.assertNotIn(("shell", "input", "keyevent", "4"), commands)
 
     def test_installed_update_evidence_requires_actual_main_to_candidate_increase(self):
         baseline = {"package_name": "com.foodplan.ai", "version_code": 8}

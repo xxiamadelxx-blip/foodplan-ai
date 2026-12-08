@@ -398,7 +398,9 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Далее").performClick()
         rule.onNodeWithText("Аллергены (через запятую)")
             .performScrollTo().performTextReplacement("молоко")
-        rule.onNodeWithText("молоко").assertExists()
+        // TextField exposes the typed value through both EditableText and
+        // InputText semantics, so a text-only selector is ambiguous here.
+        // The saved DataStore assertion below verifies the exact value.
         ScreenshotEvidence.capture("foodplan-allergy-form.png")
         rule.onNodeWithText("Далее").performClick()
         rule.onNodeWithText("Привычки и кухня").assertExists()

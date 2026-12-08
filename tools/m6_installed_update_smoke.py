@@ -110,7 +110,24 @@ def _read_ui():
 
 
 def _matches(node, text):
-    return any(text in node.get(key, "") for key in ("text", "content-desc"))
+    return any(text in node.get(key, "")
+               for key in ("text", "content-desc", "hint"))
+
+
+def _is_focused_editable(node):
+    return (node.get("class") in ("android.widget.EditText",
+                                   "android.widget.AutoCompleteTextView") and
+            node.get("focused") == "true" and
+            node.get("enabled", "true") == "true")
+
+
+def _contains_point(bounds, point):
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+    if match is None:
+        return False
+    left, top, right, bottom = map(int, match.groups())
+    x, y = point
+    return left <= x < right and top <= y < bottom
 
 
 def _await_text(text, seconds=45):
@@ -145,12 +162,51 @@ def _tap(nodes, text):
         raise RuntimeError("UI_CONTROL_NOT_FOUND: " + text)
     x, y = _center(candidates[-1].get("bounds", ""))
     _adb("shell", "input", "tap", str(x), str(y))
+    return x, y
+
+
+def _await_focused_field(label, point, seconds=10):
+    deadline = time.monotonic() + seconds
+    last = ""
+    while time.monotonic() < deadline:
+        try:
+            last, nodes = _read_ui()
+            if any(_is_focused_editable(node) and
+                   (_matches(node, label) or
+                    _contains_point(node.get("bounds", ""), point))
+                   for node in nodes):
+                return nodes
+        except (RuntimeError, ET.ParseError):
+            pass
+        time.sleep(0.25)
+    raise RuntimeError("UI_FIELD_NOT_FOCUSED: " + label + "; " + last[-900:])
+
+
+def _await_focused_field_value(label, value, point, seconds=10):
+    deadline = time.monotonic() + seconds
+    last = ""
+    while time.monotonic() < deadline:
+        try:
+            last, nodes = _read_ui()
+            if any(_is_focused_editable(node) and
+                   (_matches(node, label) or
+                    _contains_point(node.get("bounds", ""), point)) and
+                   value in node.get("text", "")
+                   for node in nodes):
+                return nodes
+        except (RuntimeError, ET.ParseError):
+            pass
+        time.sleep(0.25)
+    raise RuntimeError("UI_FIELD_VALUE_NOT_ENTERED: " + label +
+                       "=" + value + "; " + last[-900:])
 
 
 def _enter_field(label, value):
     nodes = _await_text(label)
-    _tap(nodes, label)
+    point = _tap(nodes, label)
+    _await_focused_field(label, point)
     _adb("shell", "input", "text", value)
+    _await_focused_field_value(label, value, point)
     _adb("shell", "input", "keyevent", "4")
     _await_text(label)
 
