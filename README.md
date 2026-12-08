@@ -26,7 +26,32 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · source/test SHA 2718383
+## Current development checkpoint · 8 December 2026 · application source/test SHA f9c2f19
+
+- Existing branch `m4/integrated-retail-20261022`, draft PR #3; exact app SHA
+  [`f9c2f19`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f9c2f19a687dfd21534ae517590dfb4b3dee215f).
+- Android CI [#48046423489](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423489)
+  passed static/JVM/debug APK and evidence exports, **106/106 Android UI
+  tests**, and M5 force-stop/cold relaunch **8/8 on an emulator**.
+- The production Compose/DataStore flow covered onboarding and 25 visual taste
+  votes, a 356 ₽ budget and selected store, 7 days / 21 meals, replacement,
+  cooking, pinning, day refresh, portion and shopping recalculation, pantry save
+  with fewer needed purchases, and an allergy edit that safely blocked the old
+  plan. It did not establish a purchasable, nutritionally adequate week.
+- M6 [#48046423488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423488)
+  stopped before installing an update because the baseline profile driver could
+  not focus the height field. A diagnostic-only follow-up is pending exact CI.
+- M4 Magnit evidence [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
+  covered 34/35 public prices; known subtotal **7,450.98 ₽**, full week
+  UNKNOWN. The current Pyaterochka basket remains unpriced. Price report and
+  emulator screenshots, debug APK and M5 evidence are linked in
+  [Gauntlet f9c2f19](docs/qa/GAUNTLET_20261208_F9C2F19.md).
+- Profiles A–E have not all been independently tested. Full affordability,
+  nutritional adequacy, exact-SKU allergen evidence, physical-phone QA,
+  permanent release signing and update compatibility remain open. Recipe mass
+  expansion stays paused.
+
+## Previous development checkpoint · 8 December 2026 · source/test SHA 2718383
 
 - Branch `m4/integrated-retail-20261022`, draft PR #3. Product source is
   [8e7c553](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0);

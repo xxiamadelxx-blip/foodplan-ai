@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-08 · production flow, pantry and allergy E2E verified
+
+- Exact app SHA `f9c2f19` passed Android CI [#48046423489](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423489): JVM/debug APK/evidence exports, **106/106 UI tests**, and emulator force-stop/cold relaunch **8/8**.
+- The real Compose/DataStore flow now confirms pantry save and shopping reduction, then allergy persistence and fail-closed hiding of the old plan. It also exercised a 7-day / 21-meal plan, replacement, cooking, pin, day refresh and portion recalculation.
+- M6 update workflow [#48046423488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423488) built the candidate but stopped before in-place installation because the baseline UI driver could not focus the height field. A diagnostic-only harness update and regression test are being prepared.
+- Manual M4 public check [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107) verified 34/35 Magnit page prices; known subtotal 7,450.98 ₽; full week UNKNOWN. See [price evidence](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261208.md).
+- Functional milestones remain open for profiles A–E, selected-store complete basket, dietary adequacy, physical phone and release/update signing. Recipe mass intake remains paused. See [MILESTONES.md](MILESTONES.md) and [Gauntlet f9c2f19](docs/qa/GAUNTLET_20261208_F9C2F19.md).
+
 ## 2026-12-08 · исправление callback удаления запасов
 
 - Android CI на exact PR head `e98839c`: debug compile [#48040113003](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040113003) и M6 release compile [#48040112823](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112823) выявили пропущенный четвёртый аргумент pantry-delete callback. Эмуляторные E2E не запускались.

@@ -24,7 +24,37 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Latest development checkpoint · 8 December 2026 · source/test SHA 2718383
+## Current development checkpoint · 8 December 2026 · application source/test SHA f9c2f19
+
+- Existing checkout: `m4/integrated-retail-20261022`, draft PR #3. No new
+  repository or parallel app was created. Exact app commit
+  [`f9c2f19`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f9c2f19a687dfd21534ae517590dfb4b3dee215f).
+- Android CI [#48046423489](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423489)
+  passed JVM/APK/evidence exports and **106/106 Android emulator UI tests**.
+  M5 force-stop/cold relaunch passed **8/8 on an emulator**; this is not a
+  physical-phone test.
+- Production UI + DataStore journey: profile, 25 visual votes, exact 356 ₽,
+  Pyaterochka selection, 7 days / 21 meals, single-meal replacement, cook,
+  pin, day regeneration, portion/purchase recalculation, pantry save that
+  reduces the live purchase list, then saved milk-allergy edit that safely
+  blocks the stale unconstrained plan. Full nutrition adequacy and store
+  affordability were not established.
+- M6 update [#48046423488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423488)
+  stopped before in-place install: baseline UI could not focus `Рост, см`.
+  Current local-only follow-up adds accessible-target diagnostics and a host
+  regression test; exact CI is next. Do not claim update compatibility yet.
+- M4 read-only Magnit evidence [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
+  on earlier code SHA `0e2f3f5`: 34/35 public prices, known subtotal
+  **7,450.98 ₽**, full week UNKNOWN. These prices are not mapped to the
+  selected Pyaterochka basket. Details:
+  [public price report](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261208.md).
+- Screenshot, debug APK and M5 evidence are linked from
+  [Gauntlet f9c2f19](docs/qa/GAUNTLET_20261208_F9C2F19.md). Profiles A–E are
+  not all independently verified. Complete-week affordability, dietary
+  adequacy, exact-SKU allergen evidence, cookware capacity, physical Android
+  and permanent release signing remain open. Recipe expansion stays paused.
+
+## Previous development checkpoint · 8 December 2026 · source/test SHA 2718383
 
 - Branch `m4/integrated-retail-20261022`; draft PR #3. Product changes remain at
   [8e7c553](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0).

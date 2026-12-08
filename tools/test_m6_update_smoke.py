@@ -117,6 +117,24 @@ class M6UpdateSmokeTests(unittest.TestCase):
         target = _select_tap_node([label, field], "Рост, см")
         self.assertIs(field, target)
 
+    @patch("m6_installed_update_smoke.time.sleep", return_value=None)
+    @patch("m6_installed_update_smoke._read_ui")
+    def test_focus_failure_reports_target_point_and_accessibility_candidates(
+            self, read_ui, sleep):
+        read_ui.return_value = ("<hierarchy />", [{
+            "class": "android.widget.EditText", "hint": "Рост, см",
+            "text": "", "bounds": "[20,80][300,145]",
+            "focused": "false", "enabled": "true",
+        }])
+
+        with self.assertRaisesRegex(RuntimeError, "UI_FIELD_NOT_FOCUSED") as raised:
+            _await_focused_field("Рост, см", (80, 60), seconds=0.02)
+
+        message = str(raised.exception)
+        self.assertIn("tap_point=(80, 60)", message)
+        self.assertIn('"hint": "Рост, см"', message)
+        self.assertIn('"focused": "false"', message)
+
     @patch("m6_installed_update_smoke._await_focused_field",
            side_effect=RuntimeError("UI_FIELD_NOT_FOCUSED"))
     @patch("m6_installed_update_smoke._tap", return_value=(80, 60))

@@ -195,6 +195,10 @@ def _center(bounds):
 def _tap(nodes, text):
     target = _select_tap_node(nodes, text)
     x, y = _center(target.get("bounds", ""))
+    print("UI_TAP_TARGET " + text + " " + json.dumps(
+        {key: target.get(key) for key in ("class", "text", "hint", "bounds",
+                                          "clickable", "focusable", "enabled")},
+        ensure_ascii=False))
     _adb("shell", "input", "tap", str(x), str(y))
     return x, y
 
@@ -202,9 +206,11 @@ def _tap(nodes, text):
 def _await_focused_field(label, point, seconds=10):
     deadline = time.monotonic() + seconds
     last = ""
+    last_nodes = []
     while time.monotonic() < deadline:
         try:
             last, nodes = _read_ui()
+            last_nodes = nodes
             if any(_is_focused_editable(node) and
                    (_matches(node, label) or
                     _contains_point(node.get("bounds", ""), point))
@@ -213,7 +219,13 @@ def _await_focused_field(label, point, seconds=10):
         except (RuntimeError, ET.ParseError):
             pass
         time.sleep(0.25)
-    raise RuntimeError("UI_FIELD_NOT_FOCUSED: " + label + "; " + last[-900:])
+    relevant = [node for node in last_nodes
+                if _matches(node, label) or _is_editable(node) or
+                _contains_point(node.get("bounds", ""), point)]
+    raise RuntimeError("UI_FIELD_NOT_FOCUSED: " + label +
+                       "; tap_point=" + repr(point) +
+                       "; nodes=" + json.dumps(relevant[-20:], ensure_ascii=False) +
+                       "; hierarchy_tail=" + last[-500:])
 
 
 def _await_focused_field_value(label, value, point, seconds=10):
