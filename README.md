@@ -26,12 +26,12 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · source/test SHA f383d20
+## Current development checkpoint · 8 December 2026 · source/test SHA 95adcb5
 
 - Branch `m4/integrated-retail-20261022`, draft PR #3. Exact commit
-  [`f383d20dd17b8a2dc7871f93bdfa25174758242d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f383d20dd17b8a2dc7871f93bdfa25174758242d).
+  [`95adcb533261b577569e4d0d79c3a2d170fdc48e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/95adcb533261b577569e4d0d79c3a2d170fdc48e).
 - Exact Android CI [#47956683751](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47956683751): static/JVM/APK PASS; **91/93** emulator tests passed. The new end-to-end route itself passed through onboarding, 25 taste choices, exact 356 ₽, a seven-day menu, one-meal replacement and shopping. Two existing `MainActivityTest` onboarding tests then failed because the new route had written into the installed app's DataStore. Screenshot extraction and M5 cold relaunch did not run. The current fix stores E2E state in the instrumentation app and makes screenshot/M5 evidence publish even on a suite failure; awaiting exact-SHA CI.
-- M3 pantry expiry code is in the current local work: optional user-entered best-before date, migration from old gram records, expired stock excluded from shopping, and editable date in Settings. Domain suite **452/452**, Python suite **226/226**, static M0 and no-runtime-AI audits PASS locally. Android compilation and emulator verification of this package are pending CI; this workspace lacks Android SDK.
+- M3 pantry expiry code in `95adcb5`: optional user-entered best-before date, migration from old gram records, expired stock excluded from shopping, and editable date in Settings. Domain suite **452/452**, Python suite **226/226**, static M0 and no-runtime-AI audits PASS locally. Android run [#47961450094](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47961450094) is pending; this workspace lacks Android SDK.
 - M6 [#47955601686](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47955601686)
   passed installed-version update/profile restore using a temporary test signer. M4 [#47956683673](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47956683673)
   passed offline gates; public retailer reads were skipped by the PR guard, so
