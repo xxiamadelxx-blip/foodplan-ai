@@ -848,6 +848,7 @@ class FoodPlanHomeScreenTest {
                 automaticCatalogReadingEnabled = false
             )
         } }
+        awaitPlanSettled()
 
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-1").performScrollTo().performClick()
