@@ -573,7 +573,8 @@ class FoodPlanAppFlowTest {
         }
         assertEquals(setOf("Пятёрочка"), pyaterochkaOnly.profile.stores)
         rule.waitForIdle()
-        rule.onNodeWithText("Пятёрочка", substring = true).assertExists()
+        rule.onNodeWithTag("home-retailer-price-not-supported")
+            .assertIsDisplayed().assertTextContains("Пятёрочка", substring = true)
         rule.onNodeWithTag("home-manual-quote-$manuallyPricedIngredient")
             .assertDoesNotExist()
         rule.onNodeWithTag("home-unknown-purchase-needs")

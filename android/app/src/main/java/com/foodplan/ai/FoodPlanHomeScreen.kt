@@ -1297,11 +1297,17 @@ private fun GroceriesHome(
     var purchaseSaving by remember { mutableStateOf(false) }
     var purchaseError by remember { mutableStateOf<String?>(null) }
     val keyboardController = LocalSoftwareKeyboardController.current
-    LaunchedEffect(profile.budgetRub, profile.city, profile.stores) {
+    val shoppingScrollState = rememberScrollState()
+    LaunchedEffect(profile.budgetRub, profile.city, profile.stores,
+        profile.maxStoreVisits) {
         // After the first save, start on the actual groceries instead of
-        // forcing users through the configuration form every visit.
+        // forcing users through the configuration form every visit. When a
+        // saved retailer or budget changes, show the updated price status and
+        // basket summary at the top instead of leaving the user at the old
+        // form's scroll position.
         if (WeeklyBudget.parse(profile.budgetRub) != null) {
             editingShoppingChoices = false
+            shoppingScrollState.scrollTo(0)
         }
     }
     var budgetInput by remember(profile.budgetRub) { mutableStateOf(profile.budgetRub) }
@@ -1324,7 +1330,7 @@ private fun GroceriesHome(
         profile.maxStoreVisits == maxStoreVisits
     val canReadPlan = chosenReady && profileMatches
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+    Column(Modifier.fillMaxSize().verticalScroll(shoppingScrollState)
         .padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!editingShoppingChoices && canReadPlan) {
             Text("На неделю: ${profile.budgetRub} ₽ · " +

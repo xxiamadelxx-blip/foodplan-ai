@@ -191,6 +191,31 @@ def screenshot(path):
     path.write_bytes(completed.stdout)
 
 
+def capture_failure_diagnostics(output_dir: Path):
+    """Keep Android's own ANR trace and recent logs beside failed UI evidence."""
+    commands = {
+        "last-anr.txt": ["adb", "shell", "dumpsys", "activity", "lastanr"],
+        "logcat-main-system-events.txt": [
+            "adb", "logcat", "-d", "-v", "threadtime", "-t", "3000",
+            "-b", "main", "-b", "system", "-b", "events"
+        ],
+        "app-memory.txt": ["adb", "shell", "dumpsys", "meminfo", PACKAGE],
+    }
+    for filename, command in commands.items():
+        try:
+            completed = subprocess.run(command, capture_output=True, timeout=60,
+                                       check=False)
+            contents = (completed.stdout + completed.stderr).decode(
+                "utf-8", errors="replace"
+            )[-200_000:]
+            (output_dir / filename).write_text(contents, encoding="utf-8")
+        except Exception as error:
+            (output_dir / filename).write_text(
+                f"DIAGNOSTIC_CAPTURE_FAILED: {type(error).__name__}: {error}\n",
+                encoding="utf-8"
+            )
+
+
 def run_probe(output_dir: Path):
     output_dir.mkdir(parents=True, exist_ok=True)
     evidence = {
@@ -324,6 +349,7 @@ def run_probe(output_dir: Path):
     except Exception as error:
         evidence["status"] = "FAIL_EMULATOR_COLD_RELAUNCH"
         evidence["reason"] = str(error)[:1800]
+        capture_failure_diagnostics(output_dir)
         try:
             last_xml, _ = read_ui()
             screenshot(output_dir / "failure-screen.png")
