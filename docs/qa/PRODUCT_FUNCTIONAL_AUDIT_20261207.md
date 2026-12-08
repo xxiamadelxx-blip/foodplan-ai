@@ -2,24 +2,23 @@
 
 Дата исходного аудита: 7 декабря 2026; фактическое состояние обновлено 8 декабря.
 Аудит выполнен в существующей ветке `m4/integrated-retail-20261022`, draft PR #3.
-Текущий source/test commit [a78af82](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a78af8263d4f84af298b0edd4f9bd0f01953eaad) ждёт exact Android CI; он добавляет подтверждение результата записи pantry. На предыдущем точном PR head [522e4aa](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/522e4aa92d89596d7a2a7f17bb4778de55f9a5f5) Android CI [#48035167358](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358): static/JVM/APK и exports PASS; UI 104/105, один timeout при наблюдении pantry в DataStore; M5 OS force-stop/cold relaunch 8/8 PASS на эмуляторе. M4 #48035167580 и M6 #48035167351 прошли; live price reads skipped by PR guard. Host checks for a78af82: Python 227/227, git diff check PASS.
-Подтверждённого backend/API в репозитории нет: бизнес-логика и хранилище работают локально на Android.
+Текущий локальный source/test commit `2718383` исправляет завершение сохранения и удаления запасов, а также содержит Compose regression test для ошибки записи. Точный Android CI этого SHA ожидает запуска. Последний pushed PR head `e98839c` не собрался: Kotlin compile обнаружил пропущенный четвёртый аргумент в callback удаления запаса. Подробности: [Gauntlet e98839c](GAUNTLET_20261208_E98839C.md).
+Последний UI-capable Android run `#48035167358` на `522e4aa` прошёл static/JVM/APK и exports; UI — **104/105**, timeout при наблюдении pantry в DataStore; M5 force-stop/cold relaunch — **8/8 PASS на эмуляторе**. M4 [#48040112816](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112816) прошёл offline/safety, но публичные чтения цен пропустила PR-защита. M6 [#48040112823](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112823) остановился на той же ошибке компиляции.
+На локальном `2718383` Python suite — **227/227 PASS**, `git diff --check` — PASS; Android compile/runtime пока не подтверждён. Подтверждённого backend/API в репозитории нет: бизнес-логика и хранилище работают локально на Android.
 
-## Последнее обновление аудита · 8 декабря · exact PR head 522e4aa
+## Последнее обновление аудита · 8 декабря · локальный source/test SHA 2718383
 
-- Product code `8e7c553` adds limited price refinement and sourced cost display; test follow-up `d166ded` scrolls the selected meal card into view and uses the unmerged semantics tree for nested meal cost.
-- Run [#48035167358](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358) passed static/JVM/APK and evidence exports. UI instrumentation ran **105 tests, 1 failed**. Production flow saved 356 ₽, built 7 days / 21 meals, replaced a meal, saved COST feedback, confirmed cooking, pinned, refreshed a day, increased one portion and verified shopping recalculation. It timed out waiting for the newly entered pantry amount in the same DataStore snapshot; allergy editing was not reached.
-- The source/test fix [a78af82](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a78af8263d4f84af298b0edd4f9bd0f01953eaad) waits for pantry save completion and shows an error on failure. Its flow test asserts exact input, enabled save button and UI result, and includes pantry contents in timeout diagnostics. Python suite is **227/227 PASS**; exact Android verification is pending.
-- M5 OS-level force-stop/cold relaunch — **8/8 PASS** on Android emulator. Screenshots [#16156834138](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358/artifacts/16156834138), M5 evidence [#16158070189](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358/artifacts/16158070189), debug APK [#16157220067](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358/artifacts/16157220067). This is emulator QA, not physical-phone testing.
-- M4 [#48035167580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167580) passed offline/safety; public page reads and price comparison were skipped by PR guard. M6 [#48035167351](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167351) passed update/profile restore with temporary test signing; no public-release signature.
-- Pyaterochka basket total remains UNKNOWN. Profiles A–E, full affordability, nutritional adequacy, exact-SKU allergen/traces evidence, physical Android and permanent release signing remain open. M2 overall stays OPEN. Mass recipe expansion remains paused.
-- Latest results: [Gauntlet 522e4aa](docs/qa/GAUNTLET_20261208_522E4AA.md). This Cloud workspace has no Gradle/Android SDK and only 2.7 MB free; Kotlin/APK/emulator verification runs in GitHub Actions.
+- На exact PR head `e98839c` Android [#48040113003](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040113003) и M6 [#48040112823](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112823) упали на Kotlin compile: pantry delete не передавал новый аргумент завершения callback (`p4`). Эмуляторные E2E на этом SHA не стартовали; ошибка воспроизведена в debug и release compile.
+- Локальный follow-up `2718383` передаёт completion callback из delete UI и показывает ошибку при неудачном удалении. Добавлен Compose regression test `failedPantryWriteKeepsEditorOpenAndShowsAnError`. Python **227/227 PASS** и `git diff --check` PASS; точная Android проверка ещё не запущена.
+- Последний реальный production UI flow на `522e4aa` сохранил бюджет 356 ₽, построил 7 дней / 21 блюдо, заменил блюдо, сохранил причину COST, подтвердил приготовление, закрепил блюдо, обновил день и пересчитал покупки после увеличения порции. Из 105 UI tests прошли 104; оставшийся timeout был на наблюдении нового pantry остатка в DataStore. Редактирование аллергии после него не достигнуто.
+- M5 OS-level force-stop/cold relaunch — **8/8 PASS на Android-эмуляторе**, не на физическом устройстве. Скриншоты [#16156834138](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358/artifacts/16156834138), M5 evidence [#16158070189](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358/artifacts/16158070189), debug APK [#16157220067](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358/artifacts/16157220067) относятся к прежнему SHA `522e4aa`.
+- M4 [#48040112816](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112816) прошёл offline/safety; публичное чтение страниц и сравнение цен пропущено PR-защитой. M6 не дошёл до проверки обновления приложения на `e98839c` из-за compile failure.
+- Pyaterochka basket total остаётся UNKNOWN. Профили A–E, полная affordability, диетологическая достаточность, exact-SKU аллергенные данные, физический Android и постоянная релизная подпись остаются открыты. M2 overall остаётся OPEN; массовое наполнение рецептов приостановлено.
+- Последние подробности: [Gauntlet e98839c](GAUNTLET_20261208_E98839C.md), предыдущий UI run: [Gauntlet 522e4aa](GAUNTLET_20261208_522E4AA.md). В Cloud workspace нет Gradle/Android SDK, поэтому Kotlin/APK/emulator verification выполняется через GitHub Actions.
 
 ## Как читать статусы
 
-Базовый сквозной путь в таблице ниже подтверждён точным run `#47990770440`;
-последние pin/portion additions await exact CI listed above. Следующие записи о `a9c9d68` и `e40e0fc` — история дефектов,
-которые были исправлены до `62c7094`, а не текущие сбои.
+Результаты ниже содержат и текущие ограничения, и более ранние контрольные точки. Для последнего состояния приоритетны блок «Последнее обновление» и строки, помеченные точными SHA/run. Более старые runs и исправленные дефекты являются историей, если явно не указаны как открытые.
 
 Точный run `a9c9d68` [#47962105700](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47962105700)
 прошёл static/JVM/APK, Android UI suite завершился **92/95**. Один E2E упал до
@@ -61,15 +60,15 @@ M6 update/profile restore [#47962105686](https://github.com/xxiamadelxx-blip/foo
 | Кухня и инвентарь | **Частично интегрированы; кухня проверена в production E2E** | Анкета сохраняет доступные приборы; блюда из начального плана прошли проверку, что обязательная техника входит в сохранённый профиль. Не учитываются вместимость посуды, verified alternative methods, сроки хранения и безопасный разогрев. |
 | Магазины и ассортимент | **Интегрированы частично** | Пользовательский магазин доходит в план/покупки; доступны Android-адаптеры Магнита и поиска названий ВкусВилла. Остальные сети не получают фиктивных предложений: E2E выбрал Пятёрочку, где цена осталась UNKNOWN. Нет полного унифицированного SKU-ассортимента и подтверждения наличия для выбранной корзины. |
 | Цены и бюджет | **Частично интегрированы; точный бюджет сохранён, полная сумма UNKNOWN** | Production DataStore E2E сохранил 356 ₽; детерминированный refiner и расчёт упаковок прошли static/domain CI. Стоимость меню от использованных граммов отделена от стоимости покупок упаковками. Exact `522e4aa` дошёл до UI стоимости блюда; selector correction прошла. В выбранной Пятёрочке нет актуальной цены, полный итог и affordability не заявляются. |
-| Домашние запасы | **Модель и DataStore частично интегрированы; save counterfactual ожидает exact rerun** | Количество и необязательный срок годности хранятся локально; просроченное не уменьшает доступный остаток; списание делается после подтверждения приготовления. Exact `522e4aa` дошёл до pantry editor, но не наблюдал сохранённый объём в snapshot за 30 секунд. `a78af82` ждёт DataStore result перед закрытием редактора и показывает ошибку; exact UI rerun pending. Остатки целых упаковок между неделями не переносятся. |
+| Домашние запасы | **Модель и DataStore частично интегрированы; save counterfactual ожидает exact rerun** | Количество и необязательный срок годности хранятся локально; просроченное не уменьшает доступный остаток; списание делается после подтверждения приготовления. Exact `522e4aa` дошёл до pantry editor, но не наблюдал сохранённый объём в snapshot за 30 секунд. `2718383` ожидает результат DataStore для save/delete, показывает ошибку и добавляет Compose regression test; exact Android CI pending. Остатки целых упаковок между неделями не переносятся. |
 | Рецепты | **Частично реализованы** | Каталог содержит черновики с нормализованными ingredient IDs, количеством, шагами, временем и техникой. На exact SHA M2 documentary method 150/150, raw input K/P/F/C 150/150, cooked-component audit 9 records. Это не доказывает выход/пищевую ценность всего готового блюда и не закрывает SKU label/traces. Массовое наполнение приостановлено. |
 | Персонализация | **Интегрирована частично; основной путь E2E PASS** | Строгие фильтры по диете/ограничениям/технике/времени предшествуют ranking. Предпочтения продуктов, кухонь, вкуса, методов, навыка, КБЖУ, повторы и избранное участвуют в выборе. Exact production flow прошёл UI и DataStore, но профили A–E и контрфактические проверки budget/store/equipment/allergy ещё не завершены. |
 | Генератор недельного меню | **Интегрирован; базовая генерация и portion UI подтверждены E2E** | `SevenDayPlanner` детерминированно формирует 7 дней; E2E проверил 21 блюдо, порции, КБЖУ, рецепт, замену и увеличение порции. Карточка показывает объяснение через `RecipeFeedbackScoring.explain()`; `MealCostEstimator` добавляет стоимость реально используемых продуктов на блюдо, день и неделю только при доступных ценах упаковки. В `522e4aa` portion recalculation и meal-cost UI прошли. Это не подтверждает диетологическую пригодность: K/P/F/C предварительные, individual adequacy и полный бюджет не доказаны. Не моделируются сроки хранения скоропортящихся продуктов и безопасный повторный разогрев. |
-| Список покупок | **Интегрирован; generation, replacement и portion recalc прошли E2E; pantry save pending** | ShoppingAggregation объединяет ingredients, масштабирует семью/порции и вычитает домашний запас. Точный budget 356 ₽, недельное меню, замена, day refresh и пересчёт покупок при изменении порции прошли production E2E. Запись нового запаса не была видна в DataStore snapshot; `a78af82` добавляет подтверждение сохранения. Полная стоимость упаковок Пятёрочки остаётся UNKNOWN. |
+| Список покупок | **Интегрирован; generation, replacement и portion recalc прошли E2E; pantry save pending** | ShoppingAggregation объединяет ingredients, масштабирует семью/порции и вычитает домашний запас. Точный budget 356 ₽, недельное меню, замена, day refresh и пересчёт покупок при изменении порции прошли production E2E. Запись нового запаса не была видна в DataStore snapshot; `2718383` добавляет завершение callback для save/delete и тест ошибки записи, exact Android CI pending. Полная стоимость упаковок Пятёрочки остаётся UNKNOWN. |
 | Замена блюда и интерактивный план | **Интегрировано частично; replacement, cooking, pin, day refresh и portion E2E достигнуты** | Exact PR head `522e4aa` прошёл реальную замену, причину COST, cooking confirmation, pin, day refresh и portion recalculation. Один failure пришёл позже, при наблюдении pantry write; аллергия после этой проверки не достигнута. |
 | Обратная связь и адаптация | **Частично интегрированы** | UI сохраняет причины замены `TASTE`, `COST`, `TIME`, `EFFORT`, `EQUIPMENT`, `AVAILABILITY`, явные рейтинги и факт `COOKED`. Domain scorer использует повторные сигналы по разным рецептам; одиночный пропуск сам по себе не считается нелюбовью. Явные настройки приоритетнее выведенных сигналов. Открыто: сквозная проверка постепенной адаптации и объяснение результата изменения через интерфейс. |
 | Сохранение пользовательских данных | **DataStore: profile, taste, budget, week, cooking and portion E2E PASS; pantry save follow-up pending** | Production run сохранил 356 ₽, выбранную неделю, feedback, приготовление, pin, обновлённый день и portion change. M5 cold relaunch passed 8/8 на эмуляторе. В `522e4aa` pantry snapshot не обновился как ожидалось; allergy edit после него не достигнут. |
-| Полный путь нового пользователя | **Сквозной E2E подтверждён частично; exact 522e4aa run 104/105** | Production Compose/DataStore flow прошёл setup, 25 taste votes, budget/store, 7-day plan, replacement, cooking, pin, day refresh и portion change с обновлёнными покупками. Единственная ошибка — timeout ожидания pantry snapshot. Test follow-up `a78af82` добавляет callback результата и диагностику; exact CI pending. Allergy step не достигнут. Store price remains UNKNOWN. |
+| Полный путь нового пользователя | **Сквозной E2E подтверждён частично; exact 522e4aa run 104/105** | Production Compose/DataStore flow прошёл setup, 25 taste votes, budget/store, 7-day plan, replacement, cooking, pin, day refresh и portion change с обновлёнными покупками. Единственная ошибка — timeout ожидания pantry snapshot. Local source/test follow-up `2718383` исправляет save/delete callback и добавляет regression test; exact Android CI pending. Newest pushed head `e98839c` остановился на compile error до UI. Allergy step не достигнут. Store price remains UNKNOWN. |
 
 ## Наблюдаемый путь данных
 
@@ -91,8 +90,8 @@ UNKNOWN. `522e4aa` прошёл static/JVM/APK и 104/105 UI проверок. P
 Compose/DataStore E2E сохранил бюджет 356 ₽, построил недельное меню, заменил
 блюдо, подтвердил готовку, обновил день и пересчитал покупки после изменения
 порции. После этого timeout возник при ожидании нового запаса в DataStore;
-allergy edit не был достигнут. Source/test follow-up `a78af82` добавил явный
-результат сохранения и UI ошибку при неудаче; exact CI pending. Это не
+allergy edit не был достигнут. Source/test follow-up `2718383` добавляет явный
+результат сохранения/удаления и UI ошибку при неудаче; exact CI pending. Это не
 доказательство текущей цены при оплате. Цена корзины неподдержанного магазина
 остаётся UNKNOWN.
 Замена/партии идут через `RecipeBatchPlanner`, результат
@@ -115,9 +114,9 @@ allergy edit не был достигнут. Source/test follow-up `a78af82` д�
 2. **M3 — кухня/магазин/склад/финансы:** DataStore хранит кухню, цены/фасовки
    и домашние запасы; production UI подтвердил бюджет, магазин, menu portion и
    пересчёт покупок после изменения порции. На `522e4aa` сохранение нового
-   остатка не было видно в DataStore snapshot; исправленный callback ожидает
-   CI. Не подтверждены цены корзины выбранного магазина, упаковочные остатки
-   между неделями, полные unit conversions и вместимость посуды.
+   остатка не было видно в DataStore snapshot; save/delete callback fix `2718383`
+   ожидает exact Android CI. Не подтверждены цены корзины выбранного магазина,
+   упаковочные остатки между неделями, полные unit conversions и вместимость посуды.
 3. **M4 — planning engine:** детерминированные ограничения, ранжирование,
    оптимизация недельного меню и перерасчёт замены реализованы частично. M4
    offline/safety gate [#48030568028](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568028)
@@ -134,11 +133,11 @@ allergy edit не был достигнут. Source/test follow-up `a78af82` д�
 6. **M7 — интерфейс:** Compose onboarding, меню, покупки и настройки подключены
    к DataStore и доменным сервисам. Следующий проход должен подтвердить изменение
    покупок после portion, stock и store counterfactuals.
-7. **M8 — приёмка:** exact `522e4aa` прошёл static/JVM/APK и 104/105 Android
-   UI tests; M5 8/8, M4 и M6 gates прошли с обозначенными границами. Source/test
-   follow-up `a78af82` добавляет подтверждение сохранения pantry; exact CI
-   pending. Открыты profiles A–E, полная стоимость и adequacy, physical Android
-   и постоянная release signing.
+7. **M8 — приёмка:** последний UI-capable exact `522e4aa` прошёл static/JVM/APK
+   и 104/105 Android UI tests; M5 8/8 на эмуляторе. Более новый pushed `e98839c`
+   не собрался из-за pantry-delete callback; M4 safety gate прошёл, M6 compilation
+   не прошёл. Локальный fix `2718383` ждёт exact CI. Открыты profiles A–E,
+   полная стоимость и adequacy, physical Android и постоянная release signing.
 
 Exact reports: [Gauntlet `522e4aa`](GAUNTLET_20261208_522E4AA.md),
 [Gauntlet `bdb3920`](GAUNTLET_20261208_BDB3920.md),

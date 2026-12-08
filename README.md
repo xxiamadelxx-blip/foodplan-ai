@@ -26,35 +26,39 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · source/test SHA a78af82
+## Current development checkpoint · 8 December 2026 · source/test SHA 2718383
 
 - Branch `m4/integrated-retail-20261022`, draft PR #3. Product source is
   [8e7c553](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0);
   test follow-up [d166ded](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d166dedf8f4fa8f73f5fc63fdddebb9cbfbd3357)
   fixed off-screen meal and merged-semantics checks. The latest source/test
-  commit [a78af82](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a78af8263d4f84af298b0edd4f9bd0f01953eaad)
-  waits for DataStore confirmation before closing pantry editor and reports a
-  failed write; exact Android CI is pending.
-- Exact Android CI [#48035167358](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358)
+  commit [2718383](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/271838321c32d5666698353528f4c3665ae0594f)
+  also handles delete completion/errors and adds a UI regression for failed
+  pantry writes. Exact Android CI is pending.
+- The last UI-capable exact run [#48035167358](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358)
   on [522e4aa](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/522e4aa92d89596d7a2a7f17bb4778de55f9a5f5)
   passed static/JVM/APK and evidence exports. Emulator UI ran **105 tests, 1 failed**
   (104 passed); M5 OS force-stop/cold relaunch passed **8/8**. The flow passed
   portion recalculation and meal-cost UI checks, then timed out waiting for the
   pantry amount in DataStore. Details are in [Gauntlet 522e4aa](docs/qa/GAUNTLET_20261208_522E4AA.md).
+- Newer PR head [e98839c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e98839cbffb9765aa2e6cc4c389964de4bcf4980)
+  did not reach UI: debug and release compilation found the missing fourth
+  callback at pantry deletion. M4 safety passed; M6 stopped at the same compile
+  error. The failure and correction are in [Gauntlet e98839c](docs/qa/GAUNTLET_20261208_E98839C.md).
 - The production Compose/DataStore flow saved 356 ₽, generated seven days / 21
   meals, replaced/cooked/pinned a meal, refreshed a day and changed portion size.
   The pantry counterfactual did not observe the saved amount; allergy editing
   was not reached. Current host checks: Python **227/227**, `git diff --check` PASS.
-- M4 [#48035167580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167580)
-  passed offline/safety checks; PR protection skipped public retailer reads. M6
-  [#48035167351](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167351)
-  passed install/update/profile restore on emulator with temporary test signing.
-  No distributable signed APK was produced.
+- M4 [#48040112816](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112816)
+  passed offline/safety checks; PR protection skipped public retailer reads.
+  M6 [#48040112823](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112823)
+  could not reach update/restore because release compilation failed. No distributable signed APK was produced.
 - Pyaterochka basket prices remain UNKNOWN. Complete affordability and nutrition
   adequacy, exact-SKU allergen evidence, profiles A–E, physical-device QA and
   permanent release signing remain open. Mass recipe expansion stays paused.
-- Next: run exact CI for `a78af82`, then continue allergy, store, price and
+- Next: run exact CI for `2718383`, then continue allergy, store, price and
   stock counterfactuals. Current audit and evidence: [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md),
+  [Gauntlet e98839c](docs/qa/GAUNTLET_20261208_E98839C.md),
   [Gauntlet 522e4aa](docs/qa/GAUNTLET_20261208_522E4AA.md),
   [Gauntlet bdb3920](docs/qa/GAUNTLET_20261208_BDB3920.md).
 

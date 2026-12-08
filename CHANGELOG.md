@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 · исправление callback удаления запасов
+
+- Android CI на exact PR head `e98839c`: debug compile [#48040113003](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040113003) и M6 release compile [#48040112823](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112823) выявили пропущенный четвёртый аргумент pantry-delete callback. Эмуляторные E2E не запускались.
+- Локальный `2718383` исправляет callback удаления, сообщает об ошибке при отказе записи и добавляет Compose regression test. Python — **227/227 PASS**, `git diff --check` — PASS; exact Android CI pending.
+- M4 [#48040112816](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48040112816) прошёл offline/safety, но реальные чтения цен были пропущены PR-защитой. Последние UI evidence и нерешённый pantry save timeout описаны в [Gauntlet 522e4aa](docs/qa/GAUNTLET_20261208_522E4AA.md); compile error — в [Gauntlet e98839c](docs/qa/GAUNTLET_20261208_E98839C.md).
+
 ## 2026-12-08 · pantry save confirmation and exact emulator evidence
 
 - Exact Android CI [#48035167358](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358)
