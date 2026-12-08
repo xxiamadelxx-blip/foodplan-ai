@@ -64,8 +64,15 @@ internal object FoodPlanFlowTestSupport {
         predicate: (ProfileSnapshot) -> Boolean
     ): ProfileSnapshot {
         val latest = AtomicReference<ProfileSnapshot?>(null)
+        val observedStates = mutableListOf<String>()
         val observer = CoroutineScope(Dispatchers.IO).launch {
-            store.snapshot.collect { latest.set(it) }
+            store.snapshot.collect { snapshot ->
+                latest.set(snapshot)
+                synchronized(observedStates) {
+                    observedStates += snapshot.persistenceDiagnostic()
+                    if (observedStates.size > 8) observedStates.removeAt(0)
+                }
+            }
         }
         try {
             rule.waitUntil(timeoutMillis = 30_000) {
@@ -101,12 +108,19 @@ internal object FoodPlanFlowTestSupport {
                     "allergens=${state?.profile?.allergens}, pantry=${state?.pantryGrams}, " +
                     "pantryItems=${state?.pantryItems}, " +
                     "weekSaved=${state?.savedWeekSelection != null}, " +
+                    "manualPrices=${state?.manualPrices}, " +
+                    "manualPricePacks=${state?.manualPricePackGrams}, " +
+                    "weekSelection=${state?.savedWeekSelection?.mealsByDay?.map { day ->
+                        day.map { meal -> "${meal.recipeId}:${meal.batchDays}" }
+                    }}, " +
                     "feedback=${state?.recipeFeedback?.joinToString { "${it.recipeId}:${it.reason}" }}, " +
                     "preparedKeys=${state?.preparedMealKeys}, " +
                     "pinnedSlots=${state?.savedWeekSelection?.mealsByDay?.mapIndexedNotNull { day, meals ->
                         meals.mapIndexedNotNull { slot, meal ->
                             if (meal.isPinned) "$day/$slot:${meal.recipeId}" else null
                         }.takeIf { it.isNotEmpty() }
+                    }}, observed states=${synchronized(observedStates) {
+                        observedStates.toList()
                     }}, UI diagnostics: ${uiState.joinToString("; ")}",
                 timeout
             )
@@ -115,4 +129,9 @@ internal object FoodPlanFlowTestSupport {
         }
         return checkNotNull(latest.get())
     }
+
+    private fun ProfileSnapshot.persistenceDiagnostic(): String =
+        "week=${savedWeekSelection?.mealsByDay?.map { day ->
+            day.map { meal -> "${meal.recipeId}:${meal.batchDays}" }
+        }}, manualPrices=${manualPrices}, packs=${manualPricePackGrams}"
 }

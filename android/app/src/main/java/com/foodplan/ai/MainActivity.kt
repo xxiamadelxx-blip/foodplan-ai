@@ -14,6 +14,7 @@ import com.foodplan.domain.ProfileValidator
 import com.foodplan.domain.SavedWeekSelection
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.CancellationException
 
 class MainActivity : ComponentActivity() {
@@ -125,10 +126,13 @@ fun FoodPlanApp(
                     val key = "$city|$storeName|$ingredientId"
                     val saved = try {
                         store.saveManualPrice(city, storeName, ingredientId, kopeks, packGrams)
-                        val snapshot = store.snapshot.first()
-                        snapshot.manualPrices[key] == kopeks &&
-                            snapshot.manualPricePackGrams[key] == packGrams &&
-                            snapshot.manualPriceUpdatedAtEpochMs[key] != null
+                        withTimeoutOrNull(5_000) {
+                            store.snapshot.first { snapshot ->
+                                snapshot.manualPrices[key] == kopeks &&
+                                    snapshot.manualPricePackGrams[key] == packGrams &&
+                                    snapshot.manualPriceUpdatedAtEpochMs[key] != null
+                            }
+                        } != null
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
@@ -174,7 +178,9 @@ fun FoodPlanApp(
                 scope.launch {
                     val saved = try {
                         store.saveWeekSelection(selected)
-                        store.snapshot.first().savedWeekSelection == selected
+                        withTimeoutOrNull(5_000) {
+                            store.snapshot.first { it.savedWeekSelection == selected }
+                        } != null
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
