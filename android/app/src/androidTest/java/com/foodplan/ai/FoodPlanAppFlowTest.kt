@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -45,6 +46,20 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class FoodPlanAppFlowTest {
     @get:Rule val rule = createComposeRule()
+
+    private fun selectMaxStoreVisits(rule: ComposeContentTestRule, visits: Int) {
+        val selector = rule.onNodeWithTag("home-max-store-visits-$visits")
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.onAllNodesWithTag("home-max-store-visits-$visits")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        selector.performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+            .assertIsSelected()
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithText("максимум $visits", substring = true,
+                useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
 
     private fun awaitSnapshot(
         rule: ComposeContentTestRule,
@@ -524,7 +539,7 @@ class FoodPlanAppFlowTest {
 
         rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
-        rule.onNodeWithTag("home-max-store-visits-2").performScrollTo().performClick()
+        selectMaxStoreVisits(rule, 2)
         rule.onNodeWithTag("home-store-visit-summary")
             .assertTextContains("максимум 2")
         rule.onNodeWithTag("home-weekly-budget-exact-input")
@@ -607,7 +622,7 @@ class FoodPlanAppFlowTest {
 
         rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
-        rule.onNodeWithTag("home-max-store-visits-2").performScrollTo().performClick()
+        selectMaxStoreVisits(rule, 2)
         rule.onNodeWithText("Собрать список на неделю")
             .performScrollTo().performClick()
         val bothStores = awaitSnapshot(rule, store, "the saved retailer choice restored") {
@@ -673,8 +688,15 @@ class FoodPlanAppFlowTest {
                 feedback = saved.recipeFeedback),
             saved.savedWeekSelection
         ) as PlanningResult.Success
-        assertTrue("The confirmed quantity must reduce that ingredient's required shopping",
-            recomputed.shopping.none { it.ingredient.id == purchasedNeed.ingredient.id })
+        val recomputedNeed = recomputed.shopping.firstOrNull {
+            it.ingredient.id == purchasedNeed.ingredient.id
+        }
+        assertNotNull("The unchanged week should retain its ingredient demand",
+            recomputedNeed)
+        assertEquals("The confirmed quantity must cover the unchanged week's full need; " +
+            "initial=$purchasedNeed, after=$recomputedNeed, stock=${saved.pantryGrams}",
+            0, recomputedNeed!!.grams)
+        assertEquals(purchasedNeed.grams, recomputedNeed.pantryUsed)
         assertEquals(planned.days.flatMap { it.meals }.map { it.recipe.id },
             recomputed.days.flatMap { it.meals }.map { it.recipe.id })
         rule.waitForIdle()

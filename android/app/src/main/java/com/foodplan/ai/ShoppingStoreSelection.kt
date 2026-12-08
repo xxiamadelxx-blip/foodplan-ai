@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -42,16 +40,12 @@ internal fun ShoppingStoreSelection(
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         (1..selectedStores.size.coerceAtLeast(1)).forEach { count ->
             val selected = maxStoreVisits == count
-            OutlinedButton(
+            FilterChip(
+                selected = selected,
                 onClick = { onMaxStoreVisits(count) },
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.surface,
-                    contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-                        else MaterialTheme.colorScheme.onSurface
-                ),
                 modifier = Modifier.testTag("home-max-store-visits-$count"),
-            ) { Text("$count") }
+                label = { Text("$count") }
+            )
         }
     }
     Text("Выбрано ${selectedStores.size} магазинов · максимум $maxStoreVisits за одну закупку",

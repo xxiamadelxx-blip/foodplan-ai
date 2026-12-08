@@ -69,6 +69,15 @@ class ColdRestartHostTests(unittest.TestCase):
 </hierarchy>"""
         self.assertEqual(2, len(cold.visible_shopping_rows(cold.xml_nodes(rows))))
 
+    def test_pantry_coverage_checks_only_real_purchase_rows(self):
+        rows = cold.visible_shopping_rows(cold.xml_nodes("""<hierarchy>
+<node text="Сыр Гауда" bounds="[0,0][200,30]"/>
+<node text="Купить 230 г" bounds="[0,30][200,60]"/>
+<node text="Фасовка уточняется" bounds="[0,60][300,90]"/>
+</hierarchy>"""))
+        self.assertTrue(cold.visible_row_has_label(rows, "Сыр Гауда"))
+        self.assertFalse(cold.visible_row_has_label(rows, "Рис"))
+
     @patch("m5_emulator_cold_restart.adb")
     def test_taps_actual_accessibility_label_not_fixed_coordinates(self, fake_adb):
         nodes = cold.xml_nodes(UI)

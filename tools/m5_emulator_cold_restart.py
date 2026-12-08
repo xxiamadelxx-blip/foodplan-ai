@@ -102,6 +102,11 @@ def visible_shopping_rows(nodes):
     return rows
 
 
+def visible_row_has_label(rows, label):
+    """Match a product label only when it has a real quantity/package row."""
+    return any(name == label for name, _amount in rows)
+
+
 def center(bounds):
     match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
     if not match:
@@ -216,6 +221,11 @@ def run_probe(output_dir: Path):
         if not re.search(r"\bOK\s*\(1\s+test\)", result) or "FAILURES" in result:
             raise RuntimeError("FIXTURE_INSTRUMENTATION_NOT_PASS: " + result[-1600:])
         evidence["steps"].append("saved_real_three_day_batch_in_android_datastore")
+        pantry_covered_label = adb("exec-out", "run-as", PACKAGE, "cat",
+                                   "files/m5-pantry-covered-label.txt").strip()
+        if not pantry_covered_label:
+            raise RuntimeError("PANTRY_COVERED_PRODUCT_LABEL_MISSING_FROM_SEED")
+        evidence["pantry_covered_product_label"] = pantry_covered_label
 
         adb("shell", "am", "start", "-W", "-n", COMPONENT, timeout=60)
         last_xml, _ = await_ui("Покупки на неделю")
@@ -276,6 +286,14 @@ def run_probe(output_dir: Path):
                 "SAVED_SHOPPING_ROWS_NOT_VISIBLE_AFTER_SCROLL: "
                 f"found {len(visible_rows)} distinct rows"
             )
+        if visible_row_has_label(visible_rows, pantry_covered_label):
+            raise RuntimeError(
+                "PANTRY_STOCK_DID_NOT_REMOVE_COVERED_PURCHASE_AFTER_COLD_RELAUNCH: "
+                + pantry_covered_label
+            )
+        evidence["steps"].append(
+            "persisted_pantry_stock_removes_covered_product_from_real_shopping_ui"
+        )
         evidence["steps"].append("weekly_shopping_list_remains_visible_after_restart")
         screenshot(output_dir / "04-restored-weekly-shopping.png")
 

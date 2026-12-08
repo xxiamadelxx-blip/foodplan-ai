@@ -8,6 +8,7 @@ import com.foodplan.domain.KitchenEquipment
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeBatchPlanner
 import com.foodplan.domain.SavedWeekPlanner
+import com.foodplan.domain.ShoppingDisplayNames
 import com.foodplan.domain.SevenDayPlanner
 import com.foodplan.domain.WeeklyBudget
 import kotlinx.coroutines.flow.first
@@ -50,21 +51,51 @@ class M5ColdRestartSeedTest {
         // Use precisely the same persisted vote/pantry keys as MainActivity.
         // Earlier tests may have written fixtures to these maps.
         val first = store.snapshot.first()
-        val baseline = SevenDayPlanner.plan(first.profile, first.tasteVotes,
+        val emptyPantryBaseline = SevenDayPlanner.plan(first.profile, first.tasteVotes,
             first.pantryGrams) as PlanningResult.Success
-        val chosenRecipeId = baseline.days[0].meals[0].recipe.id
+        // Stock enough of the first actual shopping need to cover the saved
+        // plan. The cold-relaunch probe later verifies that the real Products
+        // UI no longer asks to buy this ingredient after process death.
+        val coveredNeed = emptyPantryBaseline.shopping
+            .filter { it.grams > 0 }
+            .minBy { ShoppingDisplayNames.forIngredient(it.ingredient.id) }
+        store.savePantryItem(coveredNeed.ingredient.id, coveredNeed.grams, null)
+        val stocked = ProfileStore(targetContext).snapshot.first()
+        assertEquals(coveredNeed.grams, stocked.pantryGrams[coveredNeed.ingredient.id])
+        val currentBaseline = SevenDayPlanner.plan(stocked.profile, stocked.tasteVotes,
+            stocked.pantryGrams) as PlanningResult.Success
+        val restoredBaseline = SavedWeekPlanner.restore(
+            stocked.profile, stocked.tasteVotes, stocked.pantryGrams,
+            currentBaseline,
+            SavedWeekPlanner.capture(emptyPantryBaseline, stocked.profile,
+                stocked.tasteVotes, stocked.pantryGrams)
+        ) as PlanningResult.Success
+        assertTrue("Persisted pantry stock must remove its covered purchase need",
+            restoredBaseline.shopping.none {
+                it.ingredient.id == coveredNeed.ingredient.id && it.grams > 0
+            })
+        val chosenRecipeId = restoredBaseline.days[0].meals[0].recipe.id
         val batched = RecipeBatchPlanner.apply(first.profile, first.tasteVotes,
-            baseline, 0, 0, chosenRecipeId, 3, CookingEffort.ALL_OUT,
-            first.pantryGrams) as PlanningResult.Success
-        val selection = SavedWeekPlanner.capture(batched, first.profile,
-            first.tasteVotes, first.pantryGrams)
+            restoredBaseline, 0, 0, chosenRecipeId, 3, CookingEffort.ALL_OUT,
+            stocked.pantryGrams) as PlanningResult.Success
+        val selection = SavedWeekPlanner.capture(batched, stocked.profile,
+            stocked.tasteVotes, stocked.pantryGrams)
         store.saveWeekSelection(selection)
+
+        // The test host reads this label after seeding; it is a synthetic
+        // product name only and is never sourced from a user's profile.
+        targetContext.openFileOutput("m5-pantry-covered-label.txt",
+            android.content.Context.MODE_PRIVATE).use { output ->
+            output.write(ShoppingDisplayNames.forIngredient(coveredNeed.ingredient.id)
+                .toByteArray(Charsets.UTF_8))
+        }
 
         val second = ProfileStore(targetContext).snapshot.first()
         assertEquals("63 218", second.profile.budgetRub)
         assertEquals(63_218, WeeklyBudget.parse(second.profile.budgetRub))
         assertTrue(second.previouslySaved)
         assertEquals(selection, second.savedWeekSelection)
+        assertEquals(coveredNeed.grams, second.pantryGrams[coveredNeed.ingredient.id])
         val restored = SavedWeekPlanner.restore(second.profile, second.tasteVotes,
             second.pantryGrams,
             SevenDayPlanner.plan(second.profile, second.tasteVotes, second.pantryGrams),
