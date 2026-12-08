@@ -126,10 +126,10 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
 
         // Set an exact arbitrary budget and store through the actual Products section.
-        rule.onNodeWithTag("home-weekly-budget-exact-input")
-            .assertIsDisplayed()
-            .performTextReplacement("356")
-            .assertTextContains("356")
+        val exactBudgetInput = rule.onNodeWithTag("home-weekly-budget-exact-input")
+        exactBudgetInput.assertIsDisplayed()
+        exactBudgetInput.performTextReplacement("356")
+        exactBudgetInput.assertTextContains("356")
         rule.onNodeWithText("Собрать список на неделю")
             .assertIsEnabled()
             .performClick()
