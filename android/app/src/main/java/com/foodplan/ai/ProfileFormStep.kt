@@ -159,6 +159,8 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                     change(p.copy(foodPortrait = p.foodPortrait.copy(
                         routine = routine.copy(noveltyPreference = selected))))
                 }
+                Text("Знакомым считается блюдо, приготовление которого вы подтвердили. Выбор меняет порядок подходящих рецептов, но не строгие ограничения.",
+                    style = MaterialTheme.typography.bodySmall)
                 OneChoice("Готовить блюдо сразу на несколько дней",
                     (1..4).map { "$it ${if (it == 1) "день" else "дня"}" },
                     "${routine.defaultCookAheadDays} ${if (routine.defaultCookAheadDays == 1) "день" else "дня"}") {

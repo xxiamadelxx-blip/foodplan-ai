@@ -19,6 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
+import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.ShoppingAggregation
 import com.foodplan.domain.ShoppingDisplayNames
@@ -115,7 +116,10 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Привычки и кухня").assertExists()
         rule.onNodeWithTag("routine-weekends").performScrollTo().assertExists()
         rule.onNodeWithText("Духовка").performScrollTo().assertExists()
-        rule.onNodeWithText("Продолжить к выбору блюд").performClick()
+        rule.onNodeWithText(NoveltyPreference.EXPLORE.title)
+            .performScrollTo().performClick()
+        rule.onNodeWithText("Продолжить к выбору блюд")
+            .performScrollTo().performClick()
 
         // The visual taste survey records all 25 real choices, not a seeded fixture.
         rule.onNodeWithText("Блюдо 1 из 25 · оценено 0 из 25").assertExists()
@@ -149,6 +153,9 @@ class FoodPlanAppFlowTest {
         ScreenshotEvidence.capture("foodplan-after-votes.png")
         assertTrue("The saved portrait must include the selected flexible preference",
             "rice" in surveyed.profile.foodPortrait.preferences.likedIngredientIds)
+        assertEquals("The selected willingness to try new dishes must reach DataStore",
+            NoveltyPreference.EXPLORE,
+            surveyed.profile.foodPortrait.routine.noveltyPreference)
         rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
 
         // Set an exact arbitrary budget and store through the actual Products section.
