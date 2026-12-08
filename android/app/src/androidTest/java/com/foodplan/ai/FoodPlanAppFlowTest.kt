@@ -1,5 +1,7 @@
 package com.foodplan.ai
 
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +18,7 @@ import com.foodplan.domain.ShoppingDisplayNames
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -29,11 +32,18 @@ class FoodPlanAppFlowTest {
     @get:Rule val rule = createComposeRule()
 
     @Test fun newUserCanSetProfileChooseBudgetGenerateWeekReplaceMealAndSeeShopping() {
-        // The instrumentation package has its own app data directory. This
-        // keeps onboarding state out of the installed app's user profile and
-        // makes the test order independent while exercising the production
-        // ProfileStore codec and Compose UI.
-        val store = ProfileStore(InstrumentationRegistry.getInstrumentation().context)
+        // Isolate the real DataStore file from the installed app. Returning
+        // this wrapper as applicationContext is essential: the Preferences
+        // delegate otherwise resolves the target app's filesDir and pollutes
+        // other Activity / persistence tests in the same emulator process.
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "foodplan-flow-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolatedContext = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        val store = ProfileStore(isolatedContext)
         rule.setContent { MaterialTheme { FoodPlanApp(store) } }
 
         // First run: personal details, goal, restrictions/preferences and kitchen.

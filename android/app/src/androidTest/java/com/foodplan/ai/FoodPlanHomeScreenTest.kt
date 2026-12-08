@@ -119,6 +119,48 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithTag("home-pantry-line-rice").assertExists()
     }
 
+    @Test fun activeProductsScreenSavesAndUsesUserPriceWithExplicitPackWeight() {
+        val planned = com.foodplan.domain.RecipeConstructor.constructWeek(
+            profile, emptyMap()) as com.foodplan.domain.PlanningResult.Success
+        val need = planned.shopping.first {
+            it.grams > 0 && it.ingredient.id !in setOf("banana", "egg", "oil", "milk", "chickpeas")
+        }
+        val prices = mutableStateOf(emptyMap<String, Long>())
+        val packs = mutableStateOf(emptyMap<String, Int>())
+        val updated = mutableStateOf(emptyMap<String, Long>())
+        var callbackValue: Triple<String, Long, Int>? = null
+
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(),
+                manualPrices = prices.value,
+                manualPricePackGrams = packs.value,
+                manualPriceUpdatedAtEpochMs = updated.value,
+                automaticCatalogReadingEnabled = false,
+                onSaveManualPrice = { city, store, ingredientId, kopeks, packGrams ->
+                    val key = "$city|$store|$ingredientId"
+                    callbackValue = Triple(ingredientId, kopeks, packGrams)
+                    prices.value = prices.value + (key to kopeks)
+                    packs.value = packs.value + (key to packGrams)
+                    updated.value = updated.value + (key to System.currentTimeMillis())
+                }
+            )
+        } }
+
+        rule.onNodeWithTag("home-manual-price-${need.ingredient.id}")
+            .performScrollTo().performTextReplacement("10")
+        rule.onNodeWithTag("home-manual-pack-${need.ingredient.id}")
+            .performScrollTo().performTextReplacement(need.grams.toString())
+        rule.onNodeWithTag("home-save-manual-price-${need.ingredient.id}")
+            .performScrollTo().performClick()
+
+        assertEquals(Triple(need.ingredient.id, 1_000L, need.grams), callbackValue)
+        rule.onNodeWithTag("home-manual-quote-${need.ingredient.id}")
+            .performScrollTo().assertExists()
+        rule.onNodeWithText("Оценка по вашей цене: 1 уп. по ${need.grams} г · ~10.00 ₽")
+            .performScrollTo().assertExists()
+    }
+
     @Test fun recipesScreenExplainsWhenDailyEnergyEstimateMissesProfileTarget() {
         val highTargetProfile = profile.copy(
             heightCm = "250", weightKg = "400", activity = "Очень высокая",

@@ -45,8 +45,13 @@ data class RetailerLineEstimate(
     val productUrl: String?,
     val chosenPackGrams: Int?,
     val packages: Long,
-    val costKopeks: Long?
+    val costKopeks: Long?,
+    /** User estimates are never confused with a retailer catalogue observation. */
+    val priceSource: BasketPriceSource? = null,
+    /** Estimated grams left after buying whole packages and using this week's need. */
+    val remainderGrams: Long? = null
 )
+enum class BasketPriceSource { RETAILER_OBSERVATION, USER_ENTERED }
 data class RetailerBasketEstimate(
     val lines: List<RetailerLineEstimate>,
     val coveredLines: Int,
@@ -191,10 +196,15 @@ object RetailerBasketPricing {
     // Price quotes and food/nutrient selection have different freshness gates.
     const val MAX_OFFER_AGE_MS = 6L * 60 * 60 * 1000
     const val MAX_INDICATIVE_AGE_MS = 7L * 24 * 60 * 60 * 1000
+    // These recipe quantities cannot be compared to a generic package mass:
+    // pieces, peel, can liquid, and liquid volume require their own evidence.
+    private val manualMassNotComparable = setOf("banana", "egg", "oil", "chickpeas")
     fun estimate(
         shopping: List<ShoppingNeed>, prices: List<RetailerOffer>,
         city: String, shop: String, budgetRub: String, nowEpochMs: Long,
-        indicativePriceOnly: Boolean = false
+        indicativePriceOnly: Boolean = false,
+        manualPriceKopeksByIngredient: Map<String, Long> = emptyMap(),
+        manualPackGramsByIngredient: Map<String, Int> = emptyMap()
     ): RetailerBasketEstimate {
         val validOffers = RetailerOfferChecks.unambiguousOffers(
             prices, city, shop, nowEpochMs, indicativePriceOnly
@@ -212,12 +222,14 @@ object RetailerBasketPricing {
                 }.minWithOrNull(compareBy<Triple<RetailerOffer,Long,Long>> { it.third }
                     .thenBy { it.first.productUrl })
                 if (best == null)
-                    RetailerLineEstimate(needed.ingredient.id,needed.grams,
-                        null,null,null,0,null)
+                    manualEstimate(needed, manualPriceKopeksByIngredient,
+                        manualPackGramsByIngredient)
                 else
                     RetailerLineEstimate(needed.ingredient.id,needed.grams,
                         best.first.productName,best.first.productUrl,
-                        best.first.packGrams,best.second,best.third)
+                        best.first.packGrams,best.second,best.third,
+                        BasketPriceSource.RETAILER_OBSERVATION,
+                        best.second * best.first.packGrams - needed.grams)
             }
         }
         val missing = lines.count { it.costKopeks == null }
@@ -229,5 +241,27 @@ object RetailerBasketPricing {
             lines.count { it.costKopeks != null && it.requiredGrams>0 },missing,sum,
             if (missing==0 && budget != null) sum<=budget else null,
             knownSubtotalExceedsBudget = budget != null && sum > budget)
+    }
+
+    private fun manualEstimate(
+        needed: ShoppingNeed,
+        prices: Map<String, Long>,
+        packageGrams: Map<String, Int>
+    ): RetailerLineEstimate {
+        val id = needed.ingredient.id
+        if (id in manualMassNotComparable) {
+            return RetailerLineEstimate(id, needed.grams, null, null, null, 0, null)
+        }
+        val price = prices[id]?.takeIf { it in 1L..10_000_000L }
+        val packGrams = packageGrams[id]?.takeIf { it in 1..50_000 }
+        if (price == null || packGrams == null) {
+            return RetailerLineEstimate(id, needed.grams, null, null, null, 0, null)
+        }
+        val packages = kotlin.math.ceil(needed.grams.toDouble() / packGrams).toLong()
+        return RetailerLineEstimate(
+            id, needed.grams, null, null, packGrams, packages,
+            Math.multiplyExact(packages, price), BasketPriceSource.USER_ENTERED,
+            packages * packGrams - needed.grams
+        )
     }
 }

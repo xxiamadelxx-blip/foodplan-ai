@@ -7,7 +7,8 @@ class ManualBasketPricesTest {
     private val ingredient = OfflineRecipes.ingredients.getValue("rice")
     @Test fun userPricesAreOnlyEstimates() {
         val need = ShoppingNeed(ingredient, 1200, 2)
-        val p = ManualBasketPrices.estimate(listOf(need), mapOf("rice" to 14000L), "500")
+        val p = ManualBasketPrices.estimate(listOf(need), mapOf("rice" to 14000L), "500",
+            mapOf("rice" to 900))
         assertEquals(28000L,p.knownTotalKopeks)
         assertEquals(true,p.estimateFitsBudget)
         assertFalse(p.verifiedShopPrices)
@@ -23,7 +24,7 @@ class ManualBasketPricesTest {
         val need = ShoppingNeed(ingredient, 1200, 2)
         for (value in listOf(0L, -1L, 10_000_001L)) {
             val estimate = ManualBasketPrices.estimate(
-                listOf(need), mapOf("rice" to value), "100"
+                listOf(need), mapOf("rice" to value), "100", mapOf("rice" to 900)
             )
             assertEquals(0L, estimate.knownTotalKopeks)
             assertEquals(0, estimate.pricedLines)
@@ -41,14 +42,15 @@ class ManualBasketPricesTest {
     @Test fun invalidOrExtremeWeeklyBudgetCannotGetAffordabilityPass() {
         val need = ShoppingNeed(ingredient, 1200, 2)
         val priced = mapOf("rice" to 100L)
+        val packGrams = mapOf("rice" to 600)
         for (budget in listOf("0", "99", "100001", "-1", "100.50", "")) {
-            val estimate = ManualBasketPrices.estimate(listOf(need), priced, budget)
+            val estimate = ManualBasketPrices.estimate(listOf(need), priced, budget, packGrams)
             assertEquals(200L, estimate.knownTotalKopeks)
             assertEquals(1, estimate.pricedLines)
             assertNull(budget, estimate.estimateFitsBudget)
         }
         for (budget in listOf("100", "356", "63218", "100000")) {
-            val estimate = ManualBasketPrices.estimate(listOf(need), priced, budget)
+            val estimate = ManualBasketPrices.estimate(listOf(need), priced, budget, packGrams)
             assertEquals(true, estimate.estimateFitsBudget)
         }
     }
@@ -60,5 +62,26 @@ class ManualBasketPricesTest {
         assertNull(ManualBasketPrices.fromRubles("120,345"))
         assertNull(ManualBasketPrices.fromRubles("-10"))
         assertNull(ManualBasketPrices.fromRubles("абв"))
+    }
+
+    @Test fun manualPriceWithoutAnExplicitPackWeightCannotEstimatePurchaseCost() {
+        val need = ShoppingNeed(ingredient, 1_200, 2)
+        val estimate = ManualBasketPrices.estimate(
+            listOf(need), mapOf("rice" to 4_500L), "500"
+        )
+
+        assertEquals(0L, estimate.knownTotalKopeks)
+        assertEquals(1, estimate.missingLines)
+        assertNull(estimate.estimateFitsBudget)
+    }
+
+    @Test fun manualPackageSizeControlsWholePackageCount() {
+        val need = ShoppingNeed(ingredient, 1_200, 2)
+        val estimate = ManualBasketPrices.estimate(
+            listOf(need), mapOf("rice" to 4_500L), "500", mapOf("rice" to 750)
+        )
+
+        assertEquals(9_000L, estimate.knownTotalKopeks)
+        assertTrue(estimate.estimateFitsBudget!!)
     }
 }

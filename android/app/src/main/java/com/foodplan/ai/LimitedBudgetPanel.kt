@@ -55,12 +55,13 @@ fun LimitedBudgetPanel(
     store: String,
     offers: List<RetailerOffer>,
     manualPricesKopeks: Map<String, Long>,
+    manualPackGramsByIngredient: Map<String, Int> = emptyMap(),
     calorieTargetPerPerson: Int?,
     plannedNeeds: List<ShoppingNeed> = emptyList()
 ) {
     val basket = LimitedBudgetFoodPlanner.choose(profile,store,offers,
         manualPricesKopeks,System.currentTimeMillis(),calorieTargetPerPerson,
-        plannedNeeds)
+        plannedNeeds,manualPackGramsByIngredient)
     HorizontalDivider(Modifier.padding(vertical=6.dp))
     Text("Что доступно на мой бюджет",
         style=MaterialTheme.typography.titleMedium)

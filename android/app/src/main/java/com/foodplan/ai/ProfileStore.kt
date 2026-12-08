@@ -39,6 +39,10 @@ data class ProfileSnapshot(
     val previouslySaved: Boolean,
     val tasteVotes: Map<String, TasteRating>,
     val manualPrices: Map<String, Long>,
+    /** Explicit user-confirmed package quantities, keyed city|store|ingredient. */
+    val manualPricePackGrams: Map<String, Int> = emptyMap(),
+    /** Epoch time of the last user confirmation, keyed like manualPrices. */
+    val manualPriceUpdatedAtEpochMs: Map<String, Long> = emptyMap(),
     val pantryGrams: Map<String, Int>,
     /** Includes expired entries so users can correct or remove them. */
     val pantryItems: List<PantryEntry> = emptyList(),
@@ -54,6 +58,8 @@ class ProfileStore(private val context: Context) {
         val saved = booleanPreferencesKey("saved")
         val tasteVotes = stringSetPreferencesKey("taste_votes")
         val manualPrices = stringSetPreferencesKey("manual_prices")
+        val manualPricePackGrams = stringSetPreferencesKey("manual_price_pack_grams_v1")
+        val manualPriceUpdatedAt = stringSetPreferencesKey("manual_price_updated_at_v1")
         val pantryInventory = stringSetPreferencesKey("pantry_inventory_v1")
         /** Read-only migration source for the former ingredient|grams format. */
         val pantryGrams = stringSetPreferencesKey("pantry_grams")
@@ -126,6 +132,20 @@ class ProfileStore(private val context: Context) {
                         (pieces[0] + "|" + pieces[1] + "|" + pieces[2]) to cents
                 }
             }.toMap(),
+            manualPricePackGrams = (pref[Key.manualPricePackGrams] ?: emptySet())
+                .mapNotNull { item ->
+                    val pieces = item.split('|')
+                    val grams = pieces.getOrNull(3)?.toIntOrNull()
+                    if (pieces.size != 4 || grams == null || grams !in 1..50_000) null else
+                        (pieces.take(3).joinToString("|")) to grams
+                }.toMap(),
+            manualPriceUpdatedAtEpochMs = (pref[Key.manualPriceUpdatedAt] ?: emptySet())
+                .mapNotNull { item ->
+                    val pieces = item.split('|')
+                    val at = pieces.getOrNull(3)?.toLongOrNull()
+                    if (pieces.size != 4 || at == null || at <= 0) null else
+                        pieces.take(3).joinToString("|") to at
+                }.toMap(),
             pantryGrams = usablePantry,
             pantryItems = pantryItems,
             savedWeekSelection = SavedWeekSelectionCodec.decode(pref[Key.savedWeekSelection]),
@@ -210,8 +230,10 @@ class ProfileStore(private val context: Context) {
         }
     }
     suspend fun savePantryGrams(id: String, grams: Int) {
-        val existing = snapshot.first().pantryItems.firstOrNull { it.ingredientId == id }
-        savePantryItem(id, grams, existing?.bestBeforeIsoDate)
+        // This legacy quantity-only API has no expiry input. Keeping a prior
+        // expired date here would make a newly edited quantity disappear from
+        // usable stock, so only the explicit savePantryItem API preserves dates.
+        savePantryItem(id, grams, null)
     }
 
     /** Save user-declared stock; expiry stays explicit and never inferred. */
@@ -235,6 +257,33 @@ class ProfileStore(private val context: Context) {
             prefs[Key.manualPrices] =
                 (prefs[Key.manualPrices] ?: emptySet()).filterNot { it.startsWith("$key|") }
                     .toSet() + "$key|$kopeks"
+            // A changed price must not inherit an old user's package-size entry.
+            prefs[Key.manualPricePackGrams] =
+                (prefs[Key.manualPricePackGrams] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet()
+            prefs[Key.manualPriceUpdatedAt] =
+                (prefs[Key.manualPriceUpdatedAt] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet()
+        }
+    }
+    suspend fun saveManualPrice(
+        city: String, store: String, id: String, kopeks: Long, packGrams: Int
+    ) {
+        require(kopeks in 1L..10_000_000L)
+        require(packGrams in 1..50_000)
+        require(!city.contains('|') && !store.contains('|') && !id.contains('|'))
+        val key = "$city|$store|$id"
+        val now = System.currentTimeMillis()
+        context.profileDataStore.edit { prefs ->
+            prefs[Key.manualPrices] =
+                (prefs[Key.manualPrices] ?: emptySet()).filterNot { it.startsWith("$key|") }
+                    .toSet() + "$key|$kopeks"
+            prefs[Key.manualPricePackGrams] =
+                (prefs[Key.manualPricePackGrams] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet() + "$key|$packGrams"
+            prefs[Key.manualPriceUpdatedAt] =
+                (prefs[Key.manualPriceUpdatedAt] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet() + "$key|$now"
         }
     }
     suspend fun saveTasteVote(dishId: String, rating: TasteRating) {

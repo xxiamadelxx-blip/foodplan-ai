@@ -19,6 +19,7 @@ class LimitedBudgetPanelTest {
                     weightKg="65",sex="Женский",city="Санкт-Петербург"),
                 store="Магнит",offers=emptyList(),
                 manualPricesKopeks=mapOf("potato" to 10000L),
+                manualPackGramsByIngredient=mapOf("potato" to 2000),
                 calorieTargetPerPerson=2000
             )
         } }

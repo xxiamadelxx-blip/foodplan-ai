@@ -113,10 +113,19 @@ class ProfilePersistenceTest {
     @Test fun manualPriceStaysScopedToCityAndStore() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val storage = ProfileStore(context)
-        storage.saveManualPrice("Санкт-Петербург", "Лента", "rice", 12999L)
+        storage.saveManualPrice("Санкт-Петербург", "Лента", "rice", 12999L, 900)
         val snapshot = ProfileStore(context).snapshot.first()
         assertEquals(12999L, snapshot.manualPrices["Санкт-Петербург|Лента|rice"])
+        assertEquals(900, snapshot.manualPricePackGrams["Санкт-Петербург|Лента|rice"])
+        assertTrue((snapshot.manualPriceUpdatedAtEpochMs["Санкт-Петербург|Лента|rice"] ?: 0) > 0)
         assertEquals(null, snapshot.manualPrices["Москва|Лента|rice"])
+
+        // A legacy price-only update must not silently inherit the previous pack size.
+        storage.saveManualPrice("Санкт-Петербург", "Лента", "rice", 13999L)
+        val legacyUpdate = ProfileStore(context).snapshot.first()
+        assertEquals(13999L, legacyUpdate.manualPrices["Санкт-Петербург|Лента|rice"])
+        assertEquals(null, legacyUpdate.manualPricePackGrams["Санкт-Петербург|Лента|rice"])
+        assertEquals(null, legacyUpdate.manualPriceUpdatedAtEpochMs["Санкт-Петербург|Лента|rice"])
     }
 
     @Test fun pantryGramsSurviveDataStoreReopening() = runBlocking {
@@ -144,6 +153,18 @@ class ProfilePersistenceTest {
             .first { it.ingredientId == "rice" }.bestBeforeIsoDate)
         assertEquals(today.plusDays(5).toString(), reopened.pantryItems
             .first { it.ingredientId == "chicken" }.bestBeforeIsoDate)
+    }
+
+    @Test fun quantityOnlyPantryUpdateDoesNotKeepAnExpiredDate() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = ProfileStore(context)
+        val yesterday = java.time.LocalDate.now().minusDays(1).toString()
+        store.savePantryItem("rice", 900, yesterday)
+        store.savePantryGrams("rice", 750)
+
+        val reopened = ProfileStore(context).snapshot.first()
+        assertEquals(750, reopened.pantryGrams["rice"])
+        assertEquals(null, reopened.pantryItems.first { it.ingredientId == "rice" }.bestBeforeIsoDate)
     }
 
     @Test fun savedWebSitePriceRemainsAnnotatedWithSkuAndRegion() = runBlocking {
@@ -190,7 +211,7 @@ class ProfilePersistenceTest {
         store.save(p)
         store.saveTasteVote("borsch",TasteRating.LIKE)
         store.savePantryGrams("rice",250)
-        store.saveManualPrice("Санкт-Петербург","Магнит","rice",14900L)
+        store.saveManualPrice("Санкт-Петербург","Магнит","rice",14900L,900)
         val original = ProfileStore(context).snapshot.first()
         val plan = SevenDayPlanner.plan(
             original.profile,original.tasteVotes,original.pantryGrams
@@ -211,6 +232,7 @@ class ProfilePersistenceTest {
         assertEquals(TasteRating.LIKE,after.tasteVotes["borsch"])
         assertEquals(250,after.pantryGrams["rice"])
         assertEquals(14900L,after.manualPrices["Санкт-Петербург|Магнит|rice"])
+        assertEquals(900,after.manualPricePackGrams["Санкт-Петербург|Магнит|rice"])
     }
 
     @Test fun replacementFromProductsPersistsWholeWeekInRealAndroidDataStore() =

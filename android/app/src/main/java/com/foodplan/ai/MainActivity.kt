@@ -69,6 +69,14 @@ fun FoodPlanApp(store: ProfileStore) {
             onSaveRetailerOffer = { offer ->
                 scope.launch { store.saveRetailerOffer(offer) }
             },
+            manualPrices = loaded.manualPrices,
+            manualPricePackGrams = loaded.manualPricePackGrams,
+            manualPriceUpdatedAtEpochMs = loaded.manualPriceUpdatedAtEpochMs,
+            onSaveManualPrice = { city, storeName, ingredientId, kopeks, packGrams ->
+                scope.launch {
+                    store.saveManualPrice(city, storeName, ingredientId, kopeks, packGrams)
+                }
+            },
             onSaveProfile = { profile -> scope.launch { store.save(profile) } },
             onOpenSettings = {
                 draft = loaded.profile

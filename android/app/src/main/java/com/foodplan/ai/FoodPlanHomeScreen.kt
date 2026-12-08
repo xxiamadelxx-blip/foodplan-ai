@@ -21,6 +21,8 @@ private val groceryStores = listOf(
     "Пятёрочка", "Магнит", "Лента", "Перекрёсток", "Дикси", "О’КЕЙ",
     "ВкусВилл", "Ашан", "Самокат", "Яндекс Лавка", "Ozon fresh"
 )
+private const val MANUAL_PRICE_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
+private val manualMassUnsupportedIngredients = setOf("banana", "egg", "oil", "chickpeas")
 
 /**
  * Ordinary FoodPlan experience. Three screens only: shopping, meals, settings.
@@ -40,6 +42,10 @@ fun FoodPlanHomeScreen(
         onSavePantryGrams(id, grams)
     },
     retailerOffers: List<RetailerOffer> = emptyList(),
+    manualPrices: Map<String, Long> = emptyMap(),
+    manualPricePackGrams: Map<String, Int> = emptyMap(),
+    manualPriceUpdatedAtEpochMs: Map<String, Long> = emptyMap(),
+    onSaveManualPrice: (String, String, String, Long, Int) -> Unit = { _, _, _, _, _ -> },
     onSaveProfile: (FoodProfile) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onReviewTastes: () -> Unit = {},
@@ -855,10 +861,31 @@ private fun GroceriesHome(
                         modifier = Modifier.testTag("home-retailer-price-not-supported"),
                         style = MaterialTheme.typography.bodySmall)
                 }
+                val pricingNow = System.currentTimeMillis()
+                val scopedPricePrefix = "${profile.city}|$shop|"
+                val storedManualPrices = manualPrices.filterKeys {
+                    it.startsWith(scopedPricePrefix)
+                }.mapKeys { it.key.removePrefix(scopedPricePrefix) }
+                val storedManualPackGrams = manualPricePackGrams.filterKeys {
+                    it.startsWith(scopedPricePrefix)
+                }.mapKeys { it.key.removePrefix(scopedPricePrefix) }
+                val storedManualUpdatedAt = manualPriceUpdatedAtEpochMs.filterKeys {
+                    it.startsWith(scopedPricePrefix)
+                }.mapKeys { it.key.removePrefix(scopedPricePrefix) }
+                val freshManualIds = storedManualPrices.keys.filter { id ->
+                    val savedAt = storedManualUpdatedAt[id]
+                    savedAt != null && savedAt <= pricingNow &&
+                        pricingNow - savedAt <= MANUAL_PRICE_MAX_AGE_MS &&
+                        storedManualPackGrams[id] != null
+                }.toSet()
+                val usableManualPrices = storedManualPrices.filterKeys { it in freshManualIds }
+                val usableManualPackGrams = storedManualPackGrams.filterKeys { it in freshManualIds }
                 val quotes = RetailerBasketPricing.estimate(
                     plan.shopping, retailerOffers, profile.city, shop,
-                    profile.budgetRub, System.currentTimeMillis(),
-                    indicativePriceOnly = true
+                    profile.budgetRub, pricingNow,
+                    indicativePriceOnly = true,
+                    manualPriceKopeksByIngredient = usableManualPrices,
+                    manualPackGramsByIngredient = usableManualPackGrams
                 )
                 if (shop == "ВкусВилл" && publicSearchLoading) {
                     Text("Подбираем варианты из каталога ВкусВилла. " +
@@ -941,9 +968,25 @@ private fun GroceriesHome(
                     if (pricedLine != null && verifiedPackGrams != null &&
                         verifiedPackCount != null && verifiedPackCount > 0) {
                         // Shopping-first: real retailer pack count is primary.
-                        Text("${verifiedPackCount} уп. по ${verifiedPackGrams} г · " +
-                            "~${ManualBasketPrices.formatKopeks(pricedLine)} ₽",
-                            style = MaterialTheme.typography.titleMedium)
+                        if (line?.priceSource == BasketPriceSource.USER_ENTERED) {
+                            val priceDate = storedManualUpdatedAt[need.ingredient.id]?.let {
+                                java.time.Instant.ofEpochMilli(it)
+                                    .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+                            }
+                            Text("Оценка по вашей цене: ${verifiedPackCount} уп. по " +
+                                "${verifiedPackGrams} г · ~" +
+                                "${ManualBasketPrices.formatKopeks(pricedLine)} ₽",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.testTag("home-manual-quote-${need.ingredient.id}"))
+                            Text("Введённые фасовка и цена не подтверждены магазином. " +
+                                "Обновлено: ${priceDate ?: "дата неизвестна"}. " +
+                                "Остаток после недели: ~${line.remainderGrams ?: 0} г.",
+                                style = MaterialTheme.typography.bodySmall)
+                        } else {
+                            Text("${verifiedPackCount} уп. по ${verifiedPackGrams} г · " +
+                                "~${ManualBasketPrices.formatKopeks(pricedLine)} ₽",
+                                style = MaterialTheme.typography.titleMedium)
+                        }
                     } else if (modeledPurchase != null && physicalPack != null) {
                         val quantity = approximatePurchaseQuantityText(
                             modeledPurchase, physicalPack)
@@ -996,12 +1039,77 @@ private fun GroceriesHome(
                             }
                         }
                     }
+                    if (need.ingredient.id in manualMassUnsupportedIngredients) {
+                        Text("Для этого продукта масса рецепта не сопоставляется " +
+                            "с упаковкой без отдельного пересчёта штук, объёма, кожуры " +
+                            "или жидкости. Введите цену только после выбора проверенной фасовки.",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("home-manual-price-unit-gap-${need.ingredient.id}"))
+                    } else {
+                        val ingredientId = need.ingredient.id
+                        val storedPrice = storedManualPrices[ingredientId]
+                        val storedPackGrams = storedManualPackGrams[ingredientId]
+                        val storedAt = storedManualUpdatedAt[ingredientId]
+                        val storedPriceFresh = storedAt != null && storedAt <= pricingNow &&
+                            pricingNow - storedAt <= MANUAL_PRICE_MAX_AGE_MS &&
+                            storedPackGrams != null
+                        var manualPriceText by remember(ingredientId, storedPrice) {
+                            mutableStateOf(storedPrice?.let(ManualBasketPrices::formatKopeks).orEmpty())
+                        }
+                        var manualPackText by remember(ingredientId, storedPackGrams) {
+                            mutableStateOf(storedPackGrams?.toString().orEmpty())
+                        }
+                        OutlinedTextField(
+                            value = manualPriceText,
+                            onValueChange = { manualPriceText = it },
+                            label = { Text("Ваша цена за упаковку, ₽") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag("home-manual-price-$ingredientId")
+                        )
+                        OutlinedTextField(
+                            value = manualPackText,
+                            onValueChange = { manualPackText = it.filter(Char::isDigit).take(5) },
+                            label = { Text("Вес упаковки по этикетке, г") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag("home-manual-pack-$ingredientId")
+                        )
+                        val typedKopeks = ManualBasketPrices.fromRubles(manualPriceText)
+                        val typedPackGrams = manualPackText.toIntOrNull()
+                            ?.takeIf { it in 1..50_000 }
+                        if (storedPrice != null && storedPackGrams == null) {
+                            Text("Старая цена без указанного веса упаковки не участвует в сумме.",
+                                style = MaterialTheme.typography.bodySmall)
+                        } else if (storedPrice != null && !storedPriceFresh) {
+                            Text("Цена не имеет свежего подтверждения или фасовка не указана — " +
+                                "обновите её перед расчётом.",
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                        Button(
+                            enabled = typedKopeks != null && typedPackGrams != null &&
+                                (typedKopeks != storedPrice || typedPackGrams != storedPackGrams ||
+                                    !storedPriceFresh),
+                            onClick = {
+                                if (typedKopeks != null && typedPackGrams != null) {
+                                    onSaveManualPrice(profile.city, shop, ingredientId,
+                                        typedKopeks, typedPackGrams)
+                                }
+                            },
+                            modifier = Modifier.testTag("home-save-manual-price-$ingredientId")
+                        ) { Text("Сохранить мою цену и фасовку") }
+                        Text("Оценка учитывается 30 дней после сохранения. " +
+                            "Сверьте цену и вес по этикетке.",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 if (quotes.budgetEstimate != true) {
-                    val manualPrices = emptyMap<String,Long>()
                     val fallback = LimitedBudgetFoodPlanner.choose(profile,shop,
-                        retailerOffers,manualPrices,System.currentTimeMillis(),
-                        plan.calorieTargetEstimate, plannedNeeds = plan.shopping)
+                        retailerOffers,usableManualPrices,pricingNow,
+                        plan.calorieTargetEstimate, plannedNeeds = plan.shopping,
+                        manualPackGramsByIngredient = usableManualPackGrams)
                     if (fallback.status == LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD) {
                         HorizontalDivider()
                         Text("Что можно купить в пределах бюджета",

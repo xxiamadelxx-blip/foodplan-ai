@@ -97,7 +97,8 @@ class LimitedBudgetFoodPlannerTest {
         assertTrue(result.lines.isEmpty())
         val manuallyTyped = LimitedBudgetFoodPlanner.choose(
             profile(), "Магнит", listOf(potato, suspicious),
-            mapOf("potato" to 10_000L), 110_000L, 2_000
+            mapOf("potato" to 10_000L), 110_000L, 2_000,
+            manualPackGramsByIngredient = mapOf("potato" to 2_000)
         )
         assertEquals(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD, manuallyTyped.status)
         assertEquals(LimitedPriceOrigin.MANUALLY_ENTERED,
@@ -107,7 +108,8 @@ class LimitedBudgetFoodPlannerTest {
 
     @Test fun typedPriceIsNeverMisrepresentedAsObservedShopPrice() {
         val r=LimitedBudgetFoodPlanner.choose(profile(),"Магнит",emptyList(),
-            mapOf("potato" to 10_000L),110_000L,2000)
+            mapOf("potato" to 10_000L),110_000L,2000,
+            manualPackGramsByIngredient = mapOf("potato" to 500))
         assertEquals(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD,r.status)
         assertEquals(LimitedPriceOrigin.MANUALLY_ENTERED,r.lines.single().origin)
         assertEquals(ListingAvailability.UNKNOWN,r.lines.single().availability)
@@ -200,14 +202,37 @@ class LimitedBudgetFoodPlannerTest {
 
     @Test fun manualPriceAloneDoesNotProveHowManyWeeklyGramsThePackCovers() {
         val result = LimitedBudgetFoodPlanner.choose(
-            profile(), "Магнит", emptyList(), mapOf("potato" to 10_000L),
-            110_000L, 2_000, plannedNeeds = listOf(need("potato", 800))
+            profile(), "Магнит", listOf(potato), mapOf("rice" to 10_000L),
+            110_000L, 2_000, plannedNeeds = listOf(need("rice", 800))
         )
 
         val gap = result.uncoveredWeeklyNeeds.single()
         assertEquals(LimitedFoodNeedGapReason.PACKAGE_QUANTITY_UNKNOWN, gap.reason)
         assertEquals(0, gap.coveredGrams)
         assertEquals(800, gap.uncoveredGrams)
+    }
+
+    @Test fun manuallyEnteredPackageSizeDrivesAffordableBasketQuantity() {
+        val result = LimitedBudgetFoodPlanner.choose(
+            profile("100"), "Магнит", emptyList(), mapOf("potato" to 10_000L),
+            110_000L, 2_000, manualPackGramsByIngredient = mapOf("potato" to 750)
+        )
+
+        assertEquals(LimitedFoodStatus.PARTIAL_AFFORDABLE_FOOD, result.status)
+        assertEquals(750, result.lines.single().packageGrams)
+        assertEquals(LimitedPriceOrigin.MANUALLY_ENTERED, result.lines.single().origin)
+        assertEquals(577.5, result.totalNutritionEstimate.kcal, 0.001)
+    }
+
+    @Test fun manualPriceWithoutPackSizeCannotCreateFoodOrInventNutrition() {
+        val result = LimitedBudgetFoodPlanner.choose(
+            profile(), "Магнит", emptyList(), mapOf("potato" to 10_000L),
+            110_000L, 2_000
+        )
+
+        assertEquals(LimitedFoodStatus.NO_RELIABLE_PRICES, result.status)
+        assertTrue(result.lines.isEmpty())
+        assertEquals(0.0, result.totalNutritionEstimate.kcal, 0.0)
     }
 
     @Test fun cannedChickpeasWithBrineDoNotCountAsDrainedGramsOrNutrition() {

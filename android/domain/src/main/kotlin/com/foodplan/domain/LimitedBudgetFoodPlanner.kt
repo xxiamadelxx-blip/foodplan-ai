@@ -83,7 +83,9 @@ object LimitedBudgetFoodPlanner {
         manualPricesKopeks: Map<String, Long>,
         nowEpochMs: Long,
         calorieTargetPerPerson: Int? = null,
-        plannedNeeds: List<ShoppingNeed> = emptyList()
+        plannedNeeds: List<ShoppingNeed> = emptyList(),
+        /** Manual pack size must be supplied by the user; ingredient defaults are not SKUs. */
+        manualPackGramsByIngredient: Map<String, Int> = emptyMap()
     ): LimitedFoodBasket {
         val budgetRub = WeeklyBudget.parse(profile.budgetRub)
             ?: return blocked(0L,LimitedFoodStatus.BLOCKED_SAFETY_RESTRICTIONS,
@@ -122,8 +124,10 @@ object LimitedBudgetFoodPlanner {
             it.priceKopeks,LimitedPriceOrigin.OBSERVED_LISTING,it.availability) }
         val manual = manualPricesKopeks.mapNotNull { (id,price) ->
             val food=OfflineRecipes.ingredients[id] ?: return@mapNotNull null
+            val packGrams = manualPackGramsByIngredient[id]
+                ?.takeIf { it in 1..50_000 } ?: return@mapNotNull null
             if (!allowed(id) || price !in 1L..10_000_000L) return@mapNotNull null
-            Candidate(id,food.name,food.packGrams,price,
+            Candidate(id,food.name,packGrams,price,
                 LimitedPriceOrigin.MANUALLY_ENTERED,ListingAvailability.UNKNOWN)
         }
         val candidates=(observations+manual).filter { it.id !in nonComparableRetailUnits }
@@ -250,12 +254,11 @@ object LimitedBudgetFoodPlanner {
             if (selectedIds.none { it in vegetables }) add(LimitedFoodGroup.VEGETABLES)
         }
         val packageGramsByIngredient = selected
-            .filter { it.origin == LimitedPriceOrigin.OBSERVED_LISTING }
             .groupBy { it.id }.mapValues { (_, packs) ->
             packs.sumOf { it.grams.toLong() }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         }
         val candidateIngredientIds = candidates.map { it.id }.toSet()
-        val observedPackageIds = observations.map { it.id }.toSet()
+        val quantifiedManualIds = manual.map { it.id }.toSet()
         val uncoveredNeeds = plannedNeeds.groupBy { it.ingredient.id }
             .mapNotNull { (id, needs) ->
                 val required = needs.sumOf { it.grams.coerceAtLeast(0).toLong() }
@@ -269,10 +272,11 @@ object LimitedBudgetFoodPlanner {
                 if (uncovered == 0) return@mapNotNull null
                 val reason = when {
                     !comparable -> LimitedFoodNeedGapReason.PURCHASE_UNIT_NOT_COMPARABLE
+                    id in manualPricesKopeks && id !in quantifiedManualIds &&
+                        id !in candidateIngredientIds ->
+                        LimitedFoodNeedGapReason.PACKAGE_QUANTITY_UNKNOWN
                     id !in candidateIngredientIds ->
                         LimitedFoodNeedGapReason.NO_CURRENT_PRICE_OR_PACKAGE
-                    id !in observedPackageIds ->
-                        LimitedFoodNeedGapReason.PACKAGE_QUANTITY_UNKNOWN
                     else -> LimitedFoodNeedGapReason.NOT_IN_PARTIAL_BASKET
                 }
                 LimitedFoodNeedGap(

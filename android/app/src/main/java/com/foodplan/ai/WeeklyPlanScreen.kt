@@ -24,11 +24,12 @@ fun WeeklyPlanScreen(
     profile: FoodProfile,
     votes: Map<String, TasteRating>,
     priceEntries: Map<String, Long> = emptyMap(),
+    pricePackEntries: Map<String, Int> = emptyMap(),
     pantryGrams: Map<String, Int> = emptyMap(),
     retailerOffers: List<RetailerOffer> = emptyList(),
     onSaveRetailerOffer: (RetailerOffer) -> Unit = {},
     onSavePantry: (String, Int) -> Unit = { _, _ -> },
-    onSavePrice: (String, String, Long) -> Unit = { _, _, _ -> },
+    onSavePrice: (String, String, Long, Int) -> Unit = { _, _, _, _ -> },
     onClose: () -> Unit
 ) {
     var result by remember(profile, votes, pantryGrams) {
@@ -152,8 +153,12 @@ fun WeeklyPlanScreen(
                     val scopedPrices = priceEntries.filterKeys {
                         it.startsWith("${profile.city}|${chosenStore}|")
                     }.mapKeys { it.key.substringAfterLast('|') }
+                    val scopedPackageGrams = pricePackEntries.filterKeys {
+                        it.startsWith("${profile.city}|${chosenStore}|")
+                    }.mapKeys { it.key.substringAfterLast('|') }
                     val cost = ManualBasketPrices.estimate(
-                        screenResult.shopping, scopedPrices, profile.budgetRub
+                        screenResult.shopping, scopedPrices, profile.budgetRub,
+                        scopedPackageGrams
                     )
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -209,6 +214,7 @@ fun WeeklyPlanScreen(
                             LimitedBudgetPanel(
                                 profile=profile,store=chosenStore,
                                 offers=retailerOffers,manualPricesKopeks=scopedPrices,
+                                manualPackGramsByIngredient=scopedPackageGrams,
                                 calorieTargetPerPerson=screenResult.calorieTargetEstimate,
                                 plannedNeeds=screenResult.shopping
                             )
@@ -325,8 +331,12 @@ fun WeeklyPlanScreen(
                                 onClick = { if (available != null) onSavePantry(need.ingredient.id,available) }
                             ) { Text("Сохранить домашний остаток") }
                             val current = scopedPrices[need.ingredient.id]
+                            val currentPackageGrams = scopedPackageGrams[need.ingredient.id]
                             var rubles by remember(need.ingredient.id, current) {
                                 mutableStateOf(current?.let(ManualBasketPrices::formatKopeks) ?: "")
+                            }
+                            var packageGrams by remember(need.ingredient.id, currentPackageGrams) {
+                                mutableStateOf(currentPackageGrams?.toString().orEmpty())
                             }
                             OutlinedTextField(
                                 value = rubles,
@@ -335,10 +345,20 @@ fun WeeklyPlanScreen(
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
+                            OutlinedTextField(
+                                value = packageGrams,
+                                onValueChange = { packageGrams = it.filter(Char::isDigit).take(5) },
+                                label = { Text("Вес упаковки по этикетке, г") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                             val cents = ManualBasketPrices.fromRubles(rubles)
+                            val grams = packageGrams.toIntOrNull()?.takeIf { it in 1..50_000 }
                             TextButton(onClick = {
-                                if (cents != null) onSavePrice(chosenStore, need.ingredient.id, cents)
-                            }, enabled = cents != null && cents != current) {
+                                if (cents != null && grams != null)
+                                    onSavePrice(chosenStore, need.ingredient.id, cents, grams)
+                            }, enabled = cents != null && grams != null &&
+                                (cents != current || grams != currentPackageGrams)) {
                                 Text("Запомнить введённую цену")
                             }
                             Text("Не проверено: остатки, фасовка и цена в магазине.",

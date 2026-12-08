@@ -34,6 +34,47 @@ class RetailerCatalogTest {
         assertEquals(false,quote.verifiedForCheckout)
         assertEquals(true,quote.budgetEstimate)
     }
+    @Test fun userEnteredPriceUsesOnlyThePackSizeTheUserDeclared() {
+        val quote = RetailerBasketPricing.estimate(
+            shopping, emptyList(), "Санкт-Петербург", "Пятёрочка", "1000", 110_000L,
+            manualPriceKopeksByIngredient = mapOf("rice" to 4_500L),
+            manualPackGramsByIngredient = mapOf("rice" to 500)
+        )
+
+        val line = quote.lines.single()
+        assertEquals(2L, line.packages)
+        assertEquals(500, line.chosenPackGrams)
+        assertEquals(9_000L, line.costKopeks)
+        assertEquals(50L, line.remainderGrams)
+        assertEquals(BasketPriceSource.USER_ENTERED, line.priceSource)
+        assertFalse(quote.verifiedForCheckout)
+    }
+
+    @Test fun manualPriceWithoutUserDeclaredPackSizeStaysUnknown() {
+        val quote = RetailerBasketPricing.estimate(
+            shopping, emptyList(), "Санкт-Петербург", "Пятёрочка", "1000", 110_000L,
+            manualPriceKopeksByIngredient = mapOf("rice" to 4_500L)
+        )
+
+        assertEquals(1, quote.missingLines)
+        assertNull(quote.lines.single().costKopeks)
+        assertNull(quote.budgetEstimate)
+    }
+
+    @Test fun currentObservedStoreQuoteTakesPrecedenceOverPersonalEstimate() {
+        val quote = RetailerBasketPricing.estimate(
+            shopping, listOf(offer(grams = 800, price = 5_000L)),
+            "Санкт-Петербург", "Магнит", "1000", 110_000L,
+            manualPriceKopeksByIngredient = mapOf("rice" to 1_000L),
+            manualPackGramsByIngredient = mapOf("rice" to 100)
+        )
+
+        val line = quote.lines.single()
+        assertEquals(2L, line.packages)
+        assertEquals(800, line.chosenPackGrams)
+        assertEquals(10_000L, line.costKopeks)
+        assertEquals(BasketPriceSource.RETAILER_OBSERVATION, line.priceSource)
+    }
     @Test fun chainEstimateNeverRequiresSameCityOrDeliveryAddress() {
         for (entry in listOf(offer(city="Москва"),offer(addressConfirmed=false))) {
             val quote=RetailerBasketPricing.estimate(shopping,listOf(entry),
