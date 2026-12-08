@@ -488,13 +488,17 @@ fun FoodPlanHomeScreen(
                         is PlanningResult.Success -> {
                             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    (0 until result.days.size).forEach { idx ->
-                                        FilterChip(selected = dayIndex == idx,
-                                            onClick = { dayIndex = idx },
-                                            label = { Text("День ${idx + 1}") },
-                                            modifier = Modifier.testTag("home-day-chip-$idx"))
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    (0 until result.days.size).toList().chunked(4).forEach { days ->
+                                        Row(Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            days.forEach { idx ->
+                                                FilterChip(selected = dayIndex == idx,
+                                                    onClick = { dayIndex = idx },
+                                                    label = { Text("День ${idx + 1}") },
+                                                    modifier = Modifier.testTag("home-day-chip-$idx"))
+                                            }
+                                        }
                                     }
                                 }
                                 Text("На ${profile.household} чел. · ${profile.mealsPerDay} приёма пищи в день",
@@ -1149,7 +1153,8 @@ fun FoodPlanHomeScreen(
                                     recipeProblem = null
                                 }
                             ) { Text("Другое блюдо") }
-                            Button(onClick = {
+                            Button(modifier = Modifier.testTag("home-save-meal-selection"),
+                                onClick = {
                                 val updated = RecipeBatchPlanner.apply(profile,votes,
                                     current,dayIndex,slot,meal.recipe.id,cookDays,recipeEffort,pantryGrams)
                                 when (updated) {

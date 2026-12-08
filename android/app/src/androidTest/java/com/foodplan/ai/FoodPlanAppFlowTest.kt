@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
@@ -561,7 +562,9 @@ class FoodPlanAppFlowTest {
         // the selected set must make the same item UNKNOWN, then restoring the
         // retailer must recover the saved estimate through the production UI.
         rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
-        rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-choice-1").performScrollTo().assertIsSelected()
+            .performClick()
+        rule.onNodeWithTag("home-store-choice-1").assertIsNotSelected()
         rule.onNodeWithText("Собрать список на неделю")
             .performScrollTo().performClick()
         val pyaterochkaOnly = FoodPlanFlowTestSupport.awaitSnapshot(rule, store,
@@ -577,7 +580,9 @@ class FoodPlanAppFlowTest {
             .assertExists()
 
         rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
-        rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-choice-1").performScrollTo().assertIsNotSelected()
+            .performClick()
+        rule.onNodeWithTag("home-store-choice-1").assertIsSelected()
         selectMaxStoreVisits(rule, 2)
         rule.onNodeWithText("Собрать список на неделю")
             .performScrollTo().performClick()

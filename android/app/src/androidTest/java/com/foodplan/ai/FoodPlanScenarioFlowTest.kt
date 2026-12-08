@@ -93,7 +93,7 @@ class FoodPlanScenarioFlowTest {
         rule.onNodeWithText("На неделю: 63218 ₽", substring = true).assertExists()
         rule.onNodeWithText("Рецепты").performClick()
         FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
-        rule.onNodeWithText("День 6").performClick()
+        rule.onNodeWithTag("home-day-chip-5").performScrollTo().performClick()
         rule.onNodeWithTag("home-day-chip-5").assertIsSelected()
         rule.onNodeWithTag("home-weekend-meal-count")
             .assertTextContains("В выходные — 4", substring = true)
@@ -133,7 +133,8 @@ class FoodPlanScenarioFlowTest {
         FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
         rule.onNodeWithTag("home-meal-0").performScrollTo().performClick()
         rule.onNodeWithText("Выбрано: готовить на 3 дн.").performScrollTo().assertExists()
-        rule.onNodeWithText("Сохранить").performClick()
+        rule.onNodeWithTag("home-save-meal-selection")
+            .performScrollTo().assertIsEnabled().performClick()
         val batched = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the three-day cooked-ahead selection"
         ) { snapshot ->

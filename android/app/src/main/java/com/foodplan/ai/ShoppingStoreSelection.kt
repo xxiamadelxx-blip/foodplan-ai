@@ -1,10 +1,9 @@
 package com.foodplan.ai
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,13 +24,17 @@ internal fun ShoppingStoreSelection(
 ) {
     Text("Магазин", style = MaterialTheme.typography.titleMedium)
     Text("Где обычно покупаете?", style = MaterialTheme.typography.bodySmall)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        GroceryStoreChoices.stores.forEachIndexed { index, name ->
-            FilterChip(selected = name in selectedStores,
-                onClick = { onToggleStore(name) },
-                modifier = Modifier.testTag("home-store-choice-$index"),
-                label = { Text(name) })
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        GroceryStoreChoices.stores.withIndex().toList().chunked(2).forEach { choices ->
+            Row(Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                choices.forEach { (index, name) ->
+                    FilterChip(selected = name in selectedStores,
+                        onClick = { onToggleStore(name) },
+                        modifier = Modifier.testTag("home-store-choice-$index"),
+                        label = { Text(name) })
+                }
+            }
         }
     }
     Text("Сколько магазинов готовы посетить за одну закупку?",
