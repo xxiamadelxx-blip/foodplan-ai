@@ -10,6 +10,7 @@ from m6_installed_update_smoke import (
     _contains_point,
     _enter_field,
     _is_focused_editable,
+    _select_tap_node,
     inspect_apk,
     validate_baseline_evidence,
     validate_update_pair,
@@ -107,6 +108,14 @@ class M6UpdateSmokeTests(unittest.TestCase):
             {**focused, "class": "android.widget.TextView"}))
         self.assertTrue(_contains_point("[10,20][110,80]", (50, 50)))
         self.assertFalse(_contains_point("[10,20][110,80]", (120, 50)))
+
+    def test_profile_tap_targets_editable_parent_of_visible_label(self):
+        label = {"class": "android.widget.TextView", "text": "Рост, см",
+                 "bounds": "[30,100][100,120]", "clickable": "false"}
+        field = {"class": "android.widget.EditText", "text": "",
+                 "bounds": "[20,80][300,145]", "clickable": "true"}
+        target = _select_tap_node([label, field], "Рост, см")
+        self.assertIs(field, target)
 
     @patch("m6_installed_update_smoke._await_focused_field",
            side_effect=RuntimeError("UI_FIELD_NOT_FOCUSED"))

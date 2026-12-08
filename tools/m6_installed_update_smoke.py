@@ -115,10 +115,14 @@ def _matches(node, text):
 
 
 def _is_focused_editable(node):
-    return (node.get("class") in ("android.widget.EditText",
-                                   "android.widget.AutoCompleteTextView") and
+    return (_is_editable(node) and
             node.get("focused") == "true" and
             node.get("enabled", "true") == "true")
+
+
+def _is_editable(node):
+    return node.get("class") in ("android.widget.EditText",
+                                  "android.widget.AutoCompleteTextView")
 
 
 def _contains_point(bounds, point):
@@ -128,6 +132,40 @@ def _contains_point(bounds, point):
     left, top, right, bottom = map(int, match.groups())
     x, y = point
     return left <= x < right and top <= y < bottom
+
+
+def _select_tap_node(nodes, text):
+    matching = [node for node in nodes if _matches(node, text)]
+    if not matching:
+        raise RuntimeError("UI_CONTROL_NOT_FOUND: " + text)
+
+    # Compose can expose a TextField label as a separate TextView. Prefer the
+    # editable node that contains the label's center so a tap focuses input,
+    # not the decorative label that happens to carry the same text.
+    for anchor in reversed(matching):
+        try:
+            point = _center(anchor.get("bounds", ""))
+        except RuntimeError:
+            continue
+        editable = [node for node in nodes if _is_editable(node) and
+                    _contains_point(node.get("bounds", ""), point)]
+        if editable:
+            return min(editable, key=lambda node: _bounds_area(node.get("bounds", "")))
+        clickable = [node for node in nodes
+                     if node.get("clickable") == "true" and
+                     node.get("enabled", "true") == "true" and
+                     _contains_point(node.get("bounds", ""), point)]
+        if clickable:
+            return min(clickable, key=lambda node: _bounds_area(node.get("bounds", "")))
+    return matching[-1]
+
+
+def _bounds_area(bounds):
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+    if match is None:
+        return 2**31
+    left, top, right, bottom = map(int, match.groups())
+    return max(0, right - left) * max(0, bottom - top)
 
 
 def _await_text(text, seconds=45):
@@ -155,12 +193,8 @@ def _center(bounds):
 
 
 def _tap(nodes, text):
-    exact = [node for node in nodes
-             if text in (node.get("text"), node.get("content-desc"))]
-    candidates = exact or [node for node in nodes if _matches(node, text)]
-    if not candidates:
-        raise RuntimeError("UI_CONTROL_NOT_FOUND: " + text)
-    x, y = _center(candidates[-1].get("bounds", ""))
+    target = _select_tap_node(nodes, text)
+    x, y = _center(target.get("bounds", ""))
     _adb("shell", "input", "tap", str(x), str(y))
     return x, y
 
