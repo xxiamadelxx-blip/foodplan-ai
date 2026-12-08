@@ -132,6 +132,31 @@ def await_ui(needle, seconds=35):
     raise RuntimeError("UI_NOT_FOUND: " + needle + "; XML: " + last_xml[-1000:])
 
 
+def await_ui_scrolling(needle, direction="forward", max_swipes=12):
+    """Scroll the actual Android viewport until a real accessibility label appears."""
+    if direction not in {"forward", "backward"}:
+        raise ValueError("INVALID_SCROLL_DIRECTION")
+    display = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
+    if display is None:
+        raise RuntimeError("CANNOT_DETERMINE_EMULATOR_SCREEN_SIZE")
+    width, height = map(int, display.groups())
+    last_xml = ""
+    for attempt in range(max_swipes + 1):
+        last_xml, nodes = read_ui()
+        if any(matches_text(node, needle) for node in nodes):
+            return last_xml, nodes
+        if attempt == max_swipes:
+            break
+        if direction == "forward":
+            start_y, end_y = height * 78 // 100, height * 25 // 100
+        else:
+            start_y, end_y = height * 25 // 100, height * 78 // 100
+        adb("shell", "input", "swipe", str(width // 2), str(start_y),
+            str(width // 2), str(end_y), "320")
+        time.sleep(0.5)
+    raise RuntimeError("UI_NOT_FOUND_AFTER_SCROLL: " + needle + "; XML: " + last_xml[-1000:])
+
+
 def tap_label(nodes, label):
     exact = [n for n in nodes if label in (n.get("text"), n.get("content-desc"))]
     candidates = exact or [n for n in nodes if matches_text(n, label)]
@@ -215,12 +240,16 @@ def run_probe(output_dir: Path):
         screenshot(output_dir / "01-cold-start-shopping.png")
 
         tap_label(nodes, "Рецепты")
-        last_xml, nodes = await_ui("Приготовить сразу на 3 дня")
+        last_xml, nodes = await_ui_scrolling("Приготовить сразу на 3 дня")
         evidence["steps"].append("day_1_batch_selection_restored_in_real_ui")
         screenshot(output_dir / "02-restored-meal-day1.png")
 
+        # The meal marker can sit below the sticky day selector on a short
+        # viewport. Return to the top before selecting the next day.
+        last_xml, nodes = await_ui_scrolling("День 2", direction="backward")
         tap_label(nodes, "День 2")
-        last_xml, nodes = await_ui("Блюдо готовится заранее на 3 дня")
+        last_xml, nodes = await_ui_scrolling(
+            "Блюдо готовится заранее на 3 дня")
         evidence["steps"].append("day_2_linked_batch_restored_in_real_ui")
         screenshot(output_dir / "03-restored-meal-day2.png")
 

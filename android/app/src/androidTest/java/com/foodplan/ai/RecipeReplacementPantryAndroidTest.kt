@@ -3,6 +3,7 @@ package com.foodplan.ai
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -35,7 +36,11 @@ class RecipeReplacementPantryAndroidTest {
             }
         }
         rule.onNodeWithText("Рецепты").performClick()
-        rule.onNodeWithTag("home-meal-1").performClick()
+        rule.onNodeWithTag("home-meal-1").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.onAllNodesWithTag("home-open-replacement")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNodeWithTag("home-open-replacement").performClick()
         val pantryChip = rule.onNodeWithTag("home-replacement-product-tofu")
         pantryChip.assertExists()

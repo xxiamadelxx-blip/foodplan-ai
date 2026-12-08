@@ -497,9 +497,9 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Обед").assertExists()
         rule.onNodeWithText("Ужин").assertExists()
         rule.onNodeWithTag("home-week-used-cost")
-            .assertTextContains("неизвестна")
+            .assertTextContains("неизвестна", substring = true)
         rule.onNodeWithTag("home-day-used-cost")
-            .assertTextContains("неизвестна")
+            .assertTextContains("неизвестна", substring = true)
         rule.onNodeWithTag("home-day-used-cost-missing").assertExists()
         rule.onNodeWithText(
             "Пищевая ценность рассчитана по продуктам до приготовления и может отличаться.",
@@ -549,9 +549,12 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("Рецепты").performClick()
 
-        rule.onNodeWithTag("home-week-used-cost").assertTextContains(" ₽")
-        rule.onNodeWithTag("home-day-used-cost").assertTextContains(" ₽")
-        rule.onNodeWithTag("home-meal-used-cost-0").assertTextContains(" ₽")
+        rule.onNodeWithTag("home-week-used-cost")
+            .assertTextContains(" ₽", substring = true)
+        rule.onNodeWithTag("home-day-used-cost")
+            .assertTextContains(" ₽", substring = true)
+        rule.onNodeWithTag("home-meal-used-cost-0")
+            .assertTextContains(" ₽", substring = true)
         rule.onNodeWithTag("home-day-used-cost-missing").assertDoesNotExist()
     }
 

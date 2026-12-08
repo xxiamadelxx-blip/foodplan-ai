@@ -15,6 +15,10 @@ enum class BudgetWeekStatus { MISSING_PRICES, WITHIN_BUDGET, OVER_BUDGET }
 
 object BudgetWeekRefiner {
     private val proteins = setOf("chicken","turkey","beef","pork","cod","salmon","tofu")
+    // Limit full-week re-quotes while preserving the top-ranked eligible pool.
+    // A broad catalog otherwise multiplies every week slot by every recipe and
+    // can keep the UI waiting for minutes when current prices exceed budget.
+    private const val MAX_BUDGET_CANDIDATES_PER_SLOT = 48
 
     fun refine(
         plan: PlanningResult.Success,
@@ -61,8 +65,11 @@ object BudgetWeekRefiner {
                         maxResults=OfflineRecipes.recipes.size,
                         favoriteRecipeIds=favoriteRecipeIds,
                         feedback=feedback)
+                        .asSequence()
+                        .filter { calorieComparable(meal.recipe,it) }
+                        .take(MAX_BUDGET_CANDIDATES_PER_SLOT)
+                        .toList()
                     for (candidate in choices) {
-                        if (!calorieComparable(meal.recipe,candidate)) continue
                         val alternative = MealReplacement.replace(
                             profile,votes,working,day,slot,candidate.id,pantryGrams,
                             favoriteRecipeIds, feedback

@@ -150,6 +150,7 @@ class FoodPlanAppFlowTest {
         exactBudgetInput.assertTextContains("356")
         rule.onNodeWithText("Собрать список на неделю")
             .assertIsEnabled()
+            .performScrollTo()
             .performClick()
         rule.waitForIdle()
         val configured = awaitSnapshot(rule, store, "the exact weekly budget") {

@@ -80,6 +80,28 @@ class ColdRestartHostTests(unittest.TestCase):
         fake_adb.assert_called_once_with(
             "shell", "input", "tap", "160", "170")
 
+    @patch("m5_emulator_cold_restart.time.sleep")
+    @patch("m5_emulator_cold_restart.read_ui")
+    @patch("m5_emulator_cold_restart.adb")
+    def test_scrolls_recipes_to_find_restored_batch_label(self, fake_adb,
+                                                         fake_read_ui, _sleep):
+        not_visible = '<hierarchy><node text="День 1"/></hierarchy>'
+        fake_read_ui.side_effect = [
+            (not_visible, cold.xml_nodes(not_visible)),
+            (UI, cold.xml_nodes(UI)),
+        ]
+        fake_adb.side_effect = lambda *args, **kwargs: (
+            "Physical size: 320x640" if args[:2] == ("shell", "wm") else ""
+        )
+
+        xml, nodes = cold.await_ui_scrolling("Приготовить сразу на 3 дня")
+
+        self.assertIn("Приготовить сразу на 3 дня", xml)
+        self.assertTrue(any(cold.matches_text(n, "Приготовить сразу на 3 дня")
+                            for n in nodes))
+        fake_adb.assert_any_call(
+            "shell", "input", "swipe", "160", "499", "160", "160", "320")
+
     def test_bad_ui_geometry_and_missing_label_fail(self):
         with self.assertRaisesRegex(ValueError, "INVALID_UI_BOUNDS"):
             cold.center("missing")
