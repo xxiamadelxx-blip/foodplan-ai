@@ -683,6 +683,53 @@ fun FoodPlanHomeScreen(
                                 Text(if (meal.isPinned) "Открепить на эту неделю"
                                     else "Закрепить на эту неделю")
                             }
+                            Text(if (meal.batchDays > 1)
+                                "Порция на человека для ${meal.batchDays} дней готовки"
+                                else "Порция на человека",
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.testTag("home-serving-help"))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                OutlinedButton(
+                                    modifier = Modifier.testTag("home-serving-decrease"),
+                                    enabled = meal.servings > 0.75,
+                                    onClick = {
+                                        when (val updated = MealPortionPlanner.changeServings(
+                                            profile, current, dayIndex, slot,
+                                            (meal.servings - 0.25).coerceAtLeast(0.75),
+                                            pantryGrams)) {
+                                            is PlanningResult.Success -> {
+                                                recipeProblem = null
+                                                commitWeekPlan(updated)
+                                            }
+                                            is PlanningResult.Blocked ->
+                                                recipeProblem = updated.reasons.joinToString("; ")
+                                        }
+                                    }
+                                ) { Text("−") }
+                                Text("${meal.servings.toString().replace('.', ',')}×",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.testTag("home-serving-count"))
+                                OutlinedButton(
+                                    modifier = Modifier.testTag("home-serving-increase"),
+                                    enabled = meal.servings < 2.5,
+                                    onClick = {
+                                        when (val updated = MealPortionPlanner.changeServings(
+                                            profile, current, dayIndex, slot,
+                                            (meal.servings + 0.25).coerceAtMost(2.5),
+                                            pantryGrams)) {
+                                            is PlanningResult.Success -> {
+                                                recipeProblem = null
+                                                commitWeekPlan(updated)
+                                            }
+                                            is PlanningResult.Blocked ->
+                                                recipeProblem = updated.reasons.joinToString("; ")
+                                        }
+                                    }
+                                ) { Text("+") }
+                            }
+                            Text("КБЖУ и покупки пересчитаются сразу.",
+                                style = MaterialTheme.typography.bodySmall)
                         }
                         if (choosingAnother) {
                             Text("Почему хотите заменить? Необязательно — блюдо можно заменить без оценки.",

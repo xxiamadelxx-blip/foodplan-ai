@@ -19,6 +19,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
 import com.foodplan.domain.SavedWeekPlanner
+import com.foodplan.domain.ShoppingAggregation
 import com.foodplan.domain.ShoppingDisplayNames
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -287,6 +288,44 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-regenerate-day-message")
             .assertTextContains("Список покупок пересчитан", substring = true)
         ScreenshotEvidence.capture("foodplan-regenerated-day.png")
+
+        rule.onNodeWithTag("home-meal-1").performClick()
+        val originalPortion = regeneratedWeek.days[1].meals[1].servings
+        rule.onNodeWithTag("home-serving-increase").performScrollTo().performClick()
+        val updatedPortionText = "${(originalPortion + 0.25).toString().replace('.', ',')}×"
+        rule.onNodeWithTag("home-serving-count").assertTextContains(updatedPortionText)
+        val portionSnapshot = awaitSnapshot(rule, store, "the updated serving size") {
+            it.savedWeekSelection?.mealsByDay?.getOrNull(1)?.getOrNull(1)
+                ?.servings == originalPortion + 0.25
+        }
+        val portionWeek = SavedWeekPlanner.restore(
+            portionSnapshot.profile, portionSnapshot.tasteVotes,
+            portionSnapshot.pantryGrams,
+            RecipeConstructor.constructWeek(
+                profile = portionSnapshot.profile,
+                votes = portionSnapshot.tasteVotes,
+                pantryGrams = portionSnapshot.pantryGrams,
+                favoriteRecipeIds = portionSnapshot.favoriteRecipeIds,
+                feedback = portionSnapshot.recipeFeedback),
+            portionSnapshot.savedWeekSelection
+        ) as PlanningResult.Success
+        assertEquals(originalPortion + 0.25,
+            portionWeek.days[1].meals[1].servings, 0.0)
+        assertTrue("Changing one portion must update weekly purchases",
+            portionWeek.shopping != regeneratedWeek.shopping)
+        assertEquals(ShoppingAggregation.fromDays(portionWeek.days,
+            portionSnapshot.profile.household.toInt(), portionSnapshot.pantryGrams),
+            portionWeek.shopping)
+        for (day in portionWeek.days.indices) {
+            for (slot in portionWeek.days[day].meals.indices) {
+                if (day == 1 && slot == 1) continue
+                assertEquals("Other meal selections must survive a portion change",
+                    regeneratedWeek.days[day].meals[slot].recipe.id,
+                    portionWeek.days[day].meals[slot].recipe.id)
+            }
+        }
+        ScreenshotEvidence.capture("foodplan-portion-updated.png")
+        rule.onNodeWithText("Закрыть").performClick()
 
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
