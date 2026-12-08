@@ -19,25 +19,24 @@
 [MILESTONES.md](MILESTONES.md), аудит реализации:
 [PRODUCT_FUNCTIONAL_AUDIT_20261207.md](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
 
-Бесплатное Android-приложение для России. **Цель:** персональный рацион на семь дней и собственный список продуктов с ценами выбранного магазина, отзывами и ограничением по бюджету.
+Бесплатное offline-first Android-приложение для России. **Цель:** персональное
+планирование на семь дней и понятный список продуктов с учётом магазина и
+бюджета. Подтверждённые магазинные цены доступны не для всех сетей и товаров;
+неполный итог всегда показывается как UNKNOWN.
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Latest committed code checkpoint · 8 December 2026 · source/test SHA 21709bc
+## Current development checkpoint · 8 December 2026 · source/test SHA f383d20
 
 - Branch `m4/integrated-retail-20261022`, draft PR #3. Exact commit
-  [`21709bcf69a535c0fa20f10296a8120061ec6188`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/21709bcf69a535c0fa20f10296a8120061ec6188).
-- Android CI [#47949254906](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47949254906)
-  passed static/JVM/APK and **91/91 emulator UI tests** on retry. The workflow
-  then failed to extract a screenshot from the wrong storage path, so the
-  force-stop/cold-relaunch step did not run. The debug QA APK is
-  [artifact #16119200269](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47949254906/artifacts/16119200269).
-- M6 update/profile restore passed with an ephemeral signer; M4 offline gates
-  and production-week export passed, while public retail-page reads were skipped.
-  Full results: [Gauntlet 21709bc](docs/qa/GAUNTLET_20261208_21709BC.md).
-- The newer local M2 package adds weekday/weekend meal counts, repeat preference,
-  and the default number of batch-cooking days. Domain suite **449/449**; Android
-  form/DataStore tests and the screenshot retrieval fix await exact-SHA CI.
+  [`f383d20dd17b8a2dc7871f93bdfa25174758242d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f383d20dd17b8a2dc7871f93bdfa25174758242d).
+- Exact Android CI [#47956683751](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47956683751): static/JVM/APK PASS; **91/93** emulator tests passed. The new end-to-end route itself passed through onboarding, 25 taste choices, exact 356 ₽, a seven-day menu, one-meal replacement and shopping. Two existing `MainActivityTest` onboarding tests then failed because the new route had written into the installed app's DataStore. Screenshot extraction and M5 cold relaunch did not run. The current fix stores E2E state in the instrumentation app and makes screenshot/M5 evidence publish even on a suite failure; awaiting exact-SHA CI.
+- M3 pantry expiry code is in the current local work: optional user-entered best-before date, migration from old gram records, expired stock excluded from shopping, and editable date in Settings. Domain suite **452/452**, Python suite **226/226**, static M0 and no-runtime-AI audits PASS locally. Android compilation and emulator verification of this package are pending CI; this workspace lacks Android SDK.
+- M6 [#47955601686](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47955601686)
+  passed installed-version update/profile restore using a temporary test signer. M4 [#47956683673](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47956683673)
+  passed offline gates; public retailer reads were skipped by the PR guard, so
+  no current prices are claimed.
+- No full MVP acceptance, physical-device test or signed release APK is claimed.
 
 ## Previous historical checkpoint · 7 December 2026 · source/test SHA fc8c549
 

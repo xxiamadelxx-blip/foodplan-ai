@@ -23,10 +23,14 @@ import com.foodplan.domain.NutritionTargets
 import com.foodplan.domain.CookingSkill
 import com.foodplan.domain.MealRoutinePreferences
 import com.foodplan.domain.MealRepetitionPreference
+import com.foodplan.domain.PantryEntry
+import com.foodplan.domain.PantryInventory
 import org.json.JSONObject
 import org.json.JSONArray
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 
 private val Context.profileDataStore by preferencesDataStore(name = "foodplan_profile")
 
@@ -36,6 +40,8 @@ data class ProfileSnapshot(
     val tasteVotes: Map<String, TasteRating>,
     val manualPrices: Map<String, Long>,
     val pantryGrams: Map<String, Int>,
+    /** Includes expired entries so users can correct or remove them. */
+    val pantryItems: List<PantryEntry> = emptyList(),
     val retailerOffers: List<RetailerOffer>,
     val savedWeekSelection: SavedWeekSelection? = null,
     /** User's explicitly starred recipes, durable across app restarts. */
@@ -48,6 +54,8 @@ class ProfileStore(private val context: Context) {
         val saved = booleanPreferencesKey("saved")
         val tasteVotes = stringSetPreferencesKey("taste_votes")
         val manualPrices = stringSetPreferencesKey("manual_prices")
+        val pantryInventory = stringSetPreferencesKey("pantry_inventory_v1")
+        /** Read-only migration source for the former ingredient|grams format. */
         val pantryGrams = stringSetPreferencesKey("pantry_grams")
         val retailerOffers = stringSetPreferencesKey("retailer_offers")
         val savedWeekSelection = stringPreferencesKey("saved_week_selection_v1")
@@ -74,6 +82,10 @@ class ProfileStore(private val context: Context) {
     val snapshot: Flow<ProfileSnapshot> = context.profileDataStore.data.map { pref ->
         val fallback = FoodProfile()
         val decodedPortrait = FoodPortraitCodec.decode(pref[Key.foodPortrait])
+        val pantryItems = decodePantryEntries(
+            pref[Key.pantryInventory], pref[Key.pantryGrams]
+        )
+        val usablePantry = PantryInventory.usableGrams(pantryItems, LocalDate.now())
         val favoriteIds = (pref[Key.favoriteRecipeIds] ?: emptySet())
             .filter { id -> OfflineRecipes.recipes.any { it.id == id } }.toSet()
         ProfileSnapshot(
@@ -114,12 +126,8 @@ class ProfileStore(private val context: Context) {
                         (pieces[0] + "|" + pieces[1] + "|" + pieces[2]) to cents
                 }
             }.toMap(),
-            pantryGrams = (pref[Key.pantryGrams] ?: emptySet()).mapNotNull { item ->
-                val id = item.substringBefore('|')
-                val grams = item.substringAfter('|', "").toIntOrNull()
-                if (id in OfflineRecipes.ingredients && grams != null && grams >= 0)
-                    id to grams else null
-            }.toMap(),
+            pantryGrams = usablePantry,
+            pantryItems = pantryItems,
             savedWeekSelection = SavedWeekSelectionCodec.decode(pref[Key.savedWeekSelection]),
             favoriteRecipeIds = favoriteIds,
             retailerOffers = (pref[Key.retailerOffers] ?: emptySet()).mapNotNull { raw ->
@@ -202,11 +210,21 @@ class ProfileStore(private val context: Context) {
         }
     }
     suspend fun savePantryGrams(id: String, grams: Int) {
-        require(id in OfflineRecipes.ingredients && grams in 0..500000)
+        val existing = snapshot.first().pantryItems.firstOrNull { it.ingredientId == id }
+        savePantryItem(id, grams, existing?.bestBeforeIsoDate)
+    }
+
+    /** Save user-declared stock; expiry stays explicit and never inferred. */
+    suspend fun savePantryItem(id: String, grams: Int, bestBeforeIsoDate: String?) {
+        val entry = PantryEntry(id, grams, bestBeforeIsoDate?.takeIf { it.isNotBlank() })
+        require(PantryInventory.isValid(entry))
         context.profileDataStore.edit { prefs ->
-            val remaining = (prefs[Key.pantryGrams] ?: emptySet())
-                .filterNot { it.startsWith("$id|") }.toSet()
-            prefs[Key.pantryGrams] = if (grams == 0) remaining else remaining + "$id|$grams"
+            val remaining = decodePantryEntries(
+                prefs[Key.pantryInventory], prefs[Key.pantryGrams]
+            ).filterNot { it.ingredientId == id }
+            val updated = if (grams == 0) remaining else remaining + entry
+            prefs[Key.pantryInventory] = updated.map(::encodePantryEntry).toSet()
+            prefs.remove(Key.pantryGrams)
         }
     }
     suspend fun saveManualPrice(city: String, store: String, id: String, kopeks: Long) {
@@ -251,6 +269,40 @@ class ProfileStore(private val context: Context) {
             prefs[Key.saved] = true
         }
     }
+}
+
+private fun encodePantryEntry(entry: PantryEntry): String = JSONObject()
+    .put("ingredientId", entry.ingredientId)
+    .put("grams", entry.grams)
+    .put("bestBefore", entry.bestBeforeIsoDate ?: JSONObject.NULL)
+    .toString()
+
+private fun decodePantryEntries(
+    inventoryRecords: Set<String>?,
+    legacyRecords: Set<String>?
+): List<PantryEntry> {
+    val decoded = if (inventoryRecords != null) {
+        inventoryRecords.mapNotNull { raw ->
+            try {
+                val json = JSONObject(raw)
+                PantryEntry(
+                    ingredientId = json.getString("ingredientId"),
+                    grams = json.getInt("grams"),
+                    bestBeforeIsoDate = if (json.isNull("bestBefore")) null
+                    else json.optString("bestBefore").takeIf { it.isNotBlank() }
+                ).takeIf(PantryInventory::isValid)
+            } catch (_: Exception) {
+                null
+            }
+        }
+    } else {
+        (legacyRecords ?: emptySet()).mapNotNull { raw ->
+            val id = raw.substringBefore('|')
+            val grams = raw.substringAfter('|', "").toIntOrNull()
+            if (grams == null) null else PantryEntry(id, grams).takeIf(PantryInventory::isValid)
+        }
+    }
+    return decoded.distinctBy { it.ingredientId }.sortedBy { it.ingredientId }
 }
 
 /** Versioned, additive JSON storage keeps all new portrait fields in one key. */

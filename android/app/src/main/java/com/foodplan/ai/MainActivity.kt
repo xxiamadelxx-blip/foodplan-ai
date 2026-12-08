@@ -58,8 +58,12 @@ fun FoodPlanApp(store: ProfileStore) {
                 scope.launch { store.setRecipeFavorite(id, value) }
             },
             pantryGrams = loaded.pantryGrams,
+            pantryItems = loaded.pantryItems,
             onSavePantryGrams = { ingredientId, grams ->
                 scope.launch { store.savePantryGrams(ingredientId, grams) }
+            },
+            onSavePantryItem = { ingredientId, grams, bestBefore ->
+                scope.launch { store.savePantryItem(ingredientId, grams, bestBefore) }
             },
             retailerOffers = loaded.retailerOffers,
             onSaveRetailerOffer = { offer ->

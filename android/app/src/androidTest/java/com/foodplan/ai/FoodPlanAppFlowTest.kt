@@ -1,7 +1,5 @@
 package com.foodplan.ai
 
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -15,8 +13,6 @@ import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.ShoppingDisplayNames
-import java.io.File
-import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -33,8 +29,11 @@ class FoodPlanAppFlowTest {
     @get:Rule val rule = createComposeRule()
 
     @Test fun newUserCanSetProfileChooseBudgetGenerateWeekReplaceMealAndSeeShopping() {
-        val appContext = isolatedDataStoreContext()
-        val store = ProfileStore(appContext)
+        // The instrumentation package has its own app data directory. This
+        // keeps onboarding state out of the installed app's user profile and
+        // makes the test order independent while exercising the production
+        // ProfileStore codec and Compose UI.
+        val store = ProfileStore(InstrumentationRegistry.getInstrumentation().context)
         rule.setContent { MaterialTheme { FoodPlanApp(store) } }
 
         // First run: personal details, goal, restrictions/preferences and kitchen.
@@ -143,14 +142,4 @@ class FoodPlanAppFlowTest {
             saved.retailerOffers.size)
     }
 
-    /** Keeps the real ProfileStore/DataStore codec while isolating user state per test. */
-    private fun isolatedDataStoreContext(): Context {
-        val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val files = File(target.cacheDir, "foodplan-e2e-${UUID.randomUUID()}/files")
-            .apply { mkdirs() }
-        return object : ContextWrapper(target) {
-            override fun getApplicationContext(): Context = this
-            override fun getFilesDir(): File = files
-        }
-    }
 }

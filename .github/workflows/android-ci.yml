@@ -290,15 +290,14 @@ jobs:
             cd android && gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-            adb shell am instrument -w -r com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$GITHUB_WORKSPACE/android-instrumentation.log"
-            grep -Eq 'OK \([1-9][0-9]* tests?\)' "$GITHUB_WORKSPACE/android-instrumentation.log"
-            if grep -q 'FAILURES!!!' "$GITHUB_WORKSPACE/android-instrumentation.log"; then exit 1; fi
+            if adb shell am instrument -w -r com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$GITHUB_WORKSPACE/android-instrumentation.log"; then echo 0 > "$GITHUB_WORKSPACE/android-suite-exit"; else echo 1 > "$GITHUB_WORKSPACE/android-suite-exit"; fi
             mkdir -p "$GITHUB_WORKSPACE/ui-screenshots"
-            for screenshot in foodplan-week.png foodplan-profile.png foodplan-tastes.png foodplan-menu.png foodplan-replace.png foodplan-shopping.png; do adb exec-out run-as com.foodplan.ai cat "files/$screenshot" > "$GITHUB_WORKSPACE/ui-screenshots/$screenshot"; test -s "$GITHUB_WORKSPACE/ui-screenshots/$screenshot"; done
+            for screenshot in foodplan-week.png foodplan-profile.png foodplan-tastes.png foodplan-menu.png foodplan-replace.png foodplan-shopping.png; do adb exec-out run-as com.foodplan.ai cat "files/$screenshot" > "$GITHUB_WORKSPACE/ui-screenshots/$screenshot" && test -s "$GITHUB_WORKSPACE/ui-screenshots/$screenshot" || rm -f "$GITHUB_WORKSPACE/ui-screenshots/$screenshot"; done
             # Install + am instrument deliberately keep the app package present
             # for screenshot extraction and the independent OS force-stop probe.
             # The suite includes a 320x550dp @ 180%-font Compose layout test.
-            python tools/m5_emulator_cold_restart.py --output m5-cold-restart-evidence
+            if python tools/m5_emulator_cold_restart.py --output m5-cold-restart-evidence; then echo 0 > "$GITHUB_WORKSPACE/m5-exit"; else echo 1 > "$GITHUB_WORKSPACE/m5-exit"; fi
+            test "$(cat "$GITHUB_WORKSPACE/android-suite-exit")" = 0 && grep -Eq 'OK \([1-9][0-9]* tests?\)' "$GITHUB_WORKSPACE/android-instrumentation.log" && ! grep -q 'FAILURES!!!' "$GITHUB_WORKSPACE/android-instrumentation.log" && test "$(cat "$GITHUB_WORKSPACE/m5-exit")" = 0
       - name: Publish M5 actual ADB force-stop proof, including FAIL if necessary
         if: always()
         uses: actions/upload-artifact@v4
@@ -311,5 +310,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: foodplan-android-ui-screenshot
-          path: ui-screenshots/foodplan-week.png
+          path: ui-screenshots/*.png
           if-no-files-found: warn

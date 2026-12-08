@@ -17,6 +17,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import com.foodplan.domain.CookingEffort
 import com.foodplan.domain.FoodProfile
+import com.foodplan.domain.PantryEntry
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -91,6 +93,30 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText(replacement.recipe.name).assertExists()
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText(stockedName).assertDoesNotExist()
+    }
+
+    @Test fun homePantryEditorSavesTheUsersExplicitBestBeforeDate() {
+        val saved = mutableStateOf(PantryEntry("rice", 800, "2099-01-01"))
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(), pantryGrams = mapOf("rice" to 800),
+                pantryItems = listOf(saved.value),
+                automaticCatalogReadingEnabled = false,
+                onSavePantryItem = { id, grams, bestBefore ->
+                    saved.value = PantryEntry(id, grams, bestBefore)
+                }
+            )
+        } }
+
+        rule.onNodeWithText("Настройки").performClick()
+        rule.onNodeWithTag("home-pantry-line-rice").performScrollTo().assertExists()
+        rule.onNodeWithText("Изменить").performClick()
+        rule.onNodeWithTag("home-pantry-expiry")
+            .performTextReplacement("2099-12-31")
+        rule.onNodeWithTag("home-pantry-save").performClick()
+
+        assertEquals(PantryEntry("rice", 800, "2099-12-31"), saved.value)
+        rule.onNodeWithTag("home-pantry-line-rice").assertExists()
     }
 
     @Test fun recipesScreenExplainsWhenDailyEnergyEstimateMissesProfileTarget() {

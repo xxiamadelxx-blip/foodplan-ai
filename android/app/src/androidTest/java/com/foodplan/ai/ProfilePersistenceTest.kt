@@ -129,6 +129,23 @@ class ProfilePersistenceTest {
             "rice" !in ProfileStore(context).snapshot.first().pantryGrams)
     }
 
+    @Test fun pantryExpirySurvivesReopeningAndExpiredStockIsNotCountedForShopping() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val today = java.time.LocalDate.now()
+        val store = ProfileStore(context)
+        store.savePantryItem("rice", 900, today.minusDays(1).toString())
+        store.savePantryItem("chicken", 650, today.plusDays(5).toString())
+
+        val reopened = ProfileStore(context).snapshot.first()
+        assertEquals(650, reopened.pantryGrams["chicken"])
+        assertTrue("Expired stock must not reduce recipe purchases",
+            "rice" !in reopened.pantryGrams)
+        assertEquals(today.minusDays(1).toString(), reopened.pantryItems
+            .first { it.ingredientId == "rice" }.bestBeforeIsoDate)
+        assertEquals(today.plusDays(5).toString(), reopened.pantryItems
+            .first { it.ingredientId == "chicken" }.bestBeforeIsoDate)
+    }
+
     @Test fun savedWebSitePriceRemainsAnnotatedWithSkuAndRegion() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val scanned = com.foodplan.domain.RetailerOffer(

@@ -35,6 +35,10 @@ fun FoodPlanHomeScreen(
     votes: Map<String, TasteRating>,
     pantryGrams: Map<String, Int> = emptyMap(),
     onSavePantryGrams: (String, Int) -> Unit = { _, _ -> },
+    pantryItems: List<PantryEntry> = pantryGrams.map { (id, grams) -> PantryEntry(id, grams) },
+    onSavePantryItem: (String, Int, String?) -> Unit = { id, grams, _ ->
+        onSavePantryGrams(id, grams)
+    },
     retailerOffers: List<RetailerOffer> = emptyList(),
     onSaveProfile: (FoodProfile) -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -400,7 +404,7 @@ fun FoodPlanHomeScreen(
                         Text("Не люблю: ${profile.disliked.ifBlank { "не указано" }}")
                         Text("Человек: ${profile.household}")
                         Text("Техника: ${profile.appliances.sorted().joinToString(", ")}")
-                        HomePantryStockSection(pantryGrams, onSavePantryGrams)
+                        HomePantryStockSection(pantryItems, onSavePantryItem)
                         Text("Оценено блюд: ${votes.size} из 25")
                         Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
                             Text("Изменить настройки")
@@ -1041,33 +1045,46 @@ private fun GroceriesHome(
 
 @Composable
 private fun HomePantryStockSection(
-    pantryGrams: Map<String, Int>,
-    onSavePantryGrams: (String, Int) -> Unit
+    pantryItems: List<PantryEntry>,
+    onSavePantryItem: (String, Int, String?) -> Unit
 ) {
     var showIngredientPicker by remember { mutableStateOf(false) }
     var editingIngredientId by remember { mutableStateOf<String?>(null) }
-    var amountText by remember(editingIngredientId, pantryGrams) {
-        mutableStateOf(editingIngredientId?.let { pantryGrams[it]?.toString() }.orEmpty())
+    val pantryById = pantryItems.associateBy { it.ingredientId }
+    var amountText by remember(editingIngredientId, pantryItems) {
+        mutableStateOf(editingIngredientId?.let { pantryById[it]?.grams?.toString() }.orEmpty())
+    }
+    var bestBeforeText by remember(editingIngredientId, pantryItems) {
+        mutableStateOf(editingIngredientId?.let { pantryById[it]?.bestBeforeIsoDate }.orEmpty())
     }
     val amount = amountText.toIntOrNull()
     val canSaveAmount = amount != null && amount in 0..500_000 &&
-        (amount > 0 || editingIngredientId?.let { it in pantryGrams } == true)
+        (amount > 0 || editingIngredientId?.let { it in pantryById } == true) &&
+        (bestBeforeText.isBlank() || PantryInventory.parseDate(bestBeforeText) != null)
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         HorizontalDivider()
         Text("Домашние запасы", style = MaterialTheme.typography.titleMedium)
-        Text("Укажите остаток продуктов, которые уже есть. Он уменьшит покупки; " +
-            "меню само по себе не будет списывать запас.",
+        Text("Укажите остаток и срок годности, если он известен. Просроченное не " +
+            "уменьшает покупки; меню само по себе не списывает запас.",
             style = MaterialTheme.typography.bodySmall)
-        pantryGrams.filterValues { it > 0 }.toSortedMap().forEach { (id, grams) ->
+        pantryItems.filter { it.grams > 0 }.sortedBy { it.ingredientId }.forEach { entry ->
+            val id = entry.ingredientId
+            val grams = entry.grams
+            val expiryText = entry.bestBeforeIsoDate?.let { date ->
+                val expired = PantryInventory.parseDate(date)
+                    ?.isBefore(java.time.LocalDate.now()) == true
+                if (expired) " · просрочено $date" else " · годен до $date"
+            }.orEmpty()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${ShoppingDisplayNames.forIngredient(id)} · ${grams} г",
+                Text("${ShoppingDisplayNames.forIngredient(id)} · ${grams} г$expiryText",
                     modifier = Modifier.weight(1f).testTag("home-pantry-line-$id"))
                 TextButton(onClick = {
                     editingIngredientId = id
                     amountText = grams.toString()
+                    bestBeforeText = entry.bestBeforeIsoDate.orEmpty()
                 }) { Text("Изменить") }
-                TextButton(onClick = { onSavePantryGrams(id, 0) }) {
+                TextButton(onClick = { onSavePantryItem(id, 0, null) }) {
                     Text("Убрать")
                 }
             }
@@ -1090,7 +1107,8 @@ private fun HomePantryStockSection(
                         TextButton(
                             onClick = {
                                 editingIngredientId = id
-                                amountText = pantryGrams[id]?.takeIf { it > 0 }?.toString().orEmpty()
+                                amountText = pantryById[id]?.grams?.takeIf { it > 0 }?.toString().orEmpty()
+                                bestBeforeText = pantryById[id]?.bestBeforeIsoDate.orEmpty()
                                 showIngredientPicker = false
                             },
                             modifier = Modifier.fillMaxWidth()
@@ -1128,6 +1146,22 @@ private fun HomePantryStockSection(
                     Text("Введите массу пригодного к использованию продукта. " +
                         "Допустимо от 0 до 500 000 г.",
                         style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(
+                        value = bestBeforeText,
+                        onValueChange = { input ->
+                            if (input.length <= 10 && input.all { it.isDigit() || it == '-' })
+                                bestBeforeText = input
+                        },
+                        label = { Text("Годен до (ГГГГ-ММ-ДД), если известно") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                        supportingText = {
+                            if (bestBeforeText.isNotBlank() &&
+                                PantryInventory.parseDate(bestBeforeText) == null)
+                                Text("Укажите действительную дату в формате ГГГГ-ММ-ДД")
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("home-pantry-expiry")
+                    )
                     if (amountText.isNotEmpty() && amount == null)
                         Text("Укажите целое число в граммах.",
                             color = MaterialTheme.colorScheme.error)
@@ -1138,7 +1172,7 @@ private fun HomePantryStockSection(
                     enabled = canSaveAmount,
                     onClick = {
                         val grams = amount ?: return@Button
-                        onSavePantryGrams(id, grams)
+                        onSavePantryItem(id, grams, bestBeforeText.ifBlank { null })
                         editingIngredientId = null
                     },
                     modifier = Modifier.testTag("home-pantry-save")
