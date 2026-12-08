@@ -27,8 +27,26 @@ internal object FoodPlanFlowTestSupport {
     }
 
     fun awaitTag(rule: ComposeContentTestRule, tag: String) {
+        if (tag == "home-meal-0" || tag == "home-unknown-purchase-needs") {
+            awaitPlanSettled(rule)
+        }
         rule.waitUntil(timeoutMillis = 30_000) {
             rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    fun awaitPlanSettled(rule: ComposeContentTestRule) {
+        try {
+            rule.waitUntil(timeoutMillis = 30_000) {
+                rule.onAllNodesWithTag("home-plan-settled")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (timeout: Throwable) {
+            val stages = listOf("home-plan-needs-budget", "home-plan-computing",
+                "home-plan-settled").filter { tag ->
+                rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+            }
+            throw AssertionError("Planner did not settle; visible state: $stages", timeout)
         }
     }
 
@@ -59,6 +77,9 @@ internal object FoodPlanFlowTestSupport {
                 "Timed out waiting for $stage; latest snapshot: " +
                     "saved=${state?.previouslySaved}, votes=${state?.tasteVotes?.size}, " +
                     "budget=${state?.profile?.budgetRub}, " +
+                    "diet=${state?.profile?.diet}, stores=${state?.profile?.stores}, " +
+                    "maxStoreVisits=${state?.profile?.maxStoreVisits}, " +
+                    "excluded=${state?.profile?.foodPortrait?.restrictions?.excludedIngredientIds}, " +
                     "allergens=${state?.profile?.allergens}, pantry=${state?.pantryGrams}, " +
                     "pantryItems=${state?.pantryItems}, " +
                     "weekSaved=${state?.savedWeekSelection != null}, " +

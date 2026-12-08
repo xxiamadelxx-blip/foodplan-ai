@@ -531,6 +531,8 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
             .assertExists()
+        rule.onNodeWithText("Пока нет достаточных актуальных цен", substring = true)
+            .assertExists()
         rule.onNodeWithTag("home-multistore-assignment").assertExists()
         rule.onNodeWithTag("home-toggle-manual-price-$manuallyPricedIngredient")
             .performScrollTo().performClick()

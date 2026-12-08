@@ -86,10 +86,13 @@ fun FoodPlanHomeScreen(
     val planningFingerprint = profile.copy(
         budgetRub = "", city = "", stores = emptySet(), maxStoreVisits = 1)
     val readyForPlanning = WeeklyBudget.parse(profile.budgetRub) != null
-    val initialPlanInput = remember(planningFingerprint, votes, pantryGrams) {
+    val initialPlanInput = remember(
+        planningFingerprint, readyForPlanning, votes, pantryGrams
+    ) {
         // Keep the full profile captured at the first render for legacy saved
         // week fingerprint validation. The remember keys still ignore only
-        // weekly shopping settings, matching the previous planner behavior.
+        // weekly shopping settings after the first budget has been saved. A
+        // new profile must build its first plan once it becomes plan-ready.
         InitialWeekPlanInput(profile, votes, pantryGrams)
     }
     // A favorite is a preference for future plans and replacements. Toggling it
@@ -423,7 +426,11 @@ fun FoodPlanHomeScreen(
         }, style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(horizontal = 16.dp))
 
-        Box(Modifier.weight(1f)) {
+        Box(Modifier.weight(1f).testTag(when {
+            !readyForPlanning -> "home-plan-needs-budget"
+            planningInProgress -> "home-plan-computing"
+            else -> "home-plan-settled"
+        })) {
             when (page) {
                 0 -> GroceriesHome(
                     profile, pantryGrams, retailerOffers, visiblePlan,

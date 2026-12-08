@@ -28,6 +28,7 @@ import org.junit.Assert.assertTrue
 
 class FoodPlanHomeScreenTest {
     @get:Rule val rule = createComposeRule()
+    private fun awaitPlanSettled() = FoodPlanFlowTestSupport.awaitPlanSettled(rule)
     private val profile = FoodProfile(
         sex="Мужской", age="30",heightCm="175",weightKg="75",
         budgetRub="5000", city="Санкт-Петербург", stores=setOf("Пятёрочка"),
@@ -54,6 +55,30 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Настройки").performClick()
         rule.onNodeWithText("Изменить настройки").assertExists()
         rule.onNodeWithText("Пересмотреть пищевые предпочтения").assertExists()
+    }
+
+    @Test fun settingFirstBudgetAfterOnboardingBuildsAProductionShoppingList() {
+        val currentProfile = mutableStateOf(profile.copy(budgetRub = ""))
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                currentProfile.value,
+                emptyMap(),
+                automaticCatalogReadingEnabled = false,
+                onSaveProfile = { currentProfile.value = it }
+            )
+        } }
+
+        rule.onNodeWithTag("home-weekly-budget-exact-input")
+            .performTextReplacement("356")
+        rule.onNodeWithText("Собрать список на неделю")
+            .assertIsEnabled()
+            .performClick()
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithTag("home-plan-settled")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        rule.onNodeWithTag("home-unknown-purchase-needs").assertExists()
     }
 
     @Test fun editingHomeStockRecalculatesPurchasesAndKeepsTheChosenWeek() {
@@ -200,6 +225,7 @@ class FoodPlanHomeScreenTest {
                 }
             )
         } }
+        awaitPlanSettled()
 
         rule.onNodeWithTag("home-toggle-manual-price-${need.ingredient.id}")
             .performScrollTo().performClick()
@@ -232,6 +258,7 @@ class FoodPlanHomeScreenTest {
                 }
             )
         } }
+        awaitPlanSettled()
 
         rule.onNodeWithTag("home-confirm-purchase-${need.ingredient.id}")
             .performScrollTo().performClick()
@@ -256,6 +283,7 @@ class FoodPlanHomeScreenTest {
                 highTargetProfile, emptyMap(), automaticCatalogReadingEnabled = false
             )
         } }
+        awaitPlanSettled()
 
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-energy-target-gap")
@@ -274,6 +302,7 @@ class FoodPlanHomeScreenTest {
                 onStartNewWeek = { done -> clears++; done(true) }
             )
         } }
+        awaitPlanSettled()
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-0").performClick()
         rule.onNodeWithText("3 дн.").performClick()
@@ -460,6 +489,7 @@ class FoodPlanHomeScreenTest {
                     automaticCatalogReadingEnabled = false)
             }
         }
+        awaitPlanSettled()
         rule.onNodeWithTag("home-auto-price-status").assertExists()
         rule.onNodeWithTag("home-magnit-prices").assertDoesNotExist()
         rule.onNodeWithText("Каталог Магнита · Санкт-Петербург").assertDoesNotExist()
@@ -497,6 +527,7 @@ class FoodPlanHomeScreenTest {
                     })
             }
         } }
+        awaitPlanSettled()
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-0").performClick()
         rule.onNodeWithText("3 дн.").performClick()
@@ -532,6 +563,7 @@ class FoodPlanHomeScreenTest {
                 FoodPlanHomeScreen(profile, emptyMap(), retailerOffers = emptyList())
             }
         }
+        awaitPlanSettled()
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithTag("home-edit-shopping").assertExists()
         rule.onNodeWithText("Собрать список на неделю").assertDoesNotExist()
@@ -620,6 +652,7 @@ class FoodPlanHomeScreenTest {
                     automaticCatalogReadingEnabled = false)
             }
         }
+        awaitPlanSettled()
         // The entire user journey works without a single official SKU price.
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна.",
@@ -659,6 +692,7 @@ class FoodPlanHomeScreenTest {
                 )
             }
         }
+        awaitPlanSettled()
 
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithTag("home-unknown-purchase-needs").assertExists()
@@ -750,6 +784,7 @@ class FoodPlanHomeScreenTest {
                     automaticCatalogReadingEnabled = false)
             }
         }
+        awaitPlanSettled()
         rule.onNodeWithTag("home-retailer-price-not-supported").assertExists()
         rule.onNodeWithText("Автоматическое чтение цен для магазина «Пятёрочка» пока",
             substring = true).assertExists()
@@ -836,6 +871,7 @@ class FoodPlanHomeScreenTest {
                 )
             }
         } }
+        awaitPlanSettled()
 
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Рецепты").performClick()
