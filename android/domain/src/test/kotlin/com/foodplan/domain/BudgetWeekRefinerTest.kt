@@ -243,7 +243,10 @@ class BudgetWeekRefinerTest {
             manualPackGramsByIngredient=packGrams
         )
 
-        assertTrue("Fresh user costs above budget should cause safe meal alternatives",
+        assertTrue("Fresh user costs above budget should cause safe meal alternatives; " +
+            "changes=${result.numberOfMealChanges}, status=${result.status}, " +
+            "knownTotal=${result.basket.estimatedTotalKopeks}, " +
+            "missing=${result.basket.missingIngredientIds}",
             result.numberOfMealChanges>0)
         assertTrue(result.basket.items.any { it.priceSource==BasketPriceSource.USER_ENTERED })
         assertFalse("A basket containing user estimates cannot confirm stock",

@@ -57,7 +57,8 @@ object BudgetWeekRefiner {
                     if (isUserLocked(day,slot,meal,lockedMeals)) continue
                     val choices=MealReplacement.alternatives(
                         profile,votes,working,day,slot,
-                        favoriteRecipeIds=favoriteRecipeIds).take(10)
+                        maxResults=OfflineRecipes.recipes.size,
+                        favoriteRecipeIds=favoriteRecipeIds)
                     for (candidate in choices) {
                         if (!calorieComparable(meal.recipe,candidate)) continue
                         val alternative = MealReplacement.replace(
