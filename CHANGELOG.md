@@ -1,5 +1,49 @@
 # Changelog
 
+## 2026-12-08 · стоимость использованных продуктов в меню
+
+- Добавлен детерминированный `MealCostEstimator`: для каждого блюда, дня и недели
+  он распределяет цену целой упаковки по фактически использованному количеству.
+  Стоимость купленных упаковок остаётся отдельной оценкой в «Продуктах».
+- В меню показывается источник расчёта и допустимая свежесть данных; если хотя бы
+  один продукт не имеет сопоставимой цены, итог остаётся **UNKNOWN** и список
+  недостающих цен показывается отдельно.
+- Добавлены domain/UI проверки цены по упаковке, неизвестных цен и связи с
+  weekly shopping. Android CI [#48024504289](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504289)
+  прошёл static/JVM/APK, но emulator suite завершился с **5/105 failures**.
+  Исправления ожиданий и пользовательских действий описаны в
+  [Gauntlet `9db16c9`](docs/qa/GAUNTLET_20261208_9DB16C9.md); их exact Android
+  verification ещё не запускался.
+- Продолжен production DataStore E2E: покрытие запасом должно убрать позицию из
+  списка, не сбрасывая неделю; allergy edit проверяется по фактическому значению
+  поля и выходу из формы. На SHA `32d3e89` allergy edit не прошёл после retry;
+  на `9db16c9` полный E2E остановился раньше, на сохранении бюджета, и
+  allergy edit не был достигнут. Все цены без источника остаются UNKNOWN.
+
+## 2026-12-08 · исправления Android E2E и ограничение поиска бюджета
+
+- Исправлены две Compose проверки, которые искали отображаемую подстроку как
+  полное совпадение; E2E перед нажатием прокручивает бюджетную кнопку и карточку
+  блюда в видимую область и ждёт реальный dialog node.
+- По exact CI UI регрессии `BudgetWeekRefiner` ограничил перепроверку до 48
+  топовых calorie-comparable вариантов на слот. Доменный тест по дешёвым
+  пользовательским ценам сохраняет требование фактически изменить меню.
+- M5 ADB сценарий прокручивает экран после cold relaunch до приготовленной
+  партии и обратно к выбору дня; host suite **8/8**, Python suite **227/227**.
+  Повторный emulator/JVM/APK прогон ещё не выполнен.
+
+## 2026-12-08 · закрепление блюд и управление порциями
+
+- `SavedWeekSelection` хранит `pinned`; старые JSON без поля по-прежнему
+  загружаются с незакреплёнными блюдами. Планировщик дня сохраняет закреплённые
+  слоты и не переписывает их автоматической оптимизацией бюджета; строгие
+  ограничения могут снять закрепление с явным сообщением.
+- В диалоге рецепта появились кнопки порции `−/+` с шагом `0,25×`. Новая
+  `MealPortionPlanner` пересчитывает нутриенты, недельные покупки и все дни
+  приготовления одной партии; остальные блюда недели сохраняются.
+- На exact source/test SHA [`4f0471e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4f0471e96ddacbc658a3dbdf2bbe4f145cde430d) локальный offline domain suite прошёл **494/494**. M4 offline/safety gate [#48012657069](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012657069) прошёл; public SKU/price reads пропущены PR guard. M6 installed-update/profile restore [#48012657030](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012657030) прошёл с временной тестовой подписью. Android UI CI [#48012656898](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012656898) выполняется; эмуляторный pin/portion результат пока не заявлен.
+- Exact evidence: [Gauntlet 4f0471e](docs/qa/GAUNTLET_20261208_4F0471E.md). Все цены без свежих подтверждённых наблюдений остаются UNKNOWN; mass recipe enrichment остаётся paused.
+
 ## 2026-12-08 · E2E synchronization and full user journey
 
 - The real Compose/DataStore E2E now waits for UI idle after taste-vote persistence, checks the home screen, verifies the exact budget field and enabled button, and then confirms the saved profile. This removes a test race where its IO observer saw DataStore before Compose had switched screens.

@@ -26,14 +26,15 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · source/test SHA 62c7094
+## Current development checkpoint · 8 December 2026 · source/test SHA 8e7c553
 
-- Branch `m4/integrated-retail-20261022`, draft PR #3. Exact commit
-  [`62c7094b464a145ee564d81e75dca25738d6353b`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/62c7094b464a145ee564d81e75dca25738d6353b).
-- Exact Android CI [#47990770440](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47990770440): static/JVM/debug APK PASS, Android UI **101/101** on API 35 emulator, M5 ADB force-stop/cold relaunch **8/8**. The production Compose/DataStore flow completed onboarding, 25 visual taste choices, exact budget `356 ₽`, 7-day menu, one-meal replacement and refreshed shopping list.
-- Current UI screenshots: [Actions artifact #16136759019](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47990770440/artifacts/16136759019). The selected Pyaterochka basket has no verified prices, so the app displays full basket cost as **UNKNOWN**. Production export is 7 days / 21 meals / 31 aggregated ingredients; this is aggregation evidence, not proof of full-week affordability or nutritional adequacy.
-- M2 documentary methods 150/150, raw K/P/F/C 150/150, cooked-component recalculation 9 records; overall M2 remains open for whole-dish cooked yield/nutrition and exact-SKU label/traces. M4 public-page reads were skipped by the PR guard. M6 update/profile restore passed on the emulator with a temporary signer; persistent signing and a public installable release remain blocked.
-- Full evidence and next work: [Gauntlet 62c7094](docs/qa/GAUNTLET_20261208_62C7094.md) and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md). Profiles A–E, full basket affordability, dietary adequacy, physical-device testing and persistent release signing are still open.
+- Branch `m4/integrated-retail-20261022`, draft PR #3. Exact code commit
+  [`8e7c553c81f9f47ee820fb3a03bd727daa27c3a0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0).
+- Added deterministic per-meal/day/week cost allocation from current retailer or user pack prices. It prices the grams used and keeps whole-package checkout outlay separate; missing prices remain UNKNOWN. Parent CI [#48024504289](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504289) passed static/JVM/APK; emulator ran 105 UI tests with 5 failures. Follow-up `8e7c553` scrolls controls, corrects text assertions, bounds optimizer search and scrolls to cold-relaunch markers. Exact CI [#48029624198](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48029624198) is in progress.
+- Previous exact Android run [#48012656898](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012656898) passed **104/104 UI tests** and M5 cold relaunch **8/8** on emulator. The later `32d3e89` run passed static/JVM/APK and M5 8/8, but after retry the allergy-edit E2E still timed out; current `9db16c9` adds field/UI-state diagnostics and retains the fail-closed assertion. The pin and price-refinement timeouts did not repeat on that retry.
+- M4 offline/safety [#48024504230](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504230) passed; public retailer reads were skipped for this PR. M6 package/update check [#48024504203](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504203) passed with temporary signing; its artifact is unsigned and non-distributable.
+- The selected Pyaterochka basket still has price **UNKNOWN**. M2 whole-dish nutrition/SKU evidence, profiles A–E, full affordability and adequacy, physical-device QA and permanent release signing remain open.
+- Current evidence: [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md), [Gauntlet 4f0471e](docs/qa/GAUNTLET_20261208_4F0471E.md) and [Gauntlet 9db16c9](docs/qa/GAUNTLET_20261208_9DB16C9.md). Next: verify `8e7c553`, then continue the allergy save path and package-price, budget and profile counterfactuals.
 
 ## Previous development checkpoint · 8 December 2026 · source/test SHA f5d5011
 
