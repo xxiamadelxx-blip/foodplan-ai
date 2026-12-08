@@ -35,7 +35,9 @@ class RecipeReplacementPantryAndroidTest {
                 )
             }
         }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
         rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-1")
         rule.onNodeWithTag("home-meal-1").performScrollTo().performClick()
         rule.waitUntil(timeoutMillis = 10_000) {
             rule.onAllNodesWithTag("home-open-replacement")
