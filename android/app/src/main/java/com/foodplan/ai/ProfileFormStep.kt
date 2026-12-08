@@ -23,6 +23,7 @@ import com.foodplan.domain.FoodPortrait
 import com.foodplan.domain.StrictFoodRestrictions
 import com.foodplan.domain.NutritionTargets
 import com.foodplan.domain.CookingSkill
+import com.foodplan.domain.MealRepetitionPreference
 import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.ShoppingDisplayNames
 
@@ -133,9 +134,32 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 Field("На сколько человек", p.household, true) {
                     change(p.copy(household = it))
                 }
-                Field("Приёмов пищи в день", p.mealsPerDay, true) {
+                Field("Приёмов пищи в будни", p.mealsPerDay, true, "routine-weekdays") {
                     change(p.copy(mealsPerDay = it))
                 }
+                val routine = p.foodPortrait.routine
+                Field("Приёмов пищи в выходные",
+                    (routine.weekendMealsPerDay ?: p.mealsPerDay.toIntOrNull() ?: 3).toString(),
+                    true, "routine-weekends") { value ->
+                    val updated = routine.copy(weekendMealsPerDay = value.toIntOrNull())
+                    change(p.copy(foodPortrait = p.foodPortrait.copy(routine = updated)))
+                }
+                OneChoice("Как вы относитесь к повторению блюд?",
+                    MealRepetitionPreference.entries.map { it.title },
+                    routine.repetitionPreference.title) { title ->
+                    val selected = MealRepetitionPreference.entries.first { it.title == title }
+                    change(p.copy(foodPortrait = p.foodPortrait.copy(
+                        routine = routine.copy(repetitionPreference = selected))))
+                }
+                OneChoice("Готовить блюдо сразу на несколько дней",
+                    (1..4).map { "$it ${if (it == 1) "день" else "дня"}" },
+                    "${routine.defaultCookAheadDays} ${if (routine.defaultCookAheadDays == 1) "день" else "дня"}") {
+                    val days = it.substringBefore(' ').toInt()
+                    change(p.copy(foodPortrait = p.foodPortrait.copy(
+                        routine = routine.copy(defaultCookAheadDays = days))))
+                }
+                Text("Неделя считается с понедельника: дни 1–5 — будни, дни 6–7 — выходные. Число блюд и отношение к повторам влияют на меню; готовка на несколько дней задаёт исходный выбор при замене. Сроки хранения блюд приложение пока не проверяет.",
+                    style = MaterialTheme.typography.bodySmall)
                 Field("Максимум минут на приготовление", p.cookingMinutes, true) {
                     change(p.copy(cookingMinutes = it))
                 }
@@ -257,10 +281,13 @@ private fun Section(title: String, description: String) {
 }
 
 @Composable
-private fun Field(label: String, value: String, numeric: Boolean = false, onChange: (String) -> Unit) {
+private fun Field(label: String, value: String, numeric: Boolean = false,
+                  testTag: String? = null, onChange: (String) -> Unit) {
+    val fieldModifier = if (testTag == null) Modifier.fillMaxWidth()
+        else Modifier.fillMaxWidth().testTag(testTag)
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) },
-        modifier = Modifier.fillMaxWidth(), singleLine = true,
+        modifier = fieldModifier, singleLine = true,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (numeric) KeyboardType.Decimal else KeyboardType.Text
         )

@@ -289,8 +289,8 @@ jobs:
           script: |
             cd android && gradle --no-daemon :app:connectedDebugAndroidTest
             mkdir -p "$GITHUB_WORKSPACE/ui-screenshots"
-            adb pull /sdcard/Android/data/com.foodplan.ai/files/foodplan-week.png \
-              "$GITHUB_WORKSPACE/ui-screenshots/foodplan-week.png"
+            adb exec-out run-as com.foodplan.ai cat files/foodplan-week.png \
+              > "$GITHUB_WORKSPACE/ui-screenshots/foodplan-week.png"
             test -s "$GITHUB_WORKSPACE/ui-screenshots/foodplan-week.png"
             # The AndroidTest suite itself includes a 320x550dp @ 180%-font
             # Compose test. Separate OS-level font-scale instrumentation is

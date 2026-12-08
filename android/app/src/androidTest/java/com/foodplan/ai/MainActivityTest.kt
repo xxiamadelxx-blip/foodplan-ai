@@ -1,6 +1,7 @@
 package com.foodplan.ai
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -31,6 +32,12 @@ class MainActivityTest {
         rule.onNodeWithText("Далее").performClick()
         rule.onNodeWithText("Привычки и кухня").assertExists()
         rule.onNodeWithText("На сколько человек").assertExists()
+        rule.onNodeWithText("Приёмов пищи в будни").assertExists()
+        rule.onNodeWithTag("routine-weekends").performScrollTo().assertExists()
+        rule.onNodeWithText("Как вы относитесь к повторению блюд?")
+            .performScrollTo().assertExists()
+        rule.onNodeWithText("Готовить блюдо сразу на несколько дней")
+            .performScrollTo().assertExists()
         rule.onNodeWithText("Насколько хочешь заморочиться с рецептами?")
             .performScrollTo().assertExists()
         rule.onNodeWithText("Аэрогриль").performScrollTo().assertExists()

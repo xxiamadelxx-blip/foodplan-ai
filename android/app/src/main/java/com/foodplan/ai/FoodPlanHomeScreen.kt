@@ -79,7 +79,9 @@ fun FoodPlanHomeScreen(
     var dayIndex by remember { mutableIntStateOf(0) }
     var selectedSlot by remember { mutableStateOf<Int?>(null) }
     var recipeEffort by remember { mutableStateOf(profile.cookingEffort) }
-    var cookDays by remember { mutableIntStateOf(1) }
+    var cookDays by remember(profile.foodPortrait.routine.defaultCookAheadDays) {
+        mutableIntStateOf(profile.foodPortrait.routine.defaultCookAheadDays)
+    }
     var choosingAnother by remember { mutableStateOf(false) }
     var selectedReplacementProducts by remember { mutableStateOf<Set<String>>(emptySet()) }
     var recipeProblem by remember { mutableStateOf<String?>(null) }

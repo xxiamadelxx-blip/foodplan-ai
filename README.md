@@ -23,17 +23,21 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Last verified committed code checkpoint · 7 December 2026 · source/test SHA 34c3934
+## Latest committed code checkpoint · 8 December 2026 · source/test SHA 21709bc
 
-- Branch `m4/integrated-retail-20261022`, draft PR #3. Commit
-  `34c39346aa844c7868a2ff019356f0a36bf604d0` adds an active pantry editor and
-  preserves the selected menu when pantry stock changes.
-- Exact Android CI [#47935708748](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748)
-  passed JVM/APK/static, UI smoke and emulator force-stop/cold relaunch.
-  Debug APK: [artifact #16113055435](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748/artifacts/16113055435).
-- Current local M2 diff adds typed food restrictions/preferences and personal
-  KБЖУ targets; domain suite **445/445**, Python suite **226/226**. Android CI
-  is still pending.
+- Branch `m4/integrated-retail-20261022`, draft PR #3. Exact commit
+  [`21709bcf69a535c0fa20f10296a8120061ec6188`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/21709bcf69a535c0fa20f10296a8120061ec6188).
+- Android CI [#47949254906](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47949254906)
+  passed static/JVM/APK and **91/91 emulator UI tests** on retry. The workflow
+  then failed to extract a screenshot from the wrong storage path, so the
+  force-stop/cold-relaunch step did not run. The debug QA APK is
+  [artifact #16119200269](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47949254906/artifacts/16119200269).
+- M6 update/profile restore passed with an ephemeral signer; M4 offline gates
+  and production-week export passed, while public retail-page reads were skipped.
+  Full results: [Gauntlet 21709bc](docs/qa/GAUNTLET_20261208_21709BC.md).
+- The newer local M2 package adds weekday/weekend meal counts, repeat preference,
+  and the default number of batch-cooking days. Domain suite **449/449**; Android
+  form/DataStore tests and the screenshot retrieval fix await exact-SHA CI.
 
 ## Previous historical checkpoint · 7 December 2026 · source/test SHA fc8c549
 

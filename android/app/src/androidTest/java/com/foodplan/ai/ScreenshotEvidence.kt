@@ -11,7 +11,7 @@ internal object ScreenshotEvidence {
         require(fileName.matches(Regex("foodplan-[a-z-]+\\.png")))
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val image = instrumentation.uiAutomation.takeScreenshot()
-        val folder = requireNotNull(instrumentation.targetContext.getExternalFilesDir(null))
+        val folder = instrumentation.targetContext.filesDir
         val output = File(folder, fileName)
         FileOutputStream(output).use { stream ->
             check(image.compress(Bitmap.CompressFormat.PNG, 100, stream)) {

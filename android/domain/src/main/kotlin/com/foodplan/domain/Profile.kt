@@ -36,10 +36,35 @@ data class NutritionTargets(
     val carbsGrams: Int? = null
 )
 
+/** Meal repetition, weekend routine and batch-cooking choices affect planning. */
+enum class MealRepetitionPreference(
+    val title: String,
+    /** Rank points applied for each previous occurrence; negative favors familiar meals. */
+    val repeatPenaltyPoints: Int
+) {
+    VARIETY_FIRST("Больше разнообразия", 16),
+    BALANCED("Баланс разнообразия", 8),
+    COMFORT_FOODS("Чаще привычные блюда", -16);
+
+    companion object {
+        fun fromStorageId(id: String?): MealRepetitionPreference =
+            entries.firstOrNull { it.name == id } ?: BALANCED
+    }
+}
+
+data class MealRoutinePreferences(
+    /** Weekend override; weekdays continue to use FoodProfile.mealsPerDay. */
+    val weekendMealsPerDay: Int? = null,
+    val repetitionPreference: MealRepetitionPreference = MealRepetitionPreference.BALANCED,
+    /** Default for the replacement dialog; the user can change it per dish. */
+    val defaultCookAheadDays: Int = 1
+)
+
 data class FoodPortrait(
     val restrictions: StrictFoodRestrictions = StrictFoodRestrictions(),
     val preferences: FoodPreferences = FoodPreferences(),
-    val nutritionTargets: NutritionTargets = NutritionTargets()
+    val nutritionTargets: NutritionTargets = NutritionTargets(),
+    val routine: MealRoutinePreferences = MealRoutinePreferences()
 )
 
 /** Stable survey options share tags with existing recipe and taste records. */
@@ -163,5 +188,10 @@ object ProfileValidator {
             if (grams != null && grams !in 1..1000)
                 add("Личная цель: $name должна быть от 1 до 1000 г или оставлена пустой.")
         }
+        portrait.routine.weekendMealsPerDay?.let {
+            if (it !in 1..6) add("Приёмов пищи в выходные: укажите число от 1 до 6.")
+        }
+        if (portrait.routine.defaultCookAheadDays !in 1..4)
+            add("Для готовки на несколько дней выберите от 1 до 4 дней.")
     }
 }

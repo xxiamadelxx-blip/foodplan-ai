@@ -8,8 +8,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.foodplan.domain.CookingSkill
 import com.foodplan.domain.FoodProfile
+import com.foodplan.domain.MealRepetitionPreference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -60,5 +62,25 @@ class FoodPortraitFormTest {
 
         rule.onNodeWithText("Аллергены являются строгим запретом.", substring = true)
             .assertExists()
+    }
+
+    @Test fun settingsFormConnectsWeekendRoutineVarietyAndBatchCookingDefaults() {
+        val draft = mutableStateOf(FoodProfile(age="30", heightCm="170", weightKg="70"))
+        rule.setContent {
+            MaterialTheme { ProfileFormStep(4, draft.value) { draft.value = it } }
+        }
+
+        rule.onNodeWithTag("routine-weekends").performScrollTo()
+            .performTextReplacement("2")
+        rule.onNodeWithText(MealRepetitionPreference.COMFORT_FOODS.title)
+            .performScrollTo().performClick()
+        rule.onNodeWithText("3 дня").performScrollTo().performClick()
+
+        rule.runOnIdle {
+            assertEquals(2, draft.value.foodPortrait.routine.weekendMealsPerDay)
+            assertEquals(MealRepetitionPreference.COMFORT_FOODS,
+                draft.value.foodPortrait.routine.repetitionPreference)
+            assertEquals(3, draft.value.foodPortrait.routine.defaultCookAheadDays)
+        }
     }
 }

@@ -9,6 +9,8 @@ import com.foodplan.domain.FoodPortrait
 import com.foodplan.domain.FoodPreferences
 import com.foodplan.domain.StrictFoodRestrictions
 import com.foodplan.domain.NutritionTargets
+import com.foodplan.domain.MealRoutinePreferences
+import com.foodplan.domain.MealRepetitionPreference
 import com.foodplan.domain.TasteRating
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.RecipeBatchPlanner
@@ -64,6 +66,11 @@ class ProfilePersistenceTest {
                 nutritionTargets = NutritionTargets(
                     caloriesKcal = 1850, proteinGrams = 110,
                     fatGrams = 65, carbsGrams = 210
+                ),
+                routine = MealRoutinePreferences(
+                    weekendMealsPerDay = 2,
+                    repetitionPreference = MealRepetitionPreference.COMFORT_FOODS,
+                    defaultCookAheadDays = 3
                 )
             )
         )

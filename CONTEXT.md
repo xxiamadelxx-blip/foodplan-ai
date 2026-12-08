@@ -1,6 +1,6 @@
 # CONTEXT.md · FoodPlan AI: постоянные требования и продуктовые решения
 
-**Дата последнего уточнения: 2026-12-07. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
+**Дата последнего уточнения: 2026-12-08. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
 ## Приоритет разработки, утверждённый 2026-12-07
 
@@ -24,22 +24,26 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Last verified committed code checkpoint · 7 December 2026 · source/test SHA 34c3934
+## Latest committed code checkpoint · 8 December 2026 · source/test SHA 21709bc
 
-- Working branch `m4/integrated-retail-20261022`; draft PR #3. Commit
-  `34c39346aa844c7868a2ff019356f0a36bf604d0` is the first implementation
-  package for M3: active pantry editor, DataStore write and preserved meal
-  selections when stock changes.
-- Exact Android CI [#47935708748](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748)
-  passed JVM/APK/static, Android UI smoke and force-stop/cold relaunch on an
-  emulator. APK [artifact #16113055435](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748/artifacts/16113055435);
-  restart evidence [#16112896430](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47935708748/artifacts/16112896430).
-- Current M2 working diff after that commit adds structured food preferences,
-  strict restrictions, custom KБЖУ and their persistence/ranking links. Soft
-  dislikes lower rank; only the separate explicit exclusions are hard filters.
-  Local domain suite: **445/445**, Python: **226/226**. It is not yet confirmed
-  by Android CI. See
-  [current functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
+- Working branch `m4/integrated-retail-20261022`; draft PR #3. Exact commit
+  [`21709bcf69a535c0fa20f10296a8120061ec6188`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/21709bcf69a535c0fa20f10296a8120061ec6188).
+- Exact Android CI [#47949254906](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47949254906)
+  passed static/JVM/debug APK and **91/91** emulator UI tests on retry. It
+  failed after those tests at screenshot extraction because the workflow used
+  the wrong path; M5 cold-relaunch evidence was not produced. The exact report
+  is [Gauntlet 21709bc](docs/qa/GAUNTLET_20261208_21709BC.md). QA APK artifact
+  [#16119200269](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47949254906/artifacts/16119200269)
+  is an installable debug build, not a release.
+- M6 [#47949254923](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47949254923)
+  passed unsigned packaging and installed-version update/profile restore using
+  an ephemeral test signer. M4 [#47949254918](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47949254918)
+  passed offline gates and generated a production seven-day plan, but live
+  product-page reads were skipped by the PR guard.
+- Newer local M2 changes add weekend routine, repeat preference and default
+  batch days with DataStore JSON v2. Local domain suite **449/449**; current
+  Android form, persistence and private screenshot extraction await the next
+  exact-SHA CI. See [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
 
 ## Previous technical checkpoint · 7 December 2026 · source/test SHA fc8c549
 

@@ -41,7 +41,8 @@ object MacroBalanceChooser {
     fun choose(
         eligibleSlots: List<List<MacroMealOption>>,
         calorieTargetEstimate: Int? = null,
-        personalTargets: NutritionTargets = NutritionTargets()
+        personalTargets: NutritionTargets = NutritionTargets(),
+        repeatPenaltyPoints: Int = 8
     ): List<MacroMealOption>? {
         if (eligibleSlots.isEmpty() || eligibleSlots.any { it.isEmpty() }) return null
         val shortlists = eligibleSlots.map { list ->
@@ -102,7 +103,7 @@ object MacroBalanceChooser {
             return items.sumOf { it.rankScore }.toDouble() -
                 macroPenalty - unreachableCaloriePenalty(totalNutrition) -
                 personalMacroTargetPenalty(totalNutrition) -
-                duplicates * 8.0 - adjacent * 6.0
+                duplicates * repeatPenaltyPoints.toDouble() - adjacent * 6.0
         }
 
         // A change is accepted only when it strictly improves the objective.

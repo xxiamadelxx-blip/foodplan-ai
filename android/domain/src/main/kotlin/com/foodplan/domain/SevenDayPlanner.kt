@@ -124,10 +124,15 @@ object SevenDayPlanner {
         // Compute the same soft reference once for recipe selection and later
         // bounded portion scaling. Macro ratios alone cannot diagnose calories.
         val kcalTarget = targetCalories(profile)
+        val repetitionPenalty = profile.foodPortrait.routine.repetitionPreference
+            .repeatPenaltyPoints
         for (day in 0..6) {
             // The HARD eligibility gate still runs before any macro adjustment.
             // Ineligible dishes NEVER reach the soft daily optimizer.
-            val optionsByMeal = (0 until profile.mealsPerDay.toInt()).map { slot ->
+            val mealCount = if (day >= 5)
+                profile.foodPortrait.routine.weekendMealsPerDay ?: profile.mealsPerDay.toInt()
+            else profile.mealsPerDay.toInt()
+            val optionsByMeal = (0 until mealCount).map { slot ->
                 val kind = if (slot == 0) MealType.BREAKFAST else MealType.MAIN
                 RecipeRanker.rank(
                     sanitized, rankedByKind.getValue(kind), votes, repeats,
@@ -139,7 +144,7 @@ object SevenDayPlanner {
                 }
             }
             val chosen = MacroBalanceChooser.choose(optionsByMeal, kcalTarget,
-                profile.foodPortrait.nutritionTargets)
+                profile.foodPortrait.nutritionTargets, repetitionPenalty)
                 ?: return PlanningResult.Blocked(listOf(
                     "Не нашлось совместимых блюд: проверьте выбранную технику, " +
                         "время, диету и ограничения."

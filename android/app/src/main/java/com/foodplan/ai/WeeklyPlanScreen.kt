@@ -43,7 +43,9 @@ fun WeeklyPlanScreen(
     var selectedMealIndex by remember { mutableIntStateOf(0) }
     var showAlternatives by remember { mutableStateOf(false) }
     var replacementEffort by remember { mutableStateOf(profile.cookingEffort) }
-    var replacementCookingDays by remember { mutableIntStateOf(1) }
+    var replacementCookingDays by remember(profile.foodPortrait.routine.defaultCookAheadDays) {
+        mutableIntStateOf(profile.foodPortrait.routine.defaultCookAheadDays)
+    }
     var replacementSelectedProducts by remember { mutableStateOf<Set<String>>(emptySet()) }
     var favoriteRecipeIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showCatalogBrowser by remember { mutableStateOf(false) }

@@ -52,6 +52,23 @@ class MacroBalanceChooserTest {
         )))!!.single().recipe.id)
     }
 
+    @Test fun repeatComfortCanFavorFamiliarDishWhileVarietyAvoidsDuplicate() {
+        val macros = Nutrition(350.0, 18.0, 12.0, 42.0)
+        val first = option("familiar", 10, macros)
+        val second = option("alternative", 9, macros)
+        val slots = listOf(listOf(first, second), listOf(first, second))
+
+        val varietyFirst = MacroBalanceChooser.choose(
+            slots, repeatPenaltyPoints = 16)!!
+        val comfortFoods = MacroBalanceChooser.choose(
+            slots, repeatPenaltyPoints = -16)!!
+
+        assertEquals(setOf("familiar", "alternative"),
+            varietyFirst.map { it.recipe.id }.toSet())
+        assertEquals(listOf("familiar", "familiar"),
+            comfortFoods.map { it.recipe.id })
+    }
+
     @Test fun unreachableCalorieTargetIsSoftlyPenalizedBeforePortionScaling() {
         // All candidates have IDENTICAL macro ratios. Only the kcal target
         // can distinguish impossible daily portions from achievable ones.

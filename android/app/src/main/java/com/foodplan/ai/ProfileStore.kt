@@ -21,6 +21,8 @@ import com.foodplan.domain.FoodPreferences
 import com.foodplan.domain.StrictFoodRestrictions
 import com.foodplan.domain.NutritionTargets
 import com.foodplan.domain.CookingSkill
+import com.foodplan.domain.MealRoutinePreferences
+import com.foodplan.domain.MealRepetitionPreference
 import org.json.JSONObject
 import org.json.JSONArray
 import kotlinx.coroutines.flow.Flow
@@ -270,7 +272,7 @@ private object FoodPortraitCodec {
         if (parent.isNull(key)) null else parent.optInt(key)
 
     fun encode(portrait: FoodPortrait): String = JSONObject()
-        .put("version", 1)
+        .put("version", 2)
         .put("intolerances", array(portrait.restrictions.intoleranceTerms))
         .put("excludedIngredients", array(portrait.restrictions.excludedIngredientIds))
         .put("likedIngredients", array(portrait.preferences.likedIngredientIds))
@@ -283,6 +285,10 @@ private object FoodPortraitCodec {
         .put("proteinGrams", portrait.nutritionTargets.proteinGrams ?: JSONObject.NULL)
         .put("fatGrams", portrait.nutritionTargets.fatGrams ?: JSONObject.NULL)
         .put("carbsGrams", portrait.nutritionTargets.carbsGrams ?: JSONObject.NULL)
+        .put("routine", JSONObject()
+            .put("weekendMealsPerDay", portrait.routine.weekendMealsPerDay ?: JSONObject.NULL)
+            .put("repetitionPreference", portrait.routine.repetitionPreference.name)
+            .put("defaultCookAheadDays", portrait.routine.defaultCookAheadDays))
         .toString()
 
     fun decode(raw: String?): FoodPortrait {
@@ -290,7 +296,12 @@ private object FoodPortraitCodec {
         return try {
             val root = JSONObject(raw)
             val version = root.optInt("version", 1)
-            if (version != 1) return FoodPortrait()
+            if (version !in 1..2) return FoodPortrait()
+            val routineJson = root.optJSONObject("routine")
+            val weekendMeals = routineJson?.let { intOrNull(it, "weekendMealsPerDay") }
+                ?.takeIf { it in 1..6 }
+            val defaultCookAheadDays = routineJson?.optInt("defaultCookAheadDays", 1)
+                ?.takeIf { it in 1..4 } ?: 1
             FoodPortrait(
                 restrictions = StrictFoodRestrictions(
                     intoleranceTerms = readSet(root, "intolerances"),
@@ -309,6 +320,12 @@ private object FoodPortraitCodec {
                     proteinGrams = intOrNull(root, "proteinGrams"),
                     fatGrams = intOrNull(root, "fatGrams"),
                     carbsGrams = intOrNull(root, "carbsGrams")
+                ),
+                routine = MealRoutinePreferences(
+                    weekendMealsPerDay = weekendMeals,
+                    repetitionPreference = MealRepetitionPreference.fromStorageId(
+                        routineJson?.optString("repetitionPreference")),
+                    defaultCookAheadDays = defaultCookAheadDays
                 )
             )
         } catch (_: Exception) {
