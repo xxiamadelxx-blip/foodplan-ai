@@ -39,8 +39,9 @@ fun FoodPlanHomeScreen(
     pantryGrams: Map<String, Int> = emptyMap(),
     onSavePantryGrams: (String, Int) -> Unit = { _, _ -> },
     pantryItems: List<PantryEntry> = pantryGrams.map { (id, grams) -> PantryEntry(id, grams) },
-    onSavePantryItem: (String, Int, String?) -> Unit = { id, grams, _ ->
+    onSavePantryItem: (String, Int, String?, (Boolean) -> Unit) -> Unit = { id, grams, _, saved ->
         onSavePantryGrams(id, grams)
+        saved(true)
     },
     retailerOffers: List<RetailerOffer> = emptyList(),
     manualPrices: Map<String, Long> = emptyMap(),
@@ -1612,10 +1613,11 @@ private fun GroceriesHome(
 @Composable
 private fun HomePantryStockSection(
     pantryItems: List<PantryEntry>,
-    onSavePantryItem: (String, Int, String?) -> Unit
+    onSavePantryItem: (String, Int, String?, (Boolean) -> Unit) -> Unit
 ) {
     var showIngredientPicker by remember { mutableStateOf(false) }
     var editingIngredientId by remember { mutableStateOf<String?>(null) }
+    var saveError by remember(editingIngredientId) { mutableStateOf<String?>(null) }
     val pantryById = pantryItems.associateBy { it.ingredientId }
     var amountText by remember(editingIngredientId, pantryItems) {
         mutableStateOf(editingIngredientId?.let { pantryById[it]?.grams?.toString() }.orEmpty())
@@ -1731,6 +1733,10 @@ private fun HomePantryStockSection(
                     if (amountText.isNotEmpty() && amount == null)
                         Text("Укажите целое число в граммах.",
                             color = MaterialTheme.colorScheme.error)
+                    saveError?.let { message ->
+                        Text(message, color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("home-pantry-save-error"))
+                    }
                 }
             },
             confirmButton = {
@@ -1738,8 +1744,11 @@ private fun HomePantryStockSection(
                     enabled = canSaveAmount,
                     onClick = {
                         val grams = amount ?: return@Button
-                        onSavePantryItem(id, grams, bestBeforeText.ifBlank { null })
-                        editingIngredientId = null
+                        saveError = null
+                        onSavePantryItem(id, grams, bestBeforeText.ifBlank { null }) { saved ->
+                            if (saved) editingIngredientId = null
+                            else saveError = "Не удалось сохранить запас. Проверьте данные и повторите."
+                        }
                     },
                     modifier = Modifier.testTag("home-pantry-save")
                 ) { Text("Сохранить") }

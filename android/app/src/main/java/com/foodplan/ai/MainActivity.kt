@@ -67,8 +67,13 @@ fun FoodPlanApp(store: ProfileStore) {
             onSavePantryGrams = { ingredientId, grams ->
                 scope.launch { store.savePantryGrams(ingredientId, grams) }
             },
-            onSavePantryItem = { ingredientId, grams, bestBefore ->
-                scope.launch { store.savePantryItem(ingredientId, grams, bestBefore) }
+            onSavePantryItem = { ingredientId, grams, bestBefore, completed ->
+                scope.launch {
+                    val saved = runCatching {
+                        store.savePantryItem(ingredientId, grams, bestBefore)
+                    }.isSuccess
+                    completed(saved)
+                }
             },
             retailerOffers = loaded.retailerOffers,
             onSaveRetailerOffer = { offer ->

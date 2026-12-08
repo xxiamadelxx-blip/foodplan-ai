@@ -106,8 +106,9 @@ class FoodPlanHomeScreenTest {
                 profile, emptyMap(), pantryGrams = mapOf("rice" to 800),
                 pantryItems = listOf(saved.value),
                 automaticCatalogReadingEnabled = false,
-                onSavePantryItem = { id, grams, bestBefore ->
+                onSavePantryItem = { id, grams, bestBefore, completed ->
                     saved.value = PantryEntry(id, grams, bestBefore)
+                    completed(true)
                 }
             )
         } }

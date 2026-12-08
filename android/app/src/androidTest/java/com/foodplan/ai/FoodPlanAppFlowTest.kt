@@ -60,7 +60,8 @@ class FoodPlanAppFlowTest {
                 "Timed out waiting for $stage; latest snapshot: " +
                     "saved=${state?.previouslySaved}, votes=${state?.tasteVotes?.size}, " +
                     "budget=${state?.profile?.budgetRub}, " +
-                "allergens=${state?.profile?.allergens}, " +
+                "allergens=${state?.profile?.allergens}, pantry=${state?.pantryGrams}, " +
+                "pantryItems=${state?.pantryItems}, " +
                     "weekSaved=${state?.savedWeekSelection != null}",
                 timeout
             )
@@ -365,9 +366,17 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-pantry-add").performScrollTo().performClick()
         rule.onNodeWithTag("pantry-choice-$stockedIngredientId")
             .performScrollTo().performClick()
-        rule.onNodeWithTag("home-pantry-amount")
-            .performTextReplacement(stockedNeed.grams.toString())
-        rule.onNodeWithTag("home-pantry-save").performClick()
+        val pantryAmount = rule.onNodeWithTag("home-pantry-amount")
+        pantryAmount.performTextReplacement(stockedNeed.grams.toString())
+        pantryAmount.assertTextContains(stockedNeed.grams.toString())
+        rule.onNodeWithTag("home-pantry-save").assertIsEnabled().performClick()
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.onAllNodesWithTag("home-pantry-save").fetchSemanticsNodes().isEmpty() ||
+                rule.onAllNodesWithTag("home-pantry-save-error")
+                    .fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue("The app should report a failed pantry write in the editor",
+            rule.onAllNodesWithTag("home-pantry-save-error").fetchSemanticsNodes().isEmpty())
         val stocked = awaitSnapshot(rule, store, "the pantry stock used by this week") {
             it.pantryGrams[stockedIngredientId] == stockedNeed.grams &&
                 it.savedWeekSelection == portionSnapshot.savedWeekSelection
