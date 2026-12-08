@@ -73,6 +73,21 @@ internal object FoodPlanFlowTestSupport {
             }
         } catch (timeout: Throwable) {
             val state = latest.get()
+            val diagnosticTags = listOf(
+                "home-recipe-problem", "home-save-meal-selection", "home-meal-0",
+                "home-store-choice-0", "home-store-choice-1",
+                "home-max-store-visits-1", "home-max-store-visits-2",
+                "home-store-visit-summary", "home-save-shopping-choices",
+                "home-edit-shopping", "home-plan-settled"
+            )
+            val uiState = diagnosticTags.mapNotNull { tag ->
+                val nodes = rule.onAllNodesWithTag(tag, useUnmergedTree = true)
+                    .fetchSemanticsNodes()
+                nodes.takeIf { it.isNotEmpty() }?.let { found ->
+                    "$tag=${found.take(3).joinToString { it.config.toString() }}"
+                }
+            }
+            runCatching { ScreenshotEvidence.capture("foodplan-android-test-failure.png") }
             throw AssertionError(
                 "Timed out waiting for $stage; latest snapshot: " +
                     "saved=${state?.previouslySaved}, votes=${state?.tasteVotes?.size}, " +
@@ -89,7 +104,7 @@ internal object FoodPlanFlowTestSupport {
                         meals.mapIndexedNotNull { slot, meal ->
                             if (meal.isPinned) "$day/$slot:${meal.recipeId}" else null
                         }.takeIf { it.isNotEmpty() }
-                    }}",
+                    }}, UI diagnostics: ${uiState.joinToString("; ")}",
                 timeout
             )
         } finally {

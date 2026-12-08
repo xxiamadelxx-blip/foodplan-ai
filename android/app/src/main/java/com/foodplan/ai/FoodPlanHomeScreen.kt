@@ -1130,7 +1130,8 @@ fun FoodPlanHomeScreen(
                         }
                         recipeProblem?.let { Text(it,
                             color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall) }
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("home-recipe-problem")) }
                         Text("Приготовленное заранее блюдо храните по правилам пищевой безопасности.",
                             style = MaterialTheme.typography.bodySmall)
                     }
