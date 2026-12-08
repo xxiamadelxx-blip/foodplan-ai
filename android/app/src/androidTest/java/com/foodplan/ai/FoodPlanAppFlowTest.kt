@@ -3,7 +3,6 @@ package com.foodplan.ai
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -49,6 +48,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Далее").performClick()
         rule.onNodeWithText("Тип питания и строгие ограничения").assertExists()
         rule.onNodeWithTag("portrait-liked-rice").performScrollTo().performClick()
+        rule.onNodeWithTag("portrait-disliked-salmon").performScrollTo().performClick()
         rule.onNodeWithText("Далее").performClick()
         rule.onNodeWithText("Привычки и кухня").assertExists()
         rule.onNodeWithTag("routine-weekends").performScrollTo().assertExists()
@@ -72,12 +72,16 @@ class FoodPlanAppFlowTest {
 
         // Set an exact arbitrary budget and store through the actual Products section.
         rule.onNodeWithTag("home-weekly-budget-exact-input")
-            .performTextReplacement("2500")
+            .performTextReplacement("356")
         rule.onNodeWithText("Собрать список на неделю").performClick()
         val configured = runBlocking {
-            withTimeout(30_000) { store.snapshot.first { it.profile.budgetRub == "2500" } }
+            withTimeout(30_000) { store.snapshot.first { it.profile.budgetRub == "356" } }
         }
         assertEquals(setOf("Пятёрочка"), configured.profile.stores)
+        assertEquals(setOf("Плита", "Сковорода", "Кастрюля"),
+            configured.profile.appliances)
+        assertTrue("Soft dislikes must reach the persisted portrait",
+            "salmon" in configured.profile.foodPortrait.preferences.dislikedIngredientIds)
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
             .assertExists()
