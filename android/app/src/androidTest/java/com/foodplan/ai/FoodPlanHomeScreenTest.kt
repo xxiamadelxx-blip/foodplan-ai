@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 12823)
-Total output lines: 992
-
 package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
@@ -411,7 +408,221 @@ class FoodPlanHomeScreenTest {
         val saved=com.foodplan.domain.SavedWeekPlanner.capture(
             plan,options,emptyMap(),emptyMap())
         val now=System.currentTimeMillis()
-        val offers=com.…2823 tokens truncated…      rule.onNodeWithText("Приготовление:").assertExists()
+        val offers=com.foodplan.domain.OfflineRecipes.ingredients.values.map { ingredient ->
+            val cost=when(ingredient.id) {
+                "salmon" -> 110000L
+                "beef" -> 75000L
+                "chicken" -> 30000L
+                "turkey" -> 40000L
+                "cod" -> 60000L
+                "pork" -> 46000L
+                "tofu" -> 23000L
+                else -> 11000L
+            }
+            com.foodplan.domain.RetailerOffer(
+                ingredient.id,"Магнит","Санкт-Петербург",
+                (if (ingredient.id == "chicken") "Филе куриной грудки"
+                    else ingredient.name.replace(" сухой","").replace(" сырое",""))+
+                    " ${ingredient.packGrams}г",
+                "https://magnit.ru/product/test-${ingredient.id}",
+                ingredient.packGrams,cost,now,true,
+                com.foodplan.domain.ListingAvailability.IN_STOCK,4.5,100
+            )
+        }
+        var savedAutomatically=false
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(options,emptyMap(),retailerOffers=offers,
+                savedWeekSelection=saved,
+                automaticCatalogReadingEnabled = false,
+                onSaveWeekSelection={ savedAutomatically=true })
+        } }
+        rule.waitUntil(timeoutMillis=90_000) {
+            rule.onAllNodesWithTag("home-budget-auto-refined")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("home-budget-auto-refined").assertExists()
+        rule.runOnIdle {
+            org.junit.Assert.assertTrue("Automatic refinement must persist",savedAutomatically)
+        }
+    }
+
+    @Test fun freshUserPackageEstimatesReachTheActiveAutomaticMenuRefiner() {
+        val options=profile.copy(
+            budgetRub="2500",stores=setOf("Магнит"),household="1",mealsPerDay="2",
+            cookingMinutes="240",cookingEffort=CookingEffort.ALL_OUT,
+            appliances=com.foodplan.domain.KitchenEquipment.choices.toSet()
+        )
+        val recipes=com.foodplan.domain.OfflineRecipes
+        val breakfast=recipes.recipes.first { it.id=="breakfast_oats_apple_water" }
+        val chicken=recipes.recipes.first { it.id=="main_chicken_rice_broccoli_pan" }
+        val days=(0..6).map { index ->
+            com.foodplan.domain.PlannedDay(index,listOf(
+                com.foodplan.domain.PlannedMeal(breakfast,1.0,recipes.nutrition(breakfast)),
+                com.foodplan.domain.PlannedMeal(chicken,1.0,recipes.nutrition(chicken))
+            ))
+        }
+        val plan=com.foodplan.domain.PlanningResult.Success(
+            days,com.foodplan.domain.ShoppingAggregation.fromDays(days,1),null,emptyList()
+        )
+        val saved=com.foodplan.domain.SavedWeekPlanner.capture(plan,options,emptyMap(),emptyMap())
+        val now=System.currentTimeMillis()
+        val unsupported=setOf("banana","egg","oil","chickpeas")
+        val scopedPrices=recipes.ingredients.values.filterNot { it.id in unsupported }
+            .associate { ingredient ->
+                "${options.city}|Магнит|${ingredient.id}" to
+                    if (ingredient.id=="chicken") 150_000L else 100L
+            }
+        val scopedPacks=recipes.ingredients.values.filterNot { it.id in unsupported }
+            .associate { "${options.city}|Магнит|${it.id}" to it.packGrams }
+        val scopedUpdated=recipes.ingredients.values.filterNot { it.id in unsupported }
+            .associate { "${options.city}|Магнит|${it.id}" to now }
+        val nonComparableOffers=recipes.ingredients.values.filter { it.id in unsupported }
+            .map { ingredient ->
+                com.foodplan.domain.RetailerOffer(
+                    ingredient.id,"Магнит",options.city,
+                    "${ingredient.name} ${ingredient.packGrams}г",
+                    "https://magnit.ru/product/user-price-fixture-${ingredient.id}",
+                    ingredient.packGrams,11_000L,now,true,
+                    com.foodplan.domain.ListingAvailability.IN_STOCK
+                )
+            }
+        var savedAutomatically=false
+
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                options,emptyMap(),retailerOffers=nonComparableOffers,
+                manualPrices=scopedPrices,manualPricePackGrams=scopedPacks,
+                manualPriceUpdatedAtEpochMs=scopedUpdated,
+                savedWeekSelection=saved,automaticCatalogReadingEnabled=false,
+                onSaveWeekSelection={ savedAutomatically=true }
+            )
+        } }
+
+        rule.waitUntil(timeoutMillis=90_000) {
+            rule.onAllNodesWithTag("home-budget-auto-refined")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("home-budget-auto-refined")
+            .assertExists()
+        rule.onNodeWithText("по вашим оценкам и ценам каталога",substring=true)
+            .assertExists()
+        rule.runOnIdle {
+            org.junit.Assert.assertTrue("Automatic user-price refinement must persist",
+                savedAutomatically)
+        }
+    }
+
+    @Test fun groceriesUseEmbeddedAutomaticStoreScannerNotManualCatalogScreen() {
+        val options = profile.copy(stores = setOf("Магнит"))
+        rule.setContent {
+            MaterialTheme {
+                // UI contract is isolated from the real network; separately
+                // tested scan policy proves automatic source handling.
+                FoodPlanHomeScreen(options, emptyMap(),
+                    automaticCatalogReadingEnabled = false)
+            }
+        }
+        awaitPlanSettled()
+        rule.onNodeWithTag("home-auto-price-status").assertExists()
+        rule.onNodeWithTag("home-magnit-prices").assertDoesNotExist()
+        rule.onNodeWithText("Каталог Магнита · Санкт-Петербург").assertDoesNotExist()
+        rule.onNodeWithText("Продукты").assertExists()
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithText("День 1").assertExists()
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithTag("home-auto-price-status").assertExists()
+    }
+
+    @Test fun weeklyBudgetAcceptsExactUnroundedRubleAmountsDuringUse() {
+        rule.setContent { MaterialTheme { FoodPlanHomeScreen(profile,emptyMap()) } }
+        rule.onNodeWithTag("home-edit-shopping").performClick()
+        val field=rule.onNodeWithTag("home-weekly-budget-exact-input")
+        for (value in listOf("100","356","2500","5000","63 218","100000")) {
+            field.performTextReplacement(value)
+            val expectedDisplay = value.replace(" ", "")
+            rule.onAllNodesWithText("$expectedDisplay ₽").onFirst().assertExists()
+        }
+        rule.onNodeWithTag("home-weekly-budget-slider").assertExists()
+        rule.onNodeWithText("Магазин").assertExists()
+        rule.onNodeWithText("Собрать список на неделю").assertExists()
+    }
+
+    @Test fun homeRestoresSelectedMealsAfterComposableRecreation() {
+        val generation = mutableIntStateOf(0)
+        val snapshot = mutableStateOf<SavedWeekSelection?>(null)
+        rule.setContent { MaterialTheme {
+            key(generation.intValue) {
+                FoodPlanHomeScreen(profile, emptyMap(),
+                    savedWeekSelection = snapshot.value,
+                    onSaveWeekSelection = {
+                        snapshot.value = it
+                        generation.intValue++
+                    })
+            }
+        } }
+        awaitPlanSettled()
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithTag("home-meal-0").performClick()
+        rule.onNodeWithText("3 дн.").performClick()
+        rule.onNodeWithText("Сохранить").performClick()
+        // Simulates destroy/recreate: all remember state gone, only a captured
+        // profile-scoped saved selection survives.
+        rule.onNodeWithText("Рецепты").performClick()
+        awaitPlanSettled()
+        rule.onNodeWithText("Приготовить сразу на 3 дня").assertExists()
+        rule.onNodeWithText("День 2").performClick()
+        rule.onNodeWithText("Блюдо готовится заранее на 3 дня").assertExists()
+        rule.runOnIdle { org.junit.Assert.assertNotNull(snapshot.value) }
+    }
+
+    @Test fun mealCanBePreparedForThreeDaysWithoutShowingEngineDetails() {
+        rule.setContent { MaterialTheme { FoodPlanHomeScreen(profile,emptyMap()) } }
+        awaitPlanSettled()
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithTag("home-meal-0").performClick()
+        rule.onNodeWithText("Готовить на сколько дней?").assertExists()
+        rule.onNodeWithText("3 дн.").performClick()
+        rule.onNodeWithText("Выбрано: готовить на 3 дн.").assertExists()
+        rule.onNodeWithText("Сохранить").performClick()
+        rule.onNodeWithText("Готовить на сколько дней?").assertDoesNotExist()
+        rule.onNodeWithText("Приготовить сразу на 3 дня").assertExists()
+        rule.onNodeWithText("День 2").performClick()
+        rule.onNodeWithText("Блюдо готовится заранее на 3 дня").assertExists()
+    }
+
+    @Test fun coreOfflineFlowShowsRealShoppingThenSevenDaysWithoutRetailerService() {
+        // This is the product's primary journey, NOT a source-parser test.
+        // No retailer prices, no network, no API key, no extra engineering pages.
+        rule.setContent {
+            MaterialTheme {
+                FoodPlanHomeScreen(profile, emptyMap(), retailerOffers = emptyList())
+            }
+        }
+        awaitPlanSettled()
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        rule.onNodeWithTag("home-edit-shopping").assertExists()
+        rule.onNodeWithText("Собрать список на неделю").assertDoesNotExist()
+        rule.onAllNodesWithText("Фасовка уточняется", substring = true)
+            .onFirst().assertExists()
+        rule.onAllNodesWithText("Купить ", substring = true)
+            .onFirst().assertExists()
+        rule.onNodeWithTag("home-open-week-recipes").performScrollTo().performClick()
+        rule.onNodeWithText("День 1").assertExists()
+        rule.onNodeWithText("День 7").performScrollTo().performClick()
+        rule.onNodeWithText("Завтрак").assertExists()
+        rule.onNodeWithText("Обед").assertExists()
+        rule.onNodeWithText("Ужин").assertExists()
+        rule.onNodeWithTag("home-week-used-cost")
+            .assertTextContains("неизвестна", substring = true)
+        rule.onNodeWithTag("home-day-used-cost")
+            .assertTextContains("неизвестна", substring = true)
+        rule.onNodeWithTag("home-day-used-cost-missing").assertExists()
+        rule.onNodeWithText(
+            "Пищевая ценность рассчитана по продуктам до приготовления и может отличаться.",
+            substring = true
+        ).assertExists()
+        rule.onNodeWithTag("home-meal-0").performClick()
+        rule.onNodeWithText("Приготовление:").assertExists()
         rule.onNodeWithText("Сохранить").assertExists()
         rule.onNodeWithText("Закрыть").performClick()
         rule.onNodeWithText("Продукты").performClick()
