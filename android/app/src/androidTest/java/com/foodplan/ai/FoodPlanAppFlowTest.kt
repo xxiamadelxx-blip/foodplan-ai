@@ -2,6 +2,7 @@ package com.foodplan.ai
 
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.datastore.preferences.core.edit
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,7 +29,9 @@ import com.foodplan.domain.ShoppingDisplayNames
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
@@ -92,16 +96,29 @@ class FoodPlanAppFlowTest {
             override fun getApplicationContext(): Context = this
             override fun getFilesDir(): File = isolatedFiles
         }
+        runBlocking { isolatedContext.profileDataStore.edit { it.clear() } }
         val store = ProfileStore(isolatedContext)
+        val initialSnapshot = runBlocking { store.snapshot.first() }
+        assertTrue("A new flow test must start with an empty DataStore",
+            !initialSnapshot.previouslySaved)
         rule.setContent { MaterialTheme { FoodPlanApp(store,
             automaticCatalogReadingEnabled = false) } }
 
         // First run: personal details, goal, restrictions/preferences and kitchen.
         // DataStore loads asynchronously on the first run. Wait for the actual
         // onboarding screen instead of racing the initial progress indicator.
-        rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithText("Возраст, лет", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
+        try {
+            rule.waitUntil(timeoutMillis = 45_000) {
+                rule.onAllNodesWithText("Возраст, лет", useUnmergedTree = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (timeout: Throwable) {
+            runCatching { ScreenshotEvidence.capture("foodplan-onboarding-timeout.png") }
+            val ageLabelNodes = rule.onAllNodesWithText("Возраст, лет",
+                useUnmergedTree = true).fetchSemanticsNodes().size
+            throw AssertionError("New user did not reach onboarding; " +
+                "previouslySaved=${initialSnapshot.previouslySaved}; " +
+                "ageLabelNodes=$ageLabelNodes", timeout)
         }
         rule.onNodeWithText("FoodPlan AI", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("Возраст, лет").performTextReplacement("30")
@@ -508,6 +525,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
         rule.onNodeWithTag("home-max-store-visits-2").performScrollTo().performClick()
+        rule.onNodeWithTag("home-max-store-visits-2").assertIsSelected()
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .performTextReplacement("25000")
         rule.onNodeWithText("Собрать список на неделю")
@@ -564,6 +582,39 @@ class FoodPlanAppFlowTest {
             it.manualPrices[priceKey] != null &&
                 it.manualPricePackGrams[priceKey] == 500
         }
+        rule.onNodeWithTag("home-manual-quote-$manuallyPricedIngredient")
+            .assertTextContains("Оценка по вашей цене", substring = true)
+
+        // A user price belongs to one retailer. Removing that retailer from
+        // the selected set must make the same item UNKNOWN, then restoring the
+        // retailer must recover the saved estimate through the production UI.
+        rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
+        rule.onNodeWithText("Собрать список на неделю")
+            .performScrollTo().performClick()
+        val pyaterochkaOnly = awaitSnapshot(rule, store,
+            "the retailer changed to Pyaterochka only") {
+            it.profile.stores == setOf("Пятёрочка") && it.profile.maxStoreVisits == 1
+        }
+        assertEquals(setOf("Пятёрочка"), pyaterochkaOnly.profile.stores)
+        rule.waitForIdle()
+        rule.onNodeWithText("Пятёрочка", substring = true).assertExists()
+        rule.onNodeWithTag("home-manual-quote-$manuallyPricedIngredient")
+            .assertDoesNotExist()
+        rule.onNodeWithTag("home-unknown-purchase-needs")
+            .assertExists()
+
+        rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
+        rule.onNodeWithTag("home-max-store-visits-2").performScrollTo().performClick()
+        rule.onNodeWithText("Собрать список на неделю")
+            .performScrollTo().performClick()
+        val bothStores = awaitSnapshot(rule, store, "the saved retailer choice restored") {
+            it.profile.stores == setOf("Пятёрочка", "Магнит") &&
+                it.profile.maxStoreVisits == 2
+        }
+        assertEquals(setOf("Пятёрочка", "Магнит"), bothStores.profile.stores)
+        rule.waitForIdle()
         rule.onNodeWithTag("home-manual-quote-$manuallyPricedIngredient")
             .assertTextContains("Оценка по вашей цене", substring = true)
         rule.onNodeWithText("Рецепты").performClick()

@@ -53,6 +53,7 @@ internal fun ShoppingStoreSelection(
             selectedStores.sorted().forEach { name ->
                 FilterChip(selected = priceEntryStore == name,
                     onClick = { onPriceEntryStore(name) },
+                    modifier = Modifier.testTag("home-price-entry-store-$name"),
                     label = { Text(name) })
             }
         }

@@ -153,7 +153,9 @@ fun FoodPlanHomeScreen(
         )
     } else null
     val refinementStore = profile.stores.sorted().firstOrNull()
-    val refinementPriceNow = remember(page, profile.city, profile.stores) {
+    val refinementPriceNow = remember(page, profile.city, profile.stores,
+        retailerOffers, manualPrices, manualPricePackGrams,
+        manualPriceUpdatedAtEpochMs) {
         System.currentTimeMillis()
     }
     val refinementManualInputs = freshManualPricesByStore(profile.city,
