@@ -60,6 +60,7 @@ class FoodPlanAppFlowTest {
                 "Timed out waiting for $stage; latest snapshot: " +
                     "saved=${state?.previouslySaved}, votes=${state?.tasteVotes?.size}, " +
                     "budget=${state?.profile?.budgetRub}, " +
+                "allergens=${state?.profile?.allergens}, " +
                     "weekSaved=${state?.savedWeekSelection != null}",
                 timeout
             )
@@ -345,6 +346,30 @@ class FoodPlanAppFlowTest {
         assertEquals("A public page was not read for the selected unsupported store", 0,
             saved.retailerOffers.size)
 
+        // Enter a real home-stock quantity through Settings. The selected week
+        // stays the same while the covered ingredient disappears from the live
+        // Products list after DataStore emits the updated inventory.
+        val stockedNeed = portionWeek.shopping.first { it.grams > 0 }
+        val stockedIngredientId = stockedNeed.ingredient.id
+        val stockedName = ShoppingDisplayNames.forIngredient(stockedIngredientId)
+        rule.onNodeWithText("Настройки").performClick()
+        rule.onNodeWithTag("home-pantry-add").performScrollTo().performClick()
+        rule.onNodeWithTag("pantry-choice-$stockedIngredientId")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-pantry-amount")
+            .performTextReplacement(stockedNeed.grams.toString())
+        rule.onNodeWithTag("home-pantry-save").performClick()
+        val stocked = awaitSnapshot(rule, store, "the pantry stock used by this week") {
+            it.pantryGrams[stockedIngredientId] == stockedNeed.grams &&
+                it.savedWeekSelection == portionSnapshot.savedWeekSelection
+        }
+        assertEquals(stockedNeed.grams, stocked.pantryGrams[stockedIngredientId])
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        assertTrue("A fully stocked ingredient must disappear from required purchases",
+            rule.onAllNodesWithText(stockedName).fetchSemanticsNodes().isEmpty())
+        ScreenshotEvidence.capture("foodplan-pantry-applied.png")
+
         // Editing strict restrictions after onboarding must invalidate the old
         // week in the real UI. Until the selected store has verified package
         // labels and traces, the planner must fail closed instead of showing
@@ -355,8 +380,16 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Далее").performClick()
         rule.onNodeWithText("Аллергены (через запятую)")
             .performScrollTo().performTextReplacement("молоко")
+        rule.onNodeWithText("молоко").assertExists()
+        ScreenshotEvidence.capture("foodplan-allergy-form.png")
         rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Привычки и кухня").assertExists()
         rule.onNodeWithText("Сохранить изменения").performClick()
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.onAllNodesWithText("Измените параметры питания")
+                .fetchSemanticsNodes().isEmpty()
+        }
+        rule.onNodeWithText("Покупки на неделю").assertExists()
         val allergic = awaitSnapshot(rule, store, "the edited milk allergy") {
             it.profile.allergens == "молоко" && it.savedWeekSelection != null
         }

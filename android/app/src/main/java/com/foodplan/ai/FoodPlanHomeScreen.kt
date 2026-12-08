@@ -287,6 +287,30 @@ fun FoodPlanHomeScreen(
     // Automatic on-device parser; a different week may require different
     // actual generic ingredient IDs. Never expose the browser as a fourth page.
     val activePlan = planned as? PlanningResult.Success
+    val householdForCost = profile.household.toIntOrNull()?.takeIf { it in 1..20 }
+    val usedFoodCostQuote = activePlan?.let { week ->
+        val selectedStore = profile.stores.singleOrNull()
+        if (selectedStore == null || householdForCost == null) null else {
+            val consumedIngredients = ShoppingAggregation.fromDays(
+                week.days, householdForCost, pantryGrams = emptyMap())
+            RetailerBasketPricing.estimate(
+                consumedIngredients, retailerOffers, profile.city, selectedStore,
+                profile.budgetRub, refinementPriceNow,
+                indicativePriceOnly = true,
+                manualPriceKopeksByIngredient = freshRefinementPrices,
+                manualPackGramsByIngredient = freshRefinementPackGrams
+            )
+        }
+    }
+    val usedFoodWeekCost = usedFoodCostQuote?.let { quote ->
+        activePlan?.let { week ->
+            MealCostEstimator.sum(week.days.flatMap { day ->
+                day.meals.map { meal ->
+                    MealCostEstimator.estimate(meal, householdForCost!!, quote)
+                }
+            })
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         val activeKey = activeAutoKey
@@ -398,6 +422,24 @@ fun FoodPlanHomeScreen(
                                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     val day = result.days[dayIndex]
+                                    val dayUsedFoodCost = usedFoodCostQuote?.let { quote ->
+                                        day.meals.map { meal ->
+                                            MealCostEstimator.estimate(
+                                                meal, householdForCost!!, quote)
+                                        }.let(MealCostEstimator::sum)
+                                    }
+                                    Text(
+                                        "За неделю по использованным количествам: " +
+                                            formatUsedFoodCost(usedFoodWeekCost),
+                                        modifier = Modifier.testTag("home-week-used-cost"),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    Text(
+                                        usedFoodCostBasis(usedFoodWeekCost) +
+                                            " Полная стоимость покупок упаковками — " +
+                                            "в разделе «Продукты».",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
                                     OutlinedButton(
                                         enabled = !regeneratingDay,
                                         modifier = Modifier.fillMaxWidth()
@@ -453,6 +495,24 @@ fun FoodPlanHomeScreen(
                                         modifier = Modifier.testTag("home-day-nutrition"),
                                         style = MaterialTheme.typography.bodyMedium
                                     )
+                                    Text(
+                                        "Использованные продукты за день: " +
+                                            formatUsedFoodCost(dayUsedFoodCost),
+                                        modifier = Modifier.testTag("home-day-used-cost"),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    dayUsedFoodCost?.missingIngredientIds
+                                        ?.takeIf { it.isNotEmpty() }?.let { missing ->
+                                            Text(
+                                                "Нет цены для: " + missing.map(
+                                                    ShoppingDisplayNames::forIngredient
+                                                ).joinToString(", "),
+                                                modifier = Modifier.testTag(
+                                                    "home-day-used-cost-missing"),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.error
+                                            )
+                                        }
                                     result.warnings.filter { it.startsWith("Закреплён") }
                                         .distinct().forEach { warning ->
                                             Text(warning,
@@ -507,6 +567,19 @@ fun FoodPlanHomeScreen(
                                                     "Ж ${meal.nutrition.fat.roundToInt()} г · " +
                                                     "У ${meal.nutrition.carbs.roundToInt()} г",
                                                     style = MaterialTheme.typography.bodySmall)
+                                                val mealUsedCost = dayUsedFoodCost?.let {
+                                                    usedFoodCostQuote?.let { quote ->
+                                                        MealCostEstimator.estimate(
+                                                            meal, householdForCost!!, quote)
+                                                    }
+                                                }
+                                                Text(
+                                                    "Использованные продукты: " +
+                                                        formatUsedFoodCost(mealUsedCost),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    modifier = Modifier.testTag(
+                                                        "home-meal-used-cost-$slot")
+                                                )
                                                 if (meal.batchDays > 1) Text(
                                                     if (meal.batchStartDay == dayIndex)
                                                         "Приготовить сразу на ${meal.batchDays} дня"
@@ -1068,6 +1141,23 @@ private fun mealLabel(index: Int): String = when(index) {
     2 -> "Ужин"
     3 -> "Полдник"
     else -> "Приём пищи ${index + 1}"
+}
+
+private fun formatUsedFoodCost(estimate: MealCostEstimate?): String =
+    estimate?.costKopeks?.let { "${ManualBasketPrices.formatKopeks(it)} ₽" }
+        ?: "неизвестна"
+
+private fun usedFoodCostBasis(estimate: MealCostEstimate?): String {
+    val sources = estimate?.priceSources.orEmpty()
+    val basis = when {
+        sources == setOf(BasketPriceSource.RETAILER_OBSERVATION,
+            BasketPriceSource.USER_ENTERED) -> "по каталогу магазина и вашим ценам"
+        BasketPriceSource.RETAILER_OBSERVATION in sources -> "по каталогу магазина"
+        BasketPriceSource.USER_ENTERED in sources -> "по вашим оценкам упаковок"
+        else -> "Стоимость использованных продуктов неизвестна: нет цен"
+    }
+    return "Ориентировочная стоимость $basis " +
+        "(каталог до 7 дней, ваши оценки до 30 дней)."
 }
 
 @Composable

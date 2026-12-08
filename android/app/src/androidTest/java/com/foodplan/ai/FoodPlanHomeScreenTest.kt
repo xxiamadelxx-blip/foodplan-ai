@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import com.foodplan.domain.SavedWeekSelection
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -495,6 +496,11 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Завтрак").assertExists()
         rule.onNodeWithText("Обед").assertExists()
         rule.onNodeWithText("Ужин").assertExists()
+        rule.onNodeWithTag("home-week-used-cost")
+            .assertTextContains("неизвестна")
+        rule.onNodeWithTag("home-day-used-cost")
+            .assertTextContains("неизвестна")
+        rule.onNodeWithTag("home-day-used-cost-missing").assertExists()
         rule.onNodeWithText(
             "Пищевая ценность рассчитана по продуктам до приготовления и может отличаться.",
             substring = true
@@ -505,6 +511,48 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Закрыть").performClick()
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
+    }
+
+    @Test fun menuShowsUsedIngredientValuesSeparatelyFromWholePackageShoppingCost() {
+        val pricedProfile = profile.copy(stores = setOf("Магнит"))
+        val plan = com.foodplan.domain.RecipeConstructor.constructWeek(
+            pricedProfile, emptyMap()) as com.foodplan.domain.PlanningResult.Success
+        val selectedWeek = com.foodplan.domain.SavedWeekPlanner.capture(
+            plan, pricedProfile, emptyMap(), emptyMap())
+        val now = System.currentTimeMillis()
+        val offers = plan.shopping.filter { it.grams > 0 }.map { need ->
+            com.foodplan.domain.RetailerOffer(
+                ingredientId = need.ingredient.id,
+                storeName = "Магнит",
+                city = pricedProfile.city,
+                productName = (if (need.ingredient.id == "chicken")
+                    "Филе куриной грудки"
+                else need.ingredient.name) + " ${need.ingredient.packGrams} г",
+                productUrl = "https://magnit.ru/product/meal-${need.ingredient.id}",
+                packGrams = need.ingredient.packGrams,
+                priceKopeks = 1_000L,
+                observedAtEpochMs = now,
+                addressSelectedByUser = true,
+                availability = com.foodplan.domain.ListingAvailability.IN_STOCK,
+                ratingStars = 4.5,
+                reviewCount = 20
+            )
+        }
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                pricedProfile, emptyMap(), retailerOffers = offers,
+                savedWeekSelection = selectedWeek,
+                automaticCatalogReadingEnabled = false
+            )
+        } }
+
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithText("Рецепты").performClick()
+
+        rule.onNodeWithTag("home-week-used-cost").assertTextContains(" ₽")
+        rule.onNodeWithTag("home-day-used-cost").assertTextContains(" ₽")
+        rule.onNodeWithTag("home-meal-used-cost-0").assertTextContains(" ₽")
+        rule.onNodeWithTag("home-day-used-cost-missing").assertDoesNotExist()
     }
 
 
