@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-08 · бюджет замены и список покупок
+
+- `RecipeConstructor.suggestReplacements` теперь передаёт свежие пользовательские
+  цены/фасовки в оптимизатор полной недельной корзины. Preview сохраняет
+  происхождение оценок и не называет неполную корзину доступной по бюджету.
+- Поля цены и размера упаковки свернуты в обычном списке; они раскрываются
+  только для выбранного продукта и скрываются после сохранения.
+- Изолирован onboarding Activity test; M5 ADB проверка собирает уникальные
+  строки списка в нескольких прокрутках. Это адресует два onboarding FAIL и
+  неверное ожидание двух строк на одном viewport в run #47969152842.
+- Текущий код/test SHA: [`f5d5011`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f5d5011295c42a33de6afd54027afe0b76d09eec).
+  Локально Python **226/226**, M0/no-runtime-AI audits и whitespace PASS.
+  Android/JVM/APK и emulator CI exact SHA pending; Gradle/SDK недоступны в Cloud
+  workspace. См. [Gauntlet](docs/qa/GAUNTLET_20261208_F5D5011.md).
+
 ## 2026-12-08 · ручные цены теперь влияют на выбор меню
 
 - `BudgetWeekRefiner` получает свежие пользовательские цены и явные фасовки,

@@ -26,30 +26,36 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · source/test SHA 5382b81
+## Current development checkpoint · 8 December 2026 · source/test SHA f5d5011
 
 - Branch `m4/integrated-retail-20261022`, draft PR #3. Exact code commit
-  [`5382b81e9954fe7dfc79964db2ab3bb33f67bf68`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5382b81e9954fe7dfc79964db2ab3bb33f67bf68).
-- Fresh user-entered price + explicit package weight now pass through the
-  active grocery screen into `BudgetWeekRefiner`. The planner labels that source
-  separately, uses it only when no eligible retailer price exists, preserves
-  unknown SKU/stock, and changes only unlocked meals when known costs prove the
-  plan over budget. Price input is city/store-scoped and expires after 30 days.
-- Local exact-code checks: domain **463/463**, Python **226/226**, M0 audit,
-  no-runtime-AI audit and `git diff --check` PASS. A Compose regression verifies
-  manual estimate → automatic menu change, but Android CI has not run for this
-  SHA. Parent `e40e0fc` compile failed because the grocery screen did not receive
-  the manual-price parameters; the wiring fix is in this commit.
-- Parent Android CI [#47966607924](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966607924)
-  and M6 [#47966608019](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966608019)
-  are compile failures on `e40e0fc`. Parent M4 offline gates
-  [#47966608048](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47966608048)
-  passed; public price reads were skipped by the PR guard. The previous 8/8 M5
-  cold relaunch and screenshot artifact are on `a9c9d68`, not this SHA.
-- Full onboarding E2E, manual-price UI path, Android emulator, M5 cold restart,
-  M6 update, complete-week affordability, nutritional adequacy, physical-device
-  testing and signed release APK remain open. See [Gauntlet 5382b81](docs/qa/GAUNTLET_20261208_5382B81.md)
-  and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
+  [`f5d5011295c42a33de6afd54027afe0b76d09eec`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f5d5011295c42a33de6afd54027afe0b76d09eec).
+- Fresh city/store-scoped manual prices and package sizes now reach both weekly
+  budget refinement and single-meal replacement previews. The same whole-week
+  optimizer recalculates each replacement; user estimates remain labeled,
+  retailer observations take precedence, and unknown lines remain unknown.
+- Price/package input fields now open only when a user selects a grocery line.
+  Android tests also reset onboarding's test DataStore and scan distinct M5
+  shopping rows across scroll positions.
+- Local checks on this code SHA: Python **226/226**, M0 audit,
+  no-runtime-AI audit and `git diff --check` PASS. This Cloud workspace has no
+  Gradle or Android SDK; exact domain/JVM/APK and emulator checks are pending.
+- Exact previous Android run [#47969152842](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47969152842)
+  on `474a915`: static/JVM/APK passed; emulator UI had **2 onboarding failures
+  out of 98 tests**. M5 confirmed force-stop, a new process and restored
+  three-day cooking, but its grocery assertion counted only one visible row.
+  New isolation, list-layout and scroll-scan fixes await exact CI. [M6 update
+  run #47969153024](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47969153024)
+  passed with a temporary signer; release APK remains unsigned. M4 offline run
+  [#47969152942](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47969152942)
+  passed, while live retailer reads were skipped by PR guard.
+- The prior Android flow screenshots are in [Actions artifact #16127524497](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47969152842/artifacts/16127524497).
+  They show the working week, replacement dialog and shopping view on an
+  emulator; the current collapsed-price layout awaits a new screenshot.
+- Full MVP acceptance, complete-week affordability, nutritional adequacy,
+  physical-device testing and signed release APK remain open. See
+  [Gauntlet f5d5011](docs/qa/GAUNTLET_20261208_F5D5011.md) and
+  [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
 
 ## Previous development checkpoint · 8 December 2026 · source/test SHA ed89fc6
 
