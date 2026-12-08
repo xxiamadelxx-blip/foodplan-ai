@@ -1318,7 +1318,9 @@ private fun GroceriesHome(
     manualPrices: Map<String, Long> = emptyMap(),
     manualPricePackGrams: Map<String, Int> = emptyMap(),
     manualPriceUpdatedAtEpochMs: Map<String, Long> = emptyMap(),
-    onSaveManualPrice: (String, String, String, Long, Int) -> Unit = { _, _, _, _, _ -> },
+    onSaveManualPrice: (
+        String, String, String, Long, Int, (Boolean) -> Unit
+    ) -> Unit = { _, _, _, _, _, completed -> completed(false) },
     onAddConfirmedPurchaseToPantry: (
         String, String, Int, (Boolean) -> Unit
     ) -> Unit = { _, _, _, completed -> completed(false) },
