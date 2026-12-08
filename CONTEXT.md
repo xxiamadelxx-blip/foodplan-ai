@@ -24,35 +24,46 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Current development checkpoint · 8 December 2026 · application source/test SHA f9c2f19
+## Current development checkpoint · 8 December 2026 · repo head c5a9b1d, app source f9c2f19
 
 - Existing checkout: `m4/integrated-retail-20261022`, draft PR #3. No new
-  repository or parallel app was created. Exact app commit
+  repository or parallel app was created. Current pushed repository head is
+  [`c5a9b1d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c5a9b1d2be7aaa617d78b41cb876c6ee5066c610);
+  Android application source remains the exact-tested
   [`f9c2f19`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f9c2f19a687dfd21534ae517590dfb4b3dee215f).
-  Current pushed repository head is [`337204d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/337204d83f6daa63a8d688ee74244410a74b0075), whose app code is unchanged from the exact-tested `f9c2f19`.
-- Android CI [#48046423489](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423489)
-  passed JVM/APK/evidence exports and **106/106 Android emulator UI tests**.
-  M5 force-stop/cold relaunch passed **8/8 on an emulator**; this is not a
-  physical-phone test.
-- Production UI + DataStore journey: profile, 25 visual votes, exact 356 ₽,
-  Pyaterochka selection, 7 days / 21 meals, single-meal replacement, cook,
-  pin, day regeneration, portion/purchase recalculation, pantry save that
-  reduces the live purchase list, then saved milk-allergy edit that safely
-  blocks the stale unconstrained plan. Full nutrition adequacy and store
-  affordability were not established.
-- M6 update [#48046423488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423488)
-  stopped before in-place install: baseline UI could not focus `Рост, см`.
-  Exact diagnostics [#48050026580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026580)
-  showed the test tapped at y=476 while the ScrollView clipped the field at y=477.
-  Local driver now scrolls a clipped editable into view and rereads its
-  accessibility tree; 233/233 Python tests pass. Exact Android CI for this
-  fix is pending. Do not claim update compatibility yet.
-- M4 read-only Magnit evidence [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
+- Android CI [#48052341766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341766)
+  static/JVM/APK/evidence passed; emulator UI was **105/106**, with one timeout
+  waiting for persisted cooking feedback after the confirmation tap. M5
+  force-stop/cold relaunch passed **8/8 on an emulator**. Prior run
+  [#48050026502](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026502)
+  instead timed out waiting for pinned-slot persistence. App source was
+  unchanged between the runs; the next E2E will expose the visible callback
+  result and fuller saved DataStore state before any product change.
+  No physical-phone test is claimed.
+- Production UI + DataStore journey on `f9c2f19`: profile, 25 visual votes,
+  exact 356 ₽, Pyaterochka selection, 7 days / 21 meals, single-meal
+  replacement, cook, pin, day regeneration, portion/purchase recalculation,
+  pantry save that reduces the purchase list, then saved milk-allergy edit
+  that safely blocks the stale unconstrained plan. Full nutrition adequacy and
+  store affordability were not established.
+- M6 installed update [#48052341796](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341796)
+  built/audited the APK but failed while entering the baseline profile, before
+  the in-place update. The height input received focus, then Android scrolled
+  the form after the IME opened; the driver checked the old tap coordinate
+  against the moved layout. The driver now matches the focused editable to its
+  visible label. M6 focused tests **14/14**, full Python suite **234/234**,
+  M0 static and no-runtime-AI audits and `git diff --check` pass locally. This
+  exact driver correction still needs a new emulator update run.
+- M4 run [#48052341779](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341779)
+  exported the actual 7-day / 21-meal / 31-ingredient production week and
+  explicitly left all prices and cooked-yield safety UNKNOWN; it added no new
+  retailer price observations. Earlier read-only Magnit evidence
+  [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
   on earlier code SHA `0e2f3f5`: 34/35 public prices, known subtotal
   **7,450.98 ₽**, full week UNKNOWN. These prices are not mapped to the
   selected Pyaterochka basket. Details:
   [public price report](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261208.md).
-- Screenshot, debug APK and M5 evidence are linked from
+- Screenshots, debug APK and M5 evidence are linked from
   [Gauntlet f9c2f19](docs/qa/GAUNTLET_20261208_F9C2F19.md). Profiles A–E are
   not all independently verified. Complete-week affordability, dietary
   adequacy, exact-SKU allergen evidence, cookware capacity, physical Android

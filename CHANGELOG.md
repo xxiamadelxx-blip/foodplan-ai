@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 · M6 update driver tracks the focused field after keyboard scroll
+
+- Exact M6 run [#48052341796](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341796) exposed the UI automation check comparing a height field's focus against its old screen coordinate after Android moved the form to show the keyboard. The profile entry had not reached the in-place update step.
+- The driver now resolves a focused input by the bounds of its visible label, and retains coordinate fallback only when the label is absent. Regression tests cover an IME-shifted field and ensure the neighboring input is not mistaken for it.
+- M6 driver tests: **14/14**; Python suite: **234/234**; M0 static audit, no-runtime-AI audit and `git diff --check`: PASS. The exact update rerun is pending. App-unchanged Android CI [#48052341766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341766) passed static/JVM/APK, had **105/106 UI tests**, and M5 8/8; the E2E timed out waiting for persisted COOKED feedback after the confirmation tap. The same test previously timed out waiting for pin persistence on #48050026502. The next E2E now checks the visible callback result and reports saved feedback, prepared keys and pinned slots on failure.
+
 ## 2026-12-08 · baseline onboarding field visibility for M6
 
 - Exact M6 run [#48050026580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026580) logged the selected nodes and showed the height field extending below its ScrollView. The script tapped its clipped lower edge and never focused the field.

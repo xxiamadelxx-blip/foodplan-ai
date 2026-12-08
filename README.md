@@ -26,30 +26,41 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · application source/test SHA f9c2f19
+## Current development checkpoint · 8 December 2026 · repo head c5a9b1d, app source f9c2f19
 
-- Existing branch `m4/integrated-retail-20261022`, draft PR #3; exact app SHA
-  [`f9c2f19`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f9c2f19a687dfd21534ae517590dfb4b3dee215f).
-- Android CI [#48046423489](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423489)
-  passed static/JVM/debug APK and evidence exports, **106/106 Android UI
-  tests**, and M5 force-stop/cold relaunch **8/8 on an emulator**.
+- Existing branch `m4/integrated-retail-20261022`, draft PR #3; current head
+  [`c5a9b1d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c5a9b1d2be7aaa617d78b41cb876c6ee5066c610),
+  app source [`f9c2f19`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f9c2f19a687dfd21534ae517590dfb4b3dee215f).
+- Earlier exact Android CI [#48046423489](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423489)
+  passed **106/106 Android UI tests**, JVM/APK and evidence exports; M5
+  force-stop/cold relaunch passed **8/8 on an emulator**. Current app-unchanged
+  CI [#48052341766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341766)
+  passed static/JVM/APK and M5 8/8 but had **105/106 UI tests**: the production
+  flow timed out waiting for persisted COOKED feedback after confirmation.
 - The production Compose/DataStore flow covered onboarding and 25 visual taste
   votes, a 356 ₽ budget and selected store, 7 days / 21 meals, replacement,
   cooking, pinning, day refresh, portion and shopping recalculation, pantry save
   with fewer needed purchases, and an allergy edit that safely blocked the old
   plan. It did not establish a purchasable, nutritionally adequate week.
-- M6 [#48046423488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423488)
-  stopped before installing an update because the baseline profile driver could
-  not focus the height field. Run [#48050026580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026580)
-  showed that field was clipped by the onboarding scroll area; a local fix now
-  scrolls and rechecks the visible field before typing. Host tests are 233/233;
-  exact Android CI for the fix is pending.
-- M4 Magnit evidence [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
+- M6 update [#48052341796](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341796)
+  built/audited the candidate but stopped before the in-place update. The height
+  input gained focus and Android moved it when the keyboard opened; the driver
+  then checked the stale tap coordinate. Local driver now matches the focused
+  input to its visible label. M6 tests are **14/14**, Python suite **234/234**;
+  the corrected driver still needs an exact update run.
+- M4 run [#48052341779](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48052341779)
+  exported a 7-day / 21-meal / 31-ingredient production plan with prices and
+  cooked-yield safety UNKNOWN; it produced no new store price observations.
+  Earlier Magnit evidence [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
   covered 34/35 public prices; known subtotal **7,450.98 ₽**, full week
   UNKNOWN. The current Pyaterochka basket remains unpriced. Price report and
   emulator screenshots, debug APK and M5 evidence are linked in
   [Gauntlet f9c2f19](docs/qa/GAUNTLET_20261208_F9C2F19.md).
-- Profiles A–E have not all been independently tested. Full affordability,
+- The prior app-unchanged Android run [#48050026502](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026502)
+  had 105/106 tests pass and timed out waiting for pin persistence; the next
+  run timed out waiting for COOKED feedback. The same E2E is being instrumented
+  to report visible callback failures and saved DataStore keys. Profiles A–E
+  have not all been independently tested. Full affordability,
   nutritional adequacy, exact-SKU allergen evidence, physical-phone QA,
   permanent release signing and update compatibility remain open. Recipe mass
   expansion stays paused.

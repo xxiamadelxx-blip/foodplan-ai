@@ -62,7 +62,14 @@ class FoodPlanAppFlowTest {
                     "budget=${state?.profile?.budgetRub}, " +
                 "allergens=${state?.profile?.allergens}, pantry=${state?.pantryGrams}, " +
                 "pantryItems=${state?.pantryItems}, " +
-                    "weekSaved=${state?.savedWeekSelection != null}",
+                    "weekSaved=${state?.savedWeekSelection != null}, " +
+                    "feedback=${state?.recipeFeedback?.joinToString { "${it.recipeId}:${it.reason}" }}, " +
+                    "preparedKeys=${state?.preparedMealKeys}, " +
+                    "pinnedSlots=${state?.savedWeekSelection?.mealsByDay?.mapIndexedNotNull { day, meals ->
+                        meals.mapIndexedNotNull { slot, meal ->
+                            if (meal.isPinned) "$day/$slot:${meal.recipeId}" else null
+                        }.takeIf { it.isNotEmpty() }
+                    }}",
                 timeout
             )
         } finally {
@@ -230,7 +237,18 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-confirm-cooked").performScrollTo().performClick()
         rule.onNodeWithText("Подтвердить приготовление?").assertExists()
         // AlertDialog's confirm button sits outside the scrollable body.
-        rule.onNodeWithTag("home-cooking-confirm").performClick()
+        rule.onNodeWithTag("home-cooking-confirm").assertIsEnabled().performClick()
+        val cookingErrorText = "Не удалось сохранить приготовление. Домашние запасы не изменены; попробуйте ещё раз."
+        rule.waitUntil(timeoutMillis = 30_000) {
+            val errorShown = rule.onAllNodesWithText(cookingErrorText, useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+            val dialogClosed = rule.onAllNodesWithText("Подтвердить приготовление?",
+                useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
+            errorShown || dialogClosed
+        }
+        assertTrue("Cooking save failed in the real UI: $cookingErrorText",
+            rule.onAllNodesWithText(cookingErrorText, useUnmergedTree = true)
+                .fetchSemanticsNodes().isEmpty())
         val cookedRecipeId = restored.days[0].meals[0].recipe.id
         val cookingConfirmed = awaitSnapshot(rule, store, "the cooking confirmation history") {
             it.recipeFeedback.any { feedback ->
@@ -246,7 +264,8 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithText("День 2").performClick()
         rule.onNodeWithTag("home-meal-0").performClick()
-        rule.onNodeWithTag("home-pin-meal").performScrollTo().performClick()
+        rule.onNodeWithTag("home-pin-meal").performScrollTo().assertIsEnabled().performClick()
+        rule.onNodeWithText("Открепить на эту неделю").assertExists()
         val pinnedSnapshot = awaitSnapshot(rule, store, "the pinned selected meal") {
             it.savedWeekSelection?.mealsByDay?.getOrNull(1)?.getOrNull(0)?.isPinned == true
         }

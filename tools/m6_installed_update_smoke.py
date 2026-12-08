@@ -114,6 +114,22 @@ def _matches(node, text):
                for key in ("text", "content-desc", "hint"))
 
 
+def _field_matches_label(nodes, field, label):
+    """Match a focused editable node to either its hint or visible label."""
+    if _matches(field, label):
+        return True
+    for anchor in nodes:
+        if not _matches(anchor, label):
+            continue
+        try:
+            label_center = _center(anchor.get("bounds", ""))
+        except RuntimeError:
+            continue
+        if _contains_point(field.get("bounds", ""), label_center):
+            return True
+    return False
+
+
 def _is_focused_editable(node):
     return (_is_editable(node) and
             node.get("focused") == "true" and
@@ -276,9 +292,11 @@ def _await_focused_field(label, point, seconds=10):
         try:
             last, nodes = _read_ui()
             last_nodes = nodes
+            has_visible_label = any(_matches(node, label) for node in nodes)
             if any(_is_focused_editable(node) and
-                   (_matches(node, label) or
-                    _contains_point(node.get("bounds", ""), point))
+                   (_field_matches_label(nodes, node, label) or
+                    (not has_visible_label and
+                     _contains_point(node.get("bounds", ""), point)))
                    for node in nodes):
                 return nodes
         except (RuntimeError, ET.ParseError):
@@ -299,9 +317,11 @@ def _await_focused_field_value(label, value, point, seconds=10):
     while time.monotonic() < deadline:
         try:
             last, nodes = _read_ui()
+            has_visible_label = any(_matches(node, label) for node in nodes)
             if any(_is_focused_editable(node) and
-                   (_matches(node, label) or
-                    _contains_point(node.get("bounds", ""), point)) and
+                   (_field_matches_label(nodes, node, label) or
+                    (not has_visible_label and
+                     _contains_point(node.get("bounds", ""), point))) and
                    value in node.get("text", "")
                    for node in nodes):
                 return nodes

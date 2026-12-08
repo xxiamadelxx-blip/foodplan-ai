@@ -7,6 +7,7 @@ from unittest.mock import patch
 from m6_prepare_update_baseline import prepare_baseline
 from m6_installed_update_smoke import (
     _await_focused_field,
+    _field_matches_label,
     _contains_point,
     _enter_field,
     _is_focused_editable,
@@ -167,6 +168,23 @@ class M6UpdateSmokeTests(unittest.TestCase):
         self.assertIn("tap_point=(80, 60)", message)
         self.assertIn('"hint": "Рост, см"', message)
         self.assertIn('"focused": "false"', message)
+
+    def test_focused_field_matches_its_label_after_android_scrolls_on_focus(self):
+        # Opening the IME can scroll the form after the tap. The original tap
+        # coordinate may then lie over the next input even though the intended
+        # field is focused and its separate TextView label moved with it.
+        label = {"class": "android.widget.TextView", "text": "Рост, см",
+                 "bounds": "[36,355][87,371]"}
+        height = {"class": "android.widget.EditText", "text": "",
+                  "bounds": "[20,355][300,419]", "focused": "true",
+                  "enabled": "true"}
+        adjacent_weight = {"class": "android.widget.EditText", "text": "",
+                           "bounds": "[20,431][300,495]", "focused": "false",
+                           "enabled": "true"}
+        self.assertTrue(_field_matches_label([label, height, adjacent_weight],
+                                             height, "Рост, см"))
+        self.assertFalse(_field_matches_label([label, height, adjacent_weight],
+                                              adjacent_weight, "Рост, см"))
 
     @patch("m6_installed_update_smoke._await_focused_field",
            side_effect=RuntimeError("UI_FIELD_NOT_FOCUSED"))
