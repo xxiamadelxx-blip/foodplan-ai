@@ -15,10 +15,17 @@ import androidx.compose.ui.unit.dp
 import com.foodplan.domain.*
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val manualMassUnsupportedIngredients = setOf("banana", "egg", "oil", "chickpeas")
+
+private data class InitialWeekPlanInput(
+    val profile: FoodProfile,
+    val votes: Map<String, TasteRating>,
+    val pantryGrams: Map<String, Int>
+)
 
 /**
  * Ordinary FoodPlan experience. Three screens only: shopping, meals, settings.
@@ -79,14 +86,45 @@ fun FoodPlanHomeScreen(
     val planningFingerprint = profile.copy(
         budgetRub = "", city = "", stores = emptySet(), maxStoreVisits = 1)
     val readyForPlanning = WeeklyBudget.parse(profile.budgetRub) != null
+    val initialPlanInput = remember(planningFingerprint, votes, pantryGrams) {
+        // Keep the full profile captured at the first render for legacy saved
+        // week fingerprint validation. The remember keys still ignore only
+        // weekly shopping settings, matching the previous planner behavior.
+        InitialWeekPlanInput(profile, votes, pantryGrams)
+    }
     // A favorite is a preference for future plans and replacements. Toggling it
     // must not regenerate or otherwise disturb the user's already chosen week.
     // A new week is rebuilt only through the explicit reset flow below.
-    var planned by remember(planningFingerprint, readyForPlanning, votes, pantryGrams) {
-        val initial = RecipeConstructor.constructWeek(profile, votes, pantryGrams,
-            favoriteRecipeIds = favoriteRecipeIds, feedback = recipeFeedback)
-        mutableStateOf(SavedWeekPlanner.restore(profile, votes, pantryGrams,
-            initial, savedWeekSelection))
+    var planned by remember {
+        mutableStateOf<PlanningResult>(PlanningResult.Blocked(emptyList()))
+    }
+    var completedInitialPlanInput by remember {
+        mutableStateOf<InitialWeekPlanInput?>(null)
+    }
+    val planningInProgress = completedInitialPlanInput != initialPlanInput
+    val visiblePlan = if (planningInProgress) {
+        PlanningResult.Blocked(listOf("Составляем меню…"))
+    } else planned
+    LaunchedEffect(initialPlanInput) {
+        val restored = try {
+            withContext(Dispatchers.Default) {
+                val initial = RecipeConstructor.constructWeek(
+                    initialPlanInput.profile, initialPlanInput.votes,
+                    initialPlanInput.pantryGrams,
+                    favoriteRecipeIds = favoriteRecipeIds, feedback = recipeFeedback
+                )
+                SavedWeekPlanner.restore(initialPlanInput.profile, initialPlanInput.votes,
+                    initialPlanInput.pantryGrams, initial, savedWeekSelection)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            PlanningResult.Blocked(listOf(
+                "Не удалось собрать меню. Проверьте настройки питания и попробуйте ещё раз."
+            ))
+        }
+        planned = restored
+        completedInitialPlanInput = initialPlanInput
     }
     var weekRevision by remember { mutableIntStateOf(0) }
     var newWeekSequence by remember { mutableIntStateOf(0) }
@@ -142,7 +180,7 @@ fun FoodPlanHomeScreen(
     var completedSearchKey by remember { mutableStateOf<String?>(null) }
     var lastSearchFinishedAtMs by remember { mutableLongStateOf(0L) }
     var lastSearchComplete by remember { mutableStateOf(false) }
-    val currentShopping = (planned as? PlanningResult.Success)?.shopping.orEmpty()
+    val currentShopping = (visiblePlan as? PlanningResult.Success)?.shopping.orEmpty()
     val automaticShoppingKey = AutomaticRetailScanPolicy.shoppingKey(
         profile.city, currentShopping
     )
@@ -267,11 +305,12 @@ fun FoodPlanHomeScreen(
     LaunchedEffect(profile.budgetRub, profile.city, profile.stores,
         profile.maxStoreVisits,
         planningFingerprint, votes, pantryGrams, retailerOffers, manualPrices,
-        manualPricePackGrams, manualPriceUpdatedAtEpochMs, newWeekSequence) {
+        manualPricePackGrams, manualPriceUpdatedAtEpochMs, newWeekSequence,
+        planningInProgress) {
         automaticMealChanges = 0
         automaticMealChangesUsedManualPrices = false
         automaticMealChangesUsedRetailerPrices = false
-        val current = planned as? PlanningResult.Success ?: return@LaunchedEffect
+        val current = visiblePlan as? PlanningResult.Success ?: return@LaunchedEffect
         val store = profile.stores.sorted().firstOrNull() ?: return@LaunchedEffect
         if ((retailerOffers.isEmpty() &&
                 refinementManualInputs.pricesByStore.values.all { it.isEmpty() }) ||
@@ -302,7 +341,7 @@ fun FoodPlanHomeScreen(
 
     // Automatic on-device parser; a different week may require different
     // actual generic ingredient IDs. Never expose the browser as a fourth page.
-    val activePlan = planned as? PlanningResult.Success
+    val activePlan = visiblePlan as? PlanningResult.Success
     val householdForCost = profile.household.toIntOrNull()?.takeIf { it in 1..20 }
     val usedFoodCostQuote = remember(activePlan, profile, pantryGrams, retailerOffers,
         manualPrices, manualPricePackGrams, manualPriceUpdatedAtEpochMs,
@@ -387,7 +426,7 @@ fun FoodPlanHomeScreen(
         Box(Modifier.weight(1f)) {
             when (page) {
                 0 -> GroceriesHome(
-                    profile, pantryGrams, retailerOffers, planned,
+                    profile, pantryGrams, retailerOffers, visiblePlan,
                     onSaveProfile, automaticMealChanges,
                     publicSearchResult, publicSearchLoading,
                     manualPrices = manualPrices,
@@ -406,10 +445,18 @@ fun FoodPlanHomeScreen(
                     autoRunning = autoRunning,
                     autoFinished = autoFinished,
                     autoStatus = autoStatus,
-                    onOpenRecipes = { page = 1 }
+                    onOpenRecipes = { page = 1 },
+                    planIsLoading = planningInProgress
                 )
                 1 -> {
-                    when (val result = planned) {
+                    if (planningInProgress) {
+                        Column(Modifier.fillMaxSize().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            CircularProgressIndicator()
+                            Text("Подбираем блюда с учётом ваших ограничений…",
+                                modifier = Modifier.testTag("home-plan-loading"))
+                        }
+                    } else when (val result = visiblePlan) {
                         is PlanningResult.Blocked -> {
                             Column(Modifier.padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -706,17 +753,23 @@ fun FoodPlanHomeScreen(
                             resettingWeek = false
                             if (persisted) {
                                 // Clear in memory only after DataStore confirms deletion.
-                                planned = RecipeConstructor.constructWeek(profile, votes,
-                                    pantryGrams, favoriteRecipeIds = favoriteRecipeIds,
-                                    feedback = recipeFeedback)
-                                weekRevision++
-                                newWeekSequence++
-                                automaticMealChanges = 0
-                                dayIndex = 0
-                                selectedSlot = null
-                                showNewWeekConfirmation = false
-                                recipeProblem = null
-                                page = 1
+                                screenScope.launch {
+                                    val next = withContext(Dispatchers.Default) {
+                                        RecipeConstructor.constructWeek(profile, votes,
+                                            pantryGrams, favoriteRecipeIds = favoriteRecipeIds,
+                                            feedback = recipeFeedback)
+                                    }
+                                    planned = next
+                                    completedInitialPlanInput = initialPlanInput
+                                    weekRevision++
+                                    newWeekSequence++
+                                    automaticMealChanges = 0
+                                    dayIndex = 0
+                                    selectedSlot = null
+                                    showNewWeekConfirmation = false
+                                    recipeProblem = null
+                                    page = 1
+                                }
                             } else {
                                 showNewWeekConfirmation = false
                                 newWeekError = "Не получилось очистить предыдущую неделю. Данные сохранены; попробуйте ещё раз."
@@ -737,7 +790,7 @@ fun FoodPlanHomeScreen(
     }
 
     val slot = selectedSlot
-    val current = planned as? PlanningResult.Success
+    val current = visiblePlan as? PlanningResult.Success
     if (slot != null && current != null) {
         val meal = current.days.getOrNull(dayIndex)?.meals?.getOrNull(slot)
         if (meal != null) {
@@ -1206,7 +1259,8 @@ private fun GroceriesHome(
     autoRunning: Boolean = false,
     autoFinished: Boolean = false,
     autoStatus: String = "",
-    onOpenRecipes: () -> Unit = {}
+    onOpenRecipes: () -> Unit = {},
+    planIsLoading: Boolean = false
 ) {
     var editingShoppingChoices by remember {
         mutableStateOf(WeeklyBudget.parse(profile.budgetRub) == null)
@@ -1321,9 +1375,15 @@ private fun GroceriesHome(
         }
         when (plan) {
             is PlanningResult.Blocked -> {
-                Text("Пока невозможно составить безопасное меню:",
-                    style = MaterialTheme.typography.titleMedium)
-                plan.reasons.forEach { Text(it) }
+                if (planIsLoading) {
+                    Text("Подбираем блюда с учётом ваших ограничений…",
+                        modifier = Modifier.testTag("home-plan-loading-products"),
+                        style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text("Пока невозможно составить безопасное меню:",
+                        style = MaterialTheme.typography.titleMedium)
+                    plan.reasons.forEach { Text(it) }
+                }
             }
             is PlanningResult.Success -> {
                 if (shop == "Магнит") {

@@ -1,0 +1,218 @@
+package com.foodplan.ai
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.foodplan.domain.CookingEffort
+import com.foodplan.domain.CookingSkill
+import com.foodplan.domain.FoodPortrait
+import com.foodplan.domain.FoodPortraitChoices
+import com.foodplan.domain.FoodPreferences
+import com.foodplan.domain.FoodProfile
+import com.foodplan.domain.KitchenEquipment
+import com.foodplan.domain.MealRepetitionPreference
+import com.foodplan.domain.MealRoutinePreferences
+import com.foodplan.domain.NoveltyPreference
+import com.foodplan.domain.NutritionTargets
+import com.foodplan.domain.PlanningResult
+import com.foodplan.domain.RecipeConstructor
+import com.foodplan.domain.SavedWeekPlanner
+import com.foodplan.domain.ShoppingAggregation
+import com.foodplan.domain.ShoppingDisplayNames
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Real production UI/data flows for distinct household and cooking profiles. */
+@RunWith(AndroidJUnit4::class)
+class FoodPlanScenarioFlowTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun highBudgetFullKitchenAndWeekendRoutineReachTheProductionMenu() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-profile-b")
+        val profile = FoodProfile(
+            age = "42", heightCm = "176", weightKg = "78", budgetRub = "63218",
+            city = "Санкт-Петербург", stores = setOf("Пятёрочка", "Магнит"),
+            maxStoreVisits = 2, household = "4", mealsPerDay = "3",
+            cookingMinutes = "90", cookingEffort = CookingEffort.ALL_OUT,
+            appliances = KitchenEquipment.choices.toSet(),
+            foodPortrait = FoodPortrait(
+                preferences = FoodPreferences(
+                    likedIngredientIds = setOf("rice", "chicken"),
+                    cuisineTags = FoodPortraitChoices.cuisineTags.toSet(),
+                    tasteTags = FoodPortraitChoices.tasteTags.toSet(),
+                    cookingMethodTags = FoodPortraitChoices.cookingMethodTags.toSet(),
+                    skillLevel = CookingSkill.EXPERIENCED
+                ),
+                nutritionTargets = NutritionTargets(
+                    caloriesKcal = 2200, proteinGrams = 120, fatGrams = 70,
+                    carbsGrams = 260
+                ),
+                routine = MealRoutinePreferences(
+                    weekendMealsPerDay = 4,
+                    repetitionPreference = MealRepetitionPreference.VARIETY_FIRST,
+                    defaultCookAheadDays = 1,
+                    noveltyPreference = NoveltyPreference.EXPLORE
+                )
+            )
+        )
+        runBlocking {
+            store.save(profile)
+            store.saveTasteVote("chicken_soup_v2", com.foodplan.domain.TasteRating.LIKE)
+        }
+        val saved = runBlocking { store.snapshot.first() }
+        assertEquals(profile, saved.profile)
+        val week = RecipeConstructor.constructWeek(
+            saved.profile, saved.tasteVotes, saved.pantryGrams
+        ) as PlanningResult.Success
+        assertEquals(23, week.days.sumOf { it.meals.size })
+        assertEquals("Weekend meal count must use the saved routine", 4,
+            week.days[5].meals.size)
+        assertTrue("A full kitchen must satisfy each planned recipe's required tools",
+            week.days.flatMap { it.meals }.all { meal ->
+                meal.recipe.preparation.requiredEquipment.all { it in saved.profile.appliances }
+            })
+
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithTag("home-weekly-budget-exact-input")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("home-weekly-budget-exact-input").assertTextContains("63218")
+        rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
+        rule.onNodeWithText("День 6").performClick()
+        rule.onNodeWithTag("home-meal-3").assertExists()
+        rule.onNodeWithTag("home-meal-0").assertExists()
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithText("Покупки распределены по", substring = true).assertExists()
+        rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+            .assertExists()
+    }
+
+    @Test fun limitedCookingTimeCanBatchMealsAndPersistsRecalculatedWeek() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-profile-d")
+        val profile = FoodProfile(
+            age = "34", heightCm = "172", weightKg = "69", budgetRub = "25000",
+            city = "Санкт-Петербург", stores = setOf("Магнит"), household = "2",
+            mealsPerDay = "3", cookingMinutes = "30", cookingEffort = CookingEffort.FAST,
+            appliances = setOf("Плита", "Сковорода", "Кастрюля"),
+            foodPortrait = FoodPortrait(routine = MealRoutinePreferences(
+                defaultCookAheadDays = 3,
+                repetitionPreference = MealRepetitionPreference.BALANCED
+            ))
+        )
+        runBlocking { store.save(profile) }
+        val initial = RecipeConstructor.constructWeek(profile, emptyMap()) as
+            PlanningResult.Success
+        assertTrue("Short-time profile must receive only recipes within its cap",
+            initial.days.flatMap { it.meals }.all {
+                it.recipe.preparation.totalMinutes <= 30
+            })
+
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithTag("home-weekly-budget-exact-input")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
+        rule.onNodeWithTag("home-meal-0").performScrollTo().performClick()
+        rule.onNodeWithText("Выбрано: готовить на 3 дн.").performScrollTo().assertExists()
+        rule.onNodeWithText("Сохранить").performClick()
+        val batched = FoodPlanFlowTestSupport.awaitSnapshot(
+            rule, store, "the three-day cooked-ahead selection"
+        ) { snapshot ->
+            snapshot.savedWeekSelection?.mealsByDay?.getOrNull(0)?.getOrNull(0)
+                ?.batchDays == 3
+        }
+        val selection = requireNotNull(batched.savedWeekSelection)
+        assertEquals("The first day must anchor the batch", 0,
+            selection.mealsByDay[0][0].batchStartDay)
+        assertTrue("The same cooked dish must occupy that meal slot for three days",
+            (0..2).all { day ->
+                selection.mealsByDay[day][0].recipeId == selection.mealsByDay[0][0].recipeId &&
+                    selection.mealsByDay[day][0].batchStartDay == 0 &&
+                    selection.mealsByDay[day][0].batchDays == 3
+            })
+        val restored = SavedWeekPlanner.restore(
+            batched.profile, batched.tasteVotes, batched.pantryGrams,
+            RecipeConstructor.constructWeek(batched.profile, batched.tasteVotes,
+                batched.pantryGrams), selection
+        ) as PlanningResult.Success
+        assertEquals(ShoppingAggregation.fromDays(
+            restored.days, batched.profile.household.toInt(), batched.pantryGrams
+        ), restored.shopping)
+    }
+
+    @Test fun substantialPantryStockReducesPurchasesWithoutChangingTheSelectedWeek() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-profile-e")
+        val profile = FoodProfile(
+            age = "39", heightCm = "169", weightKg = "74", budgetRub = "15000",
+            city = "Санкт-Петербург", stores = setOf("Пятёрочка"), maxStoreVisits = 1,
+            household = "3", mealsPerDay = "3", cookingMinutes = "60",
+            cookingEffort = CookingEffort.INVOLVED
+        )
+        val baseline = RecipeConstructor.constructWeek(profile, emptyMap()) as
+            PlanningResult.Success
+        val stockNeeds = baseline.shopping.filter { it.grams in 1..250_000 }.take(3)
+        assertEquals("The stock scenario needs several real planned ingredients", 3,
+            stockNeeds.size)
+        val selection = SavedWeekPlanner.capture(baseline, profile, emptyMap(), emptyMap())
+        runBlocking {
+            store.save(profile)
+            store.saveWeekSelection(selection)
+            stockNeeds.forEach { store.savePantryItem(it.ingredient.id, it.grams, null) }
+        }
+        val saved = runBlocking { store.snapshot.first() }
+        assertEquals(setOf("Пятёрочка"), saved.profile.stores)
+        val recalculated = SavedWeekPlanner.restore(
+            saved.profile, saved.tasteVotes, saved.pantryGrams,
+            RecipeConstructor.constructWeek(saved.profile, saved.tasteVotes,
+                saved.pantryGrams), saved.savedWeekSelection
+        ) as PlanningResult.Success
+        assertEquals(selection.mealsByDay.flatten().map { it.recipeId },
+            recalculated.days.flatMap { it.meals }.map { it.recipe.id })
+        stockNeeds.forEach { stocked ->
+            assertEquals("Available home stock should fully cover this ingredient",
+                0, recalculated.shopping.first { it.ingredient.id == stocked.ingredient.id }.grams)
+        }
+        assertEquals(ShoppingAggregation.fromDays(
+            recalculated.days, saved.profile.household.toInt(), saved.pantryGrams
+        ), recalculated.shopping)
+
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithTag("home-weekly-budget-exact-input")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-unknown-purchase-needs")
+        rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        rule.onNodeWithTag("home-weekly-budget-exact-input").assertTextContains("15000")
+        rule.onNodeWithTag("home-unknown-purchase-needs").assertExists()
+        stockNeeds.forEach { stocked ->
+            assertTrue("Stocked ingredient must be absent from the live shopping list",
+                rule.onAllNodesWithText(
+                    ShoppingDisplayNames.forIngredient(stocked.ingredient.id)
+                ).fetchSemanticsNodes().isEmpty())
+        }
+    }
+}

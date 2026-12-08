@@ -1,7 +1,5 @@
 package com.foodplan.ai
 
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -31,9 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
-import java.io.File
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -46,18 +42,6 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class FoodPlanAppFlowTest {
     @get:Rule val rule = createComposeRule()
-    private companion object {
-        val testDataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    }
-
-    private fun isolatedStore(context: Context, label: String): ProfileStore {
-        val directory = File(context.cacheDir, "$label-${System.nanoTime()}")
-            .apply { check(mkdirs() || isDirectory) }
-        val dataStore = PreferenceDataStoreFactory.create(
-            scope = testDataStoreScope
-        ) { File(directory, "foodplan_profile.preferences_pb") }
-        return ProfileStore(context, dataStore)
-    }
 
     private fun selectMaxStoreVisits(rule: ComposeContentTestRule, visits: Int) {
         val selector = rule.onNodeWithTag("home-max-store-visits-$visits")
@@ -73,47 +57,9 @@ class FoodPlanAppFlowTest {
         }
     }
 
-    private fun awaitSnapshot(
-        rule: ComposeContentTestRule,
-        store: ProfileStore,
-        stage: String,
-        predicate: (ProfileSnapshot) -> Boolean
-    ): ProfileSnapshot {
-        val latest = AtomicReference<ProfileSnapshot?>(null)
-        val observer = CoroutineScope(Dispatchers.IO).launch {
-            store.snapshot.collect { latest.set(it) }
-        }
-        try {
-            rule.waitUntil(timeoutMillis = 30_000) {
-                latest.get()?.let(predicate) == true
-            }
-        } catch (timeout: Throwable) {
-            val state = latest.get()
-            throw AssertionError(
-                "Timed out waiting for $stage; latest snapshot: " +
-                    "saved=${state?.previouslySaved}, votes=${state?.tasteVotes?.size}, " +
-                    "budget=${state?.profile?.budgetRub}, " +
-                "allergens=${state?.profile?.allergens}, pantry=${state?.pantryGrams}, " +
-                "pantryItems=${state?.pantryItems}, " +
-                    "weekSaved=${state?.savedWeekSelection != null}, " +
-                    "feedback=${state?.recipeFeedback?.joinToString { "${it.recipeId}:${it.reason}" }}, " +
-                    "preparedKeys=${state?.preparedMealKeys}, " +
-                    "pinnedSlots=${state?.savedWeekSelection?.mealsByDay?.mapIndexedNotNull { day, meals ->
-                        meals.mapIndexedNotNull { slot, meal ->
-                            if (meal.isPinned) "$day/$slot:${meal.recipeId}" else null
-                        }.takeIf { it.isNotEmpty() }
-                    }}",
-                timeout
-            )
-        } finally {
-            observer.cancel()
-        }
-        return checkNotNull(latest.get())
-    }
-
     @Test fun newUserCanSetProfileChooseBudgetGenerateWeekReplaceMealAndSeeShopping() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val store = isolatedStore(target, "foodplan-flow")
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-flow")
         val initialSnapshot = runBlocking { store.snapshot.first() }
         assertTrue("A new flow test must start with an empty DataStore",
             !initialSnapshot.previouslySaved)
@@ -178,7 +124,7 @@ class FoodPlanAppFlowTest {
         } finally {
             voteObserver.cancel()
         }
-        val surveyed = awaitSnapshot(rule, store, "all 25 taste votes") {
+        val surveyed = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "all 25 taste votes") {
             it.tasteVotes.size == 25
         }
         // The independent DataStore observer can see the final write before
@@ -202,7 +148,7 @@ class FoodPlanAppFlowTest {
             .performScrollTo()
             .performClick()
         rule.waitForIdle()
-        val configured = awaitSnapshot(rule, store, "the exact weekly budget") {
+        val configured = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the exact weekly budget") {
             it.profile.budgetRub == "356"
         }
         ScreenshotEvidence.capture("foodplan-after-budget.png")
@@ -211,6 +157,7 @@ class FoodPlanAppFlowTest {
             configured.profile.appliances)
         assertTrue("Soft dislikes must reach the persisted portrait",
             "salmon" in configured.profile.foodPortrait.preferences.dislikedIngredientIds)
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-unknown-purchase-needs")
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
             .assertExists()
@@ -243,6 +190,7 @@ class FoodPlanAppFlowTest {
         val selected = requireNotNull(replacement)
 
         rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
         rule.onNodeWithText("День 1").assertExists()
         rule.onNodeWithTag("home-day-nutrition").assertExists()
         ScreenshotEvidence.capture("foodplan-menu.png")
@@ -256,7 +204,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText(selected.recipe.name).assertExists()
 
         val replacedRecipeId = baseline.days[0].meals[0].recipe.id
-        val saved = awaitSnapshot(rule, store, "the replacement week and explicit feedback") {
+        val saved = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the replacement week and explicit feedback") {
             it.savedWeekSelection != null && it.recipeFeedback.any {
                 feedback -> feedback.recipeId == replacedRecipeId && feedback.reason.name == "COST"
             }
@@ -291,7 +239,7 @@ class FoodPlanAppFlowTest {
             rule.onAllNodesWithText(cookingErrorText, useUnmergedTree = true)
                 .fetchSemanticsNodes().isEmpty())
         val cookedRecipeId = restored.days[0].meals[0].recipe.id
-        val cookingConfirmed = awaitSnapshot(rule, store, "the cooking confirmation history") {
+        val cookingConfirmed = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the cooking confirmation history") {
             it.recipeFeedback.any { feedback ->
                 feedback.recipeId == cookedRecipeId && feedback.reason.name == "COOKED"
             }
@@ -307,7 +255,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-meal-0").performClick()
         rule.onNodeWithTag("home-pin-meal").performScrollTo().assertIsEnabled().performClick()
         rule.onNodeWithText("Открепить на эту неделю").assertExists()
-        val pinnedSnapshot = awaitSnapshot(rule, store, "the pinned selected meal") {
+        val pinnedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the pinned selected meal") {
             it.savedWeekSelection?.mealsByDay?.getOrNull(1)?.getOrNull(0)?.isPinned == true
         }
         rule.onNodeWithText("Закрыть").performClick()
@@ -323,7 +271,7 @@ class FoodPlanAppFlowTest {
             pinnedSnapshot.savedWeekSelection
         ) as PlanningResult.Success
         rule.onNodeWithTag("home-regenerate-day").performScrollTo().performClick()
-        val regeneratedSnapshot = awaitSnapshot(rule, store, "the regenerated day selection") {
+        val regeneratedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the regenerated day selection") {
             it.savedWeekSelection != null &&
                 it.savedWeekSelection != pinnedSnapshot.savedWeekSelection
         }
@@ -378,7 +326,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-serving-increase").performScrollTo().performClick()
         val updatedPortionText = "${(originalPortion + 0.25).toString().replace('.', ',')}×"
         rule.onNodeWithTag("home-serving-count").assertTextContains(updatedPortionText)
-        val portionSnapshot = awaitSnapshot(rule, store, "the updated serving size") {
+        val portionSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the updated serving size") {
             it.savedWeekSelection?.mealsByDay?.getOrNull(1)?.getOrNull(1)
                 ?.servings == originalPortion + 0.25
         }
@@ -412,6 +360,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Закрыть").performClick()
 
         rule.onNodeWithText("Продукты").performClick()
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-unknown-purchase-needs")
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         ScreenshotEvidence.capture("foodplan-shopping.png")
         val addedProduct = selected.newIngredientIds.firstOrNull()
@@ -443,7 +392,7 @@ class FoodPlanAppFlowTest {
         }
         assertTrue("The app should report a failed pantry write in the editor",
             rule.onAllNodesWithTag("home-pantry-save-error").fetchSemanticsNodes().isEmpty())
-        val stocked = awaitSnapshot(rule, store, "the pantry stock used by this week") {
+        val stocked = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the pantry stock used by this week") {
             it.pantryGrams[stockedIngredientId] == stockedNeed.grams &&
                 it.savedWeekSelection == portionSnapshot.savedWeekSelection
         }
@@ -476,12 +425,13 @@ class FoodPlanAppFlowTest {
                 .fetchSemanticsNodes().isEmpty()
         }
         rule.onNodeWithText("Покупки на неделю").assertExists()
-        val allergic = awaitSnapshot(rule, store, "the edited milk allergy") {
+        val allergic = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the edited milk allergy") {
             it.profile.allergens == "молоко" && it.savedWeekSelection != null
         }
         assertEquals("Editing profile must retain the stored meal selection for safe validation",
             portionSnapshot.savedWeekSelection, allergic.savedWeekSelection)
         rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitText(rule, "Пока не получилось составить меню")
         rule.onNodeWithText("Пока не получилось составить меню").assertIsDisplayed()
         rule.onNodeWithText("Рацион при пищевой аллергии или непереносимости пока недоступен",
             substring = true).assertIsDisplayed()
@@ -492,7 +442,7 @@ class FoodPlanAppFlowTest {
 
     @Test fun editedVeganDietAndStrictExclusionConstrainTheProductionWeek() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val store = isolatedStore(target, "foodplan-vegan-flow")
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-vegan-flow")
         rule.setContent { MaterialTheme { FoodPlanApp(store,
             automaticCatalogReadingEnabled = false) } }
 
@@ -538,11 +488,13 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-store-visit-summary")
             .assertTextContains("максимум 2", substring = true)
         rule.onNodeWithTag("home-weekly-budget-exact-input")
-            .performTextReplacement("25000")
+            .performTextReplacement("5000")
+        rule.onNodeWithTag("home-weekly-budget-exact-input")
+            .assertTextContains("5000")
         rule.onNodeWithText("Собрать список на неделю")
             .performScrollTo().assertIsEnabled().performClick()
-        val saved = awaitSnapshot(rule, store, "the strict vegan portrait") {
-            it.profile.budgetRub == "25000" && it.profile.diet == "Веганский" &&
+        val saved = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the strict vegan portrait") {
+            it.profile.budgetRub == "5000" && it.profile.diet == "Веганский" &&
                 "mushroom" in it.profile.foodPortrait.restrictions.excludedIngredientIds &&
                 it.tasteVotes.size == 25
         }
@@ -575,6 +527,7 @@ class FoodPlanAppFlowTest {
         assertTrue("The shopping list must come from the constrained week",
             week.shopping.any { it.grams > 0 })
 
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-unknown-purchase-needs")
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
             .assertExists()
@@ -589,7 +542,7 @@ class FoodPlanAppFlowTest {
             .performScrollTo().performClick()
         val manualPriceStore = saved.profile.stores.sorted().first()
         val priceKey = "${saved.profile.city}|$manualPriceStore|$manuallyPricedIngredient"
-        awaitSnapshot(rule, store, "the explicit user price and package size") {
+        FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the explicit user price and package size") {
             it.manualPrices[priceKey] != null &&
                 it.manualPricePackGrams[priceKey] == 500
         }
@@ -603,7 +556,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
         rule.onNodeWithText("Собрать список на неделю")
             .performScrollTo().performClick()
-        val pyaterochkaOnly = awaitSnapshot(rule, store,
+        val pyaterochkaOnly = FoodPlanFlowTestSupport.awaitSnapshot(rule, store,
             "the retailer changed to Pyaterochka only") {
             it.profile.stores == setOf("Пятёрочка") && it.profile.maxStoreVisits == 1
         }
@@ -620,7 +573,7 @@ class FoodPlanAppFlowTest {
         selectMaxStoreVisits(rule, 2)
         rule.onNodeWithText("Собрать список на неделю")
             .performScrollTo().performClick()
-        val bothStores = awaitSnapshot(rule, store, "the saved retailer choice restored") {
+        val bothStores = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the saved retailer choice restored") {
             it.profile.stores == setOf("Пятёрочка", "Магнит") &&
                 it.profile.maxStoreVisits == 2
         }
@@ -629,6 +582,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-manual-quote-$manuallyPricedIngredient")
             .assertTextContains("Оценка по вашей цене", substring = true)
         rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
         rule.onNodeWithTag("home-day-nutrition").assertExists()
         rule.onNodeWithTag("home-meal-0").assertExists()
         ScreenshotEvidence.capture("foodplan-vegan-week.png")
@@ -636,7 +590,7 @@ class FoodPlanAppFlowTest {
 
     @Test fun confirmedPurchaseFlowsThroughTheRealAppIntoPantryAndShopping() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val store = isolatedStore(target, "foodplan-purchase-flow")
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-purchase-flow")
         val profile = FoodProfile(
             age = "30", heightCm = "170", weightKg = "70", budgetRub = "63218",
             city = "Санкт-Петербург", stores = setOf("Пятёрочка"), household = "1",
@@ -687,7 +641,7 @@ class FoodPlanAppFlowTest {
             .performTextReplacement(purchasedNeed.grams.toString())
         rule.onNodeWithTag("home-purchase-confirm").assertIsEnabled().performClick()
 
-        val saved = awaitSnapshot(rule, store, "the confirmed package in household stock") {
+        val saved = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the confirmed package in household stock") {
             it.pantryGrams[purchasedNeed.ingredient.id] == purchasedNeed.grams &&
                 it.savedWeekSelection != null
         }
