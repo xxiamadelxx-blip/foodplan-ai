@@ -72,7 +72,9 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .performTextReplacement("356")
         rule.onNodeWithTag("home-weekly-budget-exact-input").performImeAction()
+        rule.waitForIdle()
         rule.onNodeWithText("Собрать список на неделю")
+            .performScrollTo()
             .assertIsEnabled()
             .performClick()
         assertEquals("The first budget must be persisted before building the week",
@@ -325,6 +327,9 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Настройки").performClick()
         rule.onNodeWithTag("home-start-new-week").performScrollTo().performClick()
         rule.onNodeWithText("Начать заново").performClick()
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithText("День 1").fetchSemanticsNodes().isNotEmpty()
+        }
         awaitPlanSettled()
         rule.onNodeWithText("День 1").assertExists()
         rule.onNodeWithText("Приготовить сразу на 3 дня").assertDoesNotExist()

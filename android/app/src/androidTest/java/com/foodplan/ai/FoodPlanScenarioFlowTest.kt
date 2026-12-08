@@ -1,6 +1,7 @@
 package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -93,7 +94,10 @@ class FoodPlanScenarioFlowTest {
         rule.onNodeWithText("Рецепты").performClick()
         FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
         rule.onNodeWithText("День 6").performClick()
-        rule.onNodeWithTag("home-meal-3").assertExists()
+        rule.onNodeWithTag("home-day-chip-5").assertIsSelected()
+        rule.onNodeWithTag("home-weekend-meal-count")
+            .assertTextContains("В выходные — 4", substring = true)
+        rule.onNodeWithTag("home-meal-3").performScrollTo().assertExists()
         rule.onNodeWithTag("home-meal-0").assertExists()
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("Покупки распределены по", substring = true).assertExists()

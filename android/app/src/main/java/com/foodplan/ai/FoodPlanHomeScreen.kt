@@ -493,11 +493,19 @@ fun FoodPlanHomeScreen(
                                     (0 until result.days.size).forEach { idx ->
                                         FilterChip(selected = dayIndex == idx,
                                             onClick = { dayIndex = idx },
-                                            label = { Text("День ${idx + 1}") })
+                                            label = { Text("День ${idx + 1}") },
+                                            modifier = Modifier.testTag("home-day-chip-$idx"))
                                     }
                                 }
                                 Text("На ${profile.household} чел. · ${profile.mealsPerDay} приёма пищи в день",
                                     style = MaterialTheme.typography.bodySmall)
+                                profile.foodPortrait.routine.weekendMealsPerDay
+                                    ?.takeIf { it != profile.mealsPerDay.toIntOrNull() }
+                                    ?.let { weekendMeals ->
+                                        Text("В выходные — $weekendMeals приёма пищи",
+                                            modifier = Modifier.testTag("home-weekend-meal-count"),
+                                            style = MaterialTheme.typography.bodySmall)
+                                    }
                                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     val day = result.days[dayIndex]
@@ -617,9 +625,13 @@ fun FoodPlanHomeScreen(
                                         OutlinedCard(Modifier.fillMaxWidth().testTag("home-meal-$slot").clickable {
                                             selectedSlot = slot
                                             recipeEffort = meal.selectedEffort ?: profile.cookingEffort
+                                            val remainingDays =
+                                                (result.days.size - dayIndex).coerceAtLeast(1)
                                             cookDays = meal.batchDays.takeIf {
-                                                meal.batchStartDay == dayIndex
-                                            } ?: 1
+                                                meal.batchStartDay == dayIndex && it > 1
+                                            }?.coerceIn(1, remainingDays)
+                                                ?: profile.foodPortrait.routine.defaultCookAheadDays
+                                                    .coerceIn(1, remainingDays)
                                             choosingAnother = false
                                             replacementFeedbackReason = null
                                             selectedReplacementProducts = emptySet()

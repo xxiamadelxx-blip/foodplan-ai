@@ -495,8 +495,10 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .assertTextContains("5000")
         rule.onNodeWithTag("home-weekly-budget-exact-input").performImeAction()
+        rule.waitForIdle()
         rule.onNodeWithText("Собрать список на неделю")
             .performScrollTo().assertIsEnabled().performClick()
+        FoodPlanFlowTestSupport.awaitText(rule, "На неделю: 5000 ₽", substring = true)
         val saved = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the strict vegan portrait") {
             it.profile.budgetRub == "5000" && it.profile.diet == "Веганский" &&
                 "mushroom" in it.profile.foodPortrait.restrictions.excludedIngredientIds &&
