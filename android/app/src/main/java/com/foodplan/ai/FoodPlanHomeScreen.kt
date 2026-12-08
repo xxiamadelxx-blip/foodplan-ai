@@ -453,6 +453,13 @@ fun FoodPlanHomeScreen(
                                         modifier = Modifier.testTag("home-day-nutrition"),
                                         style = MaterialTheme.typography.bodyMedium
                                     )
+                                    result.warnings.filter { it.startsWith("Закреплён") }
+                                        .distinct().forEach { warning ->
+                                            Text(warning,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.testTag("home-pinned-warning"))
+                                        }
                                     val targets = profile.foodPortrait.nutritionTargets
                                     if (targets.caloriesKcal != null || targets.proteinGrams != null ||
                                         targets.fatGrams != null || targets.carbsGrams != null) {
@@ -486,6 +493,9 @@ fun FoodPlanHomeScreen(
                                                     style = MaterialTheme.typography.labelLarge)
                                                 Text(meal.recipe.name,
                                                     style = MaterialTheme.typography.titleMedium)
+                                                if (meal.isPinned) Text("Закреплено на эту неделю",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.primary)
                                                 Text(RecipeFeedbackScoring.explain(profile,
                                                     meal.recipe, votes, pantryGrams.keys,
                                                     favoriteRecipeIds, recipeFeedback),
@@ -652,6 +662,28 @@ fun FoodPlanHomeScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(if (choosingAnother) "Выберите другое блюдо" else meal.recipe.name,
                             style = MaterialTheme.typography.titleMedium)
+                        if (!choosingAnother) {
+                            OutlinedButton(
+                                modifier = Modifier.fillMaxWidth().testTag("home-pin-meal"),
+                                onClick = {
+                                    val isPinned = !meal.isPinned
+                                    val pinStartDay = meal.batchStartDay ?: dayIndex
+                                    val pinEndDay = pinStartDay + meal.batchDays
+                                    val updatedDays = current.days.mapIndexed { day, plannedDay ->
+                                        if (day !in pinStartDay until pinEndDay) plannedDay
+                                        else plannedDay.copy(
+                                            meals = plannedDay.meals.mapIndexed { mealIndex, item ->
+                                                if (mealIndex == slot) item.copy(
+                                                    isPinned = isPinned) else item
+                                            })
+                                    }
+                                    commitWeekPlan(current.copy(days = updatedDays))
+                                }
+                            ) {
+                                Text(if (meal.isPinned) "Открепить на эту неделю"
+                                    else "Закрепить на эту неделю")
+                            }
+                        }
                         if (choosingAnother) {
                             Text("Почему хотите заменить? Необязательно — блюдо можно заменить без оценки.",
                                 style = MaterialTheme.typography.labelLarge)

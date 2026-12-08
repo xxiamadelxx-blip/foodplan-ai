@@ -153,7 +153,7 @@ object BudgetWeekRefiner {
     private fun isUserLocked(day: Int, slot: Int, meal: PlannedMeal,
                              explicit: Set<Pair<Int,Int>>) =
         (day to slot) in explicit || meal.batchStartDay != null ||
-            meal.selectedEffort != null
+            meal.selectedEffort != null || meal.isPinned
 
     private fun proteinTypes(plan: PlanningResult.Success): Set<String> =
         plan.days.flatMap { it.meals }.flatMap { it.recipe.ingredients }

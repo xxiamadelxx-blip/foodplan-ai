@@ -292,7 +292,7 @@ jobs:
             adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             if adb shell am instrument -w -r com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$GITHUB_WORKSPACE/android-instrumentation.log"; then echo 0 > "$GITHUB_WORKSPACE/android-suite-exit"; else echo 1 > "$GITHUB_WORKSPACE/android-suite-exit"; fi
             mkdir -p "$GITHUB_WORKSPACE/ui-screenshots"
-            for screenshot in foodplan-week.png foodplan-profile.png foodplan-tastes.png foodplan-after-votes.png foodplan-after-budget.png foodplan-after-replacement.png foodplan-menu.png foodplan-replace.png foodplan-shopping.png foodplan-cooking-confirmation.png; do adb exec-out run-as com.foodplan.ai cat "files/$screenshot" > "$GITHUB_WORKSPACE/ui-screenshots/$screenshot" && test -s "$GITHUB_WORKSPACE/ui-screenshots/$screenshot" || rm -f "$GITHUB_WORKSPACE/ui-screenshots/$screenshot"; done
+            for screenshot in foodplan-week.png foodplan-profile.png foodplan-tastes.png foodplan-after-votes.png foodplan-after-budget.png foodplan-after-replacement.png foodplan-regenerated-day.png foodplan-menu.png foodplan-replace.png foodplan-shopping.png foodplan-cooking-confirmation.png; do adb exec-out run-as com.foodplan.ai cat "files/$screenshot" > "$GITHUB_WORKSPACE/ui-screenshots/$screenshot" && test -s "$GITHUB_WORKSPACE/ui-screenshots/$screenshot" || rm -f "$GITHUB_WORKSPACE/ui-screenshots/$screenshot"; done
             # Install + am instrument deliberately keep the app package present
             # for screenshot extraction and the independent OS force-stop probe.
             # The suite includes a 320x550dp @ 180%-font Compose layout test.

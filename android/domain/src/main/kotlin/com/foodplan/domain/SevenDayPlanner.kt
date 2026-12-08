@@ -11,7 +11,9 @@ data class PlannedMeal(
     val batchStartDay: Int? = null,
     val batchDays: Int = 1,
     /** Explicit user's per-meal choice, independent of the profile default. */
-    val selectedEffort: CookingEffort? = null
+    val selectedEffort: CookingEffort? = null,
+    /** A week-scoped user lock; safety and profile validation still take priority. */
+    val isPinned: Boolean = false
 )
 data class PlannedDay(val index: Int, val meals: List<PlannedMeal>) {
     val nutrition: Nutrition get() = meals.fold(Nutrition.ZERO) { n, meal -> n + meal.nutrition }

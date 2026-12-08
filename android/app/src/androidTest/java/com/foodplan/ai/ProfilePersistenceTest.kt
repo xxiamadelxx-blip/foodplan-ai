@@ -22,6 +22,7 @@ import com.foodplan.domain.SevenDayPlanner
 import com.foodplan.domain.ShoppingAggregation
 import com.foodplan.domain.PreparedMealAccounting
 import com.foodplan.domain.KitchenEquipment
+import com.foodplan.domain.M3ActualWeekExport
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.io.File
@@ -104,6 +105,33 @@ class ProfilePersistenceTest {
         } finally {
             store.setRecipeFavorite(recipeId, false)
         }
+    }
+
+    @Test fun pinnedMealSelectionSurvivesDataStoreReopening() = runBlocking {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "pinned-week-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolated = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        val profile = M3ActualWeekExport.fixtureProfile()
+        val generated = SevenDayPlanner.plan(profile) as PlanningResult.Success
+        val pinnedDays = generated.days.mapIndexed { day, plannedDay ->
+            if (day != 2) plannedDay else plannedDay.copy(
+                meals = plannedDay.meals.mapIndexed { slot, meal ->
+                    if (slot == 0) meal.copy(isPinned = true) else meal
+                })
+        }
+        val selection = SavedWeekPlanner.capture(
+            generated.copy(days = pinnedDays), profile, emptyMap(), emptyMap())
+        ProfileStore(isolated).saveWeekSelection(selection)
+
+        val reopened = ProfileStore(isolated).snapshot.first()
+        assertEquals(selection, reopened.savedWeekSelection)
+        val restored = SavedWeekPlanner.restore(profile, emptyMap(), emptyMap(),
+            SevenDayPlanner.plan(profile), reopened.savedWeekSelection) as PlanningResult.Success
+        assertTrue(restored.days[2].meals[0].isPinned)
     }
 
     @Test

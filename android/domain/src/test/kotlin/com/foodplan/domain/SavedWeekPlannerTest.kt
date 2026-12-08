@@ -47,6 +47,86 @@ class SavedWeekPlannerTest {
         assertEquals(changed.shopping,restored.shopping)
     }
 
+    @Test fun pinnedMealSurvivesRestoreAndIsPreservedWhenItsDayIsRegenerated() {
+        val p = profile()
+        val baseline = base(p)
+        val targetDay = 2
+        val pinnedRecipe = baseline.days[targetDay].meals[0].recipe.id
+        val pinnedDays = baseline.days.mapIndexed { day, plannedDay ->
+            if (day != targetDay) plannedDay else plannedDay.copy(
+                meals = plannedDay.meals.mapIndexed { slot, meal ->
+                    if (slot == 0) meal.copy(isPinned = true) else meal
+                })
+        }
+        val pinnedPlan = baseline.copy(days = pinnedDays)
+        val saved = SavedWeekPlanner.capture(pinnedPlan, p, emptyMap(), emptyMap())
+        val reopened = SavedWeekPlanner.restore(p, emptyMap(), emptyMap(), base(p), saved)
+            as PlanningResult.Success
+
+        assertEquals(pinnedPlan.days, reopened.days)
+        assertTrue(reopened.days[targetDay].meals[0].isPinned)
+        val refreshed = RecipeBatchPlanner.regenerateDay(p, emptyMap(), reopened, targetDay)
+            as PlanningResult.Success
+
+        assertEquals(pinnedRecipe, refreshed.days[targetDay].meals[0].recipe.id)
+        assertTrue(refreshed.days[targetDay].meals[0].isPinned)
+        assertTrue(refreshed.days[targetDay].meals.drop(1).zip(
+            reopened.days[targetDay].meals.drop(1)).all { (next, old) ->
+                next.recipe.id != old.recipe.id
+            })
+    }
+
+    @Test fun regenerationExplainsWhenEveryMealOnTheDayIsPinned() {
+        val p = profile()
+        val base = base(p)
+        val targetDay = 1
+        val lockedDays = base.days.mapIndexed { day, plannedDay ->
+            if (day != targetDay) plannedDay else plannedDay.copy(
+                meals = plannedDay.meals.map { it.copy(isPinned = true) })
+        }
+        val lockedWeek = base.copy(days = lockedDays)
+
+        val result = RecipeBatchPlanner.regenerateDay(p, emptyMap(), lockedWeek, targetDay)
+
+        assertTrue(result is PlanningResult.Blocked)
+        assertTrue((result as PlanningResult.Blocked).reasons.single().contains("закреплены"))
+    }
+
+    @Test fun pinsSurviveFlexibleEditsAndReportWhenANewDietMakesThemIneligible() {
+        val p = profile()
+        val original = base(p)
+        val chicken = OfflineRecipes.recipes.first {
+            it.id == "main_chicken_rice_broccoli_pan"
+        }
+        val pinnedDays = original.days.mapIndexed { day, plannedDay ->
+            if (day != 2) plannedDay else plannedDay.copy(
+                meals = plannedDay.meals.mapIndexed { slot, meal ->
+                    if (slot == 1) meal.copy(recipe = chicken,
+                        nutrition = OfflineRecipes.nutrition(chicken) * meal.servings,
+                        isPinned = true) else meal
+                })
+        }
+        val saved = SavedWeekPlanner.capture(
+            original.copy(days = pinnedDays), p, emptyMap(), emptyMap())
+        val newTasteProfile = p.copy(foodPortrait = p.foodPortrait.copy(
+            preferences = p.foodPortrait.preferences.copy(cuisineTags = setOf("домашняя"))))
+        val flexibleBase = base(newTasteProfile)
+        val flexible = SavedWeekPlanner.restore(newTasteProfile, emptyMap(), emptyMap(),
+            flexibleBase, saved) as PlanningResult.Success
+        assertEquals(chicken.id, flexible.days[2].meals[1].recipe.id)
+        assertTrue(flexible.days[2].meals[1].isPinned)
+
+        val vegan = p.copy(diet = "Веганский")
+        val veganBase = base(vegan)
+        val filtered = SavedWeekPlanner.restore(vegan, emptyMap(), emptyMap(),
+            veganBase, saved) as PlanningResult.Success
+        assertTrue(filtered.days.flatMap { it.meals }.all {
+            "Веганский" in OfflineRecipes.diets(it.recipe)
+        })
+        assertFalse(filtered.days[2].meals[1].isPinned)
+        assertTrue(filtered.warnings.any { it.contains("Закреплённое блюдо снято") })
+    }
+
     @Test fun storeCityOrExactBudgetChangesDoNotDestroyChosenMenu() {
         val p=profile()
         val initial=base(p)
@@ -172,16 +252,32 @@ class SavedWeekPlannerTest {
         }
         assertEquals(initial,SavedWeekPlanner.restore(p,emptyMap(),emptyMap(),
             initial,saved.copy(mealsByDay=orphan)))
+        val splitPin=saved.mealsByDay.toMutableList()
+        splitPin[1]=splitPin[1].toMutableList().also {
+            it[0]=it[0].copy(isPinned=true)
+        }
+        val splitPinResult=SavedWeekPlanner.restore(p,emptyMap(),emptyMap(),
+            initial,saved.copy(mealsByDay=splitPin)) as PlanningResult.Success
+        assertTrue(splitPinResult.warnings.any { it.contains("Закреплённое блюдо снято") })
     }
 
     @Test fun blockedMedicalRestrictionsCannotBeBypassedWithOldSavedPlan() {
         val p=profile()
-        val saved=SavedWeekPlanner.capture(base(p),p,emptyMap(),emptyMap())
+        val initial = base(p)
+        val saved=SavedWeekPlanner.capture(initial,p,emptyMap(),emptyMap())
         val allergic=p.copy(allergens="арахис")
         val blocked=SevenDayPlanner.plan(allergic)
         assertTrue(blocked is PlanningResult.Blocked)
         assertEquals(blocked,SavedWeekPlanner.restore(allergic,emptyMap(),
             emptyMap(),blocked,saved))
+        val pinnedMeals = saved.mealsByDay.mapIndexed { day, meals ->
+            if (day != 0) meals else meals.mapIndexed { slot, meal ->
+                if (slot == 0) meal.copy(isPinned = true) else meal
+            }
+        }
+        val pinnedResult = SavedWeekPlanner.restore(allergic, emptyMap(), emptyMap(),
+            blocked, saved.copy(mealsByDay = pinnedMeals)) as PlanningResult.Blocked
+        assertTrue(pinnedResult.reasons.any { it.contains("Закреплённое блюдо") })
     }
 
     @Test fun applianceSetOrderAcrossRestartsHasSameFingerprint() {

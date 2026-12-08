@@ -188,6 +188,27 @@ class BudgetWeekRefinerTest {
         assertNotEquals(BudgetWeekStatus.WITHIN_BUDGET,result.status)
     }
 
+    @Test fun pinnedMealSelectionsAreNotRewrittenByAutomaticBudgetOptimization() {
+        val p = profile("100")
+        val original = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val unpinned = BudgetWeekRefiner.refine(original, p, emptyMap(),
+            syntheticCatalog(), "Магнит", 110000L)
+        assertTrue("This price profile should demonstrate an available optimizer swap",
+            unpinned.numberOfMealChanges > 0)
+
+        val pinnedDays = original.days.map { day ->
+            day.copy(meals = day.meals.map { meal -> meal.copy(isPinned = true) })
+        }
+        val pinned = original.copy(days = pinnedDays,
+            shopping = ShoppingAggregation.fromDays(pinnedDays, p.household.toInt()))
+        val result = BudgetWeekRefiner.refine(pinned, p, emptyMap(),
+            syntheticCatalog(), "Магнит", 110000L)
+
+        assertEquals(0, result.numberOfMealChanges)
+        assertEquals(pinned.days, result.plan.days)
+        assertNotEquals(BudgetWeekStatus.WITHIN_BUDGET, result.status)
+    }
+
     @Test fun explicitBatchIsNotSilentlyBrokenByGenerousBudgetDiversitySearch() {
         val p=profile("25000")
         val breakfast=OfflineRecipes.recipes.first { it.id=="breakfast_oats_apple_water" }

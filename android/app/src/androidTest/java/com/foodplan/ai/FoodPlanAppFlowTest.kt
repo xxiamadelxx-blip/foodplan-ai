@@ -231,24 +231,30 @@ class FoodPlanAppFlowTest {
                 it.endsWith("|0|0|$cookedRecipeId")
             })
 
-        val regenerationBaseline = SavedWeekPlanner.restore(
-            cookingConfirmed.profile, cookingConfirmed.tasteVotes,
-            cookingConfirmed.pantryGrams,
-            RecipeConstructor.constructWeek(
-                profile = cookingConfirmed.profile,
-                votes = cookingConfirmed.tasteVotes,
-                pantryGrams = cookingConfirmed.pantryGrams,
-                favoriteRecipeIds = cookingConfirmed.favoriteRecipeIds,
-                feedback = cookingConfirmed.recipeFeedback),
-            cookingConfirmed.savedWeekSelection
-        ) as PlanningResult.Success
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithText("День 2").performClick()
+        rule.onNodeWithTag("home-meal-0").performClick()
+        rule.onNodeWithTag("home-pin-meal").performScrollTo().performClick()
+        val pinnedSnapshot = awaitSnapshot(rule, store, "the pinned selected meal") {
+            it.savedWeekSelection?.mealsByDay?.getOrNull(1)?.getOrNull(0)?.isPinned == true
+        }
+        rule.onNodeWithText("Закрыть").performClick()
+        val regenerationBaseline = SavedWeekPlanner.restore(
+            pinnedSnapshot.profile, pinnedSnapshot.tasteVotes,
+            pinnedSnapshot.pantryGrams,
+            RecipeConstructor.constructWeek(
+                profile = pinnedSnapshot.profile,
+                votes = pinnedSnapshot.tasteVotes,
+                pantryGrams = pinnedSnapshot.pantryGrams,
+                favoriteRecipeIds = pinnedSnapshot.favoriteRecipeIds,
+                feedback = pinnedSnapshot.recipeFeedback),
+            pinnedSnapshot.savedWeekSelection
+        ) as PlanningResult.Success
         rule.onNodeWithTag("home-regenerate-day").performScrollTo().performClick()
         val regeneratedSnapshot = awaitSnapshot(rule, store, "the regenerated day selection") {
             it.savedWeekSelection != null &&
-                it.savedWeekSelection != cookingConfirmed.savedWeekSelection
+                it.savedWeekSelection != pinnedSnapshot.savedWeekSelection
         }
         val regeneratedWeek = SavedWeekPlanner.restore(
             regeneratedSnapshot.profile, regeneratedSnapshot.tasteVotes,
@@ -261,8 +267,13 @@ class FoodPlanAppFlowTest {
                 feedback = regeneratedSnapshot.recipeFeedback),
             regeneratedSnapshot.savedWeekSelection
         ) as PlanningResult.Success
-        assertTrue("The selected day's meals must actually change",
-            regeneratedWeek.days[1].meals.zip(regenerationBaseline.days[1].meals)
+        assertEquals("A pinned meal must survive its day refresh",
+            regenerationBaseline.days[1].meals[0].recipe.id,
+            regeneratedWeek.days[1].meals[0].recipe.id)
+        assertTrue(regeneratedWeek.days[1].meals[0].isPinned)
+        assertTrue("Every unpinned meal on the selected day should change",
+            regeneratedWeek.days[1].meals.drop(1).zip(
+                regenerationBaseline.days[1].meals.drop(1))
                 .all { (next, old) -> next.recipe.id != old.recipe.id })
         for (day in regeneratedWeek.days.indices) {
             if (day == 1) continue
@@ -274,7 +285,7 @@ class FoodPlanAppFlowTest {
         assertTrue("Purchases must be derived again from the edited week",
             regeneratedWeek.shopping != regenerationBaseline.shopping)
         rule.onNodeWithTag("home-regenerate-day-message")
-            .assertTextContains("Список покупок пересчитан")
+            .assertTextContains("Список покупок пересчитан", substring = true)
         ScreenshotEvidence.capture("foodplan-regenerated-day.png")
 
         rule.onNodeWithText("Продукты").performClick()

@@ -59,6 +59,7 @@ object RecipeBatchPlanner {
                 "Блюдо не подходит по ограничениям, кухонной технике, времени или усилиям."))
         }
         val baseServings = start.servings
+        val keepPin = start.isPinned && sameType.id == start.recipe.id
         val updated = current.days.mapIndexed { dayIndex, day ->
             val meals = day.meals.mapIndexed { slotIndex, meal ->
                 // A pre-existing batch is separated when any part is re-planned.
@@ -74,7 +75,7 @@ object RecipeBatchPlanner {
                         PlannedMeal(sameType, baseServings,
                             OfflineRecipes.nutrition(sameType) * baseServings,
                             batchStartDay = startDay, batchDays = cookingDays,
-                            selectedEffort = effort)
+                            selectedEffort = effort, isPinned = keepPin)
                     oldBatchTouched -> meal.copy(batchStartDay = null, batchDays = 1)
                     else -> meal
                 }
@@ -122,6 +123,9 @@ object RecipeBatchPlanner {
                 "Для изменения дня нужен сохранённый план на семь дней."))
         if (dayIndex !in current.days.indices || current.days[dayIndex].meals.isEmpty())
             return PlanningResult.Blocked(listOf("Выбранный день не найден."))
+        if (current.days[dayIndex].meals.all { it.isPinned })
+            return PlanningResult.Blocked(listOf(
+                "Все блюда этого дня закреплены. Открепите одно блюдо, чтобы подобрать замену."))
         if (pantryGrams.values.any { it < 0 }) return PlanningResult.Blocked(listOf(
             "Количество продуктов дома не может быть отрицательным."))
 
@@ -156,7 +160,8 @@ object RecipeBatchPlanner {
 
         val usedElsewhere = current.days.filterIndexed { index, _ -> index != dayIndex }
             .flatMap { it.meals }.groupingBy { it.recipe.id }.eachCount().toMutableMap()
-        val usedOnRegeneratedDay = mutableSetOf<String>()
+        val pinnedMeals = current.days[dayIndex].meals.filter { it.isPinned }
+        val usedOnRegeneratedDay = pinnedMeals.mapTo(mutableSetOf()) { it.recipe.id }
         val graphInputs = current.shopping.associate { it.ingredient.id to it.requiredGrams }
         val graphBonus = FoodPlanRecipeNetwork.catalog.scoreBonuses(graphInputs)
         val varietyFirst = profile.foodPortrait.routine.repetitionPreference ==
@@ -164,6 +169,10 @@ object RecipeBatchPlanner {
         val replacementMeals = mutableListOf<PlannedMeal>()
 
         current.days[dayIndex].meals.forEach { oldMeal ->
+            if (oldMeal.isPinned) {
+                replacementMeals += oldMeal
+                return@forEach
+            }
             val pool = OfflineRecipes.recipes.filter { recipe ->
                 recipe.type == oldMeal.recipe.type && recipe.id != oldMeal.recipe.id &&
                     (!varietyFirst || (recipe.id !in usedElsewhere &&
@@ -192,10 +201,11 @@ object RecipeBatchPlanner {
 
         val updatedDays = current.days.mapIndexed { index, day ->
             if (index == dayIndex) PlannedDay(index, replacementMeals)
-            else PlannedDay(index, day.meals.map { meal ->
+            else PlannedDay(index, day.meals.mapIndexed { slot, meal ->
                 val batchStart = meal.batchStartDay
                 val intersectsRegeneratedDay = batchStart != null &&
-                    dayIndex in batchStart until batchStart + meal.batchDays
+                    dayIndex in batchStart until batchStart + meal.batchDays &&
+                    current.days[dayIndex].meals.getOrNull(slot)?.isPinned != true
                 if (intersectsRegeneratedDay) meal.copy(batchStartDay = null, batchDays = 1)
                 else meal
             })
