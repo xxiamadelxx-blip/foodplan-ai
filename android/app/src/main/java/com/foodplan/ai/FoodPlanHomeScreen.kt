@@ -488,17 +488,15 @@ fun FoodPlanHomeScreen(
                         is PlanningResult.Success -> {
                             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    (0 until result.days.size).toList().chunked(4).forEach { days ->
-                                        Row(Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            days.forEach { idx ->
-                                                FilterChip(selected = dayIndex == idx,
-                                                    onClick = { dayIndex = idx },
-                                                    label = { Text("День ${idx + 1}") },
-                                                    modifier = Modifier.testTag("home-day-chip-$idx"))
-                                            }
-                                        }
+                                Row(Modifier.fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .testTag("home-day-selector"),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    (0 until result.days.size).forEach { idx ->
+                                        FilterChip(selected = dayIndex == idx,
+                                            onClick = { dayIndex = idx },
+                                            label = { Text("День ${idx + 1}") },
+                                            modifier = Modifier.testTag("home-day-chip-$idx"))
                                     }
                                 }
                                 Text("На ${profile.household} чел. · ${profile.mealsPerDay} приёма пищи в день",
@@ -1393,7 +1391,7 @@ private fun GroceriesHome(
             onClick = { if (chosenReady) onSaveProfile(profile.copy(
                 budgetRub = budgetInput, city = cityInput.trim(), stores = selectedStores,
                 maxStoreVisits = maxStoreVisits)) },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().testTag("home-save-shopping-choices")
         ) { Text("Собрать список на неделю") }
         if (WeeklyBudget.parse(profile.budgetRub) != null && profileMatches) {
             TextButton(onClick = { editingShoppingChoices = false }) { Text("Отмена") }

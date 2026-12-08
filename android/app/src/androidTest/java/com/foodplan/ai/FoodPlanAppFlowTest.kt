@@ -565,8 +565,8 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().assertIsSelected()
             .performClick()
         rule.onNodeWithTag("home-store-choice-1").assertIsNotSelected()
-        rule.onNodeWithText("Собрать список на неделю")
-            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-save-shopping-choices")
+            .performScrollTo().assertIsEnabled().performClick()
         val pyaterochkaOnly = FoodPlanFlowTestSupport.awaitSnapshot(rule, store,
             "the retailer changed to Pyaterochka only") {
             it.profile.stores == setOf("Пятёрочка") && it.profile.maxStoreVisits == 1
@@ -584,8 +584,8 @@ class FoodPlanAppFlowTest {
             .performClick()
         rule.onNodeWithTag("home-store-choice-1").assertIsSelected()
         selectMaxStoreVisits(rule, 2)
-        rule.onNodeWithText("Собрать список на неделю")
-            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-save-shopping-choices")
+            .performScrollTo().assertIsEnabled().performClick()
         val bothStores = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the saved retailer choice restored") {
             it.profile.stores == setOf("Пятёрочка", "Магнит") &&
                 it.profile.maxStoreVisits == 2

@@ -135,7 +135,7 @@ class FoodPlanScenarioFlowTest {
         rule.onNodeWithTag("home-meal-0").performScrollTo().performClick()
         rule.onNodeWithText("Выбрано: готовить на 3 дн.").performScrollTo().assertExists()
         rule.onNodeWithTag("home-save-meal-selection")
-            .performScrollTo().assertIsEnabled().performClick()
+            .assertIsDisplayed().assertIsEnabled().performClick()
         val batched = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the three-day cooked-ahead selection"
         ) { snapshot ->
