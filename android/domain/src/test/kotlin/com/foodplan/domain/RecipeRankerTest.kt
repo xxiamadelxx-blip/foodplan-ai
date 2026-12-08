@@ -24,6 +24,14 @@ class RecipeRankerTest {
         assertEquals(25, TasteSurvey.dishes.size)
         assertEquals(25, TasteSurvey.dishes.map { it.id }.toSet().size)
     }
+    @Test fun mealRoutineHasASeparatePreferenceForTryingNewDishes() {
+        assertTrue(
+            "Readiness to try new dishes must be an editable structured meal routine preference",
+            MealRoutinePreferences::class.java.declaredFields.any {
+                it.name == "noveltyPreference"
+            }
+        )
+    }
     @Test fun everyExplicitPreferenceChipMatchesCurrentRecipeMetadata() {
         val recipeTags = OfflineRecipes.recipes.flatMap { it.tags }.toSet()
         assertTrue((FoodPortraitChoices.cuisineTags + FoodPortraitChoices.tasteTags +
@@ -164,6 +172,38 @@ class RecipeRankerTest {
         ), emptyMap(), favoriteRecipeIds=setOf("favorite", "unsafe-favorite"))
         assertEquals(listOf("favorite", "ordinary"), ranked.ranked.map { it.recipe.id })
         assertEquals(CandidateRejection.ALLERGEN, ranked.rejected["unsafe-favorite"])
+    }
+
+    @Test fun noveltyPreferenceRanksCookingHistoryAfterStrictEligibility() {
+        val recipes = listOf(
+            candidate("familiar"),
+            candidate("fresh"),
+            candidate("unsafe", allergens=setOf("арахис"))
+        )
+        val feedback = listOf(RecipeFeedback("familiar", FeedbackReason.COOKED, 123L))
+        fun withNovelty(preference: NoveltyPreference) = user().copy(
+            allergens = "арахис",
+            foodPortrait = FoodPortrait(routine = MealRoutinePreferences(
+                noveltyPreference = preference
+            ))
+        )
+
+        val exploratory = RecipeRanker.rank(withNovelty(NoveltyPreference.EXPLORE),
+            recipes, emptyMap(), feedback = feedback)
+        assertEquals(listOf("fresh", "familiar"),
+            exploratory.ranked.map { it.recipe.id })
+        assertEquals(12, exploratory.ranked.first().noveltyPreferenceScore)
+        assertEquals(-12, exploratory.ranked.last().noveltyPreferenceScore)
+        assertEquals(CandidateRejection.ALLERGEN, exploratory.rejected["unsafe"])
+
+        val familiarFirst = RecipeRanker.rank(withNovelty(NoveltyPreference.FAMILIAR),
+            recipes, emptyMap(), feedback = feedback)
+        assertEquals(listOf("familiar", "fresh"),
+            familiarFirst.ranked.map { it.recipe.id })
+
+        val balanced = RecipeRanker.rank(withNovelty(NoveltyPreference.BALANCED),
+            recipes, emptyMap(), feedback = feedback)
+        assertTrue(balanced.ranked.all { it.noveltyPreferenceScore == 0 })
     }
 
 }

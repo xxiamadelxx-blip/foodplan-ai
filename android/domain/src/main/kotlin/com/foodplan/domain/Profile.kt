@@ -52,12 +52,33 @@ enum class MealRepetitionPreference(
     }
 }
 
+/** Soft preference for unfamiliar dishes; strict safety gates always run first. */
+enum class NoveltyPreference(val title: String) {
+    EXPLORE("Чаще пробовать новые блюда"),
+    BALANCED("Баланс новых и знакомых"),
+    FAMILIAR("Чаще выбирать знакомые блюда");
+
+    /** Confirmed cooking history is the only signal that a dish is familiar. */
+    fun score(isFamiliar: Boolean): Int = when (this) {
+        EXPLORE -> if (isFamiliar) -12 else 12
+        BALANCED -> 0
+        FAMILIAR -> if (isFamiliar) 12 else -12
+    }
+
+    companion object {
+        fun fromStorageId(id: String?): NoveltyPreference =
+            entries.firstOrNull { it.name == id } ?: BALANCED
+    }
+}
+
 data class MealRoutinePreferences(
     /** Weekend override; weekdays continue to use FoodProfile.mealsPerDay. */
     val weekendMealsPerDay: Int? = null,
     val repetitionPreference: MealRepetitionPreference = MealRepetitionPreference.BALANCED,
     /** Default for the replacement dialog; the user can change it per dish. */
-    val defaultCookAheadDays: Int = 1
+    val defaultCookAheadDays: Int = 1,
+    /** Familiar means a dish with at least one explicit preparation confirmation. */
+    val noveltyPreference: NoveltyPreference = NoveltyPreference.BALANCED
 )
 
 data class FoodPortrait(

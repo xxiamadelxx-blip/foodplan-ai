@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performTextReplacement
 import com.foodplan.domain.CookingSkill
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.MealRepetitionPreference
+import com.foodplan.domain.NoveltyPreference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -81,6 +82,22 @@ class FoodPortraitFormTest {
             assertEquals(MealRepetitionPreference.COMFORT_FOODS,
                 draft.value.foodPortrait.routine.repetitionPreference)
             assertEquals(3, draft.value.foodPortrait.routine.defaultCookAheadDays)
+        }
+    }
+
+    @Test fun settingsFormOffersReadinessToTryNewDishes() {
+        val draft = mutableStateOf(FoodProfile(age="30", heightCm="170", weightKg="70"))
+        rule.setContent {
+            MaterialTheme { ProfileFormStep(4, draft.value) { draft.value = it } }
+        }
+
+        rule.onNodeWithText("Как вы относитесь к новым блюдам?")
+            .performScrollTo().assertExists()
+        rule.onNodeWithText("Чаще пробовать новые блюда")
+            .performScrollTo().performClick()
+        rule.runOnIdle {
+            assertEquals(NoveltyPreference.EXPLORE,
+                draft.value.foodPortrait.routine.noveltyPreference)
         }
     }
 }

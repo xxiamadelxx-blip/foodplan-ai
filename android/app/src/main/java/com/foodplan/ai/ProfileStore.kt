@@ -23,6 +23,7 @@ import com.foodplan.domain.NutritionTargets
 import com.foodplan.domain.CookingSkill
 import com.foodplan.domain.MealRoutinePreferences
 import com.foodplan.domain.MealRepetitionPreference
+import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.PantryEntry
 import com.foodplan.domain.PantryInventory
 import com.foodplan.domain.PantryConsumptionResult
@@ -485,7 +486,7 @@ private object FoodPortraitCodec {
         if (parent.isNull(key)) null else parent.optInt(key)
 
     fun encode(portrait: FoodPortrait): String = JSONObject()
-        .put("version", 2)
+        .put("version", 3)
         .put("intolerances", array(portrait.restrictions.intoleranceTerms))
         .put("excludedIngredients", array(portrait.restrictions.excludedIngredientIds))
         .put("likedIngredients", array(portrait.preferences.likedIngredientIds))
@@ -501,7 +502,8 @@ private object FoodPortraitCodec {
         .put("routine", JSONObject()
             .put("weekendMealsPerDay", portrait.routine.weekendMealsPerDay ?: JSONObject.NULL)
             .put("repetitionPreference", portrait.routine.repetitionPreference.name)
-            .put("defaultCookAheadDays", portrait.routine.defaultCookAheadDays))
+            .put("defaultCookAheadDays", portrait.routine.defaultCookAheadDays)
+            .put("noveltyPreference", portrait.routine.noveltyPreference.name))
         .toString()
 
     fun decode(raw: String?): FoodPortrait {
@@ -509,7 +511,7 @@ private object FoodPortraitCodec {
         return try {
             val root = JSONObject(raw)
             val version = root.optInt("version", 1)
-            if (version !in 1..2) return FoodPortrait()
+            if (version !in 1..3) return FoodPortrait()
             val routineJson = root.optJSONObject("routine")
             val weekendMeals = routineJson?.let { intOrNull(it, "weekendMealsPerDay") }
                 ?.takeIf { it in 1..6 }
@@ -538,7 +540,9 @@ private object FoodPortraitCodec {
                     weekendMealsPerDay = weekendMeals,
                     repetitionPreference = MealRepetitionPreference.fromStorageId(
                         routineJson?.optString("repetitionPreference")),
-                    defaultCookAheadDays = defaultCookAheadDays
+                    defaultCookAheadDays = defaultCookAheadDays,
+                    noveltyPreference = NoveltyPreference.fromStorageId(
+                        routineJson?.optString("noveltyPreference"))
                 )
             )
         } catch (_: Exception) {

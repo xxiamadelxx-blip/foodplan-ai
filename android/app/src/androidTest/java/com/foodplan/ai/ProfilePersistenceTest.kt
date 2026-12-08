@@ -2,6 +2,8 @@ package com.foodplan.ai
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import android.content.Context
 import android.content.ContextWrapper
 import com.foodplan.domain.FoodProfile
@@ -13,6 +15,7 @@ import com.foodplan.domain.StrictFoodRestrictions
 import com.foodplan.domain.NutritionTargets
 import com.foodplan.domain.MealRoutinePreferences
 import com.foodplan.domain.MealRepetitionPreference
+import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.TasteRating
 import com.foodplan.domain.FeedbackReason
 import com.foodplan.domain.SavedWeekPlanner
@@ -76,13 +79,37 @@ class ProfilePersistenceTest {
                 routine = MealRoutinePreferences(
                     weekendMealsPerDay = 2,
                     repetitionPreference = MealRepetitionPreference.COMFORT_FOODS,
-                    defaultCookAheadDays = 3
+                    defaultCookAheadDays = 3,
+                    noveltyPreference = NoveltyPreference.FAMILIAR
                 )
             )
         )
         ProfileStore(context).save(expected)
         val reloaded = ProfileStore(context).snapshot.first().profile
         assertEquals(expected, reloaded)
+    }
+
+    @Test fun oldPortraitVersionDefaultsNoveltyToBalanced() = runBlocking {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "legacy-portrait-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolated = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        val key = stringPreferencesKey("food_portrait_v1")
+        isolated.profileDataStore.edit { preferences ->
+            preferences[key] = """{
+                "version":2,
+                "routine":{"repetitionPreference":"VARIETY_FIRST","defaultCookAheadDays":2}
+            }"""
+        }
+
+        val loaded = ProfileStore(isolated).snapshot.first().profile.foodPortrait.routine
+
+        assertEquals(MealRepetitionPreference.VARIETY_FIRST, loaded.repetitionPreference)
+        assertEquals(2, loaded.defaultCookAheadDays)
+        assertEquals(NoveltyPreference.BALANCED, loaded.noveltyPreference)
     }
     @Test fun favoriteRecipesSurviveNewStoreAndWeekReset() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

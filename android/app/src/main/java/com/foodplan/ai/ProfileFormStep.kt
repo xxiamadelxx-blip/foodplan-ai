@@ -24,6 +24,7 @@ import com.foodplan.domain.StrictFoodRestrictions
 import com.foodplan.domain.NutritionTargets
 import com.foodplan.domain.CookingSkill
 import com.foodplan.domain.MealRepetitionPreference
+import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.ShoppingDisplayNames
 
@@ -151,6 +152,13 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                     change(p.copy(foodPortrait = p.foodPortrait.copy(
                         routine = routine.copy(repetitionPreference = selected))))
                 }
+                OneChoice("Как вы относитесь к новым блюдам?",
+                    NoveltyPreference.entries.map { it.title },
+                    routine.noveltyPreference.title) { title ->
+                    val selected = NoveltyPreference.entries.first { it.title == title }
+                    change(p.copy(foodPortrait = p.foodPortrait.copy(
+                        routine = routine.copy(noveltyPreference = selected))))
+                }
                 OneChoice("Готовить блюдо сразу на несколько дней",
                     (1..4).map { "$it ${if (it == 1) "день" else "дня"}" },
                     "${routine.defaultCookAheadDays} ${if (routine.defaultCookAheadDays == 1) "день" else "дня"}") {
@@ -158,7 +166,7 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                     change(p.copy(foodPortrait = p.foodPortrait.copy(
                         routine = routine.copy(defaultCookAheadDays = days))))
                 }
-                Text("Неделя считается с понедельника: дни 1–5 — будни, дни 6–7 — выходные. Число блюд и отношение к повторам влияют на меню; готовка на несколько дней задаёт исходный выбор при замене. Сроки хранения блюд приложение пока не проверяет.",
+                Text("Неделя считается с понедельника: дни 1–5 — будни, дни 6–7 — выходные. Число блюд, повторы и готовность пробовать новое влияют на подбор; готовка на несколько дней задаёт исходный выбор при замене. Сроки хранения блюд приложение пока не проверяет.",
                     style = MaterialTheme.typography.bodySmall)
                 Field("Максимум минут на приготовление", p.cookingMinutes, true) {
                     change(p.copy(cookingMinutes = it))

@@ -215,4 +215,21 @@ class RecipeFeedbackTest {
 
         assertTrue(reason, reason.contains("подтверждали приготовление"))
     }
+
+    @Test fun explanationNamesNewAndPreviouslyCookedDishesWhenNoveltyChoiceAffectedRanking() {
+        val recipe = OfflineRecipes.recipes.first()
+        val explorationProfile = profile().copy(foodPortrait = FoodPortrait(
+            routine = MealRoutinePreferences(noveltyPreference = NoveltyPreference.EXPLORE)
+        ))
+        val explorationReason = RecipeFeedbackScoring.explain(
+            explorationProfile, recipe, emptyMap())
+        assertTrue(explorationReason, explorationReason.contains("чаще пробовать новые"))
+
+        val familiarProfile = profile().copy(foodPortrait = FoodPortrait(
+            routine = MealRoutinePreferences(noveltyPreference = NoveltyPreference.FAMILIAR)
+        ))
+        val cookedReason = RecipeFeedbackScoring.explain(familiarProfile, recipe, emptyMap(),
+            feedback = listOf(RecipeFeedback(recipe.id, FeedbackReason.COOKED, 1L)))
+        assertTrue(cookedReason, cookedReason.contains("знакомые блюда"))
+    }
 }
