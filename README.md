@@ -26,15 +26,37 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · source/test SHA 8e7c553
+## Current development checkpoint · 8 December 2026 · source/test SHA d166ded
 
-- Branch `m4/integrated-retail-20261022`, draft PR #3. Exact code commit
-  [`8e7c553c81f9f47ee820fb3a03bd727daa27c3a0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0).
-- Added deterministic per-meal/day/week cost allocation from current retailer or user pack prices. It prices the grams used and keeps whole-package checkout outlay separate; missing prices remain UNKNOWN. Parent CI [#48024504289](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504289) passed static/JVM/APK; emulator ran 105 UI tests with 5 failures. Follow-up `8e7c553` scrolls controls, corrects text assertions, bounds optimizer search and scrolls to cold-relaunch markers. Exact CI [#48029624198](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48029624198) is in progress.
-- Previous exact Android run [#48012656898](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012656898) passed **104/104 UI tests** and M5 cold relaunch **8/8** on emulator. The later `32d3e89` run passed static/JVM/APK and M5 8/8, but after retry the allergy-edit E2E still timed out; current `9db16c9` adds field/UI-state diagnostics and retains the fail-closed assertion. The pin and price-refinement timeouts did not repeat on that retry.
-- M4 offline/safety [#48024504230](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504230) passed; public retailer reads were skipped for this PR. M6 package/update check [#48024504203](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504203) passed with temporary signing; its artifact is unsigned and non-distributable.
-- The selected Pyaterochka basket still has price **UNKNOWN**. M2 whole-dish nutrition/SKU evidence, profiles A–E, full affordability and adequacy, physical-device QA and permanent release signing remain open.
-- Current evidence: [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md), [Gauntlet 4f0471e](docs/qa/GAUNTLET_20261208_4F0471E.md) and [Gauntlet 9db16c9](docs/qa/GAUNTLET_20261208_9DB16C9.md). Next: verify `8e7c553`, then continue the allergy save path and package-price, budget and profile counterfactuals.
+- Branch m4/integrated-retail-20261022, draft PR #3. Product source remains at
+  [8e7c553](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0);
+  exact UI test follow-up [d166ded](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d166dedf8f4fa8f73f5fc63fdddebb9cbfbd3357)
+  scrolls meal slot 1 into view, waits for its serving dialog, and inspects the
+  meal-cost label in Compose's unmerged semantics tree.
+- Latest exact PR-head Android run [#48030567911](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030567911)
+  on [bdb3920](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/bdb3920f50ead8c2d6c2c3b5896f5cd6885f5a75)
+  passed static/JVM/APK and evidence exports. Emulator UI ran **105 tests, 2 failed**
+  (103 passed); M5 force-stop/cold relaunch passed **8/8**. The two failures are
+  described in [Gauntlet bdb3920](docs/qa/GAUNTLET_20261208_BDB3920.md).
+  The d166ded follow-up has Python **227/227** and git diff check PASS; exact
+  Android CI is pending.
+- Production Compose/DataStore flow saved the exact budget 356 ₽, generated
+  seven days / 21 meals, replaced a meal, confirmed cooking and refreshed a day.
+  It stopped before portion, pantry and allergy-edit assertions; those remain
+  unverified in this run.
+- M4 offline/safety [#48030568028](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568028)
+  passed; PR protection skipped public retailer reads. M6 install/update/profile
+  restore [#48030568161](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568161)
+  passed on emulator with temporary test signing. No distributable signed APK
+  was produced.
+- Pyaterochka basket prices remain UNKNOWN. Full-week affordability and nutrition
+  adequacy, exact-SKU allergen evidence, profiles A–E, physical-device QA and
+  permanent release signing remain open. Mass recipe expansion stays paused.
+- Current evidence: [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md),
+  [Gauntlet bdb3920](docs/qa/GAUNTLET_20261208_BDB3920.md), and
+  [Gauntlet 9db16c9](docs/qa/GAUNTLET_20261208_9DB16C9.md). Next: run exact
+  d166ded Android CI, then continue the allergy, stock, store and price
+  counterfactuals.
 
 ## Previous development checkpoint · 8 December 2026 · source/test SHA f5d5011
 

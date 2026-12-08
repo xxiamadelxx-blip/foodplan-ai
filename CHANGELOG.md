@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-08 · точный Android прогон и адресные E2E правки
+
+- На PR head bdb3920 static/JVM/APK и exports прошли; Android instrumentation
+  завершился **103/105**, M5 force-stop/cold relaunch — **8/8 PASS на эмуляторе**.
+  Трасса показала две UI проверки: второй meal card не был прокручен в видимую
+  область перед нажатием, а nested meal-cost label искался в merged semantics.
+- Test follow-up d166ded добавил прокрутку карточки, ожидание dialog node и
+  selector unmerged tree. Python **227/227**, git diff check PASS; exact Android
+  CI ожидает повторного запуска. См. [Gauntlet bdb3920](docs/qa/GAUNTLET_20261208_BDB3920.md).
+- M4 [#48030568028](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568028)
+  и M6 [#48030568161](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568161)
+  прошли; live public prices пропущены PR guard, а тестовая подпись M6 не является
+  распространяемым релизом.
+
+
 ## 2026-12-08 · стоимость использованных продуктов в меню
 
 - Добавлен детерминированный `MealCostEstimator`: для каждого блюда, дня и недели

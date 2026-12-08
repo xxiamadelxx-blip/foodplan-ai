@@ -24,16 +24,39 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Latest committed code checkpoint · 8 December 2026 · source/test SHA 8e7c553
+## Latest development checkpoint · 8 December 2026 · source/test SHA d166ded
 
-- Branch `m4/integrated-retail-20261022`; draft PR #3. Exact code commit
-  [`8e7c553c81f9f47ee820fb3a03bd727daa27c3a0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0).
-- `MealCostEstimator` allocates current pack prices to ingredients actually used and reports separate meal/day/week estimates. Whole-pack shopping cost remains in Products; incomplete quote totals remain UNKNOWN. Parent CI [#48024504289](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504289) passed static/JVM/APK but its emulator suite ran **105 tests, 5 failed**; exact failures are in [Gauntlet 9db16c9](docs/qa/GAUNTLET_20261208_9DB16C9.md).
-- Follow-up commit `8e7c553` fixes the false substring assertions, scrolls budget/replacement controls into view, bounds budget refinement to 48 top-ranked calorie-comparable candidates per slot, and scrolls the emulator to restored batch labels. Local checks: Python **227/227**, focused M5 host **8/8**, `git diff --check` PASS. Exact Android workflow [#48029624198](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48029624198), M4 [#48029624208](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48029624208), and M6 [#48029624263](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48029624263) are running; no new Android PASS is claimed.
-- `32d3e89` static/JVM/APK passed and M5 cold relaunch passed **8/8**, but its Android UI still failed one allergy-edit wait after retry (pin and price-refinement waits did not recur). `9db16c9` asserts the entered allergy value, the next form step and return to home, and includes a real pantry-stock counterfactual; its test was not reached because the budget flow failed first.
-- Previous exact Android run [#48012656898](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012656898) passed **104/104 UI tests** and M5 force-stop/cold relaunch **8/8** on API 35 emulator. Screenshot [#16147186346](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012656898/artifacts/16147186346), M5 proof [#16147570357](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012656898/artifacts/16147570357), debug APK [#16145698270](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48012656898/artifacts/16145698270).
-- M4 [#48024504230](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504230) passed; public retailer reads were skipped for this PR. M6 package/update [#48024504203](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48024504203) passed using temporary signing; its candidate is unsigned and non-distributable. Prices remain UNKNOWN where the selected store lacks an eligible quote. Profiles A–E, full-week affordability and nutrition adequacy, complete SKU evidence, physical-device QA and persistent release signing remain open. Keep recipe expansion paused.
-- Next: inspect exact CI for `8e7c553`; if the budget flow passes, continue with the allergy save path and the store, price and stock counterfactuals.
+- Branch m4/integrated-retail-20261022; draft PR #3. Product code is at
+  [8e7c553](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0).
+  Exact UI test corrections are in
+  [d166ded](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d166dedf8f4fa8f73f5fc63fdddebb9cbfbd3357):
+  scroll meal slot 1 into view, wait for its portion dialog and inspect the
+  nested meal-cost label in Compose's unmerged semantics tree.
+- Latest exact Android run was PR head
+  [bdb3920](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/bdb3920f50ead8c2d6c2c3b5896f5cd6885f5a75),
+  [#48030567911](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030567911).
+  Static/JVM/APK and evidence exports passed. UI: **103/105**; failures occurred
+  at the second meal's serving dialog and a merged-semantics selector. M5 OS
+  force-stop/cold relaunch passed **8/8 on emulator**. The d166ded follow-up has
+  Python **227/227** and git diff check PASS; exact Android verification is
+  pending.
+- That production DataStore E2E saved 356 ₽, generated a seven-day plan,
+  replaced a meal, confirmed cooking and refreshed one day. It stopped before
+  the serving increment, pantry counterfactual and allergy edit, so those steps
+  are not claimed as passed. The allergy edit must still demonstrate that the
+  prior unconstrained week is hidden until a safe replacement is generated.
+- M4 [#48030568028](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568028)
+  passed offline/safety gates; public price reads were skipped by PR protection.
+  M6 [#48030568161](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568161)
+  passed update/profile restore on emulator using temporary signing. No
+  distributable signed APK exists.
+- Current Pyaterochka price total remains UNKNOWN. Profiles A–E, complete basket
+  affordability, nutrition adequacy, exact-SKU allergy/traces evidence,
+  physical Android QA and permanent release signing remain open. Recipe mass
+  expansion stays paused.
+- Exact evidence and next action: [Gauntlet bdb3920](docs/qa/GAUNTLET_20261208_BDB3920.md);
+  run exact Android CI for d166ded, then continue the allergy/store/price/stock
+  counterfactuals.
 
 ## Previous code checkpoint · 8 December 2026 · source/test SHA f5d5011
 
