@@ -24,7 +24,16 @@
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Latest committed code checkpoint · 8 December 2026 · source/test SHA f5d5011
+## Latest committed code checkpoint · 8 December 2026 · source/test SHA 62c7094
+
+- Branch `m4/integrated-retail-20261022`; draft PR #3. Exact commit
+  [`62c7094b464a145ee564d81e75dca25738d6353b`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/62c7094b464a145ee564d81e75dca25738d6353b).
+- E2E synchronization now waits for the real Compose home screen after the final taste vote, checks the exact budget input and enabled action, then waits for DataStore persistence. This fixed the test's race between a background DataStore observer and pending Compose recomposition; production feature code was not weakened or replaced with a mock.
+- Exact Android CI [#47990770440](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47990770440) passed: static/JVM/debug APK, UI **101/101**, M5 force-stop/cold relaunch **8/8** on an emulator. Screenshots: [artifact #16136759019](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47990770440/artifacts/16136759019). The live path reached onboarding → 25 visual food ratings → budget `356 ₽` and Pyaterochka → 7-day menu → single meal replacement → recalculated shopping list.
+- At that selected store no current verified prices were available; total basket stays **UNKNOWN**. M4 live page reads were skipped by PR guard. M6 installed-update/profile restore passed with a temporary test signer; no persistent release signature exists. The MVP is not complete: profiles A–E, full-week affordability/adequacy, current complete SKU data, physical Android verification and public signing remain open.
+- Exact evidence and next task: [Gauntlet 62c7094](docs/qa/GAUNTLET_20261208_62C7094.md). Continue M6 reason-specific feedback and M5 meal-selection explanations, then add targeted M3/M4 counterfactual E2E. Keep mass recipe population paused.
+
+## Previous code checkpoint · 8 December 2026 · source/test SHA f5d5011
 
 - Working branch `m4/integrated-retail-20261022`; draft PR #3. Code commit
   [`f5d5011295c42a33de6afd54027afe0b76d09eec`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f5d5011295c42a33de6afd54027afe0b76d09eec).

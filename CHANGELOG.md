@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-08 · E2E synchronization and full user journey
+
+- The real Compose/DataStore E2E now waits for UI idle after taste-vote persistence, checks the home screen, verifies the exact budget field and enabled button, and then confirms the saved profile. This removes a test race where its IO observer saw DataStore before Compose had switched screens.
+- Exact code/test SHA [`62c7094`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/62c7094b464a145ee564d81e75dca25738d6353b): static/JVM/APK PASS, Android UI **101/101**, M5 ADB OS force-stop/cold relaunch **8/8 on emulator**. Full E2E reached profile → taste survey → `356 ₽` budget/store → 7-day menu → single-meal replacement → shopping.
+- Screenshots [artifact #16136759019](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47990770440/artifacts/16136759019); M5 proof [artifact #16137249846](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47990770440/artifacts/16137249846). Basket price is UNKNOWN at the selected store due absent verified offers. Profiles A–E, full-week affordability and adequacy, physical-device QA and persistent release signing remain open.
+- Exact results / next work: [Gauntlet 62c7094](docs/qa/GAUNTLET_20261208_62C7094.md). M4 public reads were skipped by PR guard; M6 installed-update/profile restore used a temporary test signer, not the release signing key.
+
+
 ## 2026-12-08 · бюджет замены и список покупок
 
 - `RecipeConstructor.suggestReplacements` теперь передаёт свежие пользовательские
