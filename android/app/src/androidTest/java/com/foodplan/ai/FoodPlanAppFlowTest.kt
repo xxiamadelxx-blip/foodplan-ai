@@ -172,6 +172,12 @@ class FoodPlanAppFlowTest {
         val baseline = baselineResult as PlanningResult.Success
         assertEquals(7, baseline.days.size)
         assertEquals(21, baseline.days.sumOf { it.meals.size })
+        assertTrue("Every planned recipe must fit the kitchen profile saved in onboarding",
+            baseline.days.flatMap { it.meals }.all { meal ->
+                meal.recipe.preparation.requiredEquipment.all {
+                    it in configured.profile.appliances
+                }
+            })
         val previews = RecipeConstructor.suggestReplacements(
             configured.profile, configured.tasteVotes, baseline, 0, 0,
             configured.profile.cookingEffort,
@@ -337,6 +343,31 @@ class FoodPlanAppFlowTest {
         }
         assertEquals("A public page was not read for the selected unsupported store", 0,
             saved.retailerOffers.size)
+
+        // Editing strict restrictions after onboarding must invalidate the old
+        // week in the real UI. Until the selected store has verified package
+        // labels and traces, the planner must fail closed instead of showing
+        // yesterday's unconstrained meals as if they were safe.
+        rule.onNodeWithText("Настройки").performClick()
+        rule.onNodeWithText("Изменить настройки").performScrollTo().performClick()
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Аллергены (через запятую)")
+            .performScrollTo().performTextReplacement("молоко")
+        rule.onNodeWithText("Далее").performClick()
+        rule.onNodeWithText("Сохранить изменения").performClick()
+        val allergic = awaitSnapshot(rule, store, "the edited milk allergy") {
+            it.profile.allergens == "молоко" && it.savedWeekSelection != null
+        }
+        assertEquals("Editing profile must retain the stored meal selection for safe validation",
+            portionSnapshot.savedWeekSelection, allergic.savedWeekSelection)
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithText("Пока не получилось составить меню").assertIsDisplayed()
+        rule.onNodeWithText("Рацион при пищевой аллергии или непереносимости пока недоступен",
+            substring = true).assertIsDisplayed()
+        assertTrue("An old, unconstrained meal must not remain visible after adding an allergy",
+            rule.onAllNodesWithTag("home-meal-0").fetchSemanticsNodes().isEmpty())
+        ScreenshotEvidence.capture("foodplan-allergy-blocked.png")
     }
 
 }
