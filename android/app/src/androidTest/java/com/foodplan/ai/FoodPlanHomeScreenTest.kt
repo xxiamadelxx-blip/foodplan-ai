@@ -553,7 +553,9 @@ class FoodPlanHomeScreenTest {
             .assertTextContains(" ₽", substring = true)
         rule.onNodeWithTag("home-day-used-cost")
             .assertTextContains(" ₽", substring = true)
-        rule.onNodeWithTag("home-meal-used-cost-0")
+        // The meal card intentionally merges its child semantics for normal
+        // screen-reader navigation; inspect the nested cost label explicitly.
+        rule.onNodeWithTag("home-meal-used-cost-0", useUnmergedTree = true)
             .assertTextContains(" ₽", substring = true)
         rule.onNodeWithTag("home-day-used-cost-missing").assertDoesNotExist()
     }

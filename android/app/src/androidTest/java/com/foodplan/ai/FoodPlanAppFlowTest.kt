@@ -298,7 +298,15 @@ class FoodPlanAppFlowTest {
             .assertTextContains("Список покупок пересчитан", substring = true)
         ScreenshotEvidence.capture("foodplan-regenerated-day.png")
 
-        rule.onNodeWithTag("home-meal-1").performClick()
+        // The added cost/reason rows can place the second meal below the
+        // viewport after a day refresh. Bring the real card into view before
+        // clicking so the following dialog assertion tests app behavior,
+        // not an off-screen pointer.
+        rule.onNodeWithTag("home-meal-1").performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithTag("home-serving-increase")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         val originalPortion = regeneratedWeek.days[1].meals[1].servings
         rule.onNodeWithTag("home-serving-increase").performScrollTo().performClick()
         val updatedPortionText = "${(originalPortion + 0.25).toString().replace('.', ',')}×"
