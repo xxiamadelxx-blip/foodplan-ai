@@ -40,7 +40,11 @@ class RecipeFeedbackTest {
     @Test fun explicitPreferenceAndSafetyStillOutrankLearnedFeedback() {
         val p = profile().copy(foodPortrait = FoodPortrait(preferences =
             FoodPreferences(likedIngredientIds = setOf("chicken"))))
-        val feedback = listOf(RecipeFeedback("liked", FeedbackReason.TASTE, 1))
+        val feedback = listOf(
+            RecipeFeedback("liked", FeedbackReason.TASTE, 1),
+            RecipeFeedback("unsafe", FeedbackReason.COOKED, 2),
+            RecipeFeedback("unsafe", FeedbackReason.COOKED, 3)
+        )
         val ranked = RecipeRanker.rank(p.copy(allergens = "арахис"), listOf(
             candidate("liked", "chicken"),
             candidate("ordinary", "rice"),
@@ -103,7 +107,9 @@ class RecipeFeedbackTest {
         )
         val feedback = listOf(
             RecipeFeedback("declined-rice-one", FeedbackReason.TASTE, 1),
-            RecipeFeedback("declined-rice-two", FeedbackReason.TASTE, 2)
+            RecipeFeedback("declined-rice-two", FeedbackReason.TASTE, 2),
+            RecipeFeedback("d-new-potato-dish", FeedbackReason.COOKED, 3),
+            RecipeFeedback("d-new-potato-dish", FeedbackReason.COOKED, 4)
         )
 
         val ranked = RecipeRanker.rank(p, recipes, emptyMap(), feedback = feedback)
@@ -130,6 +136,40 @@ class RecipeFeedbackTest {
         assertTrue("Two distinct 'too long' reports should prefer a quicker feasible recipe",
             ranked.ranked.indexOfFirst { it.recipe.id == "d-new-quick-dish" } <
                 ranked.ranked.indexOfFirst { it.recipe.id == "c-new-long-dish" })
+    }
+
+    @Test fun oneConfirmedCookingDoesNotMakeARecipeFamiliar() {
+        val recipes = listOf(candidate("a-other-dish"), candidate("b-cooked-once"))
+        val feedback = listOf(RecipeFeedback("b-cooked-once", FeedbackReason.COOKED, 1))
+
+        val ranked = RecipeRanker.rank(profile().copy(cookingEffort = CookingEffort.INVOLVED),
+            recipes, emptyMap(), feedback = feedback)
+
+        assertEquals("a-other-dish", ranked.ranked.first().recipe.id)
+    }
+
+    @Test fun twoConfirmedCooksSoftlyPromoteAFamiliarRecipe() {
+        val recipes = listOf(candidate("a-other-dish"), candidate("b-familiar-dish"))
+        val feedback = listOf(
+            RecipeFeedback("b-familiar-dish", FeedbackReason.COOKED, 1),
+            RecipeFeedback("b-familiar-dish", FeedbackReason.COOKED, 2)
+        )
+
+        val ranked = RecipeRanker.rank(profile().copy(cookingEffort = CookingEffort.INVOLVED),
+            recipes, emptyMap(), feedback = feedback)
+
+        assertEquals("b-familiar-dish", ranked.ranked.first().recipe.id)
+    }
+
+    @Test fun confirmedCookingDoesNotEraseAnExplicitReplacementReason() {
+        val feedback = listOf(
+            RecipeFeedback("same-dish", FeedbackReason.COST, 1),
+            RecipeFeedback("same-dish", FeedbackReason.COOKED, 2),
+            RecipeFeedback("same-dish", FeedbackReason.COOKED, 3)
+        )
+
+        assertEquals(FeedbackReason.COST.rankPenalty,
+            RecipeFeedbackScoring.penalty("same-dish", feedback))
     }
 
     @Test fun explanationUsesUserSignalsAndHasAnHonestFallback() {
@@ -161,5 +201,18 @@ class RecipeFeedbackTest {
             feedback = feedback)
 
         assertTrue(reason, reason.contains("несколько раз"))
+    }
+
+    @Test fun explanationNamesRepeatedConfirmedCooking() {
+        val recipe = OfflineRecipes.recipes.first()
+        val feedback = listOf(
+            RecipeFeedback(recipe.id, FeedbackReason.COOKED, 1),
+            RecipeFeedback(recipe.id, FeedbackReason.COOKED, 2)
+        )
+
+        val reason = RecipeFeedbackScoring.explain(profile(), recipe, emptyMap(),
+            feedback = feedback)
+
+        assertTrue(reason, reason.contains("подтверждали приготовление"))
     }
 }

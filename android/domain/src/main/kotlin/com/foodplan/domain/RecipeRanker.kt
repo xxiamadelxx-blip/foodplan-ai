@@ -26,7 +26,9 @@ data class RankedCandidate(
     /** Explicit rejection penalty for this recipe only. */
     val feedbackPenalty: Int = 0,
     /** Bounded learned soft preference; never acts as an exclusion. */
-    val adaptiveFeedbackPenalty: Int = 0
+    val adaptiveFeedbackPenalty: Int = 0,
+    /** Small familiarity bonus after two separately confirmed preparations. */
+    val cookingHistoryBonus: Int = 0
 )
 data class RankedCandidates(
     val ranked: List<RankedCandidate>,
@@ -122,12 +124,15 @@ object RecipeRanker {
                 val feedbackPenalty = RecipeFeedbackScoring.penalty(recipe.id, feedback)
                 val adaptiveFeedbackPenalty = RecipeFeedbackScoring.adaptivePenalty(
                     recipe, feedbackAdaptation)
+                val cookingHistoryBonus = RecipeFeedbackScoring.cookingHistoryBonus(
+                    recipe.id, feedbackAdaptation)
                 val explicitPreferenceScore = preferenceScore * 4 + effortBonus + favoriteBonus +
                     likedIngredientBonus + explicitTagBonus - dislikedIngredientPenalty - penalty
                 accepted.add(RankedCandidate(recipe,
                     explicitPreferenceScore + draftBonus + productGraphBonus - feedbackPenalty -
-                        adaptiveFeedbackPenalty,
-                    explicitPreferenceScore, feedbackPenalty, adaptiveFeedbackPenalty))
+                        adaptiveFeedbackPenalty + cookingHistoryBonus,
+                    explicitPreferenceScore, feedbackPenalty, adaptiveFeedbackPenalty,
+                    cookingHistoryBonus))
             }
         }
         // Stable deterministic ranking; identical scores do not cause random order shifts.

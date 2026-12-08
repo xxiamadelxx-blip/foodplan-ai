@@ -197,6 +197,9 @@ class ProfilePersistenceTest {
         val required = usage.getValue(ingredientId)
         val stockBefore = required + 125
         val key = PreparedMealAccounting.confirmationKey(0, 0, meal, selection)
+        val cookedEventsBefore = store.snapshot.first().recipeFeedback.count {
+            it.reason == com.foodplan.domain.FeedbackReason.COOKED
+        }
 
         try {
             store.savePantryItem(ingredientId, stockBefore, java.time.LocalDate.now()
@@ -208,17 +211,32 @@ class ProfilePersistenceTest {
                 .pantryGrams[ingredientId])
             assertEquals(selection, ProfileStore(context).snapshot.first().savedWeekSelection)
             assertTrue(key in ProfileStore(context).snapshot.first().preparedMealKeys)
+            assertEquals(cookedEventsBefore + 1,
+                ProfileStore(context).snapshot.first().recipeFeedback.count {
+                    it.recipeId == meal.recipe.id &&
+                        it.reason == com.foodplan.domain.FeedbackReason.COOKED
+                })
 
             val retry = ProfileStore(context).confirmMealCooked(key, usage, selection)
             assertTrue(retry.alreadyConfirmed)
             assertTrue(retry.pantry.consumedGrams.isEmpty())
             assertEquals(125, ProfileStore(context).snapshot.first()
                 .pantryGrams[ingredientId])
+            assertEquals(cookedEventsBefore + 1,
+                ProfileStore(context).snapshot.first().recipeFeedback.count {
+                    it.recipeId == meal.recipe.id &&
+                        it.reason == com.foodplan.domain.FeedbackReason.COOKED
+                })
 
             store.clearWeekSelection()
             val reset = ProfileStore(context).snapshot.first()
             assertTrue(reset.preparedMealKeys.isEmpty())
             assertEquals(125, reset.pantryGrams[ingredientId])
+            assertEquals(cookedEventsBefore + 1,
+                reset.recipeFeedback.count {
+                    it.recipeId == meal.recipe.id &&
+                        it.reason == com.foodplan.domain.FeedbackReason.COOKED
+                })
         } finally {
             store.clearWeekSelection()
             store.savePantryItem(ingredientId, 0, null)

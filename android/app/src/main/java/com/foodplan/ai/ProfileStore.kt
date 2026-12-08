@@ -229,7 +229,12 @@ class ProfileStore(private val context: Context) {
         today: LocalDate = LocalDate.now()
     ): MealCookingConfirmation {
         require(confirmationKey.length in 1..256) { "Invalid cooking confirmation key" }
+        val cookedRecipeId = confirmationKey.substringAfterLast('|')
+        require(OfflineRecipes.recipes.any { it.id == cookedRecipeId }) {
+            "Cooking confirmation must reference a known recipe"
+        }
         val serializedSelection = SavedWeekSelectionCodec.encode(selection)
+        val now = System.currentTimeMillis()
         var outcome: MealCookingConfirmation? = null
         context.profileDataStore.edit { preferences ->
             val confirmed = preferences[Key.preparedMealKeys] ?: emptySet()
@@ -248,6 +253,8 @@ class ProfileStore(private val context: Context) {
                 preferences.remove(Key.pantryGrams)
                 preferences[Key.savedWeekSelection] = serializedSelection
                 preferences[Key.preparedMealKeys] = confirmed + confirmationKey
+                appendRecipeFeedback(preferences,
+                    RecipeFeedback(cookedRecipeId, FeedbackReason.COOKED, now), now)
                 outcome = MealCookingConfirmation(consumption, alreadyConfirmed = false)
             }
         }
@@ -354,14 +361,28 @@ class ProfileStore(private val context: Context) {
         require(OfflineRecipes.recipes.any { it.id == recipeId }) { "Unknown recipe id" }
         val now = System.currentTimeMillis()
         context.profileDataStore.edit { prefs ->
-            val retained = (prefs[Key.recipeFeedback] ?: emptySet())
-                .mapNotNull(::decodeRecipeFeedbackEntry)
-                .filter { now - it.createdAtEpochMs <= FEEDBACK_RETENTION_MS }
-            prefs[Key.recipeFeedback] = (retained + RecipeFeedback(recipeId, reason, now))
-                .sortedBy { it.createdAtEpochMs }
-                .takeLast(MAX_RECIPE_FEEDBACK_EVENTS)
-                .map(::encodeRecipeFeedbackEntry).toSet()
+            appendRecipeFeedback(prefs, RecipeFeedback(recipeId, reason, now), now)
         }
+    }
+
+    private fun appendRecipeFeedback(
+        preferences: androidx.datastore.preferences.core.MutablePreferences,
+        feedback: RecipeFeedback,
+        nowEpochMs: Long
+    ) {
+        val retained = (preferences[Key.recipeFeedback] ?: emptySet())
+            .mapNotNull(::decodeRecipeFeedbackEntry)
+            .filter { nowEpochMs - it.createdAtEpochMs <= FEEDBACK_RETENTION_MS }
+        val nextTimestamp = retained.asSequence()
+            .filter { it.recipeId == feedback.recipeId && it.reason == feedback.reason }
+            .maxOfOrNull { it.createdAtEpochMs }
+            ?.plus(1L) ?: feedback.createdAtEpochMs
+        val uniqueEvent = feedback.copy(
+            createdAtEpochMs = maxOf(feedback.createdAtEpochMs, nextTimestamp))
+        preferences[Key.recipeFeedback] = (retained + uniqueEvent)
+            .sortedBy { it.createdAtEpochMs }
+            .takeLast(MAX_RECIPE_FEEDBACK_EVENTS)
+            .map(::encodeRecipeFeedbackEntry).toSet()
     }
 
     private fun decodeRecipeFeedback(rawEntries: Set<String>?): List<RecipeFeedback> =

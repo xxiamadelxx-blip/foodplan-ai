@@ -1,16 +1,18 @@
 package com.foodplan.domain
 
-/**
- * An explicit reason supplied when the user replaces a recipe. It applies only
- * to that recipe; the engine never turns a missed meal into an ingredient dislike.
- */
-enum class FeedbackReason(val title: String, internal val rankPenalty: Int) {
+/** Explicit replacement reasons and idempotent, user-confirmed cooking events. */
+enum class FeedbackReason(
+    val title: String,
+    internal val rankPenalty: Int,
+    val selectableOnReplacement: Boolean = true
+) {
     TASTE("Не понравился вкус", 36),
     COST("Слишком дорого", 28),
     TIME("Долго готовить", 22),
     EFFORT("Сложно готовить", 22),
     EQUIPMENT("Нет нужной техники", 28),
-    AVAILABILITY("Не нашёл продукты", 28)
+    AVAILABILITY("Не нашёл продукты", 28),
+    COOKED("Подтверждено приготовление", 0, selectableOnReplacement = false)
 }
 
 data class RecipeFeedback(
@@ -26,14 +28,15 @@ data class RecipeFeedback(
 data class RecipeFeedbackAdaptation(
     val sharedTasteIngredientIds: Set<String> = emptySet(),
     val prefersShorterCooking: Boolean = false,
-    val prefersLowerEffort: Boolean = false
+    val prefersLowerEffort: Boolean = false,
+    val repeatedlyCookedRecipeIds: Set<String> = emptySet()
 )
 
 object RecipeFeedbackScoring {
     /** Recent explicit reports de-prioritize the named dish, never its ingredients. */
     fun penalty(recipeId: String, feedback: List<RecipeFeedback>): Int =
         feedback.asSequence()
-            .filter { it.recipeId == recipeId }
+            .filter { it.recipeId == recipeId && it.reason != FeedbackReason.COOKED }
             .sortedByDescending { it.createdAtEpochMs }
             .take(3)
             .sumOf { it.reason.rankPenalty }
@@ -67,12 +70,26 @@ object RecipeFeedbackScoring {
                 .filterValues { it >= 2 }
                 .keys
 
+        val repeatedlyCookedRecipeIds = feedback.asSequence()
+            .filter { it.reason == FeedbackReason.COOKED }
+            .groupingBy { it.recipeId }
+            .eachCount()
+            .filterValues { it >= 2 }
+            .keys
+
         return RecipeFeedbackAdaptation(
             sharedTasteIngredientIds = sharedTasteIngredients,
             prefersShorterCooking = distinctRecipeCount(FeedbackReason.TIME) >= 2,
-            prefersLowerEffort = distinctRecipeCount(FeedbackReason.EFFORT) >= 2
+            prefersLowerEffort = distinctRecipeCount(FeedbackReason.EFFORT) >= 2,
+            repeatedlyCookedRecipeIds = repeatedlyCookedRecipeIds
         )
     }
+
+    /** Two independently confirmed preparations provide a small, soft familiarity bonus. */
+    fun cookingHistoryBonus(
+        recipeId: String,
+        adaptation: RecipeFeedbackAdaptation
+    ): Int = if (recipeId in adaptation.repeatedlyCookedRecipeIds) 8 else 0
 
     /** Bounded soft ranking adjustment; explicit profile preferences sort first. */
     fun adaptivePenalty(
@@ -103,6 +120,8 @@ object RecipeFeedbackScoring {
     ): String? {
         val adaptation = adapt(feedback, ingredientIdsByRecipe)
         val candidate = OfflineRecipes.toCandidate(recipe)
+        if (cookingHistoryBonus(recipe.id, adaptation) > 0)
+            return "Вы несколько раз подтверждали приготовление этого блюда."
         if (adaptivePenalty(candidate, adaptation) == 0) return null
         return when {
             adaptation.sharedTasteIngredientIds.any { id -> recipe.ingredients.any { it.id == id } } ->

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import java.util.concurrent.atomic.AtomicInteger
 import com.foodplan.domain.SavedWeekSelection
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -666,6 +667,7 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Другое блюдо").performClick()
         rule.waitForIdle()
         // Dialog content is scrollable; verify its stable interaction node.
+        rule.onAllNodesWithTag("home-feedback-COOKED").assertCountEquals(0)
         rule.onNodeWithTag("home-replacement-products").assertExists()
         rule.onNodeWithTag("home-replacement-products").assertExists()
         rule.onNodeWithTag("home-replacement-products").assertExists()

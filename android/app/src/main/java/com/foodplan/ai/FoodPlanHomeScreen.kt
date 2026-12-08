@@ -606,7 +606,8 @@ fun FoodPlanHomeScreen(
                                 style = MaterialTheme.typography.labelLarge)
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                FeedbackReason.entries.forEach { reason ->
+                                FeedbackReason.entries.filter { it.selectableOnReplacement }
+                                    .forEach { reason ->
                                     FilterChip(
                                         selected = replacementFeedbackReason == reason,
                                         onClick = {

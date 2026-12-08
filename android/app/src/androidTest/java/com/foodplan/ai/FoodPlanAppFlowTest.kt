@@ -215,6 +215,21 @@ class FoodPlanAppFlowTest {
         assertTrue("Replacing one dish must recalculate whole-week purchases",
             baseline.shopping != restored.shopping)
 
+        rule.onNodeWithTag("home-meal-0").performClick()
+        rule.onNodeWithTag("home-confirm-cooked").performScrollTo().performClick()
+        rule.onNodeWithText("Подтвердить приготовление?").assertExists()
+        rule.onNodeWithTag("home-cooking-confirm").performScrollTo().performClick()
+        val cookedRecipeId = restored.days[0].meals[0].recipe.id
+        val cookingConfirmed = awaitSnapshot(rule, store, "the cooking confirmation history") {
+            it.recipeFeedback.any { feedback ->
+                feedback.recipeId == cookedRecipeId && feedback.reason.name == "COOKED"
+            }
+        }
+        assertTrue("The cooking confirmation remains tied to this saved meal slot",
+            cookingConfirmed.preparedMealKeys.any {
+                it.endsWith("|0|0|$cookedRecipeId")
+            })
+
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         ScreenshotEvidence.capture("foodplan-shopping.png")
