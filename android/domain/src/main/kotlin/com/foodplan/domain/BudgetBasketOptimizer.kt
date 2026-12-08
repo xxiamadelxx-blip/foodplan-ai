@@ -14,7 +14,8 @@ data class BudgetSelectedItem(
     val ratingStars: Double?,
     val reviewCount: Int?,
     val availability: ListingAvailability,
-    val priceSource: BasketPriceSource = BasketPriceSource.RETAILER_OBSERVATION
+    val priceSource: BasketPriceSource = BasketPriceSource.RETAILER_OBSERVATION,
+    val storeName: String? = null
 )
 data class BudgetBasket(
     val items: List<BudgetSelectedItem>,
@@ -63,13 +64,15 @@ object BudgetBasketOptimizer {
         shopping: List<ShoppingNeed>, offers: List<RetailerOffer>,
         city: String, store: String, budgetRub: Long, nowEpochMs: Long,
         manualPriceKopeksByIngredient: Map<String, Long> = emptyMap(),
-        manualPackGramsByIngredient: Map<String, Int> = emptyMap()
+        manualPackGramsByIngredient: Map<String, Int> = emptyMap(),
+        allowQualityUpgrades: Boolean = true,
+        indicativePriceOnly: Boolean = false
     ): BudgetBasket {
         require(budgetRub in 0L..10_000_000L)
         val budget = Math.multiplyExact(budgetRub, 100L)
         val required = shopping.filter { it.grams > 0 }
         val validOffers = RetailerOfferChecks.unambiguousOffers(
-            offers, city, store, nowEpochMs
+            offers, city, store, nowEpochMs, indicativePriceOnly
         )
         val all = required.map { need ->
             val observed = validOffers.asSequence().filter { item ->
@@ -108,7 +111,7 @@ object BudgetBasketOptimizer {
         val baselineSum = baseline.fold(0L) { sum, opt -> Math.addExact(sum,opt.cost) }
         val selection = baseline.toMutableList()
         var improved = 0
-        if (missing.isEmpty() && baselineSum < budget && selection.isNotEmpty()) {
+        if (allowQualityUpgrades && missing.isEmpty() && baselineSum < budget && selection.isNotEmpty()) {
             val spendable = budget - baselineSum
             // Avoid consuming a whole weekly food budget on decorative SKU upgrades.
             // A generous budget allows more quality improvements, never forces spending.

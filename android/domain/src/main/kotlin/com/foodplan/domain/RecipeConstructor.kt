@@ -38,11 +38,13 @@ object RecipeConstructor {
     ): PlanningResult {
         val built = SevenDayPlanner.plan(profile, votes, pantryGrams, favoriteRecipeIds, feedback)
         if (built !is PlanningResult.Success || offers.isEmpty()) return built
-        val store = profile.stores.singleOrNull() ?: return built
+        val store = profile.stores.sorted().firstOrNull() ?: return built
         return BudgetWeekRefiner.refine(
             built, profile, votes, offers, store, nowEpochMs, pantryGrams,
             favoriteRecipeIds = favoriteRecipeIds,
-            feedback = feedback
+            feedback = feedback,
+            selectedStores = profile.stores,
+            maxStoreVisits = profile.maxStoreVisits.coerceIn(1, profile.stores.size)
         ).plan
     }
 
@@ -64,7 +66,7 @@ object RecipeConstructor {
             profile, votes, current, dayIndex, pantryGrams, favoriteRecipeIds, feedback
         )
         val regenerated = result as? PlanningResult.Success ?: return result
-        val store = profile.stores.singleOrNull() ?: return regenerated
+        val store = profile.stores.sorted().firstOrNull() ?: return regenerated
         val budget = WeeklyBudget.parse(profile.budgetRub) ?: return regenerated
         // Price optimization may swap only meals in the requested day. Other
         // selections are explicit user decisions and remain fixed.
@@ -78,7 +80,11 @@ object RecipeConstructor {
             favoriteRecipeIds = favoriteRecipeIds,
             manualPriceKopeksByIngredient = manualPriceKopeksByIngredient,
             manualPackGramsByIngredient = manualPackGramsByIngredient,
-            feedback = feedback
+            feedback = feedback,
+            selectedStores = profile.stores,
+            maxStoreVisits = profile.maxStoreVisits.coerceIn(1, profile.stores.size),
+            manualPricesByStore = mapOf(store to manualPriceKopeksByIngredient),
+            manualPackGramsByStore = mapOf(store to manualPackGramsByIngredient)
         ).plan
     }
 

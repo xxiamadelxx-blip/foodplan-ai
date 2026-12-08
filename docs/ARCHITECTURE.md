@@ -36,7 +36,7 @@ legacy-текст `disliked` пока остаётся строгим исклю
 частью fingerprint.
 
 ## Модель
-Profile(id, age, sex, bodyMeasures, activity, goal, budget, city, stores[], diet, allergens[], exclusions[], household, kitchen, cookingEffort, cookingMinutes).
+Profile(id, age, sex, bodyMeasures, activity, goal, budget, city, selectedStores[], maxStoreVisits, diet, allergens[], exclusions[], household, kitchen, cookingEffort, cookingMinutes).
 Recipe(id, ingredientRefs[quantity,basis], steps, yield, tags, allergens, completeness, nutritionSource, provenance).
 PriceOffer(ingredientId, storeId, city, packGrams, priceKopeks, observedAt, provenance, status).
 PantryStock(ingredientId, quantityGrams).
@@ -45,7 +45,7 @@ Basket(lines[need, pantryUsed, packCount, packCost], verified, unavailable, tota
 PreferenceVote(dishId, one of LIKE/OK/DISLIKE/UNKNOWN).
 
 ## Потоки
-Профиль → безопасные ограничения → каталог → кандидаты → целевая функция для недели → граммовки → объединённый список ингредиентов → вычет остатков → упаковки → предложения магазинов → бюджет и его достоверность → UI.
+Профиль → безопасные ограничения → каталог → кандидаты → целевая функция для недели → граммовки → объединённый список ингредиентов → вычет остатков → целые упаковки → выбор из выбранных магазинов с лимитом посещений → бюджет и его достоверность → UI.
 При изменении блюда инвалидация сметы производится атомарно по всей неделе.
 
 ## Валидация

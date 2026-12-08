@@ -91,6 +91,7 @@ class ProfileStore(private val context: Context) {
         val city = stringPreferencesKey("city")
         val budget = stringPreferencesKey("budget")
         val stores = stringSetPreferencesKey("stores")
+        val maxStoreVisits = intPreferencesKey("max_store_visits_v1")
         val diet = stringPreferencesKey("diet")
         val allergens = stringPreferencesKey("allergens")
         val disliked = stringPreferencesKey("disliked")
@@ -120,6 +121,8 @@ class ProfileStore(private val context: Context) {
                 city = pref[Key.city] ?: fallback.city,
                 budgetRub = pref[Key.budget] ?: fallback.budgetRub,
                 stores = pref[Key.stores] ?: fallback.stores,
+                maxStoreVisits = (pref[Key.maxStoreVisits] ?: fallback.maxStoreVisits)
+                    .coerceIn(1, 12),
                 diet = pref[Key.diet] ?: fallback.diet,
                 allergens = pref[Key.allergens] ?: fallback.allergens,
                 disliked = pref[Key.disliked] ?: fallback.disliked,
@@ -419,6 +422,7 @@ class ProfileStore(private val context: Context) {
             prefs[Key.city] = p.city.trim()
             prefs[Key.budget] = p.budgetRub
             prefs[Key.stores] = p.stores
+            prefs[Key.maxStoreVisits] = p.maxStoreVisits.coerceIn(1, 12)
             prefs[Key.diet] = p.diet
             prefs[Key.allergens] = p.allergens.trim()
             prefs[Key.disliked] = p.disliked.trim()

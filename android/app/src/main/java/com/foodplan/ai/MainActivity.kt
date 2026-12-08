@@ -24,7 +24,10 @@ class MainActivity : ComponentActivity() {
 
 /** One-time setup -> taste survey -> normal app. Settings can reopen setup later. */
 @Composable
-fun FoodPlanApp(store: ProfileStore) {
+fun FoodPlanApp(
+    store: ProfileStore,
+    automaticCatalogReadingEnabled: Boolean = true
+) {
     val snapshot by store.snapshot.collectAsState(initial = null)
     if (snapshot == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -76,6 +79,7 @@ fun FoodPlanApp(store: ProfileStore) {
                 }
             },
             retailerOffers = loaded.retailerOffers,
+            automaticCatalogReadingEnabled = automaticCatalogReadingEnabled,
             onSaveRetailerOffer = { offer ->
                 scope.launch { store.saveRetailerOffer(offer) }
             },

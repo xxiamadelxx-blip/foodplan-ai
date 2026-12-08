@@ -44,6 +44,14 @@ class DomainTest {
     }
     private fun valid() = FoodProfile(age="28",heightCm="170",weightKg="75",budgetRub="5000")
     @Test fun validProfile() { assertTrue(ProfileValidator.errors(valid()).isEmpty()) }
+    @Test fun storeVisitLimitMustFitSelectedStores() {
+        assertTrue(ProfileValidator.errors(valid().copy(
+            stores = setOf("Пятёрочка"), maxStoreVisits = 2
+        )).any { it.contains("магазинов для одной закупки") })
+        assertTrue(ProfileValidator.errors(valid().copy(
+            stores = setOf("Пятёрочка", "Магнит"), maxStoreVisits = 2
+        )).isEmpty())
+    }
     @Test fun contradictoryExplicitFoodPreferencesAreRejected() {
         val profile = valid().copy(foodPortrait = FoodPortrait(
             preferences = FoodPreferences(

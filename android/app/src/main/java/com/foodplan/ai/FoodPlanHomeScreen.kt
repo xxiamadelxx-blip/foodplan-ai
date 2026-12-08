@@ -18,11 +18,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val groceryStores = listOf(
-    "Пятёрочка", "Магнит", "Лента", "Перекрёсток", "Дикси", "О’КЕЙ",
-    "ВкусВилл", "Ашан", "Самокат", "Яндекс Лавка", "Ozon fresh"
-)
-private const val MANUAL_PRICE_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
 private val manualMassUnsupportedIngredients = setOf("banana", "egg", "oil", "chickpeas")
 
 /**
@@ -75,7 +70,7 @@ fun FoodPlanHomeScreen(
 ) {
     var page by remember { mutableIntStateOf(0) }
     val planningFingerprint = profile.copy(
-        budgetRub = "", city = "", stores = emptySet())
+        budgetRub = "", city = "", stores = emptySet(), maxStoreVisits = 1)
     val readyForPlanning = WeeklyBudget.parse(profile.budgetRub) != null
     // A favorite is a preference for future plans and replacements. Toggling it
     // must not regenerate or otherwise disturb the user's already chosen week.
@@ -149,7 +144,7 @@ fun FoodPlanHomeScreen(
     // the current recipe quantities or exact weekly budget change. No GET.
     val autoQuote = if (autoQuoteKey != null &&
         autoQuoteKey == automaticShoppingKey &&
-        profile.stores.singleOrNull() == "Магнит") {
+        "Магнит" in profile.stores) {
         RetailWeekQuoter.build(
             AnonymousRetailPlanner.build(currentShopping), autoObservations,
             "Магнит", profile.city,
@@ -157,9 +152,14 @@ fun FoodPlanHomeScreen(
             System.currentTimeMillis(), profile.allergens.isNotBlank()
         )
     } else null
-    val refinementStore = profile.stores.singleOrNull()
+    val refinementStore = profile.stores.sorted().firstOrNull()
+    val refinementManualInputs = freshManualPricesByStore(profile.city,
+        profile.stores, manualPrices, manualPricePackGrams,
+        manualPriceUpdatedAtEpochMs, refinementPriceNow)
     val refinementPricePrefix = refinementStore?.let { "${profile.city}|$it|" }
-    val refinementPriceNow = System.currentTimeMillis()
+    val refinementPriceNow = remember(page, profile.city, profile.stores) {
+        System.currentTimeMillis()
+    }
     val scopedRefinementPrices = refinementPricePrefix?.let { prefix ->
         manualPrices.filterKeys { it.startsWith(prefix) }
             .mapKeys { it.key.removePrefix(prefix) }
@@ -186,7 +186,7 @@ fun FoodPlanHomeScreen(
     }
     LaunchedEffect(page, profile.stores, automaticShoppingKey,
         automaticCatalogReadingEnabled) {
-        if (profile.stores.singleOrNull() != "Магнит" ||
+        if ("Магнит" !in profile.stores ||
             !automaticCatalogReadingEnabled) {
             activeAutoKey = null
             autoRunning = false
@@ -196,7 +196,7 @@ fun FoodPlanHomeScreen(
         // or Settings. Changing tabs is not a cancelled shopping request.
         if (page != 0) return@LaunchedEffect
         if (AutomaticRetailScanPolicy.canStart(
-                profile.stores.singleOrNull(), true, automaticShoppingKey,
+                "Магнит", true, automaticShoppingKey,
                 attemptedAutoKeys.toSet(), attemptedAutoKeys.size)) {
             val key = requireNotNull(automaticShoppingKey)
             // Only a finished source pass consumes a completed-key slot.
@@ -256,14 +256,16 @@ fun FoodPlanHomeScreen(
     // Run CPU-heavy multi-recipe search off the UI thread. A concurrent manual
     // change or new-week reset invalidates the in-flight result.
     LaunchedEffect(profile.budgetRub, profile.city, profile.stores,
+        profile.maxStoreVisits,
         planningFingerprint, votes, pantryGrams, retailerOffers, manualPrices,
         manualPricePackGrams, manualPriceUpdatedAtEpochMs, newWeekSequence) {
         automaticMealChanges = 0
         automaticMealChangesUsedManualPrices = false
         automaticMealChangesUsedRetailerPrices = false
         val current = planned as? PlanningResult.Success ?: return@LaunchedEffect
-        val store = profile.stores.singleOrNull() ?: return@LaunchedEffect
-        if ((retailerOffers.isEmpty() && freshRefinementPrices.isEmpty()) ||
+        val store = profile.stores.sorted().firstOrNull() ?: return@LaunchedEffect
+        if ((retailerOffers.isEmpty() &&
+                refinementManualInputs.pricesByStore.values.all { it.isEmpty() }) ||
             WeeklyBudget.parse(profile.budgetRub) == null)
             return@LaunchedEffect
         val revisionAtStart = weekRevision
@@ -272,7 +274,11 @@ fun FoodPlanHomeScreen(
                 store, refinementPriceNow, pantryGrams,
                 manualPriceKopeksByIngredient = freshRefinementPrices,
                 manualPackGramsByIngredient = freshRefinementPackGrams,
-                feedback = recipeFeedback)
+                feedback = recipeFeedback,
+                selectedStores = profile.stores,
+                maxStoreVisits = profile.maxStoreVisits.coerceIn(1, profile.stores.size),
+                manualPricesByStore = refinementManualInputs.pricesByStore,
+                manualPackGramsByStore = refinementManualInputs.packGramsByStore)
         }
         if (calculated.numberOfMealChanges > 0 && weekRevision == revisionAtStart &&
             planned === current) {
@@ -289,18 +295,23 @@ fun FoodPlanHomeScreen(
     // actual generic ingredient IDs. Never expose the browser as a fourth page.
     val activePlan = planned as? PlanningResult.Success
     val householdForCost = profile.household.toIntOrNull()?.takeIf { it in 1..20 }
-    val usedFoodCostQuote = activePlan?.let { week ->
-        val selectedStore = profile.stores.singleOrNull()
-        if (selectedStore == null || householdForCost == null) null else {
-            val consumedIngredients = ShoppingAggregation.fromDays(
-                week.days, householdForCost, pantryGrams = emptyMap())
-            RetailerBasketPricing.estimate(
-                consumedIngredients, retailerOffers, profile.city, selectedStore,
-                profile.budgetRub, refinementPriceNow,
-                indicativePriceOnly = true,
-                manualPriceKopeksByIngredient = freshRefinementPrices,
-                manualPackGramsByIngredient = freshRefinementPackGrams
-            )
+    val usedFoodCostQuote = remember(activePlan, profile, pantryGrams, retailerOffers,
+        manualPrices, manualPricePackGrams, manualPriceUpdatedAtEpochMs,
+        refinementPriceNow) {
+        activePlan?.let { week ->
+            if (profile.stores.isEmpty() || householdForCost == null) null else {
+                val consumedIngredients = ShoppingAggregation.fromDays(
+                    week.days, householdForCost, pantryGrams = emptyMap())
+                val inputs = freshManualPricesByStore(profile.city, profile.stores,
+                    manualPrices, manualPricePackGrams, manualPriceUpdatedAtEpochMs,
+                    refinementPriceNow)
+                MultiStoreBasketOptimizer.choose(
+                    consumedIngredients, retailerOffers, profile.city, profile.stores,
+                    profile.maxStoreVisits.coerceIn(1, profile.stores.size),
+                    WeeklyBudget.parse(profile.budgetRub)?.toLong() ?: 0L,
+                    refinementPriceNow, inputs.pricesByStore, inputs.packGramsByStore
+                ).estimate
+            }
         }
     }
     val usedFoodWeekCost = usedFoodCostQuote?.let { quote ->
@@ -316,7 +327,7 @@ fun FoodPlanHomeScreen(
     Column(Modifier.fillMaxSize()) {
         val activeKey = activeAutoKey
         if (activeKey != null && activeKey == automaticShoppingKey &&
-            activePlan != null && profile.stores.singleOrNull() == "Магнит") {
+            activePlan != null && "Магнит" in profile.stores) {
             key(activeKey) {
                 MagnitAutomaticPriceUpdater(
                     shopping = activePlan.shopping,
@@ -379,7 +390,7 @@ fun FoodPlanHomeScreen(
                     automaticMealChangesUsedRetailerPrices =
                         automaticMealChangesUsedRetailerPrices,
                     autoQuote = autoQuote.takeIf {
-                        profile.stores.singleOrNull() == "Магнит" &&
+                        "Магнит" in profile.stores &&
                             autoQuoteKey == automaticShoppingKey
                     },
                     autoRunning = autoRunning,
@@ -1196,23 +1207,38 @@ private fun GroceriesHome(
     }
     var budgetInput by remember(profile.budgetRub) { mutableStateOf(profile.budgetRub) }
     var cityInput by remember(profile.city) { mutableStateOf(profile.city) }
+    var selectedStores by remember(profile.stores) {
+        mutableStateOf(profile.stores.filter { it in GroceryStoreChoices.stores }.toSet()
+            .ifEmpty { setOf("Пятёрочка") })
+    }
+    var maxStoreVisits by remember(profile.maxStoreVisits, profile.stores) {
+        mutableIntStateOf(profile.maxStoreVisits.coerceIn(1, profile.stores.size.coerceAtLeast(1)))
+    }
     var shop by remember(profile.stores) {
         mutableStateOf(profile.stores.sorted().firstOrNull() ?: "Пятёрочка")
     }
     val chosenReady = WeeklyBudget.parse(budgetInput) != null &&
-        cityInput.trim().length >= 2 && shop.isNotBlank()
+        cityInput.trim().length >= 2 && selectedStores.isNotEmpty() &&
+        maxStoreVisits in 1..selectedStores.size && shop in selectedStores
     val profileMatches = profile.budgetRub == budgetInput &&
-        profile.city == cityInput.trim() && profile.stores == setOf(shop)
+        profile.city == cityInput.trim() && profile.stores == selectedStores &&
+        profile.maxStoreVisits == maxStoreVisits
     val canReadPlan = chosenReady && profileMatches
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
         .padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!editingShoppingChoices && canReadPlan) {
-            Text("На неделю: ${profile.budgetRub} ₽ · ${shop}",
+            Text("На неделю: ${profile.budgetRub} ₽ · " +
+                "${selectedStores.sorted().joinToString(", ")} · не более " +
+                "$maxStoreVisits ${when (maxStoreVisits) {
+                    1 -> "магазина"
+                    in 2..4 -> "магазина"
+                    else -> "магазинов"
+                }}",
                 style = MaterialTheme.typography.titleMedium)
             TextButton(onClick = { editingShoppingChoices = true },
                 modifier = Modifier.testTag("home-edit-shopping")) {
-                Text("Изменить бюджет и магазин")
+                Text("Изменить бюджет и магазины")
             }
         } else {
         Text("Бюджет на неделю", style = MaterialTheme.typography.titleMedium)
@@ -1243,19 +1269,25 @@ private fun GroceriesHome(
         OutlinedTextField(value = cityInput, onValueChange = { cityInput = it },
             label = { Text("Город") }, singleLine = true,
             modifier = Modifier.fillMaxWidth())
-        Text("Магазин", style = MaterialTheme.typography.titleMedium)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            groceryStores.forEach { name ->
-                FilterChip(selected = shop == name,
-                    onClick = { shop = name },
-                    label = { Text(name) })
-            }
-        }
+        ShoppingStoreSelection(
+            selectedStores = selectedStores,
+            maxStoreVisits = maxStoreVisits,
+            priceEntryStore = shop,
+            onToggleStore = { name ->
+                val updated = if (name in selectedStores) selectedStores - name
+                    else selectedStores + name
+                selectedStores = updated
+                maxStoreVisits = maxStoreVisits.coerceIn(1, updated.size.coerceAtLeast(1))
+                if (shop !in updated) shop = updated.sorted().firstOrNull().orEmpty()
+            },
+            onMaxStoreVisits = { maxStoreVisits = it },
+            onPriceEntryStore = { shop = it }
+        )
         Button(
             enabled = chosenReady,
             onClick = { if (chosenReady) onSaveProfile(profile.copy(
-                budgetRub = budgetInput, city = cityInput.trim(), stores = setOf(shop))) },
+                budgetRub = budgetInput, city = cityInput.trim(), stores = selectedStores,
+                maxStoreVisits = maxStoreVisits)) },
             modifier = Modifier.fillMaxWidth()
         ) { Text("Собрать список на неделю") }
         if (WeeklyBudget.parse(profile.budgetRub) != null && profileMatches) {
@@ -1264,7 +1296,7 @@ private fun GroceriesHome(
         }
 
         if (!canReadPlan) {
-            Text("Выберите бюджет и магазин, затем соберите список продуктов.",
+            Text("Выберите бюджет и магазины, затем соберите список продуктов.",
                 style = MaterialTheme.typography.bodyMedium)
             return@Column
         }
@@ -1299,7 +1331,9 @@ private fun GroceriesHome(
                         modifier = Modifier.testTag("home-retailer-price-not-supported"),
                         style = MaterialTheme.typography.bodySmall)
                 }
-                val pricingNow = System.currentTimeMillis()
+                val pricingNow = remember(profile.city, selectedStores) {
+                    System.currentTimeMillis()
+                }
                 val scopedPricePrefix = "${profile.city}|$shop|"
                 val storedManualPrices = manualPrices.filterKeys {
                     it.startsWith(scopedPricePrefix)
@@ -1318,13 +1352,32 @@ private fun GroceriesHome(
                 }.toSet()
                 val usableManualPrices = storedManualPrices.filterKeys { it in freshManualIds }
                 val usableManualPackGrams = storedManualPackGrams.filterKeys { it in freshManualIds }
-                val quotes = RetailerBasketPricing.estimate(
-                    plan.shopping, retailerOffers, profile.city, shop,
-                    profile.budgetRub, pricingNow,
-                    indicativePriceOnly = true,
-                    manualPriceKopeksByIngredient = usableManualPrices,
-                    manualPackGramsByIngredient = usableManualPackGrams
-                )
+                val freshManualInputs = remember(profile.city, selectedStores, manualPrices,
+                    manualPricePackGrams, manualPriceUpdatedAtEpochMs, pricingNow) {
+                    freshManualPricesByStore(profile.city, selectedStores,
+                        manualPrices, manualPricePackGrams, manualPriceUpdatedAtEpochMs,
+                        pricingNow)
+                }
+                val multiStoreQuote = remember(plan.shopping, retailerOffers, profile.city,
+                    selectedStores, maxStoreVisits, profile.budgetRub, pricingNow,
+                    freshManualInputs) {
+                    MultiStoreBasketOptimizer.choose(
+                        plan.shopping, retailerOffers, profile.city, selectedStores,
+                        maxStoreVisits, WeeklyBudget.parse(profile.budgetRub)?.toLong() ?: 0L,
+                        pricingNow, freshManualInputs.pricesByStore,
+                        freshManualInputs.packGramsByStore
+                    )
+                }
+                val quotes = multiStoreQuote.estimate
+                val quoteSources = quotes.lines.mapNotNull { it.priceSource }.toSet()
+                val quoteBasis = when {
+                    BasketPriceSource.USER_ENTERED in quoteSources &&
+                        BasketPriceSource.RETAILER_OBSERVATION in quoteSources ->
+                        "ценам каталога и вашим оценкам"
+                    BasketPriceSource.USER_ENTERED in quoteSources -> "вашим оценкам"
+                    BasketPriceSource.RETAILER_OBSERVATION in quoteSources -> "ценам каталога"
+                    else -> "известным ценам"
+                }
                 if (shop == "ВкусВилл" && publicSearchLoading) {
                     Text("Подбираем варианты из каталога ВкусВилла. " +
                         "Цена и наличие пока неизвестны.",
@@ -1335,6 +1388,14 @@ private fun GroceriesHome(
                         color = MaterialTheme.colorScheme.error)
                 }
                 Text("Продукты на 7 дней", style = MaterialTheme.typography.titleLarge)
+                if (selectedStores.size > 1) {
+                    Text("Покупки распределены по ${multiStoreQuote.storesVisited.size} " +
+                        "из разрешённых $maxStoreVisits магазинов: " +
+                        (multiStoreQuote.storesVisited.takeIf { it.isNotEmpty() }
+                            ?.sorted()?.joinToString(", ") ?: "цены пока неизвестны"),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("home-multistore-assignment"))
+                }
                 TextButton(onClick = onOpenRecipes,
                     modifier = Modifier.testTag("home-open-week-recipes")) {
                     Text("Посмотреть 7 дней и рецепты")
@@ -1358,6 +1419,11 @@ private fun GroceriesHome(
                         "Стоимость всей корзины неизвестна.",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall)
+                    if (quotes.coveredLines > 0) {
+                        Text("Известная часть корзины по $quoteBasis: " +
+                            "~${ManualBasketPrices.formatKopeks(quotes.knownTotalKopeks)} ₽. " +
+                            "Это неполная сумма.", style = MaterialTheme.typography.bodySmall)
+                    }
                     val unknownNeeds = quotes.lines.filter { it.costKopeks == null }
                         .mapNotNull { line -> plan.shopping.firstOrNull {
                             it.ingredient.id == line.ingredientId
@@ -1377,7 +1443,7 @@ private fun GroceriesHome(
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall)
                 } else {
-                    Text("Предварительная стоимость: " +
+                    Text("Предварительная стоимость по $quoteBasis: " +
                         "${ManualBasketPrices.formatKopeks(quotes.knownTotalKopeks)} ₽",
                         style = MaterialTheme.typography.titleMedium)
                     if (quotes.budgetEstimate == false) Text(
@@ -1391,11 +1457,20 @@ private fun GroceriesHome(
                         ModeledWeeklyCostSummary(range, "home-modeled-week-price-range")
                     }
                 }
-                plan.shopping.filter { it.grams > 0 }.forEach { need ->
+                plan.shopping.filter { it.grams > 0 }
+                    .sortedWith(compareBy<ShoppingNeed> {
+                        quotes.lines.firstOrNull { line ->
+                            line.ingredientId == it.ingredient.id
+                        }?.storeName ?: "\uFFFF"
+                    }.thenBy { ShoppingDisplayNames.forIngredient(it.ingredient.id) })
+                    .forEach { need ->
                     HorizontalDivider()
                     val line = quotes.lines.firstOrNull { it.ingredientId == need.ingredient.id }
                     Text(ShoppingDisplayNames.forIngredient(need.ingredient.id),
                         style = MaterialTheme.typography.titleSmall)
+                    line?.storeName?.let { assignedStore ->
+                        Text("Магазин: $assignedStore", style = MaterialTheme.typography.bodySmall)
+                    }
                     // A public 10-egg carton or 900mL bottle has a price,
                     // but never inherits a fictitious recipe-gram equivalence.
                     val unitQuote = autoQuote?.lines?.firstOrNull {
@@ -1430,6 +1505,10 @@ private fun GroceriesHome(
                             Text("${verifiedPackCount} уп. по ${verifiedPackGrams} г · " +
                                 "~${ManualBasketPrices.formatKopeks(pricedLine)} ₽",
                                 style = MaterialTheme.typography.titleMedium)
+                            line?.remainderGrams?.takeIf { it > 0 }?.let { remainder ->
+                                Text("После недели останется примерно $remainder г.",
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     } else if (modeledPurchase != null && physicalPack != null) {
                         val quantity = approximatePurchaseQuantityText(
@@ -1602,7 +1681,8 @@ private fun GroceriesHome(
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                Text("Это примерные цены сети, чек может отличаться. " +
+                Text("Цены каталога ориентировочные, ваши оценки введены вручную; " +
+                    "чек и наличие могут отличаться. " +
                     "При пищевых ограничениях проверяйте состав упаковок.",
                     style = MaterialTheme.typography.bodySmall)
             }

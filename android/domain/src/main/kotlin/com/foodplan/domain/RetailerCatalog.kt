@@ -49,7 +49,9 @@ data class RetailerLineEstimate(
     /** User estimates are never confused with a retailer catalogue observation. */
     val priceSource: BasketPriceSource? = null,
     /** Estimated grams left after buying whole packages and using this week's need. */
-    val remainderGrams: Long? = null
+    val remainderGrams: Long? = null,
+    /** Populated when a basket is allowed to source items from multiple stores. */
+    val storeName: String? = null
 )
 enum class BasketPriceSource { RETAILER_OBSERVATION, USER_ENTERED }
 data class RetailerBasketEstimate(

@@ -27,11 +27,7 @@ import com.foodplan.domain.MealRepetitionPreference
 import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.ShoppingDisplayNames
-
-private val stores = listOf(
-    "Пятёрочка", "Магнит", "Лента", "Перекрёсток", "Дикси", "О’КЕЙ",
-    "ВкусВилл", "Ашан", "Самокат", "Яндекс Лавка", "Ozon fresh", "Другой"
-)
+import com.foodplan.domain.GroceryStoreChoices
 
 @Composable
 fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
@@ -60,8 +56,10 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 Section("Бюджет и магазины", "Рассчитываем рубли и полную стоимость упаковок.")
                 Field("Город России", p.city) { change(p.copy(city = it)) }
                 ExactBudgetSlider(p.budgetRub) { change(p.copy(budgetRub = it)) }
-                MultiChoice("Где обычно покупаете?", stores, p.stores) { store ->
-                    change(p.copy(stores = p.stores.toggle(store)))
+                MultiChoice("Где обычно покупаете?", GroceryStoreChoices.stores, p.stores) { store ->
+                    val selected = p.stores.toggle(store)
+                    change(p.copy(stores = selected,
+                        maxStoreVisits = p.maxStoreVisits.coerceIn(1, selected.size.coerceAtLeast(1))))
                 }
                 Text("Выбор магазина пока не означает наличие интеграции с его ценами.",
                     style = MaterialTheme.typography.bodySmall)

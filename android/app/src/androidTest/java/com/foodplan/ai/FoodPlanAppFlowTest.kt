@@ -93,13 +93,14 @@ class FoodPlanAppFlowTest {
             override fun getFilesDir(): File = isolatedFiles
         }
         val store = ProfileStore(isolatedContext)
-        rule.setContent { MaterialTheme { FoodPlanApp(store) } }
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
 
         // First run: personal details, goal, restrictions/preferences and kitchen.
         // DataStore loads asynchronously on the first run. Wait for the actual
         // onboarding screen instead of racing the initial progress indicator.
         rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithText("FoodPlan AI", useUnmergedTree = true)
+            rule.onAllNodesWithText("Возраст, лет", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("FoodPlan AI", useUnmergedTree = true).assertExists()
@@ -465,10 +466,11 @@ class FoodPlanAppFlowTest {
             override fun getFilesDir(): File = isolatedFiles
         }
         val store = ProfileStore(isolatedContext)
-        rule.setContent { MaterialTheme { FoodPlanApp(store) } }
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
 
         rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithText("FoodPlan AI", useUnmergedTree = true)
+            rule.onAllNodesWithText("Возраст, лет", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Возраст, лет").performTextReplacement("30")
@@ -504,6 +506,8 @@ class FoodPlanAppFlowTest {
         }
 
         rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
+        rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
+        rule.onNodeWithTag("home-max-store-visits-2").performScrollTo().performClick()
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .performTextReplacement("25000")
         rule.onNodeWithText("Собрать список на неделю")
@@ -513,7 +517,8 @@ class FoodPlanAppFlowTest {
                 "mushroom" in it.profile.foodPortrait.restrictions.excludedIngredientIds &&
                 it.tasteVotes.size == 25
         }
-        assertEquals(setOf("Пятёрочка"), saved.profile.stores)
+        assertEquals(setOf("Пятёрочка", "Магнит"), saved.profile.stores)
+        assertEquals(2, saved.profile.maxStoreVisits)
         assertEquals(setOf("Плита", "Сковорода", "Кастрюля"), saved.profile.appliances)
 
         val result = RecipeConstructor.constructWeek(
@@ -525,6 +530,9 @@ class FoodPlanAppFlowTest {
             result is PlanningResult.Success)
         val week = result as PlanningResult.Success
         val meals = week.days.flatMap { it.meals }
+        val manuallyPricedIngredient = week.shopping.first { need ->
+            need.grams > 0 && need.ingredient.id !in setOf("banana", "egg", "oil", "chickpeas")
+        }.ingredient.id
         assertEquals(7, week.days.size)
         assertEquals(21, meals.size)
         assertTrue("Every selected recipe must satisfy the strict vegan diet",
@@ -541,6 +549,23 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
             .assertExists()
+        rule.onNodeWithTag("home-multistore-assignment").assertExists()
+        rule.onNodeWithTag("home-toggle-manual-price-$manuallyPricedIngredient")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-manual-price-$manuallyPricedIngredient")
+            .performScrollTo().performTextReplacement("49.99")
+        rule.onNodeWithTag("home-manual-pack-$manuallyPricedIngredient")
+            .performScrollTo().performTextReplacement("500")
+        rule.onNodeWithTag("home-save-manual-price-$manuallyPricedIngredient")
+            .performScrollTo().performClick()
+        val manualPriceStore = saved.profile.stores.sorted().first()
+        val priceKey = "${saved.profile.city}|$manualPriceStore|$manuallyPricedIngredient"
+        awaitSnapshot(rule, store, "the explicit user price and package size") {
+            it.manualPrices[priceKey] != null &&
+                it.manualPricePackGrams[priceKey] == 500
+        }
+        rule.onNodeWithTag("home-manual-quote-$manuallyPricedIngredient")
+            .assertTextContains("Оценка по вашей цене", substring = true)
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-day-nutrition").assertExists()
         rule.onNodeWithTag("home-meal-0").assertExists()

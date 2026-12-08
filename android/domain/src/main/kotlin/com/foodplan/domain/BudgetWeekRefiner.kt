@@ -34,16 +34,30 @@ object BudgetWeekRefiner {
         /** Fresh, city/store-scoped estimates supplied by the UI. Never retailer observations. */
         manualPriceKopeksByIngredient: Map<String, Long> = emptyMap(),
         manualPackGramsByIngredient: Map<String, Int> = emptyMap(),
-        feedback: List<RecipeFeedback> = emptyList()
+        feedback: List<RecipeFeedback> = emptyList(),
+        selectedStores: Set<String> = setOf(store),
+        maxStoreVisits: Int = 1,
+        manualPricesByStore: Map<String, Map<String, Long>> = emptyMap(),
+        manualPackGramsByStore: Map<String, Map<String, Int>> = emptyMap()
     ): BudgetWeekResult {
         val budget=WeeklyBudget.parse(profile.budgetRub)?.toLong()
             ?: return BudgetWeekResult(plan,unpriced(plan,profile),0,BudgetWeekStatus.MISSING_PRICES)
         fun shopping(days:List<PlannedDay>) =
             ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
-        fun quote(needs:List<ShoppingNeed>) = BudgetBasketOptimizer.choose(
-            needs, offers,profile.city,store,budget,nowEpochMs,
-            manualPriceKopeksByIngredient,manualPackGramsByIngredient
-        )
+        fun quote(needs:List<ShoppingNeed>): BudgetBasket =
+            if (selectedStores.size <= 1) {
+                BudgetBasketOptimizer.choose(
+                    needs, offers, profile.city,
+                    selectedStores.singleOrNull() ?: store, budget, nowEpochMs,
+                    manualPriceKopeksByIngredient, manualPackGramsByIngredient
+                )
+            } else {
+                MultiStoreBasketOptimizer.choose(
+                    needs, offers, profile.city, selectedStores,
+                    maxStoreVisits.coerceIn(1, selectedStores.size), budget, nowEpochMs,
+                    manualPricesByStore, manualPackGramsByStore
+                ).basket
+            }
         var working=plan
         var workingNeeds=shopping(working.days)
         var quoted=quote(workingNeeds)

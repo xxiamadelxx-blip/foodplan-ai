@@ -109,6 +109,8 @@ data class FoodProfile(
     val city: String = "Санкт-Петербург",
     val budgetRub: String = "",
     val stores: Set<String> = setOf("Пятёрочка"),
+    /** Maximum distinct stores allowed in one weekly shopping trip. */
+    val maxStoreVisits: Int = 1,
     val diet: String = "Всеядный",
     val allergens: String = "",
     val disliked: String = "",
@@ -173,6 +175,8 @@ object ProfileValidator {
             add("Бюджет: введите целую сумму от 100 до 100 000 ₽.")
         if (p.city.trim().length < 2 || p.city.length > 120) add("Укажите город России.")
         if (p.stores.isEmpty()) add("Выберите хотя бы один магазин.")
+        if (p.stores.isNotEmpty() && p.maxStoreVisits !in 1..p.stores.size)
+            add("Число магазинов для одной закупки должно быть от 1 до выбранного количества.")
         if (!positiveInt(p.household, 1..20)) add("Количество человек: от 1 до 20.")
         if (!positiveInt(p.mealsPerDay, 1..6)) add("Приёмов пищи: от 1 до 6.")
         if (!positiveInt(p.cookingMinutes, 5..240)) add("Время готовки: от 5 до 240 минут.")
