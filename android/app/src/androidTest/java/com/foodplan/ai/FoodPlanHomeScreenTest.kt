@@ -138,6 +138,8 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithTag("home-meal-0").performClick()
         rule.onNodeWithTag("home-confirm-cooked").performScrollTo().performClick()
         rule.runOnIdle { assertTrue("Opening the prompt must not change stock", callbacks.isEmpty()) }
+        rule.onNodeWithTag("home-cooking-confirm").assertExists()
+        ScreenshotEvidence.capture("foodplan-cooking-confirmation.png")
         rule.onNodeWithTag("home-cooking-confirm").performClick()
         rule.runOnIdle {
             assertEquals(1, callbacks.size)

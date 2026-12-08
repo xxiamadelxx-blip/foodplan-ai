@@ -224,13 +224,14 @@ class ProfileStore(private val context: Context) {
     ): MealCookingConfirmation {
         require(confirmationKey.length in 1..256) { "Invalid cooking confirmation key" }
         val serializedSelection = SavedWeekSelectionCodec.encode(selection)
-        return context.profileDataStore.edit { preferences ->
+        var outcome: MealCookingConfirmation? = null
+        context.profileDataStore.edit { preferences ->
             val confirmed = preferences[Key.preparedMealKeys] ?: emptySet()
             val existing = decodePantryEntries(
                 preferences[Key.pantryInventory], preferences[Key.pantryGrams]
             )
             if (confirmationKey in confirmed) {
-                MealCookingConfirmation(
+                outcome = MealCookingConfirmation(
                     PantryConsumptionResult(existing, emptyMap(), emptyMap()),
                     alreadyConfirmed = true
                 )
@@ -241,9 +242,10 @@ class ProfileStore(private val context: Context) {
                 preferences.remove(Key.pantryGrams)
                 preferences[Key.savedWeekSelection] = serializedSelection
                 preferences[Key.preparedMealKeys] = confirmed + confirmationKey
-                MealCookingConfirmation(consumption, alreadyConfirmed = false)
+                outcome = MealCookingConfirmation(consumption, alreadyConfirmed = false)
             }
         }
+        return checkNotNull(outcome) { "Cooking transaction returned no outcome" }
     }
 
     suspend fun saveRetailerOffer(offer: RetailerOffer) {
