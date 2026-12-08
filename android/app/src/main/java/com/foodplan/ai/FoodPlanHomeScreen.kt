@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.foodplan.domain.*
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val groceryStores = listOf(
@@ -118,6 +119,9 @@ fun FoodPlanHomeScreen(
     var showCookConfirmation by remember { mutableStateOf(false) }
     var savingCookConfirmation by remember { mutableStateOf(false) }
     var cookingError by remember { mutableStateOf<String?>(null) }
+    var regeneratingDay by remember { mutableStateOf(false) }
+    var dayRegenerationMessage by remember { mutableStateOf<String?>(null) }
+    val screenScope = rememberCoroutineScope()
 
     // M4: anonymous public search directly on Android, independent from AI.
     // Name-based candidates only. No price, stock or allergy assertions.
@@ -394,6 +398,53 @@ fun FoodPlanHomeScreen(
                                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     val day = result.days[dayIndex]
+                                    OutlinedButton(
+                                        enabled = !regeneratingDay,
+                                        modifier = Modifier.fillMaxWidth()
+                                            .testTag("home-regenerate-day"),
+                                        onClick = {
+                                            if (regeneratingDay) return@OutlinedButton
+                                            regeneratingDay = true
+                                            dayRegenerationMessage = null
+                                            val startingPlan = result
+                                            val requestedDay = dayIndex
+                                            val revisionAtStart = weekRevision
+                                            screenScope.launch {
+                                                val updated = withContext(Dispatchers.Default) {
+                                                    RecipeConstructor.regenerateDay(
+                                                        profile, votes, startingPlan, requestedDay,
+                                                        pantryGrams, retailerOffers,
+                                                        refinementPriceNow,
+                                                        favoriteRecipeIds,
+                                                        freshRefinementPrices,
+                                                        freshRefinementPackGrams,
+                                                        recipeFeedback
+                                                    )
+                                                }
+                                                regeneratingDay = false
+                                                if (weekRevision != revisionAtStart ||
+                                                    planned !== startingPlan) return@launch
+                                                when (updated) {
+                                                    is PlanningResult.Success -> {
+                                                        commitWeekPlan(updated)
+                                                        dayRegenerationMessage =
+                                                            "Меню дня обновлено. Список покупок пересчитан."
+                                                        selectedSlot = null
+                                                    }
+                                                    is PlanningResult.Blocked ->
+                                                        dayRegenerationMessage =
+                                                            updated.reasons.joinToString(" ")
+                                                }
+                                            }
+                                        }
+                                    ) {
+                                        Text(if (regeneratingDay) "Подбираем блюда…"
+                                            else "Подобрать другие блюда на день")
+                                    }
+                                    dayRegenerationMessage?.let { message ->
+                                        Text(message, style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.testTag("home-regenerate-day-message"))
+                                    }
                                     Text(
                                         "День: ~${day.nutrition.kcal.roundToInt()} ккал · " +
                                             "Б ${day.nutrition.protein.roundToInt()} г · " +

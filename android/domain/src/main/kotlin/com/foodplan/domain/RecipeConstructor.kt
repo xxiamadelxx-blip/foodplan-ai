@@ -46,6 +46,42 @@ object RecipeConstructor {
         ).plan
     }
 
+    /** Regenerate only one selected day, preserving the rest of the week. */
+    fun regenerateDay(
+        profile: FoodProfile,
+        votes: Map<String, TasteRating>,
+        current: PlanningResult.Success,
+        dayIndex: Int,
+        pantryGrams: Map<String, Int> = emptyMap(),
+        offers: List<RetailerOffer> = emptyList(),
+        nowEpochMs: Long = 0L,
+        favoriteRecipeIds: Set<String> = emptySet(),
+        manualPriceKopeksByIngredient: Map<String, Long> = emptyMap(),
+        manualPackGramsByIngredient: Map<String, Int> = emptyMap(),
+        feedback: List<RecipeFeedback> = emptyList()
+    ): PlanningResult {
+        val result = RecipeBatchPlanner.regenerateDay(
+            profile, votes, current, dayIndex, pantryGrams, favoriteRecipeIds, feedback
+        )
+        val regenerated = result as? PlanningResult.Success ?: return result
+        val store = profile.stores.singleOrNull() ?: return regenerated
+        val budget = WeeklyBudget.parse(profile.budgetRub) ?: return regenerated
+        // Price optimization may swap only meals in the requested day. Other
+        // selections are explicit user decisions and remain fixed.
+        val lockedMeals = regenerated.days.flatMapIndexed { day, plannedDay ->
+            if (day == dayIndex) emptyList()
+            else plannedDay.meals.indices.map { day to it }
+        }.toSet()
+        return BudgetWeekRefiner.refine(
+            regenerated, profile, votes, offers, store, budget.toLong(), pantryGrams,
+            lockedMeals = lockedMeals,
+            favoriteRecipeIds = favoriteRecipeIds,
+            manualPriceKopeksByIngredient = manualPriceKopeksByIngredient,
+            manualPackGramsByIngredient = manualPackGramsByIngredient,
+            feedback = feedback
+        ).plan
+    }
+
     /**
      * Hard compatibility first; calculate a new whole-week shopping list for
      * every permitted candidate; prefer reusing existing goods without

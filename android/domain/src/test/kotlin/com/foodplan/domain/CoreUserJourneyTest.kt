@@ -92,6 +92,66 @@ class CoreUserJourneyTest {
         }
     }
 
+    @Test fun regeneratingOneDayChangesOnlyThatDaysMealsAndRebuildsShopping() {
+        val p = profile().copy(foodPortrait = FoodPortrait(preferences = FoodPreferences(
+            skillLevel = CookingSkill.EXPERIENCED), routine = MealRoutinePreferences(
+                repetitionPreference = MealRepetitionPreference.VARIETY_FIRST)))
+        val original = week(p)
+        val targetDay = 2
+
+        val regenerated = RecipeBatchPlanner.regenerateDay(
+            p, emptyMap(), original, targetDay
+        ) as? PlanningResult.Success ?: error("A compatible weekday should be regeneratable")
+
+        assertEquals(7, regenerated.days.size)
+        assertEquals(21, regenerated.days.sumOf { it.meals.size })
+        assertTrue("Every target-day slot should get a different eligible dish",
+            regenerated.days[targetDay].meals.zip(original.days[targetDay].meals)
+                .all { (next, old) -> next.recipe.id != old.recipe.id })
+        for (day in original.days.indices) {
+            if (day == targetDay) continue
+            assertEquals("Regenerating one day must preserve all other dishes",
+                original.days[day].meals.map { it.recipe.id },
+                regenerated.days[day].meals.map { it.recipe.id })
+        }
+        assertEquals(ShoppingAggregation.fromDays(regenerated.days, 2), regenerated.shopping)
+        assertTrue(regenerated.shopping != original.shopping)
+        assertTrue(regenerated.days.flatMap { it.meals }.all { meal ->
+            RecipePreparationRules.eligible(OfflineRecipes.toCandidate(meal.recipe).preparation, p)
+        })
+    }
+
+    @Test fun regeneratingDayDetachesAWeekBatchAndPreservesOtherDishes() {
+        val p = profile()
+        val original = week(p)
+        val repeatedMeal = original.days[0].meals[1]
+        val batched = RecipeBatchPlanner.apply(p, emptyMap(), original, 0, 1,
+            repeatedMeal.recipe.id, 3, CookingEffort.ALL_OUT) as PlanningResult.Success
+
+        val regenerated = RecipeBatchPlanner.regenerateDay(
+            p, emptyMap(), batched, 1
+        ) as? PlanningResult.Success ?: error("The middle day should be regeneratable")
+
+        assertEquals(repeatedMeal.recipe.id, regenerated.days[0].meals[1].recipe.id)
+        assertEquals(repeatedMeal.recipe.id, regenerated.days[2].meals[1].recipe.id)
+        for (day in listOf(0, 2)) {
+            assertNull(regenerated.days[day].meals[1].batchStartDay)
+            assertEquals(1, regenerated.days[day].meals[1].batchDays)
+        }
+        assertEquals(ShoppingAggregation.fromDays(regenerated.days, 2), regenerated.shopping)
+    }
+
+    @Test fun dayRegenerationFailsClosedAfterAnAllergenIsAdded() {
+        val ordinary = profile()
+        val original = week(ordinary)
+
+        val result = RecipeBatchPlanner.regenerateDay(
+            ordinary.copy(allergens = "рыба"), emptyMap(), original, 1
+        )
+
+        assertTrue(result is PlanningResult.Blocked)
+    }
+
     @Test fun dietaryRestrictionIsEnforcedBeforePriceOrTasteOptimization() {
         val vegan = week(profile().copy(diet = "Веганский"))
         assertEquals(21, vegan.days.sumOf { it.meals.size })

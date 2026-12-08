@@ -218,7 +218,8 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-meal-0").performClick()
         rule.onNodeWithTag("home-confirm-cooked").performScrollTo().performClick()
         rule.onNodeWithText("Подтвердить приготовление?").assertExists()
-        rule.onNodeWithTag("home-cooking-confirm").performScrollTo().performClick()
+        // AlertDialog's confirm button sits outside the scrollable body.
+        rule.onNodeWithTag("home-cooking-confirm").performClick()
         val cookedRecipeId = restored.days[0].meals[0].recipe.id
         val cookingConfirmed = awaitSnapshot(rule, store, "the cooking confirmation history") {
             it.recipeFeedback.any { feedback ->
@@ -229,6 +230,52 @@ class FoodPlanAppFlowTest {
             cookingConfirmed.preparedMealKeys.any {
                 it.endsWith("|0|0|$cookedRecipeId")
             })
+
+        val regenerationBaseline = SavedWeekPlanner.restore(
+            cookingConfirmed.profile, cookingConfirmed.tasteVotes,
+            cookingConfirmed.pantryGrams,
+            RecipeConstructor.constructWeek(
+                profile = cookingConfirmed.profile,
+                votes = cookingConfirmed.tasteVotes,
+                pantryGrams = cookingConfirmed.pantryGrams,
+                favoriteRecipeIds = cookingConfirmed.favoriteRecipeIds,
+                feedback = cookingConfirmed.recipeFeedback),
+            cookingConfirmed.savedWeekSelection
+        ) as PlanningResult.Success
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithText("День 2").performClick()
+        rule.onNodeWithTag("home-regenerate-day").performScrollTo().performClick()
+        val regeneratedSnapshot = awaitSnapshot(rule, store, "the regenerated day selection") {
+            it.savedWeekSelection != null &&
+                it.savedWeekSelection != cookingConfirmed.savedWeekSelection
+        }
+        val regeneratedWeek = SavedWeekPlanner.restore(
+            regeneratedSnapshot.profile, regeneratedSnapshot.tasteVotes,
+            regeneratedSnapshot.pantryGrams,
+            RecipeConstructor.constructWeek(
+                profile = regeneratedSnapshot.profile,
+                votes = regeneratedSnapshot.tasteVotes,
+                pantryGrams = regeneratedSnapshot.pantryGrams,
+                favoriteRecipeIds = regeneratedSnapshot.favoriteRecipeIds,
+                feedback = regeneratedSnapshot.recipeFeedback),
+            regeneratedSnapshot.savedWeekSelection
+        ) as PlanningResult.Success
+        assertTrue("The selected day's meals must actually change",
+            regeneratedWeek.days[1].meals.zip(regenerationBaseline.days[1].meals)
+                .all { (next, old) -> next.recipe.id != old.recipe.id })
+        for (day in regeneratedWeek.days.indices) {
+            if (day == 1) continue
+            assertEquals("A day refresh must preserve every other day's dishes",
+                regenerationBaseline.days[day].meals.map { it.recipe.id },
+                regeneratedWeek.days[day].meals.map { it.recipe.id })
+        }
+        assertEquals(21, regeneratedWeek.days.sumOf { it.meals.size })
+        assertTrue("Purchases must be derived again from the edited week",
+            regeneratedWeek.shopping != regenerationBaseline.shopping)
+        rule.onNodeWithTag("home-regenerate-day-message")
+            .assertTextContains("Список покупок пересчитан")
+        ScreenshotEvidence.capture("foodplan-regenerated-day.png")
 
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
