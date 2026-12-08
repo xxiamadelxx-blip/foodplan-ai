@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -143,6 +144,7 @@ class FoodPlanAppFlowTest {
         exactBudgetInput.assertIsDisplayed()
         exactBudgetInput.performTextReplacement("356")
         exactBudgetInput.assertTextContains("356")
+        exactBudgetInput.performImeAction()
         rule.onNodeWithText("Собрать список на неделю")
             .assertIsEnabled()
             .performScrollTo()
@@ -398,6 +400,7 @@ class FoodPlanAppFlowTest {
         }
         assertEquals(stockedNeed.grams, stocked.pantryGrams[stockedIngredientId])
         rule.onNodeWithText("Продукты").performClick()
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         assertTrue("A fully stocked ingredient must disappear from required purchases",
             rule.onAllNodesWithText(stockedName).fetchSemanticsNodes().isEmpty())
@@ -491,6 +494,7 @@ class FoodPlanAppFlowTest {
             .performTextReplacement("5000")
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .assertTextContains("5000")
+        rule.onNodeWithTag("home-weekly-budget-exact-input").performImeAction()
         rule.onNodeWithText("Собрать список на неделю")
             .performScrollTo().assertIsEnabled().performClick()
         val saved = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the strict vegan portrait") {

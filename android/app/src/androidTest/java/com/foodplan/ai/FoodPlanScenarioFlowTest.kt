@@ -88,11 +88,8 @@ class FoodPlanScenarioFlowTest {
 
         rule.setContent { MaterialTheme { FoodPlanApp(store,
             automaticCatalogReadingEnabled = false) } }
-        rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithTag("home-weekly-budget-exact-input")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        rule.onNodeWithTag("home-weekly-budget-exact-input").assertTextContains("63218")
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        rule.onNodeWithText("На неделю: 63218 ₽", substring = true).assertExists()
         rule.onNodeWithText("Рецепты").performClick()
         FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
         rule.onNodeWithText("День 6").performClick()
@@ -127,10 +124,7 @@ class FoodPlanScenarioFlowTest {
 
         rule.setContent { MaterialTheme { FoodPlanApp(store,
             automaticCatalogReadingEnabled = false) } }
-        rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithTag("home-weekly-budget-exact-input")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
         rule.onNodeWithText("Рецепты").performClick()
         FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
         rule.onNodeWithTag("home-meal-0").performScrollTo().performClick()
@@ -200,13 +194,10 @@ class FoodPlanScenarioFlowTest {
 
         rule.setContent { MaterialTheme { FoodPlanApp(store,
             automaticCatalogReadingEnabled = false) } }
-        rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithTag("home-weekly-budget-exact-input")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
         FoodPlanFlowTestSupport.awaitTag(rule, "home-unknown-purchase-needs")
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
-        rule.onNodeWithTag("home-weekly-budget-exact-input").assertTextContains("15000")
+        rule.onNodeWithText("На неделю: 15000 ₽", substring = true).assertExists()
         rule.onNodeWithTag("home-unknown-purchase-needs").assertExists()
         stockNeeds.forEach { stocked ->
             assertTrue("Stocked ingredient must be absent from the live shopping list",

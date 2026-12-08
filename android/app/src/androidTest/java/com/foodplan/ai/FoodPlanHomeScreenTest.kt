@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import com.foodplan.domain.CookingEffort
@@ -70,9 +71,12 @@ class FoodPlanHomeScreenTest {
 
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .performTextReplacement("356")
+        rule.onNodeWithTag("home-weekly-budget-exact-input").performImeAction()
         rule.onNodeWithText("Собрать список на неделю")
             .assertIsEnabled()
             .performClick()
+        assertEquals("The first budget must be persisted before building the week",
+            "356", currentProfile.value.budgetRub)
         rule.waitUntil(timeoutMillis = 30_000) {
             rule.onAllNodesWithTag("home-plan-settled")
                 .fetchSemanticsNodes().isNotEmpty()
@@ -109,6 +113,7 @@ class FoodPlanHomeScreenTest {
                 }
             )
         } }
+        awaitPlanSettled()
 
         rule.onNodeWithText("Настройки").performClick()
         rule.onNodeWithTag("home-pantry-add").performScrollTo().performClick()
@@ -182,6 +187,7 @@ class FoodPlanHomeScreenTest {
                 }
             )
         } }
+        awaitPlanSettled()
 
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-0").performClick()
@@ -319,6 +325,7 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Настройки").performClick()
         rule.onNodeWithTag("home-start-new-week").performScrollTo().performClick()
         rule.onNodeWithText("Начать заново").performClick()
+        awaitPlanSettled()
         rule.onNodeWithText("День 1").assertExists()
         rule.onNodeWithText("Приготовить сразу на 3 дня").assertDoesNotExist()
         rule.runOnIdle {
@@ -333,6 +340,7 @@ class FoodPlanHomeScreenTest {
                 done(false)
             })
         } }
+        awaitPlanSettled()
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-0").performClick()
         rule.onNodeWithText("3 дн.").performClick()
@@ -535,6 +543,7 @@ class FoodPlanHomeScreenTest {
         // Simulates destroy/recreate: all remember state gone, only a captured
         // profile-scoped saved selection survives.
         rule.onNodeWithText("Рецепты").performClick()
+        awaitPlanSettled()
         rule.onNodeWithText("Приготовить сразу на 3 дня").assertExists()
         rule.onNodeWithText("День 2").performClick()
         rule.onNodeWithText("Блюдо готовится заранее на 3 дня").assertExists()
@@ -543,6 +552,7 @@ class FoodPlanHomeScreenTest {
 
     @Test fun mealCanBePreparedForThreeDaysWithoutShowingEngineDetails() {
         rule.setContent { MaterialTheme { FoodPlanHomeScreen(profile,emptyMap()) } }
+        awaitPlanSettled()
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-0").performClick()
         rule.onNodeWithText("Готовить на сколько дней?").assertExists()
@@ -626,6 +636,7 @@ class FoodPlanHomeScreenTest {
                 automaticCatalogReadingEnabled = false
             )
         } }
+        awaitPlanSettled()
 
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("Рецепты").performClick()
@@ -799,6 +810,7 @@ class FoodPlanHomeScreenTest {
                     automaticCatalogReadingEnabled = false)
             }
         }
+        awaitPlanSettled()
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-1").performScrollTo().performClick()
         rule.onNodeWithText("Другое блюдо").performClick()
@@ -901,6 +913,7 @@ class FoodPlanHomeScreenTest {
 
         // After a full composable recreation the ordinary Products screen,
         // not a technical debug tab, still renders the updated basket.
+        awaitPlanSettled()
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна.",
             substring = true).assertExists()
@@ -926,6 +939,7 @@ class FoodPlanHomeScreenTest {
                 }
             )
         } }
+        awaitPlanSettled()
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-1").performScrollTo().performClick()
         rule.onNodeWithText("Другое блюдо").performClick()

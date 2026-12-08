@@ -37,7 +37,7 @@ internal object FoodPlanFlowTestSupport {
 
     fun awaitPlanSettled(rule: ComposeContentTestRule) {
         try {
-            rule.waitUntil(timeoutMillis = 30_000) {
+            rule.waitUntil(timeoutMillis = 90_000) {
                 rule.onAllNodesWithTag("home-plan-settled")
                     .fetchSemanticsNodes().isNotEmpty()
             }

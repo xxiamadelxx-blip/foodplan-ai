@@ -8,8 +8,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.foodplan.domain.*
@@ -1278,6 +1281,7 @@ private fun GroceriesHome(
     var purchaseConfirmationId by remember { mutableStateOf("") }
     var purchaseSaving by remember { mutableStateOf(false) }
     var purchaseError by remember { mutableStateOf<String?>(null) }
+    val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(profile.budgetRub, profile.city, profile.stores) {
         // After the first save, start on the actual groceries instead of
         // forcing users through the configuration form every visit.
@@ -1342,7 +1346,11 @@ private fun GroceriesHome(
             },
             label = { Text("Точная сумма, например 63 218 ₽") },
             modifier = Modifier.fillMaxWidth().testTag("home-weekly-budget-exact-input"),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Text,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),
             isError = budgetInput.isNotBlank() && amount == null,
             singleLine = true
         )
