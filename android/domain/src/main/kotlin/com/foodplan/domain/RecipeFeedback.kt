@@ -28,7 +28,6 @@ object RecipeFeedbackScoring {
             .take(3)
             .sumOf { it.reason.rankPenalty }
             .coerceAtMost(90)
-}
 
     /** User-readable, deterministic reasons; no model or hidden safety inference. */
     fun explain(
