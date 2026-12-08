@@ -18,9 +18,11 @@ import org.junit.runner.RunWith
 class MainActivityTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
-    @Before fun startWithAnUnsavedProfile() = runBlocking {
-        InstrumentationRegistry.getInstrumentation().targetContext.profileDataStore.edit {
-            it.clear()
+    @Before fun startWithAnUnsavedProfile() {
+        runBlocking {
+            InstrumentationRegistry.getInstrumentation().targetContext.profileDataStore.edit {
+                it.clear()
+            }
         }
     }
 
