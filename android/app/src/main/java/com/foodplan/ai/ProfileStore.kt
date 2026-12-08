@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
-private val Context.profileDataStore by preferencesDataStore(name = "foodplan_profile")
+internal val Context.profileDataStore by preferencesDataStore(name = "foodplan_profile")
 
 data class ProfileSnapshot(
     val profile: FoodProfile,

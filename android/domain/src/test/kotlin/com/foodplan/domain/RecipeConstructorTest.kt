@@ -130,6 +130,39 @@ class RecipeConstructorTest {
         assertTrue(options.any { it.fitsBudget == null })
     }
 
+    @Test fun replacementBudgetPreviewUsesManualPackageEstimatesAndKeepsTheirSource() {
+        val p = profile(budget = "100")
+        val base = RecipeConstructor.constructWeek(p) as PlanningResult.Success
+        val withoutPrices = RecipeConstructor.suggestReplacements(
+            p, emptyMap(), base, 0, 1, CookingEffort.ALL_OUT,
+            maxResults = 120
+        )
+        assertTrue(withoutPrices.isNotEmpty())
+        val target = withoutPrices.first { preview ->
+            preview.previewShopping.any { need ->
+                need.grams > 0 && need.ingredient.packGrams > 0 &&
+                    need.ingredient.id !in ManualBasketPrices.packageMassNotComparable
+            }
+        }
+        val pricedNeed = target.previewShopping.first { need ->
+            need.grams > 0 && need.ingredient.packGrams > 0 &&
+                need.ingredient.id !in ManualBasketPrices.packageMassNotComparable
+        }
+
+        val withEstimate = RecipeConstructor.suggestReplacements(
+            p, emptyMap(), base, 0, 1, CookingEffort.ALL_OUT,
+            maxResults = 120,
+            manualPriceKopeksByIngredient = mapOf(pricedNeed.ingredient.id to 10_000_000L),
+            manualPackGramsByIngredient = mapOf(pricedNeed.ingredient.id to pricedNeed.ingredient.packGrams)
+        ).first { it.recipe.id == target.recipe.id }
+
+        assertEquals("A partial known subtotal above budget proves the basket cannot fit",
+            false, withEstimate.fitsBudget)
+        assertTrue(withEstimate.budgetPriceSources.contains(BasketPriceSource.USER_ENTERED))
+        assertFalse(withEstimate.budgetPriceSources.contains(BasketPriceSource.RETAILER_OBSERVATION))
+        assertEquals(null, target.fitsBudget)
+    }
+
     @Test fun deterministicRankingForSameInputsAndUnsupportedSlotStaysEmpty() {
         val p = profile()
         val base = RecipeConstructor.constructWeek(p) as PlanningResult.Success

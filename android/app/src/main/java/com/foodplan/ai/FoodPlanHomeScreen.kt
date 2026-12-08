@@ -665,14 +665,17 @@ fun FoodPlanHomeScreen(
                         if (choosingAnother) {
                             val previews = remember(current, profile, votes, pantryGrams,
                                 retailerOffers, dayIndex, slot, recipeEffort, cookDays,
-                                selectedReplacementProducts, favoriteRecipeIds) {
+                                selectedReplacementProducts, favoriteRecipeIds,
+                                freshRefinementPrices, freshRefinementPackGrams) {
                                 RecipeConstructor.suggestReplacements(
                                     profile, votes, current, dayIndex, slot, recipeEffort,
                                     cookingDays = cookDays, pantryGrams = pantryGrams,
                                     offers = retailerOffers, nowEpochMs = System.currentTimeMillis(),
                                     maxResults = 12,
                                     selectedIngredientIds = selectedReplacementProducts,
-                                    favoriteRecipeIds = favoriteRecipeIds
+                                    favoriteRecipeIds = favoriteRecipeIds,
+                                    manualPriceKopeksByIngredient = freshRefinementPrices,
+                                    manualPackGramsByIngredient = freshRefinementPackGrams
                                 )
                             }
                             if (previews.isEmpty()) Text(
@@ -711,9 +714,19 @@ fun FoodPlanHomeScreen(
                                                 option.increasedPurchaseGrams.keys.sorted()
                                                     .joinToString(", ") { ShoppingDisplayNames.forIngredient(it) },
                                             style = MaterialTheme.typography.bodySmall)
-                                        Text("Проверка недельного бюджета: " + when(option.fitsBudget) {
-                                            true -> "укладывается в бюджет по имеющимся ценам"
-                                            false -> "уже выше лимита по найденным товарам"
+                                        val budgetBasis = when {
+                                            BasketPriceSource.USER_ENTERED in option.budgetPriceSources &&
+                                                BasketPriceSource.RETAILER_OBSERVATION in option.budgetPriceSources ->
+                                                "пользовательские оценки и данные каталога"
+                                            BasketPriceSource.USER_ENTERED in option.budgetPriceSources ->
+                                                "пользовательские оценки"
+                                            BasketPriceSource.RETAILER_OBSERVATION in option.budgetPriceSources ->
+                                                "данные каталога"
+                                            else -> "доступные цены"
+                                        }
+                                        Text("Бюджетная проверка учитывает $budgetBasis: " + when(option.fitsBudget) {
+                                            true -> "укладывается в бюджет"
+                                            false -> "уже выше лимита"
                                             null -> "полную сумму определить нельзя: найдены не все цены"
                                         }, style = MaterialTheme.typography.bodySmall)
                                     }
@@ -811,6 +824,7 @@ private fun GroceriesHome(
     var editingShoppingChoices by remember {
         mutableStateOf(WeeklyBudget.parse(profile.budgetRub) == null)
     }
+    var expandedManualPriceIngredientId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(profile.budgetRub, profile.city, profile.stores) {
         // After the first save, start on the actual groceries instead of
         // forcing users through the configuration form every visit.
@@ -1121,56 +1135,71 @@ private fun GroceriesHome(
                         val storedPriceFresh = storedAt != null && storedAt <= pricingNow &&
                             pricingNow - storedAt <= MANUAL_PRICE_MAX_AGE_MS &&
                             storedPackGrams != null
-                        var manualPriceText by remember(ingredientId, storedPrice) {
-                            mutableStateOf(storedPrice?.let(ManualBasketPrices::formatKopeks).orEmpty())
-                        }
-                        var manualPackText by remember(ingredientId, storedPackGrams) {
-                            mutableStateOf(storedPackGrams?.toString().orEmpty())
-                        }
-                        OutlinedTextField(
-                            value = manualPriceText,
-                            onValueChange = { manualPriceText = it },
-                            label = { Text("Ваша цена за упаковку, ₽") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth()
-                                .testTag("home-manual-price-$ingredientId")
-                        )
-                        OutlinedTextField(
-                            value = manualPackText,
-                            onValueChange = { manualPackText = it.filter(Char::isDigit).take(5) },
-                            label = { Text("Вес упаковки по этикетке, г") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth()
-                                .testTag("home-manual-pack-$ingredientId")
-                        )
-                        val typedKopeks = ManualBasketPrices.fromRubles(manualPriceText)
-                        val typedPackGrams = manualPackText.toIntOrNull()
-                            ?.takeIf { it in 1..50_000 }
-                        if (storedPrice != null && storedPackGrams == null) {
-                            Text("Старая цена без указанного веса упаковки не участвует в сумме.",
-                                style = MaterialTheme.typography.bodySmall)
-                        } else if (storedPrice != null && !storedPriceFresh) {
-                            Text("Цена не имеет свежего подтверждения или фасовка не указана — " +
-                                "обновите её перед расчётом.",
-                                style = MaterialTheme.typography.bodySmall)
-                        }
-                        Button(
-                            enabled = typedKopeks != null && typedPackGrams != null &&
-                                (typedKopeks != storedPrice || typedPackGrams != storedPackGrams ||
-                                    !storedPriceFresh),
+                        val editorExpanded = expandedManualPriceIngredientId == ingredientId
+                        TextButton(
                             onClick = {
-                                if (typedKopeks != null && typedPackGrams != null) {
-                                    onSaveManualPrice(profile.city, shop, ingredientId,
-                                        typedKopeks, typedPackGrams)
-                                }
+                                expandedManualPriceIngredientId = if (editorExpanded) null
+                                    else ingredientId
                             },
-                            modifier = Modifier.testTag("home-save-manual-price-$ingredientId")
-                        ) { Text("Сохранить мою цену и фасовку") }
-                        Text("Оценка учитывается 30 дней после сохранения. " +
-                            "Сверьте цену и вес по этикетке.",
-                            style = MaterialTheme.typography.bodySmall)
+                            modifier = Modifier.testTag("home-toggle-manual-price-$ingredientId")
+                        ) {
+                            Text(if (editorExpanded) "Скрыть ввод цены"
+                                else if (storedPriceFresh) "Изменить мою цену"
+                                else "Указать цену упаковки")
+                        }
+                        if (editorExpanded) {
+                            var manualPriceText by remember(ingredientId, storedPrice) {
+                                mutableStateOf(storedPrice?.let(ManualBasketPrices::formatKopeks).orEmpty())
+                            }
+                            var manualPackText by remember(ingredientId, storedPackGrams) {
+                                mutableStateOf(storedPackGrams?.toString().orEmpty())
+                            }
+                            OutlinedTextField(
+                                value = manualPriceText,
+                                onValueChange = { manualPriceText = it },
+                                label = { Text("Ваша цена за упаковку, ₽") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.fillMaxWidth()
+                                    .testTag("home-manual-price-$ingredientId")
+                            )
+                            OutlinedTextField(
+                                value = manualPackText,
+                                onValueChange = { manualPackText = it.filter(Char::isDigit).take(5) },
+                                label = { Text("Вес упаковки по этикетке, г") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.fillMaxWidth()
+                                    .testTag("home-manual-pack-$ingredientId")
+                            )
+                            val typedKopeks = ManualBasketPrices.fromRubles(manualPriceText)
+                            val typedPackGrams = manualPackText.toIntOrNull()
+                                ?.takeIf { it in 1..50_000 }
+                            if (storedPrice != null && storedPackGrams == null) {
+                                Text("Старая цена без указанного веса упаковки не участвует в сумме.",
+                                    style = MaterialTheme.typography.bodySmall)
+                            } else if (storedPrice != null && !storedPriceFresh) {
+                                Text("Цена не имеет свежего подтверждения или фасовка не указана — " +
+                                    "обновите её перед расчётом.",
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                            Button(
+                                enabled = typedKopeks != null && typedPackGrams != null &&
+                                    (typedKopeks != storedPrice || typedPackGrams != storedPackGrams ||
+                                        !storedPriceFresh),
+                                onClick = {
+                                    if (typedKopeks != null && typedPackGrams != null) {
+                                        onSaveManualPrice(profile.city, shop, ingredientId,
+                                            typedKopeks, typedPackGrams)
+                                        expandedManualPriceIngredientId = null
+                                    }
+                                },
+                                modifier = Modifier.testTag("home-save-manual-price-$ingredientId")
+                            ) { Text("Сохранить мою цену и фасовку") }
+                            Text("Оценка учитывается 30 дней после сохранения. " +
+                                "Сверьте цену и вес по этикетке.",
+                                style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
                 if (quotes.budgetEstimate != true) {

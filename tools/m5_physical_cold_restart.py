@@ -17,8 +17,7 @@ import subprocess
 import time
 
 from m5_emulator_cold_restart import (
-    COMPONENT, PACKAGE, center, has_visible_shopping_rows, matches_text,
-    xml_nodes,
+    COMPONENT, PACKAGE, center, matches_text, visible_shopping_rows, xml_nodes,
 )
 
 THREE_DAY_START = "Приготовить сразу на 3 дня"
@@ -106,10 +105,10 @@ def shopping_snapshot(device):
         raise RuntimeError("DISPLAY_SIZE_UNKNOWN")
     width, height = map(int, sizes[-1])
     needs = set()
-    pack_evidence = False
+    visible_rows = set()
     for _ in range(10):
         nodes = device.read_ui()
-        pack_evidence |= has_visible_shopping_rows(nodes)
+        visible_rows.update(visible_shopping_rows(nodes))
         for node in nodes:
             for attr in ("text", "content-desc"):
                 match = NEED_RE.fullmatch(node.get(attr, "").strip())
@@ -119,7 +118,7 @@ def shopping_snapshot(device):
                     str(height * 76 // 100), str(width // 2),
                     str(height * 29 // 100), "320")
         time.sleep(0.25)
-    if len(needs) < 2 or not pack_evidence:
+    if len(needs) < 2 or len(visible_rows) < 2:
         raise RuntimeError("PREPARED_SHOPPING_LIST_NOT_VERIFIED")
     return tuple(sorted(needs))
 

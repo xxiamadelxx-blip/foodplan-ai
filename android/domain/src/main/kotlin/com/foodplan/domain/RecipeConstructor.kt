@@ -21,7 +21,9 @@ data class RecipeReplacementPreview(
     val previewShopping: List<ShoppingNeed>,
     /** Unknown without complete source-matched offers for every purchased line. */
     val fitsBudget: Boolean?,
-    val tasteScore: Int
+    val tasteScore: Int,
+    /** Sources used for the priced portion of the exact whole-week preview. */
+    val budgetPriceSources: Set<BasketPriceSource> = emptySet()
 )
 
 object RecipeConstructor {
@@ -62,7 +64,10 @@ object RecipeConstructor {
         /** User-selected known ingredient IDs (including pantry-only items); empty means the weekly basket. */
         selectedIngredientIds: Set<String> = emptySet(),
         /** Exact IDs of liked dishes, never a bypass for safety filters. */
-        favoriteRecipeIds: Set<String> = emptySet()
+        favoriteRecipeIds: Set<String> = emptySet(),
+        /** Fresh user estimates; never represented as retailer observations. */
+        manualPriceKopeksByIngredient: Map<String, Long> = emptyMap(),
+        manualPackGramsByIngredient: Map<String, Int> = emptyMap()
     ): List<RecipeReplacementPreview> {
         require(maxResults > 0)
         if (day !in current.days.indices ||
@@ -123,14 +128,18 @@ object RecipeConstructor {
                 if (delta > 0) id to delta else null
             }.toMap()
             val removed = oldTypes - after.keys
-            val fits = if (offers.isNotEmpty() && store != null && budget != null) {
+            val basket = if ((offers.isNotEmpty() || manualPriceKopeksByIngredient.isNotEmpty()) &&
+                store != null && budget != null) {
                 BudgetBasketOptimizer.choose(
-                    shopping, offers, profile.city, store, budget.toLong(), nowEpochMs
-                ).fitsBudget
+                    shopping, offers, profile.city, store, budget.toLong(), nowEpochMs,
+                    manualPriceKopeksByIngredient = manualPriceKopeksByIngredient,
+                    manualPackGramsByIngredient = manualPackGramsByIngredient
+                )
             } else null
             options.add(RecipeReplacementPreview(
                 recipe, reusedGoods, newGoods, increased, removed, shopping,
-                fits, taste
+                basket?.fitsBudget, taste,
+                basket?.items?.map { it.priceSource }?.toSet().orEmpty()
             ))
         }
         return options.sortedWith(

@@ -2,7 +2,7 @@ package com.foodplan.domain
 
 import kotlin.math.ceil
 
-/** Price sources are estimates from publicly visible listings, never an order confirmation. */
+/** Retailer observations and user estimates are not an order confirmation. */
 data class BudgetSelectedItem(
     val ingredientId: String,
     /** Null for a user estimate without a matched retailer SKU. */

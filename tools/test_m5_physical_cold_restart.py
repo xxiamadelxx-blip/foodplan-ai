@@ -112,8 +112,10 @@ class PhysicalColdRestartTests(unittest.TestCase):
     @patch("m5_physical_cold_restart.time.sleep")
     def test_grocery_snapshot_requires_multiple_visible_real_demand_lines(self, _sleep):
         xml = """<hierarchy>
+<node text="Сыр Гауда"/>
 <node text="Купить 174 г"/>
 <node text="Фасовка уточняется · Цена магазина неизвестна"/>
+<node text="Творог"/>
 <node text="Купить 323 г"/>
 <node text="Фасовка уточняется · Цена магазина неизвестна"/>
 </hierarchy>"""

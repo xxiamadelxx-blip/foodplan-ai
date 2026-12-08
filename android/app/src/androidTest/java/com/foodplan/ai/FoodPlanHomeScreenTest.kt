@@ -147,6 +147,8 @@ class FoodPlanHomeScreenTest {
             )
         } }
 
+        rule.onNodeWithTag("home-toggle-manual-price-${need.ingredient.id}")
+            .performScrollTo().performClick()
         rule.onNodeWithTag("home-manual-price-${need.ingredient.id}")
             .performScrollTo().performTextReplacement("10")
         rule.onNodeWithTag("home-manual-pack-${need.ingredient.id}")
@@ -155,6 +157,7 @@ class FoodPlanHomeScreenTest {
             .performScrollTo().performClick()
 
         assertEquals(Triple(need.ingredient.id, 1_000L, need.grams), callbackValue)
+        rule.onNodeWithTag("home-manual-price-${need.ingredient.id}").assertDoesNotExist()
         rule.onNodeWithTag("home-manual-quote-${need.ingredient.id}")
             .performScrollTo().assertExists()
         rule.onNodeWithText("Оценка по вашей цене: 1 уп. по ${need.grams} г · ~10.00 ₽")
@@ -639,8 +642,38 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("К рецепту").assertExists()
         rule.onAllNodesWithText("Уже в списке:", substring = true)
             .onFirst().performScrollTo().assertExists()
-        rule.onAllNodesWithText("Проверка недельного бюджета: полную сумму определить нельзя: найдены не все цены",
+        rule.onAllNodesWithText("Бюджетная проверка учитывает доступные цены: " +
+            "полную сумму определить нельзя: найдены не все цены",
             substring = true).onFirst().performScrollTo().assertExists()
+    }
+
+    @Test fun freshUserEstimateReachesIndividualReplacementBudgetPreview() {
+        val nonComparablePackages = setOf("banana", "egg", "oil", "chickpeas")
+        val comparableIngredients = com.foodplan.domain.OfflineRecipes.ingredients.values
+            .filter { it.packGrams > 0 && it.id !in nonComparablePackages }
+        val scope = "${profile.city}|${profile.stores.single()}|"
+        val savedAt = System.currentTimeMillis()
+        // Deliberately high synthetic user estimates make the preview's
+        // known subtotal exceed budget without posing as live retailer data.
+        val scopedPrices = comparableIngredients.associate { "${scope}${it.id}" to 10_000_000L }
+        val scopedPacks = comparableIngredients.associate { "${scope}${it.id}" to it.packGrams }
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(),
+                manualPrices = scopedPrices,
+                manualPricePackGrams = scopedPacks,
+                manualPriceUpdatedAtEpochMs = scopedPrices.keys.associateWith { savedAt },
+                automaticCatalogReadingEnabled = false
+            )
+        } }
+
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithTag("home-meal-1").performScrollTo().performClick()
+        rule.onNodeWithText("Другое блюдо").performClick()
+        rule.onAllNodesWithText(
+            "Бюджетная проверка учитывает пользовательские оценки: уже выше лимита",
+            substring = true
+        ).onFirst().performScrollTo().assertExists()
     }
 
     @Test fun offlineReplacementRecalculatesAndRestoresEntireShoppingWeek() {

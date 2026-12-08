@@ -41,9 +41,10 @@ def matches_text(node, expected):
     return any(expected in node.get(attr, "") for attr in ("text", "content-desc"))
 
 
-def has_visible_shopping_rows(nodes):
+def visible_shopping_rows(nodes):
     # UIAutomator exposes only what is visible after scrolling, not the
-    # long list's heading above the viewport. Require actual purchase rows.
+    # long list's heading above the viewport. Return distinct actual rows
+    # so a short viewport can be scanned over multiple scroll positions.
     # The real Products screen now says "Купить 174 г" for unknown
     # retailer packaging and "По рецептам: 174 г" for verified packs.
     # Preserve the legacy wording in saved test fixtures, but require
@@ -51,18 +52,54 @@ def has_visible_shopping_rows(nodes):
     amount_pattern = re.compile(
         r"^(?:Купить|Нужно купить:|По рецептам:)\s*\d+\s*г(?:\s*по рецептам)?$"
     )
-    need = sum(
-        any(amount_pattern.fullmatch(n.get(attr, "").strip())
-            for attr in ("text", "content-desc"))
+    rows = set()
+    amounts = [
+        (index, next((n.get(attr, "").strip()
+                      for attr in ("text", "content-desc")
+                      if amount_pattern.fullmatch(n.get(attr, "").strip())), ""))
+        for index, n in enumerate(nodes)
+    ]
+    amounts = [(index, amount) for index, amount in amounts if amount]
+    visible_text = [
+        next((n.get(attr, "").strip() for attr in ("text", "content-desc")
+              if n.get(attr, "").strip()), "")
         for n in nodes
-    )
-    # Each row must show verified purchasable packs OR explicitly state
-    # that packaging is unknown. Reference gram pack sizes are not real SKUs.
-    purchase = sum(
-        matches_text(n, "Фасовка уточняется") or matches_text(n, "уп. по")
-        for n in nodes
-    )
-    return need >= 2 and purchase >= 2
+    ]
+
+    def is_product_label(text):
+        if not text or amount_pattern.fullmatch(text) or "уп. по" in text:
+            return False
+        return not text.startswith((
+            "FoodPlan AI", "Покупки на неделю", "Покупки на 7 дней",
+            "Продукты на 7 дней", "На неделю:", "На ", "Купить ",
+            "Нужно купить:", "По рецептам:", "Фасовка уточняется",
+            "Ваша цена за упаковку", "Вес упаковки по этикетке",
+            "Сохранить мою цену", "Оценка по вашей цене:",
+            "Оценка учитывается", "Введённые фасовка", "Для этого продукта",
+            "Цена магазина", "Изменить бюджет", "Продукты", "Рецепты",
+            "Настройки", "Указать цену", "Изменить мою цену", "Скрыть ввод",
+        ))
+
+    for offset, (index, amount) in enumerate(amounts):
+        next_amount = amounts[offset + 1][0] if offset + 1 < len(amounts) else len(nodes)
+        # Verified package rows show pack count before "По рецептам";
+        # unknown rows show the caveat after "Купить N г". Skip quantity,
+        # price and screen controls when locating the ingredient label.
+        label_index = next((candidate for candidate in range(index - 1, -1, -1)
+                            if is_product_label(visible_text[candidate])), None)
+        if label_index is None:
+            continue
+        label = visible_text[label_index]
+        details = nodes[label_index:next_amount]
+        # Pack count must be backed by an observed/user-confirmed package;
+        # otherwise the UI explicitly says that packaging is unknown.
+        has_purchase_basis = any(
+            matches_text(n, "Фасовка уточняется") or matches_text(n, "уп. по")
+            for n in details
+        )
+        if label and has_purchase_basis:
+            rows.add((label, amount))
+    return rows
 
 
 def center(bounds):
@@ -195,8 +232,10 @@ def run_probe(output_dir: Path):
         width, height = map(int, display.groups())
         # Grocery list is below budget/store controls; Android UIAutomator
         # reports only visible nodes. Scroll the user-facing list to inspect it.
-        for _ in range(6):
-            if has_visible_shopping_rows(nodes):
+        visible_rows = set()
+        for _ in range(40):
+            visible_rows.update(visible_shopping_rows(nodes))
+            if len(visible_rows) >= 2:
                 break
             adb("shell", "input", "swipe", str(width // 2),
                 str(height * 78 // 100), str(width // 2),
@@ -204,7 +243,10 @@ def run_probe(output_dir: Path):
             time.sleep(0.5)
             last_xml, nodes = read_ui()
         else:
-            raise RuntimeError("SAVED_SHOPPING_ROWS_NOT_VISIBLE_AFTER_SCROLL")
+            raise RuntimeError(
+                "SAVED_SHOPPING_ROWS_NOT_VISIBLE_AFTER_SCROLL: "
+                f"found {len(visible_rows)} distinct rows"
+            )
         evidence["steps"].append("weekly_shopping_list_remains_visible_after_restart")
         screenshot(output_dir / "04-restored-weekly-shopping.png")
 

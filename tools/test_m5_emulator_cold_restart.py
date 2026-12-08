@@ -32,8 +32,8 @@ class ColdRestartHostTests(unittest.TestCase):
 <node text="Нужно купить: 448 г" bounds="[0,120][100,150]"/>
 <node text="Фасовка уточняется · Цена неизвестна" bounds="[0,150][300,180]"/>
 </hierarchy>"""
-        self.assertTrue(cold.has_visible_shopping_rows(cold.xml_nodes(rows)))
-        self.assertFalse(cold.has_visible_shopping_rows(cold.xml_nodes(UI)))
+        self.assertEqual(2, len(cold.visible_shopping_rows(cold.xml_nodes(rows))))
+        self.assertEqual(set(), cold.visible_shopping_rows(cold.xml_nodes(UI)))
 
     def test_real_new_products_screen_after_force_stop_is_not_a_false_failure(self):
         # Extracted literal strings from emulator CI #40014617540 failure UI.
@@ -50,8 +50,8 @@ class ColdRestartHostTests(unittest.TestCase):
 <node text="Купить 1071 г" bounds="[0,275][280,309]"/>
 <node text="Фасовка уточняется · Цена магазина неизвестна" bounds="[0,310][300,345]"/>
 </hierarchy>"""
-        self.assertTrue(cold.has_visible_shopping_rows(cold.xml_nodes(rows)))
-        self.assertFalse(cold.has_visible_shopping_rows(cold.xml_nodes(
+        self.assertEqual(3, len(cold.visible_shopping_rows(cold.xml_nodes(rows))))
+        self.assertEqual(set(), cold.visible_shopping_rows(cold.xml_nodes(
             """<hierarchy>
             <node text="Продукты на 7 дней"/>
             <node text="Фасовка уточняется"/>
@@ -60,12 +60,14 @@ class ColdRestartHostTests(unittest.TestCase):
 
     def test_verified_pack_rows_prove_ingredient_demand_without_old_label(self):
         rows = """<hierarchy>
-<node text="По рецептам: 901 г"/>
+<node text="Рис"/>
 <node text="2 уп. по 800 г · ~99,98 ₽"/>
-<node text="По рецептам: 1103 г"/>
+<node text="По рецептам: 901 г"/>
+<node text="Чечевица"/>
 <node text="3 уп. по 450 г · ~129,99 ₽"/>
+<node text="По рецептам: 1103 г"/>
 </hierarchy>"""
-        self.assertTrue(cold.has_visible_shopping_rows(cold.xml_nodes(rows)))
+        self.assertEqual(2, len(cold.visible_shopping_rows(cold.xml_nodes(rows))))
 
     @patch("m5_emulator_cold_restart.adb")
     def test_taps_actual_accessibility_label_not_fixed_coordinates(self, fake_adb):
