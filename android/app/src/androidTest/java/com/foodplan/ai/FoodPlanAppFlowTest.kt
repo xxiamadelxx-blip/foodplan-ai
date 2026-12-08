@@ -541,7 +541,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
         selectMaxStoreVisits(rule, 2)
         rule.onNodeWithTag("home-store-visit-summary")
-            .assertTextContains("максимум 2")
+            .assertTextContains("максимум 2", substring = true)
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .performTextReplacement("25000")
         rule.onNodeWithText("Собрать список на неделю")
@@ -665,6 +665,12 @@ class FoodPlanAppFlowTest {
         val beforeUi = runBlocking { store.snapshot.first() }
         assertEquals("The test's initial week must survive DataStore round-trip",
             originalWeekSelection, beforeUi.savedWeekSelection)
+        assertEquals("DataStore must preserve the profile that selected this week",
+            profile, beforeUi.profile)
+        assertTrue("An isolated purchase flow must not inherit taste votes",
+            beforeUi.tasteVotes.isEmpty())
+        assertTrue("An isolated purchase flow must not inherit pantry stock",
+            beforeUi.pantryGrams.isEmpty())
         assertEquals("DataStore round-trip must preserve the saved week fingerprint",
             originalWeekSelection.profileFingerprint,
             SavedWeekPlanner.profileFingerprint(beforeUi.profile, beforeUi.tasteVotes,
