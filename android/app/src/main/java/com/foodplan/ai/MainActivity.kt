@@ -13,6 +13,7 @@ import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.ProfileValidator
 import com.foodplan.domain.SavedWeekSelection
 import kotlinx.coroutines.launch
+import java.util.concurrent.CancellationException
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,7 +116,19 @@ fun FoodPlanApp(
                     store.saveManualPrice(city, storeName, ingredientId, kopeks, packGrams)
                 }
             },
-            onSaveProfile = { profile -> scope.launch { store.save(profile) } },
+            onSaveProfile = { profile, completed ->
+                scope.launch {
+                    val saved = try {
+                        store.save(profile)
+                        true
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
+            },
             onOpenSettings = {
                 draft = loaded.profile
                 editingSettings = true

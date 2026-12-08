@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-08 · подтверждение сохранения бюджета и магазина
+
+- Повторный Android CI на exact pushed SHA `8fed8ea`: static/JVM/APK PASS,
+  эмуляторный UI **115/116**, M5 cold relaunch **9/9**. Оставшийся UI сбой
+  показал, что после смены магазина экран обновился при старом DataStore snapshot.
+- Сохранение настроек покупок теперь возвращает явный результат DataStore.
+  Экран закрывается только после успеха; при сбое редактор остаётся открыт и
+  показывает сообщение. Добавлены Compose тест отказа и E2E проверка сообщения
+  об успешной записи. Exact Android CI этого fix ожидается.
+- Полный актуальный статус: [MILESTONES.md](MILESTONES.md) и
+  [функциональный аудит](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
+
 ## 2026-12-08 · willingness-to-try-new scoring and strict-diet E2E follow-up
 
 - The exact app commit `a0f919f` persists a three-way willingness-to-try-new preference in ProfileStore JSON v3; older v1/v2 profiles migrate to `BALANCED`. The visual survey's `NEVER_TRIED` tags now provide a bounded first-week novelty score; confirmed cooking history remains a soft signal after strict gates.

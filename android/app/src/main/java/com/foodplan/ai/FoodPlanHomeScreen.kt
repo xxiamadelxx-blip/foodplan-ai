@@ -60,7 +60,9 @@ fun FoodPlanHomeScreen(
     manualPricePackGrams: Map<String, Int> = emptyMap(),
     manualPriceUpdatedAtEpochMs: Map<String, Long> = emptyMap(),
     onSaveManualPrice: (String, String, String, Long, Int) -> Unit = { _, _, _, _, _ -> },
-    onSaveProfile: (FoodProfile) -> Unit = {},
+    onSaveProfile: (FoodProfile, (Boolean) -> Unit) -> Unit = { _, completed ->
+        completed(false)
+    },
     onOpenSettings: () -> Unit = {},
     onReviewTastes: () -> Unit = {},
     savedWeekSelection: SavedWeekSelection? = null,
@@ -1268,7 +1270,7 @@ private fun GroceriesHome(
     pantryGrams: Map<String, Int>,
     retailerOffers: List<RetailerOffer>,
     plan: PlanningResult,
-    onSaveProfile: (FoodProfile) -> Unit,
+    onSaveProfile: (FoodProfile, (Boolean) -> Unit) -> Unit,
     automaticMealChanges: Int = 0,
     publicSearchResult: PublicSearchDiscovery? = null,
     publicSearchLoading: Boolean = false,
@@ -1288,6 +1290,10 @@ private fun GroceriesHome(
     onOpenRecipes: () -> Unit = {},
     planIsLoading: Boolean = false
 ) {
+    val saveScope = rememberCoroutineScope()
+    var savingShoppingChoices by remember { mutableStateOf(false) }
+    var shoppingChoiceSaveError by remember { mutableStateOf<String?>(null) }
+    var shoppingChoiceSaveMessage by remember { mutableStateOf<String?>(null) }
     var editingShoppingChoices by remember {
         mutableStateOf(WeeklyBudget.parse(profile.budgetRub) == null)
     }
@@ -1333,6 +1339,12 @@ private fun GroceriesHome(
 
     Column(Modifier.fillMaxSize().verticalScroll(shoppingScrollState)
         .padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        shoppingChoiceSaveMessage?.let { message ->
+            if (!editingShoppingChoices) Text(message,
+                modifier = Modifier.testTag("home-shopping-choice-save-status"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary)
+        }
         if (!editingShoppingChoices && canReadPlan) {
             Text("На неделю: ${profile.budgetRub} ₽ · " +
                 "${selectedStores.sorted().joinToString(", ")} · не более " +
@@ -1394,12 +1406,36 @@ private fun GroceriesHome(
             onPriceEntryStore = { shop = it }
         )
         Button(
-            enabled = chosenReady,
-            onClick = { if (chosenReady) onSaveProfile(profile.copy(
-                budgetRub = budgetInput, city = cityInput.trim(), stores = selectedStores,
-                maxStoreVisits = maxStoreVisits)) },
+            enabled = chosenReady && !savingShoppingChoices,
+            onClick = {
+                if (chosenReady && !savingShoppingChoices) {
+                    savingShoppingChoices = true
+                    shoppingChoiceSaveError = null
+                    shoppingChoiceSaveMessage = null
+                    val updatedProfile = profile.copy(
+                        budgetRub = budgetInput, city = cityInput.trim(),
+                        stores = selectedStores, maxStoreVisits = maxStoreVisits
+                    )
+                    onSaveProfile(updatedProfile) { saved ->
+                        savingShoppingChoices = false
+                        if (saved) {
+                            shoppingChoiceSaveMessage = "Настройки покупок сохранены"
+                            editingShoppingChoices = false
+                            saveScope.launch { shoppingScrollState.scrollTo(0) }
+                        } else {
+                            shoppingChoiceSaveError =
+                                "Не удалось сохранить настройки покупок. Повторите попытку."
+                        }
+                    }
+                }
+            },
             modifier = Modifier.fillMaxWidth().testTag("home-save-shopping-choices")
-        ) { Text("Собрать список на неделю") }
+        ) { Text(if (savingShoppingChoices) "Сохраняем настройки…"
+            else "Собрать список на неделю") }
+        shoppingChoiceSaveError?.let { message -> Text(message,
+            modifier = Modifier.testTag("home-shopping-choice-save-error"),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall) }
         if (WeeklyBudget.parse(profile.budgetRub) != null && profileMatches) {
             TextButton(onClick = { editingShoppingChoices = false }) { Text("Отмена") }
         }

@@ -48,6 +48,23 @@ Android-приложение, а не новые демонстрационны�
 Строгие ограничения безопасности всегда предшествуют гибкому ранжированию и
 экономии бюджета.
 
+### Дополнительное подтверждение критериев MVP от 08.12.2026
+
+Для приёмки нужна совместная работа существующих компонентов через обычный UI:
+профиль и кухня → выбранные сети/бюджет/домашние запасы → детерминированная
+семидневная неделя → покупаемые упаковки и честная стоимость → изменение плана
+с пересчётом → сохранённое состояние после повторного запуска. Кнопки, экраны и
+изолированные модели сами по себе этот путь не подтверждают.
+
+Вместимость посуды, хранение и разогрев учитываются там, где есть подтверждённые
+требования; неизвестные пределы нельзя заменять выдуманными. Стоимость
+использованных порций и целых приобретаемых упаковок показывается раздельно;
+неопределённая сумма остаётся UNKNOWN. При недостаточном лимите приложение
+объясняет дефицит и не называет частичную корзину полноценным рационом. Проверка
+взаимодействий включает профили A–E и контрфакты бюджета, магазина, аллергии,
+оборудования, порций, запасов и повторного запуска. Фактические статусы и
+exact-SHA доказательства ведутся в `MILESTONES.md` и функциональном аудите.
+
 Этот файл хранит прямые решения пользователя между рабочими сессиями. Он **не** является журналом успешных тестов или заменой исходному коду. Перед следующей задачей читать **сначала `CONTEXT.md` и `MILESTONES.md`**, затем `docs/USER_JOURNEY_CONTRACT.md` и применимые спецификации.
 
 - **Текущее выполнение и фактические PASS/FAIL:** [MILESTONES.md](MILESTONES.md).
@@ -55,40 +72,46 @@ Android-приложение, а не новые демонстрационны�
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Current development checkpoint · 8 December 2026 · exact pushed head `a0f919f`
+## Current development checkpoint · 8 December 2026 · exact pushed head `8fed8ea`
 
 - Checkout remains the existing repository `xxiamadelxx-blip/foodplan-ai`,
   branch `m4/integrated-retail-20261022`, draft PR #3. Current exact pushed head
-  [`a0f919f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a0f919f87f2c8766ba0fd1c2dc27c752285b5265).
+  [`8fed8ea`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8fed8ea9f8b07be892aa6f8cf21a9a8bb1a97274).
 - The app adds willingness-to-try-new preference to onboarding and editable
   settings. Visual `NEVER_TRIED` tags and confirmed COOKED history affect only
   soft ranking after hard safety/diet/kitchen/time checks. Profile JSON v3
   persists the field; v1/v2 records migrate to `BALANCED`.
-- Exact Android CI [#48062840119](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840119)
+- Exact Android CI [#48144250001](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48144250001)
   passed static audit, JVM, debug APK and evidence exports. Emulator UI was
-  **107/108**: one test required a regenerated day to always alter the basket,
-  although changed meals can share the same ingredient totals. The follow-up
-  compares purchases to a fresh aggregation. M5 OS force-stop/cold relaunch
-  passed **8/8 on an emulator**. No physical-phone test is claimed.
+  **115/116**; the remaining E2E showed the shopping editor displaying a new
+  retailer while the independently observed DataStore snapshot still held the
+  old retailer set. M5 OS force-stop/cold relaunch passed **9/9 on an emulator**.
+  No physical-phone test is claimed.
 - Exact M6 installed-update run
-  [#48062840139](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840139)
+  [#48144249912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48144249912)
   passed: it installed the main baseline, updated the app in place and restored
   the profile. CI used a disposable signer; production release signing remains
   unavailable.
-- M4 run [#48062840037](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48062840037)
+- M4 run [#48144249930](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48144249930)
   exported **7 days / 21 meals / 31 shopping ingredients**. Prices and
   cooked-yield safety are **UNKNOWN**, so full basket affordability and
   nutritional adequacy are not established.
-- Local checks on the source before the follow-up instrumentation change:
-  domain **501/501**, Python **234/234**, M0 static audit, no-runtime-AI audit
-  and `git diff --check` passed. Exact evidence and artifacts are in
-  [Gauntlet a0f919f](docs/qa/GAUNTLET_20261208_A0F919F.md).
-- The current worktree adds a production UI/DataStore E2E for a vegan diet,
-  strict mushroom exclusion and the resulting menu/shopping list; its exact
-  Android result is pending. Profiles A–E are not all independently verified.
+- Local checks on the source before the current save-result fix: Python
+  **236/236**, M0 static audit, no-runtime-AI audit and `git diff --check` passed.
+  This cloud shell has no local Gradle or Android SDK; use GitHub Actions for
+  exact Android compile/emulator verification.
+- The current worktree makes budget/store save completion explicit: close the
+  editor only after DataStore confirms success; retain it and show an error on
+  failure. A Compose failure-path test and production-flow success assertion
+  are added; exact Android result is pending.
+- Profiles A–E are not all independently verified.
   Selected-store complete pricing, whole-dish nutrition/yield, exact-SKU
   allergen evidence, cookware capacity, physical Android and production
   signing remain open. Recipe expansion stays paused.
+
+The exact preceding CI finding and pending save-result fix are tracked in
+`MILESTONES.md`; do not treat the pending source change as verified until its
+exact Android workflow completes.
 
 ## Previous development checkpoint · 8 December 2026 · source/test SHA 2718383
 

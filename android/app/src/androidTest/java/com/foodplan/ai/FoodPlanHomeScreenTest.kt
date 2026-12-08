@@ -65,7 +65,10 @@ class FoodPlanHomeScreenTest {
                 currentProfile.value,
                 emptyMap(),
                 automaticCatalogReadingEnabled = false,
-                onSaveProfile = { currentProfile.value = it }
+                onSaveProfile = { updated, complete ->
+                    currentProfile.value = updated
+                    complete(true)
+                }
             )
         } }
 
@@ -85,6 +88,23 @@ class FoodPlanHomeScreenTest {
         }
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithTag("home-unknown-purchase-needs").assertExists()
+    }
+
+    @Test fun failedShoppingProfileSaveKeepsTheEditorOpenAndExplainsTheFailure() {
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(), automaticCatalogReadingEnabled = false,
+                onSaveProfile = { _, complete -> complete(false) }
+            )
+        } }
+        awaitPlanSettled()
+        rule.onNodeWithTag("home-edit-shopping").performClick()
+        rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
+        rule.onNodeWithTag("home-save-shopping-choices")
+            .performScrollTo().assertIsEnabled().performClick()
+        rule.onNodeWithTag("home-shopping-choice-save-error")
+            .assertExists().assertTextContains("Не удалось сохранить", substring = true)
+        rule.onNodeWithTag("home-save-shopping-choices").assertExists()
     }
 
     @Test fun editingHomeStockRecalculatesPurchasesAndKeepsTheChosenWeek() {
@@ -306,7 +326,7 @@ class FoodPlanHomeScreenTest {
         rule.setContent { MaterialTheme {
             FoodPlanHomeScreen(
                 profile,emptyMap(),
-                onSaveProfile = { savedProfile++ },
+                onSaveProfile = { _, complete -> savedProfile++; complete(true) },
                 onStartNewWeek = { done -> clears++; done(true) }
             )
         } }
