@@ -6,6 +6,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -114,15 +117,23 @@ class FoodPlanAppFlowTest {
         val surveyed = awaitSnapshot(rule, store, "all 25 taste votes") {
             it.tasteVotes.size == 25
         }
+        // The independent DataStore observer can see the final write before
+        // Compose has processed its snapshot and switched away from the survey.
+        rule.waitForIdle()
         ScreenshotEvidence.capture("foodplan-after-votes.png")
         assertTrue("The saved portrait must include the selected flexible preference",
             "rice" in surveyed.profile.foodPortrait.preferences.likedIngredientIds)
-        rule.onNodeWithText("Продукты").assertExists()
+        rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
 
         // Set an exact arbitrary budget and store through the actual Products section.
         rule.onNodeWithTag("home-weekly-budget-exact-input")
+            .assertIsDisplayed()
             .performTextReplacement("356")
-        rule.onNodeWithText("Собрать список на неделю").performClick()
+            .assertTextContains("356")
+        rule.onNodeWithText("Собрать список на неделю")
+            .assertIsEnabled()
+            .performClick()
+        rule.waitForIdle()
         val configured = awaitSnapshot(rule, store, "the exact weekly budget") {
             it.profile.budgetRub == "356"
         }
