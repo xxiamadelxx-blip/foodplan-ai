@@ -18,15 +18,18 @@ enum class CandidateRejection {
     ALLERGEN, EXCLUDED_INGREDIENT, UNKNOWN_COMPOSITION, UNKNOWN_RESTRICTION,
     DIET, EQUIPMENT_OR_TIME_OR_EFFORT
 }
-data class RankedCandidate(val recipe: RecipeCandidate, val score: Int)
+data class RankedCandidate(
+    val recipe: RecipeCandidate,
+    val score: Int,
+    /** Direct user preferences sort ahead of pantry and retailer graph matches. */
+    val explicitPreferenceScore: Int = 0
+)
 data class RankedCandidates(
     val ranked: List<RankedCandidate>,
     val rejected: Map<String, CandidateRejection>
 )
 
 object RecipeRanker {
-    private const val MAX_PANTRY_PREFERENCE_BONUS = 10
-
     private fun terms(value: String): Set<String> =
         value.split(',', ';', '\n').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
 
@@ -93,24 +96,27 @@ object RecipeRanker {
                 // The authored drafts have distinct instructions; keep the generic templates
                 // as fallbacks. Unverified is NOT equivalent to nutritionally safe.
                 val draftBonus = if (recipe.evidenceStatus == RecipeEvidenceStatus.CURATED_DRAFT) 12 else 0
-                // Inventory is only a gentle waste-reduction hint. It cannot
-                // outweigh a direct liked-ingredient signal (14 points) or a
-                // favorite (48 points); hard safety and suitability gates above
-                // remain absolute.
+                // Pantry and retailer matches stay useful among recipes with
+                // equal direct user preference; they never replace that signal.
                 val productGraphBonus = (ingredientNetworkBonus[recipe.id] ?: 0)
-                    .coerceIn(0, MAX_PANTRY_PREFERENCE_BONUS)
+                    .coerceIn(0,60)
                 val favoriteBonus = if (recipe.id in explicitFavorites) 48 else 0
                 val likedIngredientBonus = (preferredIngredients intersect ingredients).size * 14
                 val dislikedIngredientPenalty = (dislikedIngredients intersect ingredients).size * 14
                 val explicitTagBonus = (normalizedTags intersect recipe.tags
                     .map { it.lowercase() }.toSet()).size * 12
-                accepted.add(RankedCandidate(recipe, preferenceScore * 4 + effortBonus
-                    + draftBonus + productGraphBonus + favoriteBonus +
-                    likedIngredientBonus + explicitTagBonus - dislikedIngredientPenalty - penalty))
+                val explicitPreferenceScore = preferenceScore * 4 + effortBonus + favoriteBonus +
+                    likedIngredientBonus + explicitTagBonus - dislikedIngredientPenalty - penalty
+                accepted.add(RankedCandidate(recipe,
+                    explicitPreferenceScore + draftBonus + productGraphBonus,
+                    explicitPreferenceScore))
             }
         }
         // Stable deterministic ranking; identical scores do not cause random order shifts.
-        return RankedCandidates(accepted.sortedWith(compareByDescending<RankedCandidate> { it.score }
-            .thenBy { it.recipe.id }), rejections)
+        return RankedCandidates(accepted.sortedWith(
+            compareByDescending<RankedCandidate> { it.explicitPreferenceScore }
+                .thenByDescending { it.score }
+                .thenBy { it.recipe.id }
+        ), rejections)
     }
 }
