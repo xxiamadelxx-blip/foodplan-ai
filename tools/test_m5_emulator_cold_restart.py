@@ -35,6 +35,19 @@ class ColdRestartHostTests(unittest.TestCase):
         self.assertEqual(2, len(cold.visible_shopping_rows(cold.xml_nodes(rows))))
         self.assertEqual(set(), cold.visible_shopping_rows(cold.xml_nodes(UI)))
 
+    @patch("m5_emulator_cold_restart.await_ui")
+    @patch("m5_emulator_cold_restart.tap_label")
+    def test_recipe_tab_waits_for_its_screen_before_scrolling(self, tap_label,
+                                                             await_ui):
+        nodes = cold.xml_nodes(UI)
+        await_ui.return_value = (UI, nodes)
+
+        result = cold.open_tab(nodes, "Рецепты", "Меню и рецепты")
+
+        tap_label.assert_called_once_with(nodes, "Рецепты")
+        await_ui.assert_called_once_with("Меню и рецепты")
+        self.assertEqual((UI, nodes), result)
+
     def test_real_new_products_screen_after_force_stop_is_not_a_false_failure(self):
         # Extracted literal strings from emulator CI #40014617540 failure UI.
         # The selected 3-day meal and list were actually RESTORED; the probe

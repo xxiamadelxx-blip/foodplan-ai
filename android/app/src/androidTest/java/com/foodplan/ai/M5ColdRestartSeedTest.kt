@@ -56,8 +56,14 @@ class M5ColdRestartSeedTest {
         // Stock enough of the first actual shopping need to cover the saved
         // plan. The cold-relaunch probe later verifies that the real Products
         // UI no longer asks to buy this ingredient after process death.
+        val firstBreakfastIngredients = emptyPantryBaseline.days.first().meals.first()
+            .recipe.ingredients.map { it.id }.toSet()
         val coveredNeed = emptyPantryBaseline.shopping
             .filter { it.grams > 0 }
+            // The next step batches this breakfast for three days. Cover a
+            // different ingredient so the synthetic batch cannot create new
+            // demand for the stock row the UI probe is checking.
+            .filterNot { it.ingredient.id in firstBreakfastIngredients }
             .minBy { ShoppingDisplayNames.forIngredient(it.ingredient.id) }
         store.savePantryItem(coveredNeed.ingredient.id, coveredNeed.grams, null)
         val stocked = ProfileStore(targetContext).snapshot.first()
@@ -78,6 +84,10 @@ class M5ColdRestartSeedTest {
         val batched = RecipeBatchPlanner.apply(first.profile, first.tasteVotes,
             restoredBaseline, 0, 0, chosenRecipeId, 3, CookingEffort.ALL_OUT,
             stocked.pantryGrams) as PlanningResult.Success
+        assertTrue("The batched saved week must remain covered by the persisted stock",
+            batched.shopping.none {
+                it.ingredient.id == coveredNeed.ingredient.id && it.grams > 0
+            })
         val selection = SavedWeekPlanner.capture(batched, stocked.profile,
             stocked.tasteVotes, stocked.pantryGrams)
         store.saveWeekSelection(selection)

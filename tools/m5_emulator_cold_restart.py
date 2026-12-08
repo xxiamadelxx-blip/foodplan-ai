@@ -137,6 +137,12 @@ def await_ui(needle, seconds=35):
     raise RuntimeError("UI_NOT_FOUND: " + needle + "; XML: " + last_xml[-1000:])
 
 
+def open_tab(nodes, label, screen_title):
+    """Tap an accessible tab and wait until its page is rendered before scrolling."""
+    tap_label(nodes, label)
+    return await_ui(screen_title)
+
+
 def await_ui_scrolling(needle, direction="forward", max_swipes=12):
     """Scroll the actual Android viewport until a real accessibility label appears."""
     if direction not in {"forward", "backward"}:
@@ -249,7 +255,7 @@ def run_probe(output_dir: Path):
         evidence["steps"].append("cold_new_pid_opens_saved_week_not_onboarding")
         screenshot(output_dir / "01-cold-start-shopping.png")
 
-        tap_label(nodes, "Рецепты")
+        last_xml, nodes = open_tab(nodes, "Рецепты", "Меню и рецепты")
         last_xml, nodes = await_ui_scrolling("Приготовить сразу на 3 дня")
         evidence["steps"].append("day_1_batch_selection_restored_in_real_ui")
         screenshot(output_dir / "02-restored-meal-day1.png")
@@ -272,16 +278,32 @@ def run_probe(output_dir: Path):
         # Grocery list is below budget/store controls; Android UIAutomator
         # reports only visible nodes. Scroll the user-facing list to inspect it.
         visible_rows = set()
+        previous_screen = None
+        unchanged_screens = 0
         for _ in range(40):
             visible_rows.update(visible_shopping_rows(nodes))
-            if len(visible_rows) >= 2:
+            current_screen = tuple(
+                (node.get("text", ""), node.get("content-desc", ""),
+                 node.get("bounds", "")) for node in nodes
+            )
+            if current_screen == previous_screen:
+                unchanged_screens += 1
+            else:
+                unchanged_screens = 0
+            if unchanged_screens >= 2:
                 break
+            previous_screen = current_screen
             adb("shell", "input", "swipe", str(width // 2),
                 str(height * 78 // 100), str(width // 2),
                 str(height * 25 // 100), "320")
             time.sleep(0.5)
             last_xml, nodes = read_ui()
         else:
+            raise RuntimeError(
+                "SHOPPING_LIST_DID_NOT_REACH_A_STABLE_BOTTOM_AFTER_SCROLL: "
+                f"found {len(visible_rows)} distinct rows"
+            )
+        if len(visible_rows) < 2:
             raise RuntimeError(
                 "SAVED_SHOPPING_ROWS_NOT_VISIBLE_AFTER_SCROLL: "
                 f"found {len(visible_rows)} distinct rows"

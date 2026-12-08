@@ -36,16 +36,21 @@ internal fun ShoppingStoreSelection(
     }
     Text("Сколько магазинов готовы посетить за одну закупку?",
         style = MaterialTheme.typography.titleSmall)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        (1..selectedStores.size.coerceAtLeast(1)).forEach { count ->
-            val selected = maxStoreVisits == count
-            FilterChip(
-                selected = selected,
-                onClick = { onMaxStoreVisits(count) },
-                modifier = Modifier.testTag("home-max-store-visits-$count"),
-                label = { Text("$count") }
-            )
+    // Keep the first choices fully visible at phone widths. A horizontal
+    // scrolling row hid the second choice from both some users and the
+    // vertical screen readers/automation that must reveal it.
+    (1..selectedStores.size.coerceAtLeast(1)).toList().chunked(4).forEach { counts ->
+        Row(Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            counts.forEach { count ->
+                val selected = maxStoreVisits == count
+                FilterChip(
+                    selected = selected,
+                    onClick = { onMaxStoreVisits(count) },
+                    modifier = Modifier.testTag("home-max-store-visits-$count"),
+                    label = { Text("$count") }
+                )
+            }
         }
     }
     Text("Выбрано ${selectedStores.size} магазинов · максимум $maxStoreVisits за одну закупку",

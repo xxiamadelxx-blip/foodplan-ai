@@ -656,11 +656,29 @@ class FoodPlanAppFlowTest {
         val planned = RecipeConstructor.constructWeek(profile, emptyMap())
             as PlanningResult.Success
         val purchasedNeed = planned.shopping.first { it.grams in 1..500_000 }
+        val originalWeekSelection = SavedWeekPlanner.capture(
+            planned, profile, emptyMap(), emptyMap())
         runBlocking {
             store.save(profile)
-            store.saveWeekSelection(SavedWeekPlanner.capture(
-                planned, profile, emptyMap(), emptyMap()))
+            store.saveWeekSelection(originalWeekSelection)
         }
+        val beforeUi = runBlocking { store.snapshot.first() }
+        assertEquals("The test's initial week must survive DataStore round-trip",
+            originalWeekSelection, beforeUi.savedWeekSelection)
+        assertEquals("DataStore round-trip must preserve the saved week fingerprint",
+            originalWeekSelection.profileFingerprint,
+            SavedWeekPlanner.profileFingerprint(beforeUi.profile, beforeUi.tasteVotes,
+                beforeUi.pantryGrams))
+        val beforeUiPlan = SavedWeekPlanner.restore(
+            beforeUi.profile, beforeUi.tasteVotes, beforeUi.pantryGrams,
+            RecipeConstructor.constructWeek(beforeUi.profile, beforeUi.tasteVotes,
+                beforeUi.pantryGrams, favoriteRecipeIds = beforeUi.favoriteRecipeIds,
+                feedback = beforeUi.recipeFeedback),
+            beforeUi.savedWeekSelection
+        ) as PlanningResult.Success
+        assertEquals("Restoring the initial DataStore week must not rerank its meals",
+            planned.days.flatMap { it.meals }.map { it.recipe.id },
+            beforeUiPlan.days.flatMap { it.meals }.map { it.recipe.id })
 
         rule.setContent { MaterialTheme {
             FoodPlanApp(store, automaticCatalogReadingEnabled = false)
@@ -681,6 +699,8 @@ class FoodPlanAppFlowTest {
         assertEquals(purchasedNeed.grams, saved.pantryItems.single {
             it.ingredientId == purchasedNeed.ingredient.id && it.lotId != null
         }.grams)
+        assertEquals("A stock-only purchase must preserve the selected week",
+            originalWeekSelection, saved.savedWeekSelection)
         val recomputed = SavedWeekPlanner.restore(
             saved.profile, saved.tasteVotes, saved.pantryGrams,
             RecipeConstructor.constructWeek(saved.profile, saved.tasteVotes,
@@ -691,6 +711,9 @@ class FoodPlanAppFlowTest {
         val recomputedNeed = recomputed.shopping.firstOrNull {
             it.ingredient.id == purchasedNeed.ingredient.id
         }
+        assertEquals("The confirmed purchase must not rerank the selected week",
+            originalWeekSelection.mealsByDay.flatten().map { it.recipeId },
+            recomputed.days.flatMap { it.meals }.map { it.recipe.id })
         assertNotNull("The unchanged week should retain its ingredient demand",
             recomputedNeed)
         assertEquals("The confirmed quantity must cover the unchanged week's full need; " +
