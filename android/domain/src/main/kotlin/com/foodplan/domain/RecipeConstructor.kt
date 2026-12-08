@@ -33,14 +33,16 @@ object RecipeConstructor {
         pantryGrams: Map<String, Int> = emptyMap(),
         offers: List<RetailerOffer> = emptyList(),
         nowEpochMs: Long = 0L,
-        favoriteRecipeIds: Set<String> = emptySet()
+        favoriteRecipeIds: Set<String> = emptySet(),
+        feedback: List<RecipeFeedback> = emptyList()
     ): PlanningResult {
-        val built = SevenDayPlanner.plan(profile, votes, pantryGrams, favoriteRecipeIds)
+        val built = SevenDayPlanner.plan(profile, votes, pantryGrams, favoriteRecipeIds, feedback)
         if (built !is PlanningResult.Success || offers.isEmpty()) return built
         val store = profile.stores.singleOrNull() ?: return built
         return BudgetWeekRefiner.refine(
             built, profile, votes, offers, store, nowEpochMs, pantryGrams,
-            favoriteRecipeIds = favoriteRecipeIds
+            favoriteRecipeIds = favoriteRecipeIds,
+            feedback = feedback
         ).plan
     }
 
@@ -67,7 +69,8 @@ object RecipeConstructor {
         favoriteRecipeIds: Set<String> = emptySet(),
         /** Fresh user estimates; never represented as retailer observations. */
         manualPriceKopeksByIngredient: Map<String, Long> = emptyMap(),
-        manualPackGramsByIngredient: Map<String, Int> = emptyMap()
+        manualPackGramsByIngredient: Map<String, Int> = emptyMap(),
+        feedback: List<RecipeFeedback> = emptyList()
     ): List<RecipeReplacementPreview> {
         require(maxResults > 0)
         if (day !in current.days.indices ||
@@ -91,7 +94,8 @@ object RecipeConstructor {
             recipe.type == original.type && recipe.id != original.id
         }
         val weighted = RecipeRanker.rank(
-            normalized, candidatePool.map(OfflineRecipes::toCandidate), votes
+            normalized, candidatePool.map(OfflineRecipes::toCandidate), votes,
+            feedback = feedback
         ).ranked.associate { it.recipe.id to it.score }
         val before = current.shopping.filter { it.requiredGrams > 0 }
             .associateBy { it.ingredient.id }

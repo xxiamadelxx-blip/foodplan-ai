@@ -74,7 +74,8 @@ object SevenDayPlanner {
         profile: FoodProfile,
         votes: Map<String, TasteRating> = emptyMap(),
         pantryGrams: Map<String, Int> = emptyMap(),
-        favoriteRecipeIds: Set<String> = emptySet()
+        favoriteRecipeIds: Set<String> = emptySet(),
+        feedback: List<RecipeFeedback> = emptyList()
     ): PlanningResult {
         val invalid = ProfileValidator.errors(profile)
         if (invalid.isNotEmpty()) return PlanningResult.Blocked(invalid)
@@ -137,7 +138,8 @@ object SevenDayPlanner {
                 RecipeRanker.rank(
                     sanitized, rankedByKind.getValue(kind), votes, repeats,
                     ingredientNetworkBonus = pantryNetworkBonus,
-                    favoriteRecipeIds = favoriteRecipeIds
+                    favoriteRecipeIds = favoriteRecipeIds,
+                    feedback = feedback
                 ).ranked.map { ranked ->
                     val recipe = lookup.getValue(ranked.recipe.id)
                     MacroMealOption(recipe, ranked.score, OfflineRecipes.nutrition(recipe))

@@ -44,6 +44,7 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("День 1").assertExists()
         rule.onNodeWithTag("home-day-nutrition").assertExists()
         rule.onNodeWithText("Завтрак").assertExists()
+        rule.onNodeWithTag("home-meal-reason-0").assertExists()
         rule.onNodeWithText("Обед").assertExists()
         rule.onNodeWithText("Ужин").assertExists()
         ScreenshotEvidence.capture("foodplan-week.png")

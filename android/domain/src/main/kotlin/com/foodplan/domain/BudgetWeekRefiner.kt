@@ -29,7 +29,8 @@ object BudgetWeekRefiner {
         favoriteRecipeIds: Set<String> = emptySet(),
         /** Fresh, city/store-scoped estimates supplied by the UI. Never retailer observations. */
         manualPriceKopeksByIngredient: Map<String, Long> = emptyMap(),
-        manualPackGramsByIngredient: Map<String, Int> = emptyMap()
+        manualPackGramsByIngredient: Map<String, Int> = emptyMap(),
+        feedback: List<RecipeFeedback> = emptyList()
     ): BudgetWeekResult {
         val budget=WeeklyBudget.parse(profile.budgetRub)?.toLong()
             ?: return BudgetWeekResult(plan,unpriced(plan,profile),0,BudgetWeekStatus.MISSING_PRICES)
@@ -58,12 +59,13 @@ object BudgetWeekRefiner {
                     val choices=MealReplacement.alternatives(
                         profile,votes,working,day,slot,
                         maxResults=OfflineRecipes.recipes.size,
-                        favoriteRecipeIds=favoriteRecipeIds)
+                        favoriteRecipeIds=favoriteRecipeIds,
+                        feedback=feedback)
                     for (candidate in choices) {
                         if (!calorieComparable(meal.recipe,candidate)) continue
                         val alternative = MealReplacement.replace(
                             profile,votes,working,day,slot,candidate.id,pantryGrams,
-                            favoriteRecipeIds
+                            favoriteRecipeIds, feedback
                         ) as? PlanningResult.Success ?: continue
                         val alternativeNeeds=shopping(alternative.days)
                         val price=quote(alternativeNeeds)
@@ -108,7 +110,8 @@ object BudgetWeekRefiner {
                         val choices=MealReplacement.alternatives(
                             profile,votes,working,day,slot,
                             maxResults=OfflineRecipes.recipes.size,
-                            favoriteRecipeIds=favoriteRecipeIds)
+                            favoriteRecipeIds=favoriteRecipeIds,
+                            feedback=feedback)
                             .asSequence()
                             .filter { candidate ->
                                 calorieComparable(meal.recipe,candidate) &&
@@ -119,7 +122,7 @@ object BudgetWeekRefiner {
                             if (!calorieComparable(meal.recipe,candidate)) continue
                             val option=MealReplacement.replace(
                                 profile,votes,working,day,slot,candidate.id,pantryGrams,
-                                favoriteRecipeIds
+                                favoriteRecipeIds, feedback
                             ) as? PlanningResult.Success ?: continue
                             val variety=proteinTypes(option).size
                             if (variety<=newDiversity) continue

@@ -22,7 +22,9 @@ data class RankedCandidate(
     val recipe: RecipeCandidate,
     val score: Int,
     /** Direct user preferences sort ahead of pantry and retailer graph matches. */
-    val explicitPreferenceScore: Int = 0
+    val explicitPreferenceScore: Int = 0,
+    /** Explicit rejection of this recipe only; never inherited by its ingredients. */
+    val feedbackPenalty: Int = 0
 )
 data class RankedCandidates(
     val ranked: List<RankedCandidate>,
@@ -39,7 +41,8 @@ object RecipeRanker {
         votes: Map<String, TasteRating>,
         repeatCounts: Map<String, Int> = emptyMap(),
         ingredientNetworkBonus: Map<String, Int> = emptyMap(),
-        favoriteRecipeIds: Set<String> = emptySet()
+        favoriteRecipeIds: Set<String> = emptySet(),
+        feedback: List<RecipeFeedback> = emptyList()
     ): RankedCandidates {
         val intoleranceInput = profile.foodPortrait.restrictions.intoleranceTerms.joinToString(",")
         val allergies = AllergenTerms.parse(profile.allergens)
@@ -105,11 +108,12 @@ object RecipeRanker {
                 val dislikedIngredientPenalty = (dislikedIngredients intersect ingredients).size * 14
                 val explicitTagBonus = (normalizedTags intersect recipe.tags
                     .map { it.lowercase() }.toSet()).size * 12
+                val feedbackPenalty = RecipeFeedbackScoring.penalty(recipe.id, feedback)
                 val explicitPreferenceScore = preferenceScore * 4 + effortBonus + favoriteBonus +
                     likedIngredientBonus + explicitTagBonus - dislikedIngredientPenalty - penalty
                 accepted.add(RankedCandidate(recipe,
-                    explicitPreferenceScore + draftBonus + productGraphBonus,
-                    explicitPreferenceScore))
+                    explicitPreferenceScore + draftBonus + productGraphBonus - feedbackPenalty,
+                    explicitPreferenceScore, feedbackPenalty))
             }
         }
         // Stable deterministic ranking; identical scores do not cause random order shifts.

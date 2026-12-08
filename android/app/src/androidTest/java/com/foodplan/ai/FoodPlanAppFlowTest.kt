@@ -174,14 +174,18 @@ class FoodPlanAppFlowTest {
         ScreenshotEvidence.capture("foodplan-menu.png")
         rule.onNodeWithTag("home-meal-0").performClick()
         rule.onNodeWithTag("home-open-replacement").performClick()
+        rule.onNodeWithTag("home-feedback-COST").performScrollTo().performClick()
         rule.onNodeWithTag("home-replacement-${selected.recipe.id}")
             .performScrollTo()
         ScreenshotEvidence.capture("foodplan-replace.png")
         rule.onNodeWithTag("home-replacement-${selected.recipe.id}").performClick()
         rule.onNodeWithText(selected.recipe.name).assertExists()
 
-        val saved = awaitSnapshot(rule, store, "the replacement week selection") {
-            it.savedWeekSelection != null
+        val replacedRecipeId = baseline.days[0].meals[0].recipe.id
+        val saved = awaitSnapshot(rule, store, "the replacement week and explicit feedback") {
+            it.savedWeekSelection != null && it.recipeFeedback.any {
+                feedback -> feedback.recipeId == replacedRecipeId && feedback.reason.name == "COST"
+            }
         }
         ScreenshotEvidence.capture("foodplan-after-replacement.png")
         val restored = SavedWeekPlanner.restore(
@@ -189,6 +193,9 @@ class FoodPlanAppFlowTest {
             baseline, saved.savedWeekSelection
         ) as PlanningResult.Success
         assertEquals(selected.recipe.id, restored.days[0].meals[0].recipe.id)
+        assertTrue(saved.recipeFeedback.any {
+            it.recipeId == replacedRecipeId && it.reason.name == "COST"
+        })
         assertEquals(selected.previewShopping, restored.shopping)
         assertTrue("Replacing one dish must recalculate whole-week purchases",
             baseline.shopping != restored.shopping)

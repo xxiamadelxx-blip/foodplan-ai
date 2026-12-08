@@ -54,6 +54,10 @@ fun FoodPlanApp(store: ProfileStore) {
         FoodPlanHomeScreen(
             profile = loaded.profile,
             votes = loaded.tasteVotes,
+            recipeFeedback = loaded.recipeFeedback,
+            onRecordRecipeFeedback = { id, reason ->
+                scope.launch { store.recordRecipeFeedback(id, reason) }
+            },
             favoriteRecipeIds = loaded.favoriteRecipeIds,
             onSetRecipeFavorite = { id, value ->
                 scope.launch { store.setRecipeFavorite(id, value) }

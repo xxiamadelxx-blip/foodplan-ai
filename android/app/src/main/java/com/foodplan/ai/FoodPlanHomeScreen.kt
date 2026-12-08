@@ -57,6 +57,9 @@ fun FoodPlanHomeScreen(
     onSaveWeekSelection: (SavedWeekSelection) -> Unit = {},
     /** Persisted user favorite IDs, separate from general taste-survey tags. */
     favoriteRecipeIds: Set<String> = emptySet(),
+    /** Explicit reasons for replaced recipes; never treated as ingredient exclusions. */
+    recipeFeedback: List<RecipeFeedback> = emptyList(),
+    onRecordRecipeFeedback: (String, FeedbackReason) -> Unit = { _, _ -> },
     onSetRecipeFavorite: (String, Boolean) -> Unit = { _, _ -> },
     /** Clear only persisted weekly selections, never saved profile, taste votes or pantry. */
     onStartNewWeek: (((Boolean) -> Unit) -> Unit)? = null,
@@ -77,7 +80,7 @@ fun FoodPlanHomeScreen(
     // A new week is rebuilt only through the explicit reset flow below.
     var planned by remember(planningFingerprint, readyForPlanning, votes, pantryGrams) {
         val initial = RecipeConstructor.constructWeek(profile, votes, pantryGrams,
-            favoriteRecipeIds = favoriteRecipeIds)
+            favoriteRecipeIds = favoriteRecipeIds, feedback = recipeFeedback)
         mutableStateOf(SavedWeekPlanner.restore(profile, votes, pantryGrams,
             initial, savedWeekSelection))
     }
@@ -106,6 +109,7 @@ fun FoodPlanHomeScreen(
         mutableIntStateOf(profile.foodPortrait.routine.defaultCookAheadDays)
     }
     var choosingAnother by remember { mutableStateOf(false) }
+    var replacementFeedbackReason by remember { mutableStateOf<FeedbackReason?>(null) }
     var selectedReplacementProducts by remember { mutableStateOf<Set<String>>(emptySet()) }
     var recipeProblem by remember { mutableStateOf<String?>(null) }
     var showNewWeekConfirmation by remember { mutableStateOf(false) }
@@ -262,7 +266,8 @@ fun FoodPlanHomeScreen(
             BudgetWeekRefiner.refine(current, profile, votes, retailerOffers,
                 store, refinementPriceNow, pantryGrams,
                 manualPriceKopeksByIngredient = freshRefinementPrices,
-                manualPackGramsByIngredient = freshRefinementPackGrams)
+                manualPackGramsByIngredient = freshRefinementPackGrams,
+                feedback = recipeFeedback)
         }
         if (calculated.numberOfMealChanges > 0 && weekRevision == revisionAtStart &&
             planned === current) {
@@ -419,6 +424,7 @@ fun FoodPlanHomeScreen(
                                                 meal.batchStartDay == dayIndex
                                             } ?: 1
                                             choosingAnother = false
+                                            replacementFeedbackReason = null
                                             selectedReplacementProducts = emptySet()
                                             recipeProblem = null
                                             cookingError = null
@@ -429,6 +435,11 @@ fun FoodPlanHomeScreen(
                                                     style = MaterialTheme.typography.labelLarge)
                                                 Text(meal.recipe.name,
                                                     style = MaterialTheme.typography.titleMedium)
+                                                Text(RecipeFeedbackScoring.explain(profile,
+                                                    meal.recipe, votes, pantryGrams.keys,
+                                                    favoriteRecipeIds),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    modifier = Modifier.testTag("home-meal-reason-$slot"))
                                                 Text("${meal.recipe.preparation.totalMinutes} мин · " +
                                                     "~${meal.nutrition.kcal.roundToInt()} ккал · " +
                                                     "Б ${meal.nutrition.protein.roundToInt()} г · " +
@@ -539,7 +550,8 @@ fun FoodPlanHomeScreen(
                             if (persisted) {
                                 // Clear in memory only after DataStore confirms deletion.
                                 planned = RecipeConstructor.constructWeek(profile, votes,
-                                    pantryGrams, favoriteRecipeIds = favoriteRecipeIds)
+                                    pantryGrams, favoriteRecipeIds = favoriteRecipeIds,
+                                    feedback = recipeFeedback)
                                 weekRevision++
                                 newWeekSequence++
                                 automaticMealChanges = 0
@@ -578,7 +590,10 @@ fun FoodPlanHomeScreen(
             val recipeDialogScroll = rememberScrollState()
             LaunchedEffect(choosingAnother) { recipeDialogScroll.scrollTo(0) }
             AlertDialog(
-                onDismissRequest = { selectedSlot = null },
+                onDismissRequest = {
+                    selectedSlot = null
+                    replacementFeedbackReason = null
+                },
                 title = { Text(if (choosingAnother) "Продукты текущей недели"
                     else mealLabel(slot)) },
                 text = {
@@ -587,6 +602,22 @@ fun FoodPlanHomeScreen(
                         Text(if (choosingAnother) "Выберите другое блюдо" else meal.recipe.name,
                             style = MaterialTheme.typography.titleMedium)
                         if (choosingAnother) {
+                            Text("Почему хотите заменить? Необязательно — блюдо можно заменить без оценки.",
+                                style = MaterialTheme.typography.labelLarge)
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FeedbackReason.entries.forEach { reason ->
+                                    FilterChip(
+                                        selected = replacementFeedbackReason == reason,
+                                        onClick = {
+                                            replacementFeedbackReason =
+                                                if (replacementFeedbackReason == reason) null else reason
+                                        },
+                                        label = { Text(reason.title) },
+                                        modifier = Modifier.testTag("home-feedback-${reason.name}")
+                                    )
+                                }
+                            }
                             val shoppingProductIds = current.shopping
                                 .filter { it.requiredGrams > 0 }
                                 .map { it.ingredient.id }.toSet()
@@ -709,7 +740,7 @@ fun FoodPlanHomeScreen(
                             val previews = remember(current, profile, votes, pantryGrams,
                                 retailerOffers, dayIndex, slot, recipeEffort, cookDays,
                                 selectedReplacementProducts, favoriteRecipeIds,
-                                freshRefinementPrices, freshRefinementPackGrams) {
+                                freshRefinementPrices, freshRefinementPackGrams, recipeFeedback) {
                                 RecipeConstructor.suggestReplacements(
                                     profile, votes, current, dayIndex, slot, recipeEffort,
                                     cookingDays = cookDays, pantryGrams = pantryGrams,
@@ -718,7 +749,8 @@ fun FoodPlanHomeScreen(
                                     selectedIngredientIds = selectedReplacementProducts,
                                     favoriteRecipeIds = favoriteRecipeIds,
                                     manualPriceKopeksByIngredient = freshRefinementPrices,
-                                    manualPackGramsByIngredient = freshRefinementPackGrams
+                                    manualPackGramsByIngredient = freshRefinementPackGrams,
+                                    feedback = recipeFeedback
                                 )
                             }
                             if (previews.isEmpty()) Text(
@@ -735,6 +767,9 @@ fun FoodPlanHomeScreen(
                                             cookDays, recipeEffort, pantryGrams)
                                         when (updated) {
                                             is PlanningResult.Success -> {
+                                                replacementFeedbackReason?.let { reason ->
+                                                    onRecordRecipeFeedback(meal.recipe.id, reason)
+                                                }
                                                 commitWeekPlan(updated)
                                                 selectedSlot = null
                                             }
@@ -807,6 +842,7 @@ fun FoodPlanHomeScreen(
                                 modifier = Modifier.testTag("home-open-replacement"),
                                 onClick = {
                                     choosingAnother = true
+                                    replacementFeedbackReason = null
                                     selectedReplacementProducts = emptySet()
                                     recipeProblem = null
                                 }
@@ -827,7 +863,10 @@ fun FoodPlanHomeScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { selectedSlot = null }) { Text("Закрыть") }
+                    TextButton(onClick = {
+                        selectedSlot = null
+                        replacementFeedbackReason = null
+                    }) { Text("Закрыть") }
                 }
             )
             if (showCookConfirmation && !choosingAnother) {

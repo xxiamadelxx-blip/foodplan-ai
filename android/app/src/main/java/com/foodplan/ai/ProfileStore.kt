@@ -26,6 +26,8 @@ import com.foodplan.domain.MealRepetitionPreference
 import com.foodplan.domain.PantryEntry
 import com.foodplan.domain.PantryInventory
 import com.foodplan.domain.PantryConsumptionResult
+import com.foodplan.domain.FeedbackReason
+import com.foodplan.domain.RecipeFeedback
 import org.json.JSONObject
 import org.json.JSONArray
 import kotlinx.coroutines.flow.Flow
@@ -52,7 +54,9 @@ data class ProfileSnapshot(
     /** User's explicitly starred recipes, durable across app restarts. */
     val favoriteRecipeIds: Set<String> = emptySet(),
     /** Cooking confirmations are tied to a saved week and prevent duplicate stock deductions. */
-    val preparedMealKeys: Set<String> = emptySet()
+    val preparedMealKeys: Set<String> = emptySet(),
+    /** Explicit replacement reasons, persisted separately from strict food restrictions. */
+    val recipeFeedback: List<RecipeFeedback> = emptyList()
 )
 
 data class MealCookingConfirmation(
@@ -75,6 +79,7 @@ class ProfileStore(private val context: Context) {
         val savedWeekSelection = stringPreferencesKey("saved_week_selection_v1")
         val favoriteRecipeIds = stringSetPreferencesKey("favorite_recipe_ids_v1")
         val preparedMealKeys = stringSetPreferencesKey("prepared_meal_keys_v1")
+        val recipeFeedback = stringSetPreferencesKey("recipe_feedback_v1")
         val foodPortrait = stringPreferencesKey("food_portrait_v1")
         val sex = stringPreferencesKey("sex")
         val age = stringPreferencesKey("age")
@@ -160,6 +165,7 @@ class ProfileStore(private val context: Context) {
             savedWeekSelection = SavedWeekSelectionCodec.decode(pref[Key.savedWeekSelection]),
             favoriteRecipeIds = favoriteIds,
             preparedMealKeys = pref[Key.preparedMealKeys] ?: emptySet(),
+            recipeFeedback = decodeRecipeFeedback(pref[Key.recipeFeedback]),
             retailerOffers = (pref[Key.retailerOffers] ?: emptySet()).mapNotNull { raw ->
                 try {
                     val item=JSONObject(raw)
@@ -341,6 +347,43 @@ class ProfileStore(private val context: Context) {
             prefs[Key.tasteVotes] = old.filterNot { it.startsWith("$dishId:") }.toSet() +
                 "$dishId:${rating.name}"
         }
+    }
+
+    /** Stores an explicit reason for replacing one recipe. Skipping a meal alone records nothing. */
+    suspend fun recordRecipeFeedback(recipeId: String, reason: FeedbackReason) {
+        require(OfflineRecipes.recipes.any { it.id == recipeId }) { "Unknown recipe id" }
+        val now = System.currentTimeMillis()
+        context.profileDataStore.edit { prefs ->
+            val retained = (prefs[Key.recipeFeedback] ?: emptySet())
+                .mapNotNull(::decodeRecipeFeedbackEntry)
+                .filter { now - it.createdAtEpochMs <= FEEDBACK_RETENTION_MS }
+            prefs[Key.recipeFeedback] = (retained + RecipeFeedback(recipeId, reason, now))
+                .sortedBy { it.createdAtEpochMs }
+                .takeLast(MAX_RECIPE_FEEDBACK_EVENTS)
+                .map(::encodeRecipeFeedbackEntry).toSet()
+        }
+    }
+
+    private fun decodeRecipeFeedback(rawEntries: Set<String>?): List<RecipeFeedback> =
+        rawEntries.orEmpty().mapNotNull(::decodeRecipeFeedbackEntry)
+            .filter { System.currentTimeMillis() - it.createdAtEpochMs <= FEEDBACK_RETENTION_MS }
+            .sortedByDescending { it.createdAtEpochMs }
+            .take(MAX_RECIPE_FEEDBACK_EVENTS)
+
+    private fun decodeRecipeFeedbackEntry(raw: String): RecipeFeedback? {
+        val fields = raw.split('|')
+        if (fields.size != 3 || OfflineRecipes.recipes.none { it.id == fields[0] }) return null
+        val reason = FeedbackReason.entries.firstOrNull { it.name == fields[1] } ?: return null
+        val createdAt = fields[2].toLongOrNull()?.takeIf { it > 0 } ?: return null
+        return RecipeFeedback(fields[0], reason, createdAt)
+    }
+
+    private fun encodeRecipeFeedbackEntry(feedback: RecipeFeedback): String =
+        "${feedback.recipeId}|${feedback.reason.name}|${feedback.createdAtEpochMs}"
+
+    private companion object {
+        const val MAX_RECIPE_FEEDBACK_EVENTS = 120
+        const val FEEDBACK_RETENTION_MS = 180L * 24 * 60 * 60 * 1000
     }
 
     suspend fun save(p: FoodProfile) {

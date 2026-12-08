@@ -2,6 +2,8 @@ package com.foodplan.ai
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import android.content.Context
+import android.content.ContextWrapper
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.CookingEffort
 import com.foodplan.domain.CookingSkill
@@ -12,6 +14,7 @@ import com.foodplan.domain.NutritionTargets
 import com.foodplan.domain.MealRoutinePreferences
 import com.foodplan.domain.MealRepetitionPreference
 import com.foodplan.domain.TasteRating
+import com.foodplan.domain.FeedbackReason
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.RecipeBatchPlanner
 import com.foodplan.domain.PlanningResult
@@ -21,6 +24,7 @@ import com.foodplan.domain.PreparedMealAccounting
 import com.foodplan.domain.KitchenEquipment
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -109,6 +113,24 @@ class ProfilePersistenceTest {
         ProfileStore(context).saveTasteVote("chicken_soup_v2", TasteRating.LIKE)
         val fromNewStore = ProfileStore(context).snapshot.first()
         assertEquals(TasteRating.LIKE, fromNewStore.tasteVotes["chicken_soup_v2"])
+    }
+
+    @Test fun explicitRecipeFeedbackPersistsWithoutBecomingAnIngredientRestriction() = runBlocking {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "feedback-store-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolated = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        ProfileStore(isolated).recordRecipeFeedback("cur_omelette_tomato", FeedbackReason.TIME)
+
+        val reopened = ProfileStore(isolated).snapshot.first()
+        assertEquals(1, reopened.recipeFeedback.size)
+        assertEquals("cur_omelette_tomato", reopened.recipeFeedback.single().recipeId)
+        assertEquals(FeedbackReason.TIME, reopened.recipeFeedback.single().reason)
+        assertTrue("Feedback must not create a strict product exclusion",
+            reopened.profile.foodPortrait.restrictions.excludedIngredientIds.isEmpty())
     }
 
     @Test fun manualPriceStaysScopedToCityAndStore() = runBlocking {
