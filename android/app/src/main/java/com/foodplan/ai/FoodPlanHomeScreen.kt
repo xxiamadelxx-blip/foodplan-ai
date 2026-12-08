@@ -50,6 +50,10 @@ fun FoodPlanHomeScreen(
     onOpenSettings: () -> Unit = {},
     onReviewTastes: () -> Unit = {},
     savedWeekSelection: SavedWeekSelection? = null,
+    preparedMealKeys: Set<String> = emptySet(),
+    onConfirmMealCooked: (
+        String, Map<String, Int>, SavedWeekSelection, (Boolean) -> Unit
+    ) -> Unit = { _, _, _, completed -> completed(false) },
     onSaveWeekSelection: (SavedWeekSelection) -> Unit = {},
     /** Persisted user favorite IDs, separate from general taste-survey tags. */
     favoriteRecipeIds: Set<String> = emptySet(),
@@ -107,6 +111,9 @@ fun FoodPlanHomeScreen(
     var showNewWeekConfirmation by remember { mutableStateOf(false) }
     var resettingWeek by remember { mutableStateOf(false) }
     var newWeekError by remember { mutableStateOf<String?>(null) }
+    var showCookConfirmation by remember { mutableStateOf(false) }
+    var savingCookConfirmation by remember { mutableStateOf(false) }
+    var cookingError by remember { mutableStateOf<String?>(null) }
 
     // M4: anonymous public search directly on Android, independent from AI.
     // Name-based candidates only. No price, stock or allergy assertions.
@@ -414,6 +421,7 @@ fun FoodPlanHomeScreen(
                                             choosingAnother = false
                                             selectedReplacementProducts = emptySet()
                                             recipeProblem = null
+                                            cookingError = null
                                         }) {
                                             Column(Modifier.padding(14.dp),
                                                 verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -660,6 +668,41 @@ fun FoodPlanHomeScreen(
                             meal.recipe.steps.forEachIndexed { idx, step ->
                                 Text("${idx + 1}. $step", style = MaterialTheme.typography.bodySmall)
                             }
+                            val canConfirmCooking = meal.batchDays <= 1 ||
+                                meal.batchStartDay == dayIndex
+                            val selectionForCooking = remember(current, profile, votes, pantryGrams) {
+                                SavedWeekPlanner.capture(current, profile, votes, pantryGrams)
+                            }
+                            val cookingKey = if (canConfirmCooking) {
+                                PreparedMealAccounting.confirmationKey(
+                                    dayIndex, slot, meal, selectionForCooking
+                                )
+                            } else null
+                            val alreadyCooked = cookingKey?.let(preparedMealKeys::contains) == true
+                            TextButton(
+                                enabled = canConfirmCooking && !alreadyCooked &&
+                                    !savingCookConfirmation,
+                                modifier = Modifier.fillMaxWidth()
+                                    .testTag("home-confirm-cooked"),
+                                onClick = {
+                                    cookingError = null
+                                    showCookConfirmation = true
+                                }
+                            ) {
+                                Text(when {
+                                    alreadyCooked -> "Отмечено приготовленным"
+                                    meal.batchDays > 1 -> "Отметить приготовленным · на ${meal.batchDays} дня"
+                                    else -> "Отметить приготовленным"
+                                })
+                            }
+                            if (meal.batchDays > 1 && !canConfirmCooking) {
+                                Text("Для блюда на несколько дней подтвердите приготовление в день начала готовки.",
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                            cookingError?.let {
+                                Text(it, color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
                         }
 
                         if (choosingAnother) {
@@ -787,6 +830,64 @@ fun FoodPlanHomeScreen(
                     TextButton(onClick = { selectedSlot = null }) { Text("Закрыть") }
                 }
             )
+            if (showCookConfirmation && !choosingAnother) {
+                val selection = SavedWeekPlanner.capture(current, profile, votes, pantryGrams)
+                val key = PreparedMealAccounting.confirmationKey(
+                    dayIndex, slot, meal, selection
+                )
+                val usage = PreparedMealAccounting.ingredientUsage(
+                    meal, profile.household.toIntOrNull() ?: 1
+                )
+                AlertDialog(
+                    onDismissRequest = {
+                        if (!savingCookConfirmation) showCookConfirmation = false
+                    },
+                    title = { Text("Подтвердить приготовление?") },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Списание произойдёт только после подтверждения. Учтём только имеющиеся дома продукты с действующим сроком хранения; недостающий объём не спишется.")
+                            Text("Количество на ${profile.household} чел." +
+                                if (meal.batchDays > 1) " на ${meal.batchDays} дня:" else ":",
+                                style = MaterialTheme.typography.labelLarge)
+                            usage.forEach { (id, grams) ->
+                                Text("• ${ShoppingDisplayNames.forIngredient(id)} — $grams г")
+                            }
+                            if (savingCookConfirmation) LinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth())
+                            cookingError?.let {
+                                Text(it, color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            enabled = !savingCookConfirmation,
+                            modifier = Modifier.testTag("home-cooking-confirm"),
+                            onClick = {
+                                savingCookConfirmation = true
+                                onConfirmMealCooked(key, usage, selection) { saved ->
+                                    savingCookConfirmation = false
+                                    if (saved) {
+                                        showCookConfirmation = false
+                                        selectedSlot = null
+                                        cookingError = null
+                                    } else {
+                                        cookingError = "Не удалось сохранить приготовление. Домашние запасы не изменены; попробуйте ещё раз."
+                                    }
+                                }
+                            }
+                        ) { Text("Да, приготовлено") }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            enabled = !savingCookConfirmation,
+                            modifier = Modifier.testTag("home-cooking-cancel"),
+                            onClick = { showCookConfirmation = false }
+                        ) { Text("Отмена") }
+                    }
+                )
+            }
         }
     }
 }

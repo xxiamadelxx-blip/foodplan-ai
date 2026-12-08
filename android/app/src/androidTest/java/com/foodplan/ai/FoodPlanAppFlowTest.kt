@@ -47,7 +47,9 @@ class FoodPlanAppFlowTest {
         rule.setContent { MaterialTheme { FoodPlanApp(store) } }
 
         // First run: personal details, goal, restrictions/preferences and kitchen.
-        rule.onNodeWithText("FoodPlan AI").assertExists()
+        // This heading shares a merged parent with form semantics; query the
+        // unmerged Compose tree to assert the actual visible title.
+        rule.onNodeWithText("FoodPlan AI", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("Возраст, лет").performTextReplacement("30")
         rule.onNodeWithText("Рост, см").performScrollTo().performTextReplacement("170")
         rule.onNodeWithText("Вес, кг").performScrollTo().performTextReplacement("70")

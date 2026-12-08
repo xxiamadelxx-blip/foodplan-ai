@@ -27,7 +27,7 @@ class MainActivityTest {
     }
 
     @Test fun onboardingBeginsWithPersonalSettingsAndGoal() {
-        rule.onNodeWithText("FoodPlan AI").assertExists()
+        rule.onNodeWithText("FoodPlan AI", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("О вас").assertExists()
         rule.onNodeWithText("Шаг 1 из 4").assertExists()
         rule.onNodeWithText("Далее").performClick()

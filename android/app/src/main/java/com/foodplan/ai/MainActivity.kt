@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.ProfileValidator
+import com.foodplan.domain.SavedWeekSelection
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -86,6 +87,18 @@ fun FoodPlanApp(store: ProfileStore) {
             },
             onReviewTastes = { showTasteSurvey = true },
             savedWeekSelection = loaded.savedWeekSelection,
+            preparedMealKeys = loaded.preparedMealKeys,
+            onConfirmMealCooked = { key, usageGrams, selection, completed ->
+                scope.launch {
+                    val saved = try {
+                        store.confirmMealCooked(key, usageGrams, selection)
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
+            },
             onSaveWeekSelection = { selected ->
                 scope.launch { store.saveWeekSelection(selected) }
             },

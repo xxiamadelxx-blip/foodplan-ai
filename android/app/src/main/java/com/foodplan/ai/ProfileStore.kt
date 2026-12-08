@@ -25,6 +25,7 @@ import com.foodplan.domain.MealRoutinePreferences
 import com.foodplan.domain.MealRepetitionPreference
 import com.foodplan.domain.PantryEntry
 import com.foodplan.domain.PantryInventory
+import com.foodplan.domain.PantryConsumptionResult
 import org.json.JSONObject
 import org.json.JSONArray
 import kotlinx.coroutines.flow.Flow
@@ -49,7 +50,14 @@ data class ProfileSnapshot(
     val retailerOffers: List<RetailerOffer>,
     val savedWeekSelection: SavedWeekSelection? = null,
     /** User's explicitly starred recipes, durable across app restarts. */
-    val favoriteRecipeIds: Set<String> = emptySet()
+    val favoriteRecipeIds: Set<String> = emptySet(),
+    /** Cooking confirmations are tied to a saved week and prevent duplicate stock deductions. */
+    val preparedMealKeys: Set<String> = emptySet()
+)
+
+data class MealCookingConfirmation(
+    val pantry: PantryConsumptionResult,
+    val alreadyConfirmed: Boolean
 )
 
 /** Small on-device profile is stored transactionally. Recipe/price history will use Room. */
@@ -66,6 +74,7 @@ class ProfileStore(private val context: Context) {
         val retailerOffers = stringSetPreferencesKey("retailer_offers")
         val savedWeekSelection = stringPreferencesKey("saved_week_selection_v1")
         val favoriteRecipeIds = stringSetPreferencesKey("favorite_recipe_ids_v1")
+        val preparedMealKeys = stringSetPreferencesKey("prepared_meal_keys_v1")
         val foodPortrait = stringPreferencesKey("food_portrait_v1")
         val sex = stringPreferencesKey("sex")
         val age = stringPreferencesKey("age")
@@ -150,6 +159,7 @@ class ProfileStore(private val context: Context) {
             pantryItems = pantryItems,
             savedWeekSelection = SavedWeekSelectionCodec.decode(pref[Key.savedWeekSelection]),
             favoriteRecipeIds = favoriteIds,
+            preparedMealKeys = pref[Key.preparedMealKeys] ?: emptySet(),
             retailerOffers = (pref[Key.retailerOffers] ?: emptySet()).mapNotNull { raw ->
                 try {
                     val item=JSONObject(raw)
@@ -197,6 +207,42 @@ class ProfileStore(private val context: Context) {
     suspend fun clearWeekSelection() {
         context.profileDataStore.edit { preferences ->
             preferences.remove(Key.savedWeekSelection)
+            preferences.remove(Key.preparedMealKeys)
+        }
+    }
+
+    /**
+     * Atomically deduct known, unexpired pantry stock and persist the current
+     * selected week plus an idempotency key. Plan generation alone never calls
+     * this method, and retries cannot subtract the same confirmed meal twice.
+     */
+    suspend fun confirmMealCooked(
+        confirmationKey: String,
+        ingredientUsageGrams: Map<String, Int>,
+        selection: SavedWeekSelection,
+        today: LocalDate = LocalDate.now()
+    ): MealCookingConfirmation {
+        require(confirmationKey.length in 1..256) { "Invalid cooking confirmation key" }
+        val serializedSelection = SavedWeekSelectionCodec.encode(selection)
+        return context.profileDataStore.edit { preferences ->
+            val confirmed = preferences[Key.preparedMealKeys] ?: emptySet()
+            val existing = decodePantryEntries(
+                preferences[Key.pantryInventory], preferences[Key.pantryGrams]
+            )
+            if (confirmationKey in confirmed) {
+                MealCookingConfirmation(
+                    PantryConsumptionResult(existing, emptyMap(), emptyMap()),
+                    alreadyConfirmed = true
+                )
+            } else {
+                val consumption = PantryInventory.consume(existing, ingredientUsageGrams, today)
+                preferences[Key.pantryInventory] = consumption.updatedEntries
+                    .map(::encodePantryEntry).toSet()
+                preferences.remove(Key.pantryGrams)
+                preferences[Key.savedWeekSelection] = serializedSelection
+                preferences[Key.preparedMealKeys] = confirmed + confirmationKey
+                MealCookingConfirmation(consumption, alreadyConfirmed = false)
+            }
         }
     }
 

@@ -17,6 +17,7 @@ import com.foodplan.domain.RecipeBatchPlanner
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.SevenDayPlanner
 import com.foodplan.domain.ShoppingAggregation
+import com.foodplan.domain.PreparedMealAccounting
 import com.foodplan.domain.KitchenEquipment
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -153,6 +154,51 @@ class ProfilePersistenceTest {
             .first { it.ingredientId == "rice" }.bestBeforeIsoDate)
         assertEquals(today.plusDays(5).toString(), reopened.pantryItems
             .first { it.ingredientId == "chicken" }.bestBeforeIsoDate)
+    }
+
+    @Test fun cookingConfirmationConsumesPantryOnceAndSurvivesStoreReopening() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = ProfileStore(context)
+        store.clearWeekSelection()
+        val profile = FoodProfile(
+            sex = "Женский", age = "30", heightCm = "165", weightKg = "65",
+            budgetRub = "5000", household = "2", mealsPerDay = "3",
+            cookingMinutes = "60", appliances = setOf("Плита", "Кастрюля", "Сковорода")
+        )
+        val week = SevenDayPlanner.plan(profile) as PlanningResult.Success
+        val meal = week.days[0].meals[0]
+        val selection = SavedWeekPlanner.capture(week, profile, emptyMap(), emptyMap())
+        val usage = PreparedMealAccounting.ingredientUsage(meal, householdCount = 2)
+        val ingredientId = usage.entries.first { it.value in 1..499_000 }.key
+        val required = usage.getValue(ingredientId)
+        val stockBefore = required + 125
+        val key = PreparedMealAccounting.confirmationKey(0, 0, meal, selection)
+
+        try {
+            store.savePantryItem(ingredientId, stockBefore, java.time.LocalDate.now()
+                .plusDays(5).toString())
+            val first = store.confirmMealCooked(key, usage, selection)
+            assertTrue(!first.alreadyConfirmed)
+            assertEquals(required, first.pantry.consumedGrams[ingredientId])
+            assertEquals(125, ProfileStore(context).snapshot.first()
+                .pantryGrams[ingredientId])
+            assertEquals(selection, ProfileStore(context).snapshot.first().savedWeekSelection)
+            assertTrue(key in ProfileStore(context).snapshot.first().preparedMealKeys)
+
+            val retry = ProfileStore(context).confirmMealCooked(key, usage, selection)
+            assertTrue(retry.alreadyConfirmed)
+            assertTrue(retry.pantry.consumedGrams.isEmpty())
+            assertEquals(125, ProfileStore(context).snapshot.first()
+                .pantryGrams[ingredientId])
+
+            store.clearWeekSelection()
+            val reset = ProfileStore(context).snapshot.first()
+            assertTrue(reset.preparedMealKeys.isEmpty())
+            assertEquals(125, reset.pantryGrams[ingredientId])
+        } finally {
+            store.clearWeekSelection()
+            store.savePantryItem(ingredientId, 0, null)
+        }
     }
 
     @Test fun quantityOnlyPantryUpdateDoesNotKeepAnExpiredDate() = runBlocking {

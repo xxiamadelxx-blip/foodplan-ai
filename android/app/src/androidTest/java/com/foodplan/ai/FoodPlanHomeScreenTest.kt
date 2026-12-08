@@ -21,6 +21,7 @@ import com.foodplan.domain.PantryEntry
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assert.assertTrue
 
 class FoodPlanHomeScreenTest {
     @get:Rule val rule = createComposeRule()
@@ -117,6 +118,33 @@ class FoodPlanHomeScreenTest {
 
         assertEquals(PantryEntry("rice", 800, "2099-12-31"), saved.value)
         rule.onNodeWithTag("home-pantry-line-rice").assertExists()
+    }
+
+    @Test fun pantryIsOnlyConsumedAfterTheUserConfirmsCooking() {
+        val callbacks = mutableListOf<Triple<String, Map<String, Int>, SavedWeekSelection>>()
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile = profile,
+                votes = emptyMap(),
+                automaticCatalogReadingEnabled = false,
+                onConfirmMealCooked = { key, usage, selection, completed ->
+                    callbacks += Triple(key, usage, selection)
+                    completed(true)
+                }
+            )
+        } }
+
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithTag("home-meal-0").performClick()
+        rule.onNodeWithTag("home-confirm-cooked").performScrollTo().performClick()
+        rule.runOnIdle { assertTrue("Opening the prompt must not change stock", callbacks.isEmpty()) }
+        rule.onNodeWithTag("home-cooking-confirm").performClick()
+        rule.runOnIdle {
+            assertEquals(1, callbacks.size)
+            assertTrue(callbacks.single().second.isNotEmpty())
+            assertTrue(callbacks.single().first.isNotBlank())
+            assertEquals(7, callbacks.single().third.mealsByDay.size)
+        }
     }
 
     @Test fun activeProductsScreenSavesAndUsesUserPriceWithExplicitPackWeight() {
