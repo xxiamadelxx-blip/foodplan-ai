@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-08 · pantry save confirmation and exact emulator evidence
+
+- Exact Android CI [#48035167358](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358)
+  on `522e4aa` passed static/JVM/APK and exports; UI **104/105**, M5 cold
+  force-stop/relaunch **8/8 PASS** on emulator. The flow verified portion and
+  shopping recalculation, then timed out before the pantry write appeared in
+  DataStore. Allergy edit was not reached.
+- `a78af82` changes pantry save to return an explicit success result. The
+  editor closes after a successful DataStore write and displays an error if it
+  fails. The Android E2E verifies entered grams, enabled save and the result.
+  Python **227/227** and `git diff --check` pass; exact Android verification is
+  pending. See [Gauntlet 522e4aa](docs/qa/GAUNTLET_20261208_522E4AA.md).
+- M4 [#48035167580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167580)
+  and M6 [#48035167351](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167351)
+  passed with public price reads skipped and temporary test signing respectively.
+
 ## 2026-12-08 · точный Android прогон и адресные E2E правки
 
 - На PR head bdb3920 static/JVM/APK и exports прошли; Android instrumentation

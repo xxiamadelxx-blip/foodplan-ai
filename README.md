@@ -26,37 +26,37 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · source/test SHA d166ded
+## Current development checkpoint · 8 December 2026 · source/test SHA a78af82
 
-- Branch m4/integrated-retail-20261022, draft PR #3. Product source remains at
+- Branch `m4/integrated-retail-20261022`, draft PR #3. Product source is
   [8e7c553](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8e7c553c81f9f47ee820fb3a03bd727daa27c3a0);
-  exact UI test follow-up [d166ded](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d166dedf8f4fa8f73f5fc63fdddebb9cbfbd3357)
-  scrolls meal slot 1 into view, waits for its serving dialog, and inspects the
-  meal-cost label in Compose's unmerged semantics tree.
-- Latest exact PR-head Android run [#48030567911](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030567911)
-  on [bdb3920](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/bdb3920f50ead8c2d6c2c3b5896f5cd6885f5a75)
-  passed static/JVM/APK and evidence exports. Emulator UI ran **105 tests, 2 failed**
-  (103 passed); M5 force-stop/cold relaunch passed **8/8**. The two failures are
-  described in [Gauntlet bdb3920](docs/qa/GAUNTLET_20261208_BDB3920.md).
-  The d166ded follow-up has Python **227/227** and git diff check PASS; exact
-  Android CI is pending.
-- Production Compose/DataStore flow saved the exact budget 356 ₽, generated
-  seven days / 21 meals, replaced a meal, confirmed cooking and refreshed a day.
-  It stopped before portion, pantry and allergy-edit assertions; those remain
-  unverified in this run.
-- M4 offline/safety [#48030568028](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568028)
-  passed; PR protection skipped public retailer reads. M6 install/update/profile
-  restore [#48030568161](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48030568161)
-  passed on emulator with temporary test signing. No distributable signed APK
-  was produced.
-- Pyaterochka basket prices remain UNKNOWN. Full-week affordability and nutrition
+  test follow-up [d166ded](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d166dedf8f4fa8f73f5fc63fdddebb9cbfbd3357)
+  fixed off-screen meal and merged-semantics checks. The latest source/test
+  commit [a78af82](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a78af8263d4f84af298b0edd4f9bd0f01953eaad)
+  waits for DataStore confirmation before closing pantry editor and reports a
+  failed write; exact Android CI is pending.
+- Exact Android CI [#48035167358](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167358)
+  on [522e4aa](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/522e4aa92d89596d7a2a7f17bb4778de55f9a5f5)
+  passed static/JVM/APK and evidence exports. Emulator UI ran **105 tests, 1 failed**
+  (104 passed); M5 OS force-stop/cold relaunch passed **8/8**. The flow passed
+  portion recalculation and meal-cost UI checks, then timed out waiting for the
+  pantry amount in DataStore. Details are in [Gauntlet 522e4aa](docs/qa/GAUNTLET_20261208_522E4AA.md).
+- The production Compose/DataStore flow saved 356 ₽, generated seven days / 21
+  meals, replaced/cooked/pinned a meal, refreshed a day and changed portion size.
+  The pantry counterfactual did not observe the saved amount; allergy editing
+  was not reached. Current host checks: Python **227/227**, `git diff --check` PASS.
+- M4 [#48035167580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167580)
+  passed offline/safety checks; PR protection skipped public retailer reads. M6
+  [#48035167351](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48035167351)
+  passed install/update/profile restore on emulator with temporary test signing.
+  No distributable signed APK was produced.
+- Pyaterochka basket prices remain UNKNOWN. Complete affordability and nutrition
   adequacy, exact-SKU allergen evidence, profiles A–E, physical-device QA and
   permanent release signing remain open. Mass recipe expansion stays paused.
-- Current evidence: [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md),
-  [Gauntlet bdb3920](docs/qa/GAUNTLET_20261208_BDB3920.md), and
-  [Gauntlet 9db16c9](docs/qa/GAUNTLET_20261208_9DB16C9.md). Next: run exact
-  d166ded Android CI, then continue the allergy, stock, store and price
-  counterfactuals.
+- Next: run exact CI for `a78af82`, then continue allergy, store, price and
+  stock counterfactuals. Current audit and evidence: [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md),
+  [Gauntlet 522e4aa](docs/qa/GAUNTLET_20261208_522E4AA.md),
+  [Gauntlet bdb3920](docs/qa/GAUNTLET_20261208_BDB3920.md).
 
 ## Previous development checkpoint · 8 December 2026 · source/test SHA f5d5011
 
