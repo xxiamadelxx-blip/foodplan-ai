@@ -157,14 +157,23 @@ object RecipeFeedbackScoring {
         if (recipe.tags.any { (surveyWeights[it] ?: 0) > 0 })
             return "Похоже на блюда, которые вам понравились в опросе."
         val novelty = profile.foodPortrait.routine.noveltyPreference
+        if (TasteSurvey.noveltyPreferenceScore(recipe.tags, votes, novelty) > 0) {
+            return when (novelty) {
+                NoveltyPreference.EXPLORE ->
+                    "Похоже на блюдо, которое вы отметили как непробованное."
+                NoveltyPreference.FAMILIAR ->
+                    "Похоже на знакомые блюда, которые вам понравились."
+                NoveltyPreference.BALANCED -> ""
+            }
+        }
         val previouslyCooked = feedback.any {
             it.recipeId == recipe.id && it.reason == FeedbackReason.COOKED
         }
         if (novelty.score(previouslyCooked) > 0) {
             return if (previouslyCooked)
-                "Вы выбрали знакомые блюда; это вы уже готовили."
+                "Вы выбрали знакомые блюда; вы отметили, что уже готовили это."
             else
-                "Вы выбрали чаще пробовать новые блюда; этот рецепт ещё не готовили."
+                "Вы выбрали чаще пробовать новое; этот рецепт не отмечен как приготовленный."
         }
         val allIngredientsByRecipe = OfflineRecipes.recipes.associate { candidate ->
             candidate.id to candidate.ingredients.map { it.id }.toSet()

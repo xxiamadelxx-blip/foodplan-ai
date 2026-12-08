@@ -131,8 +131,10 @@ object RecipeRanker {
                 val hasCookingConfirmation = feedback.any {
                     it.recipeId == recipe.id && it.reason == FeedbackReason.COOKED
                 }
-                val noveltyPreferenceScore = profile.foodPortrait.routine.noveltyPreference
-                    .score(isFamiliar = hasCookingConfirmation)
+                val noveltyPreference = profile.foodPortrait.routine.noveltyPreference
+                val noveltyPreferenceScore = noveltyPreference.score(
+                    isFamiliar = hasCookingConfirmation) +
+                    TasteSurvey.noveltyPreferenceScore(recipe.tags, votes, noveltyPreference)
                 val explicitPreferenceScore = preferenceScore * 4 + effortBonus + favoriteBonus +
                     likedIngredientBonus + explicitTagBonus - dislikedIngredientPenalty - penalty +
                     noveltyPreferenceScore

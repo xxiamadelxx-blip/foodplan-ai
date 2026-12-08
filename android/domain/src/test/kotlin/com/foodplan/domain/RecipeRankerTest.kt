@@ -206,4 +206,30 @@ class RecipeRankerTest {
         assertTrue(balanced.ranked.all { it.noveltyPreferenceScore == 0 })
     }
 
+    @Test fun noveltyPreferenceUsesNeverTriedVisualCardsForAFirstWeek() {
+        val profile = user().copy(foodPortrait = FoodPortrait(
+            routine = MealRoutinePreferences(noveltyPreference = NoveltyPreference.EXPLORE)
+        ))
+        val recipes = listOf(
+            candidate("a-familiar-category", tags=setOf("завтрак")),
+            candidate("z-untried-category", tags=setOf("рыба", "духовка", "запечённое"))
+        )
+        val votes = mapOf(
+            "omelette" to TasteRating.LIKE,
+            "oven_fish_v2" to TasteRating.NEVER_TRIED
+        )
+
+        val exploratory = RecipeRanker.rank(profile, recipes, votes)
+
+        assertEquals("A first-week choice must use the user's explicit new-dish signal",
+            "z-untried-category", exploratory.ranked.first().recipe.id)
+        assertTrue(exploratory.ranked.first().noveltyPreferenceScore >
+            exploratory.ranked.last().noveltyPreferenceScore)
+
+        val familiarFirst = RecipeRanker.rank(profile.copy(foodPortrait = FoodPortrait(
+            routine = MealRoutinePreferences(noveltyPreference = NoveltyPreference.FAMILIAR)
+        )), recipes, votes)
+        assertEquals("a-familiar-category", familiarFirst.ranked.first().recipe.id)
+    }
+
 }

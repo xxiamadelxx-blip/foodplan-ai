@@ -71,4 +71,39 @@ object TasteSurvey {
         }
         return weights
     }
+
+    /**
+     * Separate, soft novelty signal from explicit survey choices. NEVER_TRIED
+     * stays neutral for tasteWeights; here its visual example tags identify
+     * unfamiliar categories. LIKE/OK identify familiar liked categories.
+     * Ambiguous tags present in both groups are ignored.
+     */
+    fun noveltyPreferenceScore(
+        recipeTags: Set<String>,
+        votes: Map<String, TasteRating>,
+        preference: NoveltyPreference
+    ): Int {
+        if (preference == NoveltyPreference.BALANCED) return 0
+        val validVotes = migrateVotes(votes)
+        val untriedTags = dishes.asSequence()
+            .filter { validVotes[it.id] == TasteRating.NEVER_TRIED }
+            .flatMap { it.tags.asSequence() }
+            .map { it.lowercase() }
+            .toSet()
+        val familiarTags = dishes.asSequence()
+            .filter { validVotes[it.id] == TasteRating.LIKE ||
+                validVotes[it.id] == TasteRating.OK }
+            .flatMap { it.tags.asSequence() }
+            .map { it.lowercase() }
+            .toSet()
+        val normalizedRecipeTags = recipeTags.map { it.lowercase() }.toSet()
+        val unfamiliarMatches = normalizedRecipeTags.intersect(untriedTags - familiarTags).size
+        val familiarMatches = normalizedRecipeTags.intersect(familiarTags - untriedTags).size
+        val rawScore = when (preference) {
+            NoveltyPreference.EXPLORE -> unfamiliarMatches * 4 - familiarMatches * 2
+            NoveltyPreference.BALANCED -> 0
+            NoveltyPreference.FAMILIAR -> familiarMatches * 4 - unfamiliarMatches * 2
+        }
+        return rawScore.coerceIn(-12, 12)
+    }
 }

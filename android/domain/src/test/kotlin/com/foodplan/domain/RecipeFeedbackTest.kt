@@ -223,7 +223,7 @@ class RecipeFeedbackTest {
         ))
         val explorationReason = RecipeFeedbackScoring.explain(
             explorationProfile, recipe, emptyMap())
-        assertTrue(explorationReason, explorationReason.contains("чаще пробовать новые"))
+        assertTrue(explorationReason, explorationReason.contains("чаще пробовать новое"))
 
         val familiarProfile = profile().copy(foodPortrait = FoodPortrait(
             routine = MealRoutinePreferences(noveltyPreference = NoveltyPreference.FAMILIAR)

@@ -159,7 +159,7 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                     change(p.copy(foodPortrait = p.foodPortrait.copy(
                         routine = routine.copy(noveltyPreference = selected))))
                 }
-                Text("Знакомым считается блюдо, приготовление которого вы подтвердили. Выбор меняет порядок подходящих рецептов, но не строгие ограничения.",
+                Text("Отмечайте «Не пробовал» в опросе и подтверждайте приготовление: эти сигналы помогают выбирать новые или знакомые блюда. Это мягкое предпочтение и не меняет строгие ограничения.",
                     style = MaterialTheme.typography.bodySmall)
                 OneChoice("Готовить блюдо сразу на несколько дней",
                     (1..4).map { "$it ${if (it == 1) "день" else "дня"}" },

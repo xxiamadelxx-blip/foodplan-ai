@@ -118,8 +118,7 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Духовка").performScrollTo().assertExists()
         rule.onNodeWithText(NoveltyPreference.EXPLORE.title)
             .performScrollTo().performClick()
-        rule.onNodeWithText("Продолжить к выбору блюд")
-            .performScrollTo().performClick()
+        rule.onNodeWithText("Продолжить к выбору блюд").performClick()
 
         // The visual taste survey records all 25 real choices, not a seeded fixture.
         rule.onNodeWithText("Блюдо 1 из 25 · оценено 0 из 25").assertExists()
