@@ -19,6 +19,7 @@ import com.foodplan.domain.ShoppingDisplayNames
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -31,6 +32,25 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class FoodPlanAppFlowTest {
     @get:Rule val rule = createComposeRule()
+
+    private fun awaitSnapshot(
+        store: ProfileStore,
+        stage: String,
+        predicate: (ProfileSnapshot) -> Boolean
+    ): ProfileSnapshot = runBlocking {
+        try {
+            withTimeout(30_000) { store.snapshot.first(predicate) }
+        } catch (timeout: kotlinx.coroutines.TimeoutCancellationException) {
+            val latest = withTimeoutOrNull(1_000) { store.snapshot.first() }
+            throw AssertionError(
+                "Timed out waiting for $stage; latest snapshot: " +
+                    "saved=${latest?.previouslySaved}, votes=${latest?.tasteVotes?.size}, " +
+                    "budget=${latest?.profile?.budgetRub}, " +
+                    "weekSaved=${latest?.savedWeekSelection != null}",
+                timeout
+            )
+        }
+    }
 
     @Test fun newUserCanSetProfileChooseBudgetGenerateWeekReplaceMealAndSeeShopping() {
         // Isolate the real DataStore file from the installed app. Returning
@@ -79,8 +99,9 @@ class FoodPlanAppFlowTest {
                 if (index == 0) "taste-choice-LIKE" else "taste-choice-NEVER_TRIED"
             ).performClick()
         }
-        val surveyed = runBlocking {
-            withTimeout(30_000) { store.snapshot.first { it.tasteVotes.size == 25 } }
+        ScreenshotEvidence.capture("foodplan-after-votes.png")
+        val surveyed = awaitSnapshot(store, "all 25 taste votes") {
+            it.tasteVotes.size == 25
         }
         assertTrue("The saved portrait must include the selected flexible preference",
             "rice" in surveyed.profile.foodPortrait.preferences.likedIngredientIds)
@@ -90,8 +111,9 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-weekly-budget-exact-input")
             .performTextReplacement("356")
         rule.onNodeWithText("Собрать список на неделю").performClick()
-        val configured = runBlocking {
-            withTimeout(30_000) { store.snapshot.first { it.profile.budgetRub == "356" } }
+        ScreenshotEvidence.capture("foodplan-after-budget.png")
+        val configured = awaitSnapshot(store, "the exact weekly budget") {
+            it.profile.budgetRub == "356"
         }
         assertEquals(setOf("Пятёрочка"), configured.profile.stores)
         assertEquals(setOf("Плита", "Сковорода", "Кастрюля"),
@@ -135,8 +157,9 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-replacement-${selected.recipe.id}").performClick()
         rule.onNodeWithText(selected.recipe.name).assertExists()
 
-        val saved = runBlocking {
-            withTimeout(30_000) { store.snapshot.first { it.savedWeekSelection != null } }
+        ScreenshotEvidence.capture("foodplan-after-replacement.png")
+        val saved = awaitSnapshot(store, "the replacement week selection") {
+            it.savedWeekSelection != null
         }
         val restored = SavedWeekPlanner.restore(
             saved.profile, saved.tasteVotes, saved.pantryGrams,
