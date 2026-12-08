@@ -437,7 +437,7 @@ fun FoodPlanHomeScreen(
                                                     style = MaterialTheme.typography.titleMedium)
                                                 Text(RecipeFeedbackScoring.explain(profile,
                                                     meal.recipe, votes, pantryGrams.keys,
-                                                    favoriteRecipeIds),
+                                                    favoriteRecipeIds, recipeFeedback),
                                                     style = MaterialTheme.typography.bodySmall,
                                                     modifier = Modifier.testTag("home-meal-reason-$slot"))
                                                 Text("${meal.recipe.preparation.totalMinutes} мин · " +

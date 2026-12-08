@@ -108,11 +108,26 @@ class FoodPlanAppFlowTest {
 
         // The visual taste survey records all 25 real choices, not a seeded fixture.
         rule.onNodeWithText("Блюдо 1 из 25 · оценено 0 из 25").assertExists()
+        rule.waitForIdle()
         ScreenshotEvidence.capture("foodplan-tastes.png")
-        for (index in 0 until 25) {
-            rule.onNodeWithTag(
-                if (index == 0) "taste-choice-LIKE" else "taste-choice-NEVER_TRIED"
-            ).performClick()
+        val observedVotes = AtomicReference<ProfileSnapshot?>(null)
+        val voteObserver = CoroutineScope(Dispatchers.IO).launch {
+            store.snapshot.collect { observedVotes.set(it) }
+        }
+        try {
+            for (index in 0 until 25) {
+                rule.onNodeWithTag(
+                    if (index == 0) "taste-choice-LIKE" else "taste-choice-NEVER_TRIED"
+                ).performClick()
+                // The UI invokes persistence asynchronously. Wait for this real
+                // DataStore write before tapping the next card so completion of
+                // card 25 cannot race the test's final snapshot assertion.
+                rule.waitUntil(timeoutMillis = 10_000) {
+                    observedVotes.get()?.tasteVotes?.size == index + 1
+                }
+            }
+        } finally {
+            voteObserver.cancel()
         }
         val surveyed = awaitSnapshot(rule, store, "all 25 taste votes") {
             it.tasteVotes.size == 25

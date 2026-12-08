@@ -7,10 +7,15 @@ import org.junit.Test
 
 class RecipeFeedbackTest {
     private val quick = RecipePreparation(setOf("Плита"), 10, 15, 1, 1)
-    private fun candidate(id: String, ingredient: String = "rice", allergen: String? = null) =
+    private fun candidate(
+        id: String,
+        ingredient: String = "rice",
+        allergen: String? = null,
+        preparation: RecipePreparation = quick
+    ) =
         RecipeCandidate(id, id,
             RecipeSafety(setOf(ingredient), setOfNotNull(allergen), true),
-            setOf("Всеядный"), quick, emptySet())
+            setOf("Всеядный"), preparation, emptySet())
 
     private fun profile() = FoodProfile(age = "30", heightCm = "170", weightKg = "70",
         budgetRub = "5000", cookingMinutes = "35", appliances = setOf("Плита"))
@@ -47,6 +52,86 @@ class RecipeFeedbackTest {
         assertEquals(CandidateRejection.ALLERGEN, ranked.rejected["unsafe"])
     }
 
+    @Test fun repeatedTasteFeedbackAcrossDifferentRecipesSoftlyDeprioritizesSharedIngredients() {
+        val recipes = listOf(
+            candidate("declined-rice-one", "rice"),
+            candidate("declined-rice-two", "rice"),
+            candidate("c-new-rice-dish", "rice"),
+            candidate("d-new-potato-dish", "potato")
+        )
+        val feedback = listOf(
+            RecipeFeedback("declined-rice-one", FeedbackReason.TASTE, 1),
+            RecipeFeedback("declined-rice-two", FeedbackReason.TASTE, 2)
+        )
+
+        val ranked = RecipeRanker.rank(profile(), recipes, emptyMap(), feedback = feedback)
+
+        assertTrue("A different dish with a shared ingredient should rank lower after repeated taste feedback",
+            ranked.ranked.indexOfFirst { it.recipe.id == "d-new-potato-dish" } <
+                ranked.ranked.indexOfFirst { it.recipe.id == "c-new-rice-dish" })
+        assertTrue("Learned taste feedback stays soft; it must not remove a recipe",
+            ranked.ranked.any { it.recipe.id == "c-new-rice-dish" })
+    }
+
+    @Test fun oneOrRepeatedFeedbackOnOneRecipeDoesNotInferAnIngredientPreference() {
+        val recipes = listOf(
+            candidate("declined-rice", "rice"),
+            candidate("b-new-rice-dish", "rice"),
+            candidate("c-new-potato-dish", "potato")
+        )
+        val feedback = listOf(
+            RecipeFeedback("declined-rice", FeedbackReason.TASTE, 1),
+            RecipeFeedback("declined-rice", FeedbackReason.TASTE, 2),
+            RecipeFeedback("declined-rice", FeedbackReason.TASTE, 3)
+        )
+
+        val ranked = RecipeRanker.rank(profile(), recipes, emptyMap(), feedback = feedback)
+
+        assertTrue("Repeating feedback about one recipe must not generalize to its ingredients",
+            ranked.ranked.indexOfFirst { it.recipe.id == "b-new-rice-dish" } <
+                ranked.ranked.indexOfFirst { it.recipe.id == "c-new-potato-dish" })
+    }
+
+    @Test fun explicitLikedIngredientOutranksAnInferredTasteSignal() {
+        val p = profile().copy(foodPortrait = FoodPortrait(preferences =
+            FoodPreferences(likedIngredientIds = setOf("rice"))))
+        val recipes = listOf(
+            candidate("declined-rice-one", "rice"),
+            candidate("declined-rice-two", "rice"),
+            candidate("c-new-rice-dish", "rice"),
+            candidate("d-new-potato-dish", "potato")
+        )
+        val feedback = listOf(
+            RecipeFeedback("declined-rice-one", FeedbackReason.TASTE, 1),
+            RecipeFeedback("declined-rice-two", FeedbackReason.TASTE, 2)
+        )
+
+        val ranked = RecipeRanker.rank(p, recipes, emptyMap(), feedback = feedback)
+
+        assertEquals("c-new-rice-dish", ranked.ranked.first().recipe.id)
+    }
+
+    @Test fun repeatedTimeFeedbackAcrossDifferentRecipesGentlyPrefersFasterMeals() {
+        val long = RecipePreparation(setOf("Плита"), 25, 30, 3, 3)
+        val recipes = listOf(
+            candidate("declined-long-one", "rice", preparation = long),
+            candidate("declined-long-two", "potato", preparation = long),
+            candidate("c-new-long-dish", "beans", preparation = long),
+            candidate("d-new-quick-dish", "lentils", preparation = quick)
+        )
+        val feedback = listOf(
+            RecipeFeedback("declined-long-one", FeedbackReason.TIME, 1),
+            RecipeFeedback("declined-long-two", FeedbackReason.TIME, 2)
+        )
+
+        val ranked = RecipeRanker.rank(profile().copy(cookingEffort = CookingEffort.ALL_OUT),
+            recipes, emptyMap(), feedback = feedback)
+
+        assertTrue("Two distinct 'too long' reports should prefer a quicker feasible recipe",
+            ranked.ranked.indexOfFirst { it.recipe.id == "d-new-quick-dish" } <
+                ranked.ranked.indexOfFirst { it.recipe.id == "c-new-long-dish" })
+    }
+
     @Test fun explanationUsesUserSignalsAndHasAnHonestFallback() {
         val rice = OfflineRecipes.recipes.first { recipe ->
             recipe.ingredients.any { it.id == "rice" }
@@ -59,5 +144,22 @@ class RecipeFeedbackTest {
         assertTrue(RecipeFeedbackScoring.explain(profile(), rice, emptyMap(),
             pantryIngredientIds = setOf("rice")).contains("дома"))
         assertFalse(RecipeFeedbackScoring.explain(profile(), rice, emptyMap()).isBlank())
+    }
+
+    @Test fun explanationNamesRepeatedFeedbackWhenItAffectedRecipeRanking() {
+        val declined = OfflineRecipes.recipes.filter { recipe ->
+            recipe.ingredients.any { it.id == "rice" }
+        }.take(2)
+        val candidate = OfflineRecipes.recipes.first { recipe ->
+            recipe.id !in declined.map { it.id } && recipe.ingredients.any { it.id == "rice" }
+        }
+        val feedback = declined.mapIndexed { index, recipe ->
+            RecipeFeedback(recipe.id, FeedbackReason.TASTE, index.toLong() + 1)
+        }
+
+        val reason = RecipeFeedbackScoring.explain(profile(), candidate, emptyMap(),
+            feedback = feedback)
+
+        assertTrue(reason, reason.contains("несколько раз"))
     }
 }

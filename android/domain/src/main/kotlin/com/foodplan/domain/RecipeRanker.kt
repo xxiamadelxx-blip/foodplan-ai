@@ -23,8 +23,10 @@ data class RankedCandidate(
     val score: Int,
     /** Direct user preferences sort ahead of pantry and retailer graph matches. */
     val explicitPreferenceScore: Int = 0,
-    /** Explicit rejection of this recipe only; never inherited by its ingredients. */
-    val feedbackPenalty: Int = 0
+    /** Explicit rejection penalty for this recipe only. */
+    val feedbackPenalty: Int = 0,
+    /** Bounded learned soft preference; never acts as an exclusion. */
+    val adaptiveFeedbackPenalty: Int = 0
 )
 data class RankedCandidates(
     val ranked: List<RankedCandidate>,
@@ -61,6 +63,15 @@ object RecipeRanker {
             profile.foodPortrait.preferences.cookingMethodTags
         val normalizedTags = preferredTags.map { it.lowercase() }.toSet()
         val explicitFavorites = favoriteRecipeIds
+        val feedbackIngredientCatalog = buildMap {
+            OfflineRecipes.recipes.forEach { recipe ->
+                put(recipe.id, recipe.ingredients.map { it.id }.toSet())
+            }
+            recipes.forEach { recipe ->
+                put(recipe.id, recipe.safety.ingredientIds)
+            }
+        }
+        val feedbackAdaptation = RecipeFeedbackScoring.adapt(feedback, feedbackIngredientCatalog)
         val accepted = mutableListOf<RankedCandidate>()
         val rejections = linkedMapOf<String, CandidateRejection>()
 
@@ -109,11 +120,14 @@ object RecipeRanker {
                 val explicitTagBonus = (normalizedTags intersect recipe.tags
                     .map { it.lowercase() }.toSet()).size * 12
                 val feedbackPenalty = RecipeFeedbackScoring.penalty(recipe.id, feedback)
+                val adaptiveFeedbackPenalty = RecipeFeedbackScoring.adaptivePenalty(
+                    recipe, feedbackAdaptation)
                 val explicitPreferenceScore = preferenceScore * 4 + effortBonus + favoriteBonus +
                     likedIngredientBonus + explicitTagBonus - dislikedIngredientPenalty - penalty
                 accepted.add(RankedCandidate(recipe,
-                    explicitPreferenceScore + draftBonus + productGraphBonus - feedbackPenalty,
-                    explicitPreferenceScore, feedbackPenalty))
+                    explicitPreferenceScore + draftBonus + productGraphBonus - feedbackPenalty -
+                        adaptiveFeedbackPenalty,
+                    explicitPreferenceScore, feedbackPenalty, adaptiveFeedbackPenalty))
             }
         }
         // Stable deterministic ranking; identical scores do not cause random order shifts.
