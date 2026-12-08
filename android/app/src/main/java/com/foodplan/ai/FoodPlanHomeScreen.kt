@@ -153,13 +153,13 @@ fun FoodPlanHomeScreen(
         )
     } else null
     val refinementStore = profile.stores.sorted().firstOrNull()
+    val refinementPriceNow = remember(page, profile.city, profile.stores) {
+        System.currentTimeMillis()
+    }
     val refinementManualInputs = freshManualPricesByStore(profile.city,
         profile.stores, manualPrices, manualPricePackGrams,
         manualPriceUpdatedAtEpochMs, refinementPriceNow)
     val refinementPricePrefix = refinementStore?.let { "${profile.city}|$it|" }
-    val refinementPriceNow = remember(page, profile.city, profile.stores) {
-        System.currentTimeMillis()
-    }
     val scopedRefinementPrices = refinementPricePrefix?.let { prefix ->
         manualPrices.filterKeys { it.startsWith(prefix) }
             .mapKeys { it.key.removePrefix(prefix) }
