@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 · baseline onboarding field visibility for M6
+
+- Exact M6 run [#48050026580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026580) logged the selected nodes and showed the height field extending below its ScrollView. The script tapped its clipped lower edge and never focused the field.
+- The driver now scrolls clipped editable controls into view, rereads the actual accessibility tree and only then taps/types. Added unit coverage for scroll distance and fresh-node reselection.
+- Focused M6 driver tests: **13/13**; full Python suite: **233/233**; `git diff --check`: PASS. Exact emulator update/profile restore is pending.
+
 ## 2026-12-08 · production flow, pantry and allergy E2E verified
 
 - Exact app SHA `f9c2f19` passed Android CI [#48046423489](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423489): JVM/debug APK/evidence exports, **106/106 UI tests**, and emulator force-stop/cold relaunch **8/8**.

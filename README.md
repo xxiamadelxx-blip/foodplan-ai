@@ -40,7 +40,10 @@
   plan. It did not establish a purchasable, nutritionally adequate week.
 - M6 [#48046423488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423488)
   stopped before installing an update because the baseline profile driver could
-  not focus the height field. A diagnostic-only follow-up is pending exact CI.
+  not focus the height field. Run [#48050026580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026580)
+  showed that field was clipped by the onboarding scroll area; a local fix now
+  scrolls and rechecks the visible field before typing. Host tests are 233/233;
+  exact Android CI for the fix is pending.
 - M4 Magnit evidence [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
   covered 34/35 public prices; known subtotal **7,450.98 ₽**, full week
   UNKNOWN. The current Pyaterochka basket remains unpriced. Price report and

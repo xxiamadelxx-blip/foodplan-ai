@@ -10,6 +10,8 @@ from m6_installed_update_smoke import (
     _contains_point,
     _enter_field,
     _is_focused_editable,
+    _scroll_delta,
+    _scroll_target_into_view,
     _select_tap_node,
     inspect_apk,
     validate_baseline_evidence,
@@ -116,6 +118,37 @@ class M6UpdateSmokeTests(unittest.TestCase):
                  "bounds": "[20,80][300,145]", "clickable": "true"}
         target = _select_tap_node([label, field], "Рост, см")
         self.assertIs(field, target)
+
+    def test_scroll_delta_brings_partially_clipped_profile_field_fully_into_view(self):
+        self.assertEqual(("up", 55), _scroll_delta(
+            "[20,444][300,508]", "[20,31][300,477]"))
+        self.assertEqual(("down", 55), _scroll_delta(
+            "[20,0][300,60]", "[20,31][300,477]"))
+        self.assertIsNone(_scroll_delta(
+            "[20,100][300,145]", "[20,31][300,477]"))
+
+    @patch("m6_installed_update_smoke.time.sleep", return_value=None)
+    @patch("m6_installed_update_smoke._read_ui")
+    @patch("m6_installed_update_smoke._adb")
+    def test_clipped_editable_is_scrolled_then_reselected_from_fresh_hierarchy(
+            self, adb, read_ui, sleep):
+        viewport = {"class": "android.widget.ScrollView", "scrollable": "true",
+                    "bounds": "[20,31][300,477]"}
+        old_label = {"class": "android.widget.TextView", "text": "Рост, см",
+                     "bounds": "[36,443][87,459]"}
+        old_field = {"class": "android.widget.EditText", "text": "",
+                     "bounds": "[20,444][300,508]"}
+        new_label = {**old_label, "bounds": "[36,388][87,404]"}
+        new_field = {**old_field, "bounds": "[20,389][300,453]"}
+        read_ui.return_value = ("<hierarchy />", [viewport, new_label, new_field])
+
+        nodes, target = _scroll_target_into_view(
+            [viewport, old_label, old_field], old_field, "Рост, см")
+
+        adb.assert_called_once_with("shell", "input", "swipe", "160", "447",
+                                    "160", "392", "300")
+        self.assertIs(new_field, target)
+        self.assertEqual([viewport, new_label, new_field], nodes)
 
     @patch("m6_installed_update_smoke.time.sleep", return_value=None)
     @patch("m6_installed_update_smoke._read_ui")

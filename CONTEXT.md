@@ -29,6 +29,7 @@
 - Existing checkout: `m4/integrated-retail-20261022`, draft PR #3. No new
   repository or parallel app was created. Exact app commit
   [`f9c2f19`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f9c2f19a687dfd21534ae517590dfb4b3dee215f).
+  Current pushed repository head is [`337204d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/337204d83f6daa63a8d688ee74244410a74b0075), whose app code is unchanged from the exact-tested `f9c2f19`.
 - Android CI [#48046423489](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423489)
   passed JVM/APK/evidence exports and **106/106 Android emulator UI tests**.
   M5 force-stop/cold relaunch passed **8/8 on an emulator**; this is not a
@@ -41,8 +42,11 @@
   affordability were not established.
 - M6 update [#48046423488](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48046423488)
   stopped before in-place install: baseline UI could not focus `Рост, см`.
-  Current local-only follow-up adds accessible-target diagnostics and a host
-  regression test; exact CI is next. Do not claim update compatibility yet.
+  Exact diagnostics [#48050026580](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48050026580)
+  showed the test tapped at y=476 while the ScrollView clipped the field at y=477.
+  Local driver now scrolls a clipped editable into view and rereads its
+  accessibility tree; 233/233 Python tests pass. Exact Android CI for this
+  fix is pending. Do not claim update compatibility yet.
 - M4 read-only Magnit evidence [#48044951107](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48044951107)
   on earlier code SHA `0e2f3f5`: 34/35 public prices, known subtotal
   **7,450.98 ₽**, full week UNKNOWN. These prices are not mapped to the

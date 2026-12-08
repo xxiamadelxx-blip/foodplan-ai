@@ -168,6 +168,70 @@ def _bounds_area(bounds):
     return max(0, right - left) * max(0, bottom - top)
 
 
+def _bounds_rect(bounds):
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+    if match is None:
+        raise RuntimeError("UI_CONTROL_HAS_INVALID_BOUNDS")
+    return tuple(map(int, match.groups()))
+
+
+def _scroll_delta(target_bounds, viewport_bounds):
+    """Return the finger direction and distance needed to reveal a clipped node."""
+    _, target_top, _, target_bottom = _bounds_rect(target_bounds)
+    _, viewport_top, _, viewport_bottom = _bounds_rect(viewport_bounds)
+    if target_top < viewport_top:
+        return ("down", viewport_top - target_top + 24)
+    if target_bottom > viewport_bottom:
+        return ("up", target_bottom - viewport_bottom + 24)
+    return None
+
+
+def _scroll_target_into_view(nodes, target, label):
+    if not _is_editable(target):
+        return nodes, target
+    for _ in range(4):
+        target_bounds = target.get("bounds", "")
+        target_left, _, target_right, _ = _bounds_rect(target_bounds)
+        viewports = []
+        for node in nodes:
+            if node.get("scrollable") != "true":
+                continue
+            left, top, right, bottom = _bounds_rect(node.get("bounds", ""))
+            if target_right > left and target_left < right:
+                viewports.append((node, (left, top, right, bottom)))
+        if not viewports:
+            return nodes, target
+
+        viewport, (left, top, right, bottom) = min(
+            viewports, key=lambda item: _bounds_area(item[0].get("bounds", "")))
+        action = _scroll_delta(target_bounds, viewport.get("bounds", ""))
+        if action is None:
+            return nodes, target
+
+        direction, distance = action
+        x = (left + right) // 2
+        if direction == "up":
+            start_y = bottom - 30
+            end_y = max(top + 30, start_y - distance)
+        else:
+            start_y = top + 30
+            end_y = min(bottom - 30, start_y + distance)
+        _adb("shell", "input", "swipe", str(x), str(start_y), str(x),
+             str(end_y), "300")
+        time.sleep(0.25)
+        _, nodes = _read_ui()
+        target = _select_tap_node(nodes, label)
+
+    target_left, _, target_right, _ = _bounds_rect(target.get("bounds", ""))
+    if any(node.get("scrollable") == "true" and
+           target_right > _bounds_rect(node.get("bounds", ""))[0] and
+           target_left < _bounds_rect(node.get("bounds", ""))[2] and
+           _scroll_delta(target.get("bounds", ""), node.get("bounds", ""))
+           for node in nodes):
+        raise RuntimeError("UI_CONTROL_NOT_FULLY_VISIBLE: " + label)
+    return nodes, target
+
+
 def _await_text(text, seconds=45):
     deadline = time.monotonic() + seconds
     last = ""
@@ -194,6 +258,7 @@ def _center(bounds):
 
 def _tap(nodes, text):
     target = _select_tap_node(nodes, text)
+    nodes, target = _scroll_target_into_view(nodes, target, text)
     x, y = _center(target.get("bounds", ""))
     print("UI_TAP_TARGET " + text + " " + json.dumps(
         {key: target.get(key) for key in ("class", "text", "hint", "bounds",
