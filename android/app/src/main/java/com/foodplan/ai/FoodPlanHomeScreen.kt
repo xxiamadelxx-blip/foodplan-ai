@@ -80,9 +80,18 @@ fun FoodPlanHomeScreen(
     var weekRevision by remember { mutableIntStateOf(0) }
     var newWeekSequence by remember { mutableIntStateOf(0) }
     var automaticMealChanges by remember { mutableIntStateOf(0) }
-    fun commitWeekPlan(updated: PlanningResult.Success, automaticChanges: Int = 0) {
+    var automaticMealChangesUsedManualPrices by remember { mutableStateOf(false) }
+    var automaticMealChangesUsedRetailerPrices by remember { mutableStateOf(false) }
+    fun commitWeekPlan(
+        updated: PlanningResult.Success,
+        automaticChanges: Int = 0,
+        usedManualPriceEstimates: Boolean = false,
+        usedRetailerPrices: Boolean = false
+    ) {
         weekRevision++
         automaticMealChanges = automaticChanges
+        automaticMealChangesUsedManualPrices = usedManualPriceEstimates
+        automaticMealChangesUsedRetailerPrices = usedRetailerPrices
         planned = updated
         onSaveWeekSelection(SavedWeekPlanner.capture(updated, profile, votes, pantryGrams))
     }
@@ -132,6 +141,33 @@ fun FoodPlanHomeScreen(
             System.currentTimeMillis(), profile.allergens.isNotBlank()
         )
     } else null
+    val refinementStore = profile.stores.singleOrNull()
+    val refinementPricePrefix = refinementStore?.let { "${profile.city}|$it|" }
+    val refinementPriceNow = System.currentTimeMillis()
+    val scopedRefinementPrices = refinementPricePrefix?.let { prefix ->
+        manualPrices.filterKeys { it.startsWith(prefix) }
+            .mapKeys { it.key.removePrefix(prefix) }
+    }.orEmpty()
+    val scopedRefinementPackGrams = refinementPricePrefix?.let { prefix ->
+        manualPricePackGrams.filterKeys { it.startsWith(prefix) }
+            .mapKeys { it.key.removePrefix(prefix) }
+    }.orEmpty()
+    val scopedRefinementUpdatedAt = refinementPricePrefix?.let { prefix ->
+        manualPriceUpdatedAtEpochMs.filterKeys { it.startsWith(prefix) }
+            .mapKeys { it.key.removePrefix(prefix) }
+    }.orEmpty()
+    val freshRefinementPriceIds = scopedRefinementPrices.keys.filter { id ->
+        val savedAt = scopedRefinementUpdatedAt[id]
+        savedAt != null && savedAt <= refinementPriceNow &&
+            refinementPriceNow - savedAt <= MANUAL_PRICE_MAX_AGE_MS &&
+            scopedRefinementPackGrams[id] != null
+    }.toSet()
+    val freshRefinementPrices = scopedRefinementPrices.filterKeys {
+        it in freshRefinementPriceIds
+    }
+    val freshRefinementPackGrams = scopedRefinementPackGrams.filterKeys {
+        it in freshRefinementPriceIds
+    }
     LaunchedEffect(page, profile.stores, automaticShoppingKey,
         automaticCatalogReadingEnabled) {
         if (profile.stores.singleOrNull() != "Магнит" ||
@@ -198,25 +234,37 @@ fun FoodPlanHomeScreen(
 
 
     // M3: deterministic, offline-friendly budget refinement without AI or an API
-    // key. Only actual eligible, non-stale retailer observations permit changes.
+    // key. It can use eligible retailer observations and fresh, scoped user
+    // estimates; the two price sources stay distinct in the returned basket.
     // User-selected meals / batch cooking are hard locks in BudgetWeekRefiner.
     // Run CPU-heavy multi-recipe search off the UI thread. A concurrent manual
     // change or new-week reset invalidates the in-flight result.
     LaunchedEffect(profile.budgetRub, profile.city, profile.stores,
-        planningFingerprint, votes, pantryGrams, retailerOffers, newWeekSequence) {
+        planningFingerprint, votes, pantryGrams, retailerOffers, manualPrices,
+        manualPricePackGrams, manualPriceUpdatedAtEpochMs, newWeekSequence) {
         automaticMealChanges = 0
+        automaticMealChangesUsedManualPrices = false
+        automaticMealChangesUsedRetailerPrices = false
         val current = planned as? PlanningResult.Success ?: return@LaunchedEffect
         val store = profile.stores.singleOrNull() ?: return@LaunchedEffect
-        if (retailerOffers.isEmpty() || WeeklyBudget.parse(profile.budgetRub) == null)
+        if ((retailerOffers.isEmpty() && freshRefinementPrices.isEmpty()) ||
+            WeeklyBudget.parse(profile.budgetRub) == null)
             return@LaunchedEffect
         val revisionAtStart = weekRevision
         val calculated = withContext(Dispatchers.Default) {
             BudgetWeekRefiner.refine(current, profile, votes, retailerOffers,
-                store, System.currentTimeMillis(), pantryGrams)
+                store, refinementPriceNow, pantryGrams,
+                manualPriceKopeksByIngredient = freshRefinementPrices,
+                manualPackGramsByIngredient = freshRefinementPackGrams)
         }
         if (calculated.numberOfMealChanges > 0 && weekRevision == revisionAtStart &&
             planned === current) {
-            commitWeekPlan(calculated.plan, calculated.numberOfMealChanges)
+            commitWeekPlan(calculated.plan, calculated.numberOfMealChanges,
+                calculated.basket.items.any {
+                    it.priceSource == BasketPriceSource.USER_ENTERED
+                }, calculated.basket.items.any {
+                    it.priceSource == BasketPriceSource.RETAILER_OBSERVATION
+                })
         }
     }
 
@@ -281,6 +329,14 @@ fun FoodPlanHomeScreen(
                     profile, pantryGrams, retailerOffers, planned,
                     onSaveProfile, automaticMealChanges,
                     publicSearchResult, publicSearchLoading,
+                    manualPrices = manualPrices,
+                    manualPricePackGrams = manualPricePackGrams,
+                    manualPriceUpdatedAtEpochMs = manualPriceUpdatedAtEpochMs,
+                    onSaveManualPrice = onSaveManualPrice,
+                    automaticMealChangesUsedManualPrices =
+                        automaticMealChangesUsedManualPrices,
+                    automaticMealChangesUsedRetailerPrices =
+                        automaticMealChangesUsedRetailerPrices,
                     autoQuote = autoQuote.takeIf {
                         profile.stores.singleOrNull() == "Магнит" &&
                             autoQuoteKey == automaticShoppingKey
@@ -740,6 +796,12 @@ private fun GroceriesHome(
     automaticMealChanges: Int = 0,
     publicSearchResult: PublicSearchDiscovery? = null,
     publicSearchLoading: Boolean = false,
+    manualPrices: Map<String, Long> = emptyMap(),
+    manualPricePackGrams: Map<String, Int> = emptyMap(),
+    manualPriceUpdatedAtEpochMs: Map<String, Long> = emptyMap(),
+    onSaveManualPrice: (String, String, String, Long, Int) -> Unit = { _, _, _, _, _ -> },
+    automaticMealChangesUsedManualPrices: Boolean = false,
+    automaticMealChangesUsedRetailerPrices: Boolean = false,
     autoQuote: RetailWeekQuote? = null,
     autoRunning: Boolean = false,
     autoFinished: Boolean = false,
@@ -902,8 +964,14 @@ private fun GroceriesHome(
                     Text("Посмотреть 7 дней и рецепты")
                 }
                 if (automaticMealChanges > 0) {
+                    val priceBasis = when {
+                        automaticMealChangesUsedManualPrices && automaticMealChangesUsedRetailerPrices ->
+                            "вашим оценкам и ценам каталога"
+                        automaticMealChangesUsedManualPrices -> "вашим оценкам"
+                        else -> "ценам каталога"
+                    }
                     Text("Меню автоматически скорректировано под бюджет: " +
-                        "$automaticMealChanges замен блюд по наблюдаемым ценам.",
+                        "$automaticMealChanges замен блюд по $priceBasis.",
                         modifier = Modifier.testTag("home-budget-auto-refined"),
                         style = MaterialTheme.typography.bodySmall)
                 }

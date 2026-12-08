@@ -26,15 +26,18 @@ object BudgetWeekRefiner {
         pantryGrams: Map<String, Int> = emptyMap(),
         /** Explicit meal choices and multi-day batches are immutable user decisions. */
         lockedMeals: Set<Pair<Int, Int>> = emptySet(),
-        favoriteRecipeIds: Set<String> = emptySet()
+        favoriteRecipeIds: Set<String> = emptySet(),
+        /** Fresh, city/store-scoped estimates supplied by the UI. Never retailer observations. */
+        manualPriceKopeksByIngredient: Map<String, Long> = emptyMap(),
+        manualPackGramsByIngredient: Map<String, Int> = emptyMap()
     ): BudgetWeekResult {
         val budget=WeeklyBudget.parse(profile.budgetRub)?.toLong()
             ?: return BudgetWeekResult(plan,unpriced(plan,profile),0,BudgetWeekStatus.MISSING_PRICES)
         fun shopping(days:List<PlannedDay>) =
             ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
         fun quote(needs:List<ShoppingNeed>) = BudgetBasketOptimizer.choose(
-            needs,
-            offers,profile.city,store,budget,nowEpochMs
+            needs, offers,profile.city,store,budget,nowEpochMs,
+            manualPriceKopeksByIngredient,manualPackGramsByIngredient
         )
         var working=plan
         var workingNeeds=shopping(working.days)

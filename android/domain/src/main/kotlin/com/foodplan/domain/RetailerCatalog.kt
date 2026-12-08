@@ -198,7 +198,6 @@ object RetailerBasketPricing {
     const val MAX_INDICATIVE_AGE_MS = 7L * 24 * 60 * 60 * 1000
     // These recipe quantities cannot be compared to a generic package mass:
     // pieces, peel, can liquid, and liquid volume require their own evidence.
-    private val manualMassNotComparable = setOf("banana", "egg", "oil", "chickpeas")
     fun estimate(
         shopping: List<ShoppingNeed>, prices: List<RetailerOffer>,
         city: String, shop: String, budgetRub: String, nowEpochMs: Long,
@@ -249,7 +248,7 @@ object RetailerBasketPricing {
         packageGrams: Map<String, Int>
     ): RetailerLineEstimate {
         val id = needed.ingredient.id
-        if (id in manualMassNotComparable) {
+        if (id in ManualBasketPrices.packageMassNotComparable) {
             return RetailerLineEstimate(id, needed.grams, null, null, null, 0, null)
         }
         val price = prices[id]?.takeIf { it in 1L..10_000_000L }

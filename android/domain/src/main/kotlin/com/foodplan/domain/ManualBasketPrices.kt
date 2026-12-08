@@ -14,7 +14,7 @@ data class PriceEstimate(
 }
 
 object ManualBasketPrices {
-    private val packageMassNotComparable = setOf("banana", "egg", "oil", "chickpeas")
+    internal val packageMassNotComparable = setOf("banana", "egg", "oil", "chickpeas")
     fun fromRubles(text: String): Long? {
         val normalized = text.trim().replace(',','.')
         if (!normalized.matches(Regex("[0-9]{1,7}(\\.[0-9]{1,2})?"))) return null

@@ -215,4 +215,43 @@ class BudgetWeekRefinerTest {
             refined.status != BudgetWeekStatus.WITHIN_BUDGET)
     }
 
+    @Test fun freshUserPackagePricesCanChangeMenuAndRemainClearlyUserEstimates() {
+        val p=profile("2500")
+        val breakfast=OfflineRecipes.recipes.first { it.id=="breakfast_oats_apple_water" }
+        val chicken=OfflineRecipes.recipes.first { it.id=="main_chicken_rice_broccoli_pan" }
+        val days=(0..6).map { day ->
+            PlannedDay(day,listOf(
+                PlannedMeal(breakfast,1.0,OfflineRecipes.nutrition(breakfast)),
+                PlannedMeal(chicken,1.0,OfflineRecipes.nutrition(chicken))
+            ))
+        }
+        val initial=PlanningResult.Success(days,
+            ShoppingAggregation.fromDays(days,p.household.toInt()),null,emptyList())
+        val packGrams=OfflineRecipes.ingredients.values
+            .filterNot { it.id in setOf("banana","egg","oil","chickpeas") }
+            .associate { it.id to it.packGrams }
+        val manualPrices=packGrams.keys.associateWith { id ->
+            if (id=="chicken") 150_000L else 100L
+        }
+        val nonComparableOffers=syntheticCatalog().filter {
+            it.ingredientId in setOf("banana","egg","oil","chickpeas")
+        }
+
+        val result=BudgetWeekRefiner.refine(
+            initial,p,emptyMap(),nonComparableOffers,"Магнит",110_000L,
+            manualPriceKopeksByIngredient=manualPrices,
+            manualPackGramsByIngredient=packGrams
+        )
+
+        assertTrue("Fresh user costs above budget should cause safe meal alternatives",
+            result.numberOfMealChanges>0)
+        assertTrue(result.basket.items.any { it.priceSource==BasketPriceSource.USER_ENTERED })
+        assertFalse("A basket containing user estimates cannot confirm stock",
+            result.basket.stockConfirmed)
+        assertNotEquals(BudgetWeekStatus.MISSING_PRICES,result.status)
+        assertNotEquals("A user estimate must not be presented as retailer evidence",
+            "https://magnit.ru/product/fixture-chicken",
+            result.basket.items.firstOrNull { it.ingredientId=="chicken" }?.productUrl)
+    }
+
 }

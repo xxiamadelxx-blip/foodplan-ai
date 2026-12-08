@@ -299,6 +299,72 @@ class FoodPlanHomeScreenTest {
         }
     }
 
+    @Test fun freshUserPackageEstimatesReachTheActiveAutomaticMenuRefiner() {
+        val options=profile.copy(
+            budgetRub="2500",stores=setOf("Магнит"),household="1",mealsPerDay="2",
+            cookingMinutes="240",cookingEffort=CookingEffort.ALL_OUT,
+            appliances=com.foodplan.domain.KitchenEquipment.choices.toSet()
+        )
+        val recipes=com.foodplan.domain.OfflineRecipes
+        val breakfast=recipes.recipes.first { it.id=="breakfast_oats_apple_water" }
+        val chicken=recipes.recipes.first { it.id=="main_chicken_rice_broccoli_pan" }
+        val days=(0..6).map { index ->
+            com.foodplan.domain.PlannedDay(index,listOf(
+                com.foodplan.domain.PlannedMeal(breakfast,1.0,recipes.nutrition(breakfast)),
+                com.foodplan.domain.PlannedMeal(chicken,1.0,recipes.nutrition(chicken))
+            ))
+        }
+        val plan=com.foodplan.domain.PlanningResult.Success(
+            days,com.foodplan.domain.ShoppingAggregation.fromDays(days,1),null,emptyList()
+        )
+        val saved=com.foodplan.domain.SavedWeekPlanner.capture(plan,options,emptyMap(),emptyMap())
+        val now=System.currentTimeMillis()
+        val unsupported=setOf("banana","egg","oil","chickpeas")
+        val scopedPrices=recipes.ingredients.values.filterNot { it.id in unsupported }
+            .associate { ingredient ->
+                "${options.city}|Магнит|${ingredient.id}" to
+                    if (ingredient.id=="chicken") 150_000L else 100L
+            }
+        val scopedPacks=recipes.ingredients.values.filterNot { it.id in unsupported }
+            .associate { "${options.city}|Магнит|${it.id}" to it.packGrams }
+        val scopedUpdated=recipes.ingredients.values.filterNot { it.id in unsupported }
+            .associate { "${options.city}|Магнит|${it.id}" to now }
+        val nonComparableOffers=recipes.ingredients.values.filter { it.id in unsupported }
+            .map { ingredient ->
+                com.foodplan.domain.RetailerOffer(
+                    ingredient.id,"Магнит",options.city,
+                    "${ingredient.name} ${ingredient.packGrams}г",
+                    "https://magnit.ru/product/user-price-fixture-${ingredient.id}",
+                    ingredient.packGrams,11_000L,now,true,
+                    com.foodplan.domain.ListingAvailability.IN_STOCK
+                )
+            }
+        var savedAutomatically=false
+
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                options,emptyMap(),retailerOffers=nonComparableOffers,
+                manualPrices=scopedPrices,manualPricePackGrams=scopedPacks,
+                manualPriceUpdatedAtEpochMs=scopedUpdated,
+                savedWeekSelection=saved,automaticCatalogReadingEnabled=false,
+                onSaveWeekSelection={ savedAutomatically=true }
+            )
+        } }
+
+        rule.waitUntil(timeoutMillis=90_000) {
+            rule.onAllNodesWithTag("home-budget-auto-refined")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("home-budget-auto-refined")
+            .assertExists()
+        rule.onNodeWithText("по вашим оценкам и ценам каталога",substring=true)
+            .assertExists()
+        rule.runOnIdle {
+            org.junit.Assert.assertTrue("Automatic user-price refinement must persist",
+                savedAutomatically)
+        }
+    }
+
     @Test fun groceriesUseEmbeddedAutomaticStoreScannerNotManualCatalogScreen() {
         val options = profile.copy(stores = setOf("Магнит"))
         rule.setContent {

@@ -189,15 +189,29 @@ fun WeeklyPlanScreen(
                             screenResult.shopping,retailerOffers,
                             profile.city,chosenStore,
                             WeeklyBudget.parse(profile.budgetRub)?.toLong() ?: 0L,
-                            System.currentTimeMillis()
+                            System.currentTimeMillis(),
+                            manualPriceKopeksByIngredient = scopedPrices,
+                            manualPackGramsByIngredient = scopedPackageGrams
                         )
                         Text("Подбор по недельному бюджету: ${profile.budgetRub} ₽",
                             style = MaterialTheme.typography.titleMedium)
                         Text("Вариантов в списке: ${selectedBasket.items.size}; " +
                             "не найдены: ${selectedBasket.missingIngredientIds.size}.")
-                        Text("Сумма выбранных упаковок: ~${ManualBasketPrices.formatKopeks(selectedBasket.estimatedTotalKopeks)} ₽.")
+                        val usesUserEstimate = selectedBasket.items.any {
+                            it.priceSource == BasketPriceSource.USER_ENTERED
+                        }
+                        val usesCatalogPrice = selectedBasket.items.any {
+                            it.priceSource == BasketPriceSource.RETAILER_OBSERVATION
+                        }
+                        val selectedPriceBasis = when {
+                            usesUserEstimate && usesCatalogPrice -> "по ценам каталога и вашим оценкам"
+                            usesUserEstimate -> "по вашим оценкам"
+                            else -> "по ценам каталога"
+                        }
+                        Text("Сумма выбранных упаковок $selectedPriceBasis: " +
+                            "~${ManualBasketPrices.formatKopeks(selectedBasket.estimatedTotalKopeks)} ₽.")
                         when(selectedBasket.fitsBudget) {
-                            true -> Text("В пределах бюджета по известным ценам. " +
+                            true -> Text("В пределах бюджета $selectedPriceBasis. " +
                                 "Наличие и доставка проверяются отдельно.")
                             false -> Text(
                                 if (selectedBasket.complete) {
@@ -226,7 +240,8 @@ fun WeeklyPlanScreen(
                             style = MaterialTheme.typography.bodySmall)
                         Button(
                             enabled=!budgetOptimizationRunning &&
-                                retailerOffers.any { it.storeName==chosenStore },
+                                (retailerOffers.any { it.storeName==chosenStore } ||
+                                    scopedPrices.isNotEmpty()),
                             onClick={
                                 val from=result as? PlanningResult.Success ?: return@Button
                                 budgetOptimizationRunning=true
@@ -235,7 +250,9 @@ fun WeeklyPlanScreen(
                                         val refined=withContext(Dispatchers.Default) {
                                             BudgetWeekRefiner.refine(
                                                 from,profile,votes,retailerOffers,chosenStore,
-                                                System.currentTimeMillis(),pantryGrams
+                                                System.currentTimeMillis(),pantryGrams,
+                                                manualPriceKopeksByIngredient = scopedPrices,
+                                                manualPackGramsByIngredient = scopedPackageGrams
                                             )
                                         }
                                         if(refined.status==BudgetWeekStatus.MISSING_PRICES) {
@@ -270,7 +287,7 @@ fun WeeklyPlanScreen(
                                 style = MaterialTheme.typography.bodySmall)
                         }
                         selectedBasket.items.forEach { item ->
-                            Text("${item.productName}: ${item.packs} уп. · " +
+                            Text("${item.productName ?: "Ваша оценка"}: ${item.packs} уп. · " +
                                 "${ManualBasketPrices.formatKopeks(item.costKopeks)} ₽ · " +
                                 (item.ratingStars?.let { "★ $it (" + (item.reviewCount?.toString() ?: "отзывов нет данных") + ")" }
                                     ?: "нет данных об отзывах") +
