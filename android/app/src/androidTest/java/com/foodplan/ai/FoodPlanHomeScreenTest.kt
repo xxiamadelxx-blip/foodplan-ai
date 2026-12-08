@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import com.foodplan.domain.SavedWeekSelection
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -122,6 +123,25 @@ class FoodPlanHomeScreenTest {
 
         assertEquals(PantryEntry("rice", 800, "2099-12-31"), saved.value)
         rule.onNodeWithTag("home-pantry-line-rice").assertExists()
+    }
+
+    @Test fun failedPantryWriteKeepsEditorOpenAndShowsAnError() {
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(),
+                automaticCatalogReadingEnabled = false,
+                onSavePantryItem = { _, _, _, completed -> completed(false) }
+            )
+        } }
+
+        rule.onNodeWithText("Настройки").performClick()
+        rule.onNodeWithTag("home-pantry-add").performScrollTo().performClick()
+        rule.onNodeWithTag("pantry-choice-rice").performScrollTo().performClick()
+        rule.onNodeWithTag("home-pantry-amount").performTextReplacement("500")
+        rule.onNodeWithTag("home-pantry-save").assertIsEnabled().performClick()
+
+        rule.onNodeWithTag("home-pantry-save-error").assertExists()
+        rule.onNodeWithTag("home-pantry-amount").assertExists()
     }
 
     @Test fun pantryIsOnlyConsumedAfterTheUserConfirmsCooking() {

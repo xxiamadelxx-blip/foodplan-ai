@@ -1652,7 +1652,13 @@ private fun HomePantryStockSection(
                     amountText = grams.toString()
                     bestBeforeText = entry.bestBeforeIsoDate.orEmpty()
                 }) { Text("Изменить") }
-                TextButton(onClick = { onSavePantryItem(id, 0, null) }) {
+                TextButton(onClick = {
+                    saveError = null
+                    onSavePantryItem(id, 0, null) { saved ->
+                        if (!saved)
+                            saveError = "Не удалось сохранить запас. Проверьте данные и повторите."
+                    }
+                }) {
                     Text("Убрать")
                 }
             }
@@ -1661,6 +1667,12 @@ private fun HomePantryStockSection(
             onClick = { showIngredientPicker = true },
             modifier = Modifier.fillMaxWidth().testTag("home-pantry-add")
         ) { Text("Добавить продукт") }
+        if (editingIngredientId == null) {
+            saveError?.let { message ->
+                Text(message, color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("home-pantry-save-error"))
+            }
+        }
     }
 
     if (showIngredientPicker) {
