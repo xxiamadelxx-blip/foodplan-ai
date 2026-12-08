@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -47,8 +48,12 @@ class FoodPlanAppFlowTest {
         rule.setContent { MaterialTheme { FoodPlanApp(store) } }
 
         // First run: personal details, goal, restrictions/preferences and kitchen.
-        // This heading shares a merged parent with form semantics; query the
-        // unmerged Compose tree to assert the actual visible title.
+        // DataStore loads asynchronously on the first run. Wait for the actual
+        // onboarding screen instead of racing the initial progress indicator.
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithText("FoodPlan AI", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNodeWithText("FoodPlan AI", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("Возраст, лет").performTextReplacement("30")
         rule.onNodeWithText("Рост, см").performScrollTo().performTextReplacement("170")
