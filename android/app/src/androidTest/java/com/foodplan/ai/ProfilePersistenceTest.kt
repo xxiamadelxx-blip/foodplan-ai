@@ -123,14 +123,16 @@ class ProfilePersistenceTest {
             override fun getApplicationContext(): Context = this
             override fun getFilesDir(): File = isolatedFiles
         }
-        ProfileStore(isolated).recordRecipeFeedback("cur_omelette_tomato", FeedbackReason.TIME)
+        val store = ProfileStore(isolated)
+        val strictRestrictionsBefore = store.snapshot.first().profile.foodPortrait.restrictions
+        store.recordRecipeFeedback("cur_omelette_tomato", FeedbackReason.TIME)
 
         val reopened = ProfileStore(isolated).snapshot.first()
         assertEquals(1, reopened.recipeFeedback.size)
         assertEquals("cur_omelette_tomato", reopened.recipeFeedback.single().recipeId)
         assertEquals(FeedbackReason.TIME, reopened.recipeFeedback.single().reason)
-        assertTrue("Feedback must not create a strict product exclusion",
-            reopened.profile.foodPortrait.restrictions.excludedIngredientIds.isEmpty())
+        assertEquals("Feedback must not alter strict food restrictions",
+            strictRestrictionsBefore, reopened.profile.foodPortrait.restrictions)
     }
 
     @Test fun manualPriceStaysScopedToCityAndStore() = runBlocking {
