@@ -57,6 +57,29 @@ object RetailerProductMatcher {
             ).any { it in title }
             return isBroccoli && !isMixedProduct
         }
+        if (ingredientId == "chicken") {
+            val title = productName.lowercase().replace('ё', 'е')
+            val hasChickenFillet =
+                Regex("""(?<![\p{L}])(?:курин[а-я]*|цыплен[а-я]*)(?![\p{L}])""")
+                    .containsMatchIn(title) &&
+                Regex("""(?<![\p{L}])филе(?![\p{L}])""").containsMatchIn(title)
+            val isPreparedOrDifferentCut = listOf(
+                "бедро", "голен", "крыл", "фарш", "набор", "копчен",
+                "марин", "готов", "гриль", "запеч", "паниров", "шницель",
+                "котлет", "наггет", "соус"
+            ).any { it in title }
+            return hasChickenFillet && !isPreparedOrDifferentCut
+        }
+        if (ingredientId == "buckwheat") {
+            val title = productName.lowercase().replace('ё', 'е')
+            val isBuckwheat = Regex("""(?<![\p{L}])греч(?:ка|нев[а-я]*)(?![\p{L}])""")
+                .containsMatchIn(title)
+            val isDifferentProduct = listOf(
+                "мука", "хлоп", "макарон", "лапш", "хлеб", "печень",
+                "смесь", "каша", "быстрого приготовления", "готов"
+            ).any { it in title }
+            return isBuckwheat && !isDifferentProduct
+        }
         if (ingredientId == "cottage_cheese") {
             val title = productName.lowercase().replace('ё', 'е')
             val isCottageCheese = Regex("""(?<![\p{L}])творог(?![\p{L}])""")

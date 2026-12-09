@@ -27,4 +27,26 @@ class RetailerPriceMatcherTest {
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "broccoli", "Смесь брокколи с цветной капустой 400г"))
     }
+
+    @Test fun chickenFilletCanBePricedWithoutPassingTheNutritionIdentityGate() {
+        val title = "Филе цыпленка-бройлера 1кг"
+
+        assertFalse(RetailerProductMatcher.matchesIngredient("chicken", title))
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("chicken", title))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "chicken", "Филе бедра цыпленка 700г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "chicken", "Филе цыпленка в маринаде 700г"))
+    }
+
+    @Test fun buckwheatGroatsCanBePricedWithoutPassingTheNutritionIdentityGate() {
+        val title = "Крупа Мистраль Гречневая ядрица 900г"
+
+        assertFalse(RetailerProductMatcher.matchesIngredient("buckwheat", title))
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("buckwheat", title))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "buckwheat", "Мука гречневая 500г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "buckwheat", "Хлопья гречневые 400г"))
+    }
 }
