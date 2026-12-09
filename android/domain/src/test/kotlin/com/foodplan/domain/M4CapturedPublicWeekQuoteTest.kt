@@ -162,6 +162,14 @@ class M4CapturedPublicWeekQuoteTest {
                     .joinToString { "${it.ingredientId}:${it.skuName}:${it.explanation}" },
             28, quote.pricedIngredientCount
         )
+        println(
+            "M4_CAPTURE requests=" + requests.map { it.ingredientId } +
+                " priced=${quote.pricedIngredientCount}/${quote.requiredIngredientCount} " +
+                "subtotal=${quote.knownSubtotalKopeks} missing=${quote.missingIngredientIds}"
+        )
+        println("M4_CAPTURE rows=" + quote.lines.joinToString(" | ") {
+            "${it.ingredientId}: ${it.skuName} / ${it.packages} packs / ${it.estimatedCostKopeks} kopeks / ${it.explanation}"
+        })
         assertEquals(31, quote.requiredIngredientCount)
         assertEquals(774_556L, quote.knownSubtotalKopeks)
         assertEquals(setOf("banana", "egg", "oil"), quote.missingIngredientIds.toSet())
