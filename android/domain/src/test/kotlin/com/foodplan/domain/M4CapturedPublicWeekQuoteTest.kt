@@ -156,7 +156,12 @@ class M4CapturedPublicWeekQuoteTest {
             nowEpochMs = evaluationTime
         )
 
-        assertEquals(28, quote.pricedIngredientCount)
+        assertEquals(
+            "priced=${quote.pricedIngredientCount}; missing=${quote.missingIngredientIds}; " +
+                quote.lines.filter { it.estimatedCostKopeks == null }
+                    .joinToString { "${it.ingredientId}:${it.skuName}:${it.explanation}" },
+            28, quote.pricedIngredientCount
+        )
         assertEquals(31, quote.requiredIngredientCount)
         assertEquals(774_556L, quote.knownSubtotalKopeks)
         assertEquals(setOf("banana", "egg", "oil"), quote.missingIngredientIds.toSet())
