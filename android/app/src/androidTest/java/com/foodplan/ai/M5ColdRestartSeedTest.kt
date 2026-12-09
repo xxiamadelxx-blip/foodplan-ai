@@ -3,9 +3,11 @@ package com.foodplan.ai
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.CookingEffort
+import com.foodplan.domain.FeedbackReason
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.KitchenEquipment
 import com.foodplan.domain.PlanningResult
+import com.foodplan.domain.RecipeFeedbackScoring
 import com.foodplan.domain.RecipeBatchPlanner
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.ShoppingDisplayNames
@@ -91,6 +93,48 @@ class M5ColdRestartSeedTest {
         val selection = SavedWeekPlanner.capture(batched, stocked.profile,
             stocked.tasteVotes, stocked.pantryGrams)
         store.saveWeekSelection(selection)
+
+        // Synthetic, explicit reports exercise real DataStore persistence. The
+        // host runner kills this process and checks the explanation in the UI
+        // after a cold relaunch.
+        val reportedRecipeIds = batched.days.asSequence()
+            .flatMap { day -> day.meals.asSequence().map { it.recipe.id } }
+            .distinct()
+            .take(2)
+            .toSet()
+        assertEquals("The seeded plan must provide two distinct feedback targets",
+            2, reportedRecipeIds.size)
+        reportedRecipeIds.forEach { recipeId ->
+            store.recordRecipeFeedback(recipeId, FeedbackReason.TIME)
+        }
+        val feedbackSnapshot = ProfileStore(targetContext).snapshot.first()
+        assertEquals("Distinct reports must be persisted in DataStore",
+            reportedRecipeIds,
+            feedbackSnapshot.recipeFeedback
+                .filter { it.reason == FeedbackReason.TIME }
+                .map { it.recipeId }
+                .toSet())
+        val mealWithAdaptationExplanation = batched.days.asSequence()
+            .flatMap { day -> day.meals.asSequence() }
+            .firstOrNull { meal ->
+                RecipeFeedbackScoring.explain(
+                    feedbackSnapshot.profile,
+                    meal.recipe,
+                    feedbackSnapshot.tasteVotes,
+                    pantryIngredientIds = feedbackSnapshot.pantryGrams.keys,
+                    feedback = feedbackSnapshot.recipeFeedback
+                ).startsWith("После повторных отметок «долго готовить»")
+            }
+        assertNotNull(
+            "At least one saved meal must visibly explain the repeated TIME feedback",
+            mealWithAdaptationExplanation
+        )
+
+        // The test host reads this label after seeding; it is a synthetic product name only and is never sourced from a user's profile.
+        targetContext.openFileOutput("m5-feedback-explanation.txt",
+            android.content.Context.MODE_PRIVATE).use { output ->
+            output.write("После повторных отметок «долго готовить»".toByteArray(Charsets.UTF_8))
+        }
 
         // The test host reads this label after seeding; it is a synthetic
         // product name only and is never sourced from a user's profile.

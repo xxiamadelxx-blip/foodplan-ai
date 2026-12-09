@@ -3,9 +3,10 @@
 
 Normal connectedDebugAndroidTest verifies DataStore and Compose recreation,
 but does not terminate the OS process. This independent host-side probe does:
-seed a synthetic week through Android instrumentation -> launch -> force-stop
--> assert PID is gone -> relaunch with a new PID -> check the user's 3-day
-batch and grocery list in the real UI via uiautomator. No AI and no secrets.
+seed a synthetic week and repeated explicit feedback through Android
+instrumentation -> launch -> force-stop -> assert PID is gone -> relaunch with
+a new PID -> check persisted feedback, the 3-day batch and groceries through
+real UIAutomator. No AI and no secrets.
 A physical phone remains a separately unverified release criterion.
 """
 import argparse
@@ -294,6 +295,15 @@ def run_probe(output_dir: Path):
         evidence["steps"].append("day_2_linked_batch_restored_in_real_ui")
         screenshot(output_dir / "03-restored-meal-day2.png")
 
+        # Verify the two explicit TIME reports are still reflected in the real
+        # recipe card after Android killed and relaunched the application.
+        last_xml, nodes = await_ui_scrolling(
+            "После повторных отметок «долго готовить»")
+        evidence["steps"].append(
+            "repeated_time_feedback_explanation_survives_force_stop_cold_relaunch"
+        )
+        screenshot(output_dir / "04-feedback-explanation-after-restart.png")
+
         tap_label(nodes, "Продукты")
         last_xml, nodes = await_ui("Покупки на неделю")
         display = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
@@ -342,7 +352,7 @@ def run_probe(output_dir: Path):
             "persisted_pantry_stock_removes_covered_product_from_real_shopping_ui"
         )
         evidence["steps"].append("weekly_shopping_list_remains_visible_after_restart")
-        screenshot(output_dir / "04-restored-weekly-shopping.png")
+        screenshot(output_dir / "05-restored-weekly-shopping.png")
 
         evidence["status"] = "PASS_EMULATOR_OS_FORCE_STOP_COLD_RELAUNCH"
         evidence["release_gate"] = "BLOCKED_EXTERNAL_PHYSICAL_ANDROID_AND_M2_M4"
