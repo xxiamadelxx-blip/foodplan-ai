@@ -839,7 +839,7 @@ class FoodPlanHomeScreenTest {
         }
         rule.onNodeWithTag("home-auto-price-status").assertExists()
         rule.onNodeWithTag("home-retailer-price-freshness-rice")
-            .assertTextContains("Наблюдалась", substring = true)
+            .assertTextContains("наблюдалась", substring = true)
         rule.onAllNodesWithText("уп. по 800 г", substring = true).onFirst().assertExists()
         rule.onNodeWithTag("home-magnit-prices").assertDoesNotExist()
         rule.runOnIdle {
