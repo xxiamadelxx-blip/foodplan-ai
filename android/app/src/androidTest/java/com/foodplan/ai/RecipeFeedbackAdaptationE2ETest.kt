@@ -115,7 +115,7 @@ class RecipeFeedbackAdaptationE2ETest {
                 .performScrollTo().performClick()
             rule.onNodeWithTag("home-meal-${source.mealIndex}")
                 .performScrollTo().performClick()
-            rule.onNodeWithTag("home-open-replacement").performScrollTo().performClick()
+            rule.onNodeWithTag("home-open-replacement").performClick()
             rule.onNodeWithTag("home-feedback-${scenario.feedbackReason.name}")
                 .performScrollTo().performClick()
             rule.onNodeWithTag("home-replacement-${requireNotNull(replacement).recipe.id}")
