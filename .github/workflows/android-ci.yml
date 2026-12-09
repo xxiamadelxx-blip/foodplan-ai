@@ -177,6 +177,13 @@ jobs:
       - name: JVM tests and debug APK
         working-directory: android
         run: gradle --no-daemon :domain:test :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Upload JVM test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-jvm-test-reports
+          path: android/**/build/reports/tests/**
+          if-no-files-found: warn
       - name: Export M2 per-recipe review evidence
         working-directory: android
         run: gradle --no-daemon :domain:generateM2RecipeAudit
