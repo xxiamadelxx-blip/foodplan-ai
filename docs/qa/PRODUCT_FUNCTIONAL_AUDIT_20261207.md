@@ -40,7 +40,7 @@ checkout, локального наличия или SKU safety.
 | Сохранение пользовательских данных | DataStore интегрирован; emulator evidence PASS | Сохранённые неделя, профиль, feedback и pantry читаются после force-stop/cold launch; M5 прошёл 10/10. Update/profile restore 8→9 проходит с disposable CI подписью. Физическое устройство и production signature не проверены. |
 | Backend/API | Отсутствует по принятой offline-first архитектуре | Планирование локальное, без обязательного LLM/backend. Retailer adapters сохраняют только наблюдаемые факты; при пробелах UI показывает UNKNOWN. |
 
-## Наблюдаемый путь данных## Наблюдаемый путь данных
+## Наблюдаемый путь данных
 
 Экран `FoodPlanApp / FoodPlanHomeScreen` читает `ProfileStore.snapshot` из
 Android DataStore. Snapshot содержит профиль и FoodPortrait, taste votes,
