@@ -94,7 +94,7 @@ object BudgetWeekRefiner {
                     for (candidate in choices) {
                         checkCancellation()
                         val alternative = MealReplacement.replaceRankedAlternative(
-                            profile, votes, working, day, slot, candidate, pantryGrams
+                            profile, working, day, slot, candidate, pantryGrams
                         ) as? PlanningResult.Success ?: continue
                         val alternativeNeeds=shopping(alternative.days)
                         val price=quote(alternativeNeeds)
@@ -157,7 +157,7 @@ object BudgetWeekRefiner {
                             checkCancellation()
                             if (!calorieComparable(meal.recipe,candidate)) continue
                             val option=MealReplacement.replaceRankedAlternative(
-                                profile, votes, working, day, slot, candidate, pantryGrams
+                                profile, working, day, slot, candidate, pantryGrams
                             ) as? PlanningResult.Success ?: continue
                             val variety=proteinTypes(option).size
                             if (variety<=newDiversity) continue

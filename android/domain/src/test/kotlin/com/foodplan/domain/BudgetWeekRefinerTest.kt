@@ -310,7 +310,7 @@ class BudgetWeekRefinerTest {
         ).first()
 
         val ordinary = MealReplacement.replace(
-            p, emptyMap(), initial, 0, 0, candidate.id
+            p, initial, 0, 0, candidate.id
         )
         val reused = MealReplacement.replaceRankedAlternative(
             p, emptyMap(), initial, 0, 0, candidate
