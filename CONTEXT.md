@@ -5,6 +5,8 @@
 
 ## Проверенный снимок реализации · 09.12.2026
 
+Current branch HEAD: [`697f79d3d1d276887bb9b980a8a0293820abaf54`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/697f79d3d1d276887bb9b980a8a0293820abaf54). This commit adds internal planner lifecycle logs and captures the screen on the existing UI timeout; its Android CI result is pending. The latest completed full verification remains SHA `4dd9114a7ace64d18ed66efcacbc0aebb4751a4c` below.
+
 Точный app/test SHA рабочей ветки: [4dd9114a7ace64d18ed66efcacbc0aebb4751a4c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4dd9114a7ace64d18ed66efcacbc0aebb4751a4c), ветка `m4/integrated-retail-20261022`, draft PR #3. Этот коммит добавил только контрактный JVM-тест бюджета; он не изменял приложение и не исправляет таймаут экрана.
 
 Android CI [#48315746357](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357): static/JVM/debug APK PASS; Android UI **119/121**. Два сбоя повторили предыдущий прогон: `settingFirstBudgetAfterOnboardingBuildsAProductionShoppingList` не дождался `home-plan-settled` за 30 секунд; `coreOfflineFlowShowsRealShoppingThenSevenDaysWithoutRetailerService` через 90 секунд оставался в `home-plan-computing`. Тесты не показывают, на каком этапе остановился эффект планирования; причина ещё не установлена. Скриншоты [#16292912381](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292912381).

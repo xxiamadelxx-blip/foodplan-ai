@@ -1,6 +1,7 @@
 # FoodPlan AI · MILESTONES
 
-Последняя ревизия: 09.12.2026 · точный app/test SHA
+Последняя ревизия: 09.12.2026 · branch HEAD
+[697f79d3d1d276887bb9b980a8a0293820abaf54](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/697f79d3d1d276887bb9b980a8a0293820abaf54), Android CI pending. Последний завершённый exact app/test SHA
 [4dd9114a7ace64d18ed66efcacbc0aebb4751a4c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4dd9114a7ace64d18ed66efcacbc0aebb4751a4c), ветка `m4/integrated-retail-20261022`, draft PR #3.
 
 Android CI [#48315746357](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357): static/JVM/APK PASS; UI **119/121**. На эмуляторе снова истекли те же два ожидания начального меню: 30s в настройке первого бюджета и 90s в основной offline journey (`home-plan-computing`). Это повторяемый дефект/зависание, его причина пока неизвестна. Не увеличивать timeout для маскировки. Скриншоты [#16292912381](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292912381), M5 evidence [#16292977327](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292977327), debug APK [#16292640779](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292640779), JVM reports [#16292980188](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292980188).
@@ -11,7 +12,7 @@ M4 run [#48315746421](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/ru
 
 ## Активный приоритет разработки — функциональный MVP
 
-Массовое наполнение каталога рецептов приостановлено. Приоритет — сквозная бизнес-логика и интеграция существующего приложения. Таблица основана на точном app/test SHA 4dd9114a7ace64d18ed66efcacbc0aebb4751a4c; функциональный аудит модулей: [здесь](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md). Коммит 4dd добавил только тест контракта первого бюджета; сбои UI повторились, поэтому причина не списывается на этот тест.
+Массовое наполнение каталога рецептов приостановлено. Приоритет — сквозная бизнес-логика и интеграция существующего приложения. Последний завершённый результат — точный app/test SHA 4dd9114a7ace64d18ed66efcacbc0aebb4751a4c; текущий branch HEAD 697f79d3d1d276887bb9b980a8a0293820abaf54 добавляет только диагностику и ждёт CI. функциональный аудит модулей: [здесь](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md). Коммит 4dd добавил только тест контракта первого бюджета; сбои UI повторились, поэтому причина не списывается на этот тест.
 
 | Новый этап | Фактический статус на exact SHA 4dd9114 | Следующая проверяемая работа |
 |---|---|---|

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-09 · emulator planner trace is running
+
+- Diagnostic commit [697f79d3d1d276887bb9b980a8a0293820abaf54](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/697f79d3d1d276887bb9b980a8a0293820abaf54) adds internal lifecycle log markers around the initial plan effect, construction, saved-week restore and state commit. The emulator workflow prints those markers after instrumentation.
+- The two previously repeated Android UI waits remain unchanged at 30s and 90s. Tests also capture the exact stuck screen. Android CI is pending; this patch only gathers root-cause evidence and does not change planning behavior.
+
+
 ## 2026-12-09 · repeated initial-week UI timeout and diagnostic instrumentation
 
 - Exact test SHA [4dd9114a7ace64d18ed66efcacbc0aebb4751a4c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4dd9114a7ace64d18ed66efcacbc0aebb4751a4c) passes the new invalid-budget contract check, static gates, JVM tests and debug APK build.

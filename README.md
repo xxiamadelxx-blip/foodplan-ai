@@ -21,7 +21,7 @@
 
 ## Последняя проверка
 
-Точный app/test SHA: [`4dd9114a7ace64d18ed66efcacbc0aebb4751a4c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4dd9114a7ace64d18ed66efcacbc0aebb4751a4c), branch `m4/integrated-retail-20261022`, draft PR #3.
+Текущий branch HEAD: [`697f79d3d1d276887bb9b980a8a0293820abaf54`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/697f79d3d1d276887bb9b980a8a0293820abaf54); Android CI pending. Последний завершённый app/test SHA: [`4dd9114a7ace64d18ed66efcacbc0aebb4751a4c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4dd9114a7ace64d18ed66efcacbc0aebb4751a4c), branch `m4/integrated-retail-20261022`, draft PR #3.
 
 Android CI [#48315746357](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357): static/JVM/APK PASS, UI **119/121**; the same two initial-plan waits repeated and remained at `home-plan-computing`. M5 force-stop/cold relaunch **10/10 PASS on emulator**. Evidence: [UI screenshot #16292912381](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292912381), [M5 #16292977327](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292977327), [debug APK #16292640779](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292640779).
 
