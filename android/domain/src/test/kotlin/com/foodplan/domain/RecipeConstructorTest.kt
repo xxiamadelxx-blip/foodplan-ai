@@ -27,6 +27,14 @@ class RecipeConstructorTest {
         assertTrue(success.warnings.any { it.contains("Стоимость не подтверждена") })
     }
 
+    @Test fun weekConstructorRequiresAValidBudgetBeforePlanning() {
+        val noBudget = RecipeConstructor.constructWeek(profile(budget = ""))
+        assertTrue(noBudget is PlanningResult.Blocked)
+        assertTrue((noBudget as PlanningResult.Blocked).reasons.any {
+            it.contains("бюджет", ignoreCase = true)
+        })
+    }
+
     @Test fun persistedFavoriteCanInfluenceTheNextGeneratedWeek() {
         val favorite = "cur_omelette_tomato"
         val week = RecipeConstructor.constructWeek(profile(),
