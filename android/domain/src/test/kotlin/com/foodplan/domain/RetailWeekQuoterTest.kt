@@ -55,6 +55,7 @@ class RetailWeekQuoterTest {
         assertTrue(under.hasCompleteQuotedWeek)
         assertEquals(62000L, under.knownSubtotalKopeks)
         assertEquals(62000L, under.completeEstimateKopeks)
+        assertEquals(now, under.lines.first { it.ingredientId == "rice" }.observedAtEpochMs)
         assertEquals(false, under.estimatedWithinBudget)
         assertEquals(2L, under.lines.first { it.ingredientId == "chicken" }.packages)
         assertNull(under.modeledWeekCostRange)
@@ -187,6 +188,7 @@ class RetailWeekQuoterTest {
         val eggLine = basket.lines.single { it.ingredientId == "egg" }
         assertEquals(PurchasePack(PurchaseUnit.PIECE, 10), eggLine.observedPack)
         assertEquals(8539L, eggLine.observedPackPriceKopeks)
+        assertEquals(now, eggLine.observedAtEpochMs)
         assertNull(eggLine.packages)
         assertNull(eggLine.estimatedCostKopeks)
         val oilLine = basket.lines.single { it.ingredientId == "oil" }

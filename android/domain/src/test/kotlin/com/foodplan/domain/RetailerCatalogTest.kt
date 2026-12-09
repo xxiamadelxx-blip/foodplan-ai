@@ -113,6 +113,16 @@ class RetailerCatalogTest {
         assertTrue(result.knownSubtotalExceedsBudget)
     }
 
+    @Test fun retailerQuotePreservesTimestampForFreshnessDisplay() {
+        val observedAt = 105_000L
+        val quote = RetailerBasketPricing.estimate(
+            shopping, listOf(offer(timestamp = observedAt)),
+            "Санкт-Петербург", "Магнит", "500", 110_000L,
+            indicativePriceOnly = true
+        )
+        assertEquals(observedAt, quote.lines.single().observedAtEpochMs)
+    }
+
     @Test fun quotedPriceIsNotCheckoutPrice() {
         val quote=RetailerBasketPricing.estimate(shopping,
             listOf(offer(price=99999L)),"Санкт-Петербург","Магнит","100",110_000L)

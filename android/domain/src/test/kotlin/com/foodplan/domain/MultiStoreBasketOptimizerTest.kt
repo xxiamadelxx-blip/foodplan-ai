@@ -39,6 +39,7 @@ class MultiStoreBasketOptimizerTest {
         assertEquals(setOf("Магнит", "ВкусВилл"), twoStores.storesVisited)
         assertEquals(mapOf("rice" to "Магнит", "chicken" to "ВкусВилл"),
             twoStores.estimate.lines.associate { it.ingredientId to it.storeName })
+        assertTrue(twoStores.estimate.lines.all { it.observedAtEpochMs == now })
 
         val smallerBudget = MultiStoreBasketOptimizer.choose(
             needs, offers, "Санкт-Петербург", setOf("Магнит", "ВкусВилл"),
