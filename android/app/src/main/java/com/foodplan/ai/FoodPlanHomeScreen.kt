@@ -1701,10 +1701,30 @@ private fun GroceriesHome(
                         // independent of how many recipe grams are needed.
                         it.ingredientId == need.ingredient.id
                     }
+                    val useMagnitObservation = shop == "Магнит"
                     val physicalPack = unitQuote?.observedPack
+                        ?.takeIf { useMagnitObservation }
                     val physicalPackPrice = unitQuote?.observedPackPriceKopeks
+                        ?.takeIf { useMagnitObservation }
                     val modeledPurchase = unitQuote?.modeledPurchaseConversion
+                        ?.takeIf { useMagnitObservation }
                     val pricedLine = line?.costKopeks
+                    val retailerProductName = when {
+                        line?.priceSource == BasketPriceSource.RETAILER_OBSERVATION ->
+                            line.productName?.takeIf { it.isNotBlank() }
+                                ?: unitQuote?.skuName?.takeIf {
+                                    line.storeName == "Магнит"
+                                }
+                        line?.costKopeks == null && physicalPackPrice != null ->
+                            unitQuote?.skuName
+                        else -> null
+                    }
+                    retailerProductName?.let { productName ->
+                        Text("Товар каталога: $productName",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag(
+                                "home-retailer-product-name-${need.ingredient.id}"))
+                    }
                     val verifiedPackGrams = line?.chosenPackGrams
                     val verifiedPackCount = line?.packages
                     if (pricedLine != null && verifiedPackGrams != null &&

@@ -736,6 +736,8 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна.",
             substring = true).assertExists()
+        rule.onNodeWithTag("home-retailer-product-name-rice")
+            .assertDoesNotExist()
         rule.onAllNodesWithText("Купить ", substring = true)
             .onFirst().assertExists()
         rule.onNodeWithText("Рецепты").performClick()
@@ -840,6 +842,8 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithTag("home-auto-price-status").assertExists()
         rule.onNodeWithTag("home-retailer-price-freshness-rice")
             .assertTextContains("наблюдалась", substring = true)
+        rule.onNodeWithTag("home-retailer-product-name-rice")
+            .assertTextContains("Рис длиннозерный 800г", substring = true)
         rule.onAllNodesWithText("уп. по 800 г", substring = true).onFirst().assertExists()
         rule.onNodeWithTag("home-magnit-prices").assertDoesNotExist()
         rule.runOnIdle {
