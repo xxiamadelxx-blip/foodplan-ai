@@ -82,15 +82,14 @@ object RecipeBatchPlanner {
             }
             PlannedDay(day.index, meals)
         }
-        // A replacement must not carry forward incompatible meals after the
-        // user changes diet or dislikes. All 7 days, not just the new dish,
-        // must still satisfy these hard ingredient/diet restrictions.
-        val incompatibleRemainingMeals = updated.any { day -> day.meals.any { planned ->
-            profile.diet !in OfflineRecipes.diets(planned.recipe) ||
-                planned.recipe.ingredients.any { it.id in disliked.ingredientIds }
-        } }
-        if (incompatibleRemainingMeals) return PlanningResult.Blocked(listOf(
-            "Изменились ограничения питания: пересоберите всю неделю, прежде чем заменять отдельное блюдо."
+        // Recheck every retained meal after a profile change. Per-meal effort
+        // overrides remain intact; all hard profile gates still apply.
+        val incompatibleRemainingMeals = PlannedWeekEligibility.incompatibleRecipeIds(
+            profile, updated.flatMap { it.meals }, votes
+        )
+        if (incompatibleRemainingMeals.isNotEmpty()) return PlanningResult.Blocked(listOf(
+            "Изменились ограничения или техника: в текущем меню есть неподходящие блюда. " +
+                "Пересоберите неделю перед заменой отдельного блюда."
         ))
         val shopping = ShoppingAggregation.fromDays(
             updated, profile.household.toInt(), pantryGrams)

@@ -25,6 +25,15 @@ object MealReplacement {
             allergens=parsed.terms.joinToString(","),
             disliked=disliked.ingredientIds.joinToString(",")
         )
+        val untouchedMeals = plan.days.flatMapIndexed { dayIndex, plannedDay ->
+            plannedDay.meals.filterIndexed { mealIndex, _ ->
+                dayIndex != day || mealIndex != meal
+            }
+        }
+        if (PlannedWeekEligibility.incompatibleRecipeIds(
+                normalized, untouchedMeals, votes
+            ).isNotEmpty()
+        ) return emptyList()
         val candidates = OfflineRecipes.recipes.filter { it.type == original.type && it.id != original.id }
         // Reuse groceries already present in the week's own planned shopping list.
         // This only boosts recommendations; it never proves that a replacement
@@ -53,6 +62,18 @@ object MealReplacement {
     ): PlanningResult {
         val old = plan.days.getOrNull(day)?.meals?.getOrNull(meal)
             ?: return PlanningResult.Blocked(listOf("Такого приёма пищи нет."))
+        val untouchedMeals = plan.days.flatMapIndexed { dayIndex, plannedDay ->
+            plannedDay.meals.filterIndexed { mealIndex, _ ->
+                dayIndex != day || mealIndex != meal
+            }
+        }
+        if (PlannedWeekEligibility.incompatibleRecipeIds(
+                profile, untouchedMeals, votes
+            ).isNotEmpty()
+        ) return PlanningResult.Blocked(listOf(
+            "Изменились ограничения или техника: в текущем меню есть неподходящие блюда. " +
+                "Пересоберите неделю перед заменой отдельного блюда."
+        ))
         val replacement = alternatives(profile,votes,plan,day,meal,
             maxResults=OfflineRecipes.recipes.size,
             favoriteRecipeIds=favoriteRecipeIds,
@@ -66,6 +87,13 @@ object MealReplacement {
                 PlannedDay(index,updated)
             }
         }
+        val remainingConflicts = PlannedWeekEligibility.incompatibleRecipeIds(
+            profile, days.flatMap { it.meals }, votes
+        )
+        if (remainingConflicts.isNotEmpty()) return PlanningResult.Blocked(listOf(
+            "После замены в меню остаются блюда, несовместимые с текущими ограничениями. " +
+                "Пересоберите неделю."
+        ))
         val shopping = ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
         val warnings = SevenDayPlanner.refreshEnergyTargetWarnings(
             plan.warnings, days, plan.calorieTargetEstimate)
