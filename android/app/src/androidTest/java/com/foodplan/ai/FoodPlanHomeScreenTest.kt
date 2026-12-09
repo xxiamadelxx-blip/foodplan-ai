@@ -145,6 +145,10 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithTag("home-pantry-save").performClick()
         rule.onNodeWithTag("home-pantry-line-${stockedNeed.ingredient.id}")
             .performScrollTo().assertExists()
+        // Updating inventory invalidates the displayed plan while the real
+        // planner rebuilds purchase quantities. Wait for that recomputation
+        // before asserting which recipe is still selected.
+        awaitPlanSettled()
 
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithText(replacement.recipe.name, useUnmergedTree = true).assertExists()

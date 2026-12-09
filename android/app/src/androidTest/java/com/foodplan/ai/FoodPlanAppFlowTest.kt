@@ -557,12 +557,14 @@ class FoodPlanAppFlowTest {
             .performScrollTo().performTextReplacement("500")
         rule.onNodeWithTag("home-save-manual-price-$manuallyPricedIngredient")
             .performScrollTo().assertIsEnabled().performClick()
+        FoodPlanFlowTestSupport.awaitText(
+            rule, "Сохранили вашу цену и фасовку", substring = true
+        )
         val priceKey = "${saved.profile.city}|$manualPriceStore|$manuallyPricedIngredient"
         FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the explicit user price and package size") {
             it.manualPrices[priceKey] != null &&
                 it.manualPricePackGrams[priceKey] == 500
         }
-        FoodPlanFlowTestSupport.awaitText(rule, "Сохранили вашу цену и фасовку", substring = true)
         rule.onNodeWithTag("home-manual-price-saved")
             .assertTextContains("Сохранили вашу цену", substring = true)
         rule.onNodeWithTag("home-manual-quote-$manuallyPricedIngredient")
@@ -672,7 +674,7 @@ class FoodPlanAppFlowTest {
         assertEquals("Changing budget alone must preserve the user's pinned week",
             pinnedSelection, lowered.savedWeekSelection)
         FoodPlanFlowTestSupport.awaitTag(rule, "home-budget-exceeded")
-        rule.onNodeWithTag("home-budget-exceeded").assertIsDisplayed()
+        rule.onNodeWithTag("home-budget-exceeded").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Оценка по вашей цене", substring = true).assertExists()
         if (estimatedAtMinimumBudget.missingLines > 0) {
             rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
