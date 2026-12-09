@@ -10,7 +10,6 @@ M2: documentary methods 150/150, raw nutrition 150/150, cooked-component 9 за�
 M6 [#48259217756](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217756) PASS emulator update/profile restore; unsigned non-installable QA artifact [#16261653916](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217756/artifacts/16261653916). Production signing и физический телефон не проверены. Источник истины по этапам — этот файл.
 
 ## Активный приоритет разработки — функциональный MVP
-## Активный приоритет разработки — функциональный MVP
 
 Массовое наполнение каталога рецептов приостановлено. Приоритет — сквозная бизнес-логика и интеграция существующего приложения. Срез ниже основан на app/test SHA cf2792ddc67702dc4126740405e2f3fb9afc0ee9; подробные границы есть в [функциональном аудите](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
 
