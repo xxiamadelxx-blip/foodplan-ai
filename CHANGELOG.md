@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-09 · M5 — обратная связь переживает force-stop
+
+- Коммиты [20f02ef](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/20f02ef3ee0af5916460bf9b2bf35fcd457a990e) и [3c6f343](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3c6f343760d227571d0ae028b06835fdd179453b) усилили Android cold-restart E2E: реальные TIME feedback events двух разных блюд записываются через production DataStore; после process kill и нового PID сценарий открывает именно тот день недели, где production planner показывает объяснение адаптации, и проверяет текст в UI.
+- Android CI [#48223953954](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954) — SUCCESS: static audit, JVM, debug APK, 121/121 Android production-UI tests PASS и M5 force-stop/cold relaunch 10/10 PASS на эмуляторе.
+- Фактические экраны — artifact [#16247986495](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16247986495) (19 PNG); M5 evidence — [#16247996545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16247996545); debug APK для QA — [#16245939343](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16245939343). Ни один артефакт не заменяет проверку на физическом телефоне.
+- M2 subgates: documentary method 150/150, raw K/P/F/C 150/150 по 36 ingredient IDs, cooked-component recalculation 9 records; overall M2 остаётся OPEN.
+- M4 PR gate [#48223953877](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953877) прошёл parser/aggregation checks, но пропустил публичное чтение страниц магазинов согласно PR guard. Последний live Magnit evidence остаётся run [#48199795205](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48199795205): 28/31 точных pack conversions, 7,745.56 ₽ известной части; полный недельный итог UNKNOWN.
+- M6 [#48223953833](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953833) прошёл installed update/profile restore versionCode 8→9 на Android emulator с disposable CI signer. Production signing не подтверждена. Физическое Android-устройство не тестировалось.
+- Полный статус и следующие задачи: [MILESTONES.md](MILESTONES.md); точный отчёт: [Gauntlet 3c6f343](docs/qa/GAUNTLET_20261209_3C6F343.md).
+
 ## 2026-12-09 · подтверждённое сохранение покупки и production E2E
 
 - Кодовый commit [`93834286e14e51aa4a1c77661a9d24fe4fb10e0e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/93834286e14e51aa4a1c77661a9d24fe4fb10e0e) устраняет гонку подтверждения покупки: UI ждёт до 5 секунд, пока DataStore вернёт точную новую партию продукта и количество, и показывает успех только после подтверждения. E2E подписывается на snapshot до нажатия и сохраняет промежуточные состояния для диагностики.

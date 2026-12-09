@@ -3,45 +3,44 @@
 ## Срез и подтверждение
 
 Аудит основан на exact application/test SHA
-[`93834286e14e51aa4a1c77661a9d24fe4fb10e0e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/93834286e14e51aa4a1c77661a9d24fe4fb10e0e),
-ветке `m4/integrated-retail-20261022`, draft PR #3 и exact Android CI
-[#48210285707](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707). Static/JVM/debug APK и **120/120 Android production UI
-tests PASS**; M5 OS force-stop/cold relaunch **9/9 PASS on emulator**. M6
-installed update/profile restore **8→9 PASS on emulator with disposable CI
-signer**. Ни один из этих результатов не является физическим телефонным
-тестом или production-signing доказательством.
+[3c6f343760d227571d0ae028b06835fdd179453b](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3c6f343760d227571d0ae028b06835fdd179453b),
+ветке m4/integrated-retail-20261022, draft PR #3 и exact Android CI
+[#48223953954](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954). Static/JVM/debug APK и 121/121 Android
+production UI tests PASS; M5 OS force-stop/cold relaunch 10/10 PASS on emulator.
+M6 installed update/profile restore 8→9 PASS on emulator with disposable CI
+signer. Ни один результат не является физическим телефонным тестом или
+production-signing доказательством.
 
-Точный live M4 run
-[#48199795205](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48199795205)
-на source/test SHA `e4951192319c7c12ed20d4edf3ffb48f1886b16e` прочитал
-35/35 официальных страниц «Магнита». Актуальная production-неделя содержит
-7 дней / 21 блюдо / 31 покупочную потребность; 28/31 потребностей имеют
-подтверждённые упаковочные цены, известная часть — **7,745.56 ₽**. Конверсии
-банана, яйца и масла и полный недельный итог остаются UNKNOWN. Public price
-не подтверждает checkout price, наличие рядом с пользователем или пищевую
-безопасность SKU.
+Последний exact live M4 run [#48199795205](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48199795205) на source/test SHA
+e4951192319c7c12ed20d4edf3ffb48f1886b16e прочитал 35/35 официальных страниц
+«Магнита». Production-неделя: 7 дней / 21 блюдо / 31 покупочная потребность;
+28/31 потребностей имеют подтверждённые упаковочные цены, известная часть —
+7,745.56 ₽. Конверсии банана, яйца, масла и полный недельный итог остаются
+UNKNOWN. Текущий PR gate [#48223953877](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953877) выполнил offline
+проверки и пропустил live reads по guard; это не подтверждение цены при
+checkout, локального наличия или SKU safety.
 
-## Фактическое состояние модулей · code/test SHA `9383428`
+## Фактическое состояние модулей · code/test SHA 3c6f343
 
 | Модуль | Статус | Что подтверждено и что ещё открыто |
 |---|---|---|
-| Пищевой портрет | **Интегрирован частично** | Structured FoodPortrait отделяет жёсткие diet/allergy/exclusion параметры от мягких preferences; редактирование и taste-survey ответы сохраняются. Представительные профили покрыты. Полный перечень полей и все значения ещё не прошли отдельные UI-контрфакты. |
-| Анкетирование и первый запуск | **Интегрировано, production E2E подтверждён** | Android UI проходит ввод профиля → меню на 7 дней → покупки → замену и изменения. Повторный запуск не должен возвращать пользователя в onboarding; M5 cold restart прошёл на эмуляторе. |
-| Предпочтения и строгие ограничения | **Частично интегрированы, безопасность fail-closed подтверждена** | Vegan/exclusion и молочная аллергия проходят production UI flow; неизвестные SKU labels не объявляются безопасными. Exact-SKU состав, traces и полный охват аллергенов остаются UNKNOWN. |
-| Кухонное оборудование и инструменты | **Интегрированы частично, проверено на UI-профилях** | Оборудование участвует в фильтрации; low-equipment profile сохраняет допустимость всех выбранных блюд. Нет полной проверки ёмкости посуды, места хранения и безопасного повторного разогрева. |
-| Магазины и ассортимент | **Частично интегрированы** | Store и city меняют выбор доступных price offers; тест смены сети не переносит цены «Магнита» в «Пятёрочку». Полный SKU каталог, ассортимент выбранного магазина и наличие не подтверждены. |
-| Цены и бюджет | **Интегрированы частично; полный итог UNKNOWN** | Точный произвольный бюджет, slider, ручные оценки упаковки и пересчёт корзины работают. Counterfactual 63,218 ₽→100 ₽ показывает known-price shortfall и сохраняет pinned meals; эти цены введены пользователем. Live basket остаётся неполной: 28/31 exact pack conversions; полная сумма неизвестна. |
-| Домашние запасы | **Интегрированы, ключевые действия подтверждены E2E** | Запас уменьшает потребность в покупках; генерация недели его не списывает. Покупка записывается точной новой партией только после подтверждённой записи DataStore; приготовление списывает после явного подтверждения. Остатки упаковок на будущие недели и весь срок хранения не смоделированы полностью. |
-| База рецептов | **Структурирована; M2 открыт** | 150 authored recipes имеют независимую проверку методов 150/150 и raw K/P/F/C recalculation 150/150 по 36 ingredient IDs; 9 cooked-component records независимо пересчитаны. Это не подтверждает все finished-dish yields, retention, состав конкретных SKU или аллергенные traces. Массовое наполнение остановлено. |
-| Движок персонализации | **Детерминированный, частично интегрирован и production UI проверен** | Strict safety/diet/equipment/time gates идут раньше rank scores; порции, pantry, бюджет и shopping связаны. Представительные profiles A–E пройдены, но complete dietary adequacy и полный магазинный итог не подтверждены. |
-| Семидневное меню | **Интегрировано; production E2E подтверждён** | Экспорт production planner: 7 дней / 21 блюдо / 31 need; UI проверяет ограничения, замену, закрепление, дневное обновление и изменение порций. Неделя не сертифицирована как нутриционно достаточная. |
-| Умный список покупок | **Интегрирован, price coverage частичный** | Список формируется из сохранённой недели, объединяет потребности и вычитает pantry. Покупка/запас проверены в реальном DataStore UI flow. Цены и unit conversions неполны; full total UNKNOWN. |
-| Замена блюд и корректировка плана | **Интегрированы и подтверждены production E2E** | Замена одного слота, pin, refresh дня, порции и бюджетный контрфакт пересчитывают зависимые покупки; незатронутые/закреплённые блюда сохраняются. |
-| Обратная связь и адаптация | **Реализована в domain, частично подтверждена UI** | Причины taste/cost/time/effort/equipment/availability и COOKED сохраняются; domain tests подтверждают soft adaptation после нескольких сигналов и нейтральность одиночного пропуска. Полный повторный feedback → reload → ranking UI сценарий ещё не подтверждён. |
-| Сохранение пользовательских данных | **DataStore интегрирован; emulator evidence PASS** | Перепрочитанная покупка, saved week/profile/pantry и M5 cold restart 9/9 подтверждены. Update/profile restore 8→9 проходит с одноразовой CI подписью. Физическое устройство и production signature не проверены. |
-| Backend/API | **Отсутствует по принятой offline-first архитектуре** | Планирование локальное, без внешнего LLM/backend. Retailer adapters read-only; при отсутствии доказательств приложение обязано показать UNKNOWN. |
+| Пищевой портрет | Интегрирован частично | Structured FoodPortrait отделяет строгие ограничения от мягких предпочтений; редактирование и visual taste survey сохраняются. Representative profiles пройдены, но не каждый параметр имеет отдельный UI-контрфакт. |
+| Анкетирование и первый запуск | Интегрировано, production E2E подтверждён | Android UI проходит профиль → семидневное меню → покупки → замену и изменения. Force-stop/relaunch тестируется на эмуляторе, не на физическом телефоне. |
+| Предпочтения и строгие ограничения | Частично интегрированы, fail-closed подтверждён | Vegan/exclusion и молочная аллергия проходят production UI flow; неизвестные SKU labels не объявляются безопасными. Полный exact-SKU состав и следы аллергенов остаются UNKNOWN. |
+| Кухонное оборудование и инструменты | Интегрированы частично, проверено на UI-профилях | Оборудование участвует в фильтрации; low-equipment profile сохраняет допустимость меню. Вместимость посуды, место хранения и повторный разогрев проверены не полностью. |
+| Магазины и ассортимент | Частично интегрированы | Store/city ограничивают выбор price offers; смена сети не переносит цену другого магазина. Полный SKU каталог, точное локальное наличие и свежесть всех позиций не подтверждены. |
+| Цены и бюджет | Интегрированы частично; полный итог UNKNOWN | Произвольный бюджет, slider, ручные оценки упаковки и перерасчёт корзины работают. Контрфакт 63,218 ₽→100 ₽ показывает дефицит известной части и сохраняет pinned meals; цены введены пользователем. Live-неделя покрыта частично: 28/31 pack conversions; checkout price и полный итог неизвестны. |
+| Домашние запасы | Интегрированы, ключевые действия подтверждены E2E | Запас уменьшает покупки; генерация недели не списывает pantry. Покупка создаёт новую партию после подтверждения DataStore, приготовление списывает только по действию пользователя. Force-stop E2E повторно читает сохранённое состояние; срок хранения смоделирован не полностью. |
+| База рецептов | Структурирована; M2 открыт | 150 authored recipes имеют documentary method review 150/150 и raw K/P/F/C recalculation 150/150 по 36 ingredient IDs; 9 cooked-component records пересчитаны независимо. Это не подтверждает применимость whole-dish yields, retention, текущую маркировку SKU или нутриционную достаточность. Массовое наполнение остановлено. |
+| Движок персонализации | Детерминированный, частично интегрирован и production UI проверен | Safety/diet/exclusion/equipment/time gates предшествуют ranking; порции, pantry, бюджет и покупки связаны. Representative profiles A–E пройдены; dietary adequacy и полная цена недели не подтверждены. |
+| Семидневное меню | Интегрировано; production E2E подтверждён | Production export: 7 дней / 21 блюдо / 31 need. UI проверяет ограничения, замену, закрепление, refresh дня и порции. Неделя не сертифицирована как нутриционно достаточная. |
+| Умный список покупок | Интегрирован, price coverage частичный | Список строится из утверждённой недели, объединяет потребности и вычитает pantry. Покупка и сохранение списка/остатков проверены через production UI/DataStore. Цены и unit conversions неполны; full total UNKNOWN. |
+| Замена блюд и корректировка плана | Интегрированы и подтверждены production E2E | Замена слота, pin, refresh дня, порции и budget counterfactual пересчитывают зависимые покупки; остальные сохранённые блюда не перегенерируются без необходимости. |
+| Обратная связь и адаптация | Реализованы; production UI и process-restart проверены | Эмуляторный M5 E2E записывает две причины TIME для разных рецептов в production DataStore, завершает процесс, запускает новый PID и видит соответствующее объяснение в правильном дне меню. Отдельная production UI E2E проверяет мягкое влияние повторных сигналов на ranking следующей недели. Явные настройки и safety gates выше inferred preferences; одиночный пропуск не считается нелюбовью к продукту. |
+| Сохранение пользовательских данных | DataStore интегрирован; emulator evidence PASS | Сохранённые неделя, профиль, feedback и pantry читаются после force-stop/cold launch; M5 прошёл 10/10. Update/profile restore 8→9 проходит с disposable CI подписью. Физическое устройство и production signature не проверены. |
+| Backend/API | Отсутствует по принятой offline-first архитектуре | Планирование локальное, без обязательного LLM/backend. Retailer adapters сохраняют только наблюдаемые факты; при пробелах UI показывает UNKNOWN. |
 
-## Наблюдаемый путь данных
+## Наблюдаемый путь данных## Наблюдаемый путь данных
 
 Экран `FoodPlanApp / FoodPlanHomeScreen` читает `ProfileStore.snapshot` из
 Android DataStore. Snapshot содержит профиль и FoodPortrait, taste votes,
@@ -59,24 +58,8 @@ retailer offers и price inputs уточняют только подтвержд
 
 ## Сквозное покрытие и оставшиеся блокеры
 
-Production UI suite [#48210285707](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707) прошла **120/120**. Representative
-profiles: A — малый бюджет, минимальная кухня и мягкое нелюбимое блюдо; B —
-полная кухня и режим выходного дня; C — строгая vegan/exclusion настройка и
-fail-closed milk allergy; D — мало времени и batch cooking на три дня; E —
-значительный pantry и ограниченная сеть. Counterfactuals покрывают 63,218→100 ₽
-при pinned meals, оборудования, аллергенов, ручных упаковочных цен, магазина,
-порций, запасов, замены и сохранения после relaunch. User-estimated prices в
-budget flow не являются retailer quotes.
+Production UI suite [#48223953954](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954) прошла 121/121. Representative profiles: A — малый бюджет, минимальная кухня и мягкое нелюбимое блюдо; B — полная кухня и режим выходного дня; C — строгая vegan/exclusion настройка и fail-closed milk allergy; D — мало времени и batch cooking на три дня; E — значительный pantry и ограниченная сеть. Counterfactuals покрывают 63,218→100 ₽ при pinned meals, оборудование, аллерген, ручные упаковочные цены, магазин, порции, запасы, замену и сохранение после relaunch. User-entered prices в budget flow не являются retailer quotes. M5 10/10 OS force-stop/cold relaunch включает реальные feedback events и adaptation explanation.
 
-Остаются OPEN: точные package conversions и полная недельная стоимость;
-пригодность yield/retention для всех рецептов, достаточность рациона и current
-SKU allergens/traces; cookware capacity, storage/reheating; полная UI адаптация
-по повторной обратной связи; физический Android и production release signing.
-M4 gate [#48210285706](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285706)
-проверял offline поведение PR и пропустил живое чтение страниц магазинов.
+Остаются OPEN: точные package conversions и полная недельная стоимость; применимость cooked-yield/retention и dietary adequacy; current SKU allergens/traces; cookware capacity, storage/reheating; физический Android и production release signing. M4 gate [#48223953877](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953877) проверял offline поведение PR и пропустил live чтение страниц магазинов.
 
-Следующий конкретный Gauntlet: проверить в обычном Android UI, что явная
-обратная связь по нескольким различным блюдам сохраняется после пересоздания
-процесса и мягко меняет следующий выбор, при сохранении приоритета безопасности
-и явных пользовательских предпочтений. Точные результаты текущего кода и
-артефакты: [Gauntlet 9383428](GAUNTLET_20261209_9383428.md).
+Следующий конкретный Gauntlet: закрывать только подтверждаемые source-backed M2/M3/M4 gaps без выдуманных коэффициентов и цен; при недостаточности доказательств оставлять UNKNOWN. Точные результаты: [Gauntlet 3c6f343](GAUNTLET_20261209_3C6F343.md).

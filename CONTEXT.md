@@ -72,55 +72,44 @@ exact-SHA доказательства ведутся в `MILESTONES.md` и фу
 - **Отложенные задачи с тестируемой приёмкой:** [docs/POST_RELEASE_BACKLOG.md](docs/POST_RELEASE_BACKLOG.md).
 - **Историческая последовательность до пользовательского релиза:** [docs/ROADMAP.md](docs/ROADMAP.md) сохраняет прежние M0–M6 критерии и QA контрольные точки. Она не задаёт текущую очередь. Активные этапы M1–M8 находятся в `MILESTONES.md`; не создавать конкурирующую дорожную карту.
 
-## Current development checkpoint · 9 December 2026 · source/test SHA `9383428`
+## Current development checkpoint · 9 December 2026 · source/test SHA 3c6f343
 
-- Repository `xxiamadelxx-blip/foodplan-ai`, branch `m4/integrated-retail-20261022`,
-  draft PR [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3).
-  Exact application/test commit
-  [`93834286e14e51aa4a1c77661a9d24fe4fb10e0e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/93834286e14e51aa4a1c77661a9d24fe4fb10e0e).
-- Android CI [#48210285707](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707) passed static/project audits, JVM tests,
-  debug APK build, **120/120 Android production-UI tests** and M5 cold restart
-  **9/9 on an Android emulator**. The confirmed-purchase E2E now observes the
-  store before the user action and passes only after the exact purchased lot
-  appears in DataStore. Actual screenshots are artifact
-  [#16242610400](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707/artifacts/16242610400); M5 evidence is artifact
-  [#16240892885](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707/artifacts/16240892885). This is emulator evidence, not
-  a physical-phone test.
-- The earlier Android run [#48205565251](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48205565251)
-  had one failed purchase attempt whose latest observed pantry was empty; its
-  rerun passed, but that retry alone did not resolve the intermittent concern.
-  Commit `9383428` waits up to five seconds for the exact persisted purchase
-  lot and records snapshots around the action; the exact current E2E passes.
-- Production-UI coverage now includes representative profiles A–E: low budget,
-  minimum kitchen and a soft dislike; higher budget and full kitchen; strict
-  vegan/exclusion and fail-closed milk allergy; limited cooking time with
-  three-day batch cooking; and substantial home stock with a selected store.
-  The `100 ₽` counterfactual uses explicit user price estimates and reports a
-  known-price shortfall while preserving pinned meals. It is not live retailer
-  price evidence.
-- M2 CI subgates: documentary methods **150/150 PASS**; independently
-  recalculated raw K/P/F/C **150/150 across 36 ingredient IDs**; cooked
-  component recalculation **9 records PASS**. Overall M2 remains OPEN:
-  applicable whole-dish yield/retention/nutrition and current SKU allergen
-  labels/traces are not established by these subgates.
-- Production planner export is **7 days / 21 meals / 31 shopping needs**.
-  Exact live public Magnit run [#48199795205](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48199795205)
-  on `e4951192319c7c12ed20d4edf3ffb48f1886b16e` read 35/35 official pages;
-  28/31 pack costs were exact, known subtotal **7,745.56 ₽**. Banana, egg and
-  oil purchase conversions and the full weekly total remain UNKNOWN. The
-  current PR M4 gate [#48210285706](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285706)
-  passed offline checks; public retailer reads were skipped by the PR guard.
-- M6 [#48210285679](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285679)
-  passed an installed update and profile restore from main versionCode **8 to
-  candidate 9** on an emulator using a disposable CI signer. The APK is QA
-  evidence only. Production release signing and distribution are not verified.
-- Recipe mass expansion remains paused. Full weekly affordability, dietary
-  adequacy, exact-SKU allergy clearance, cookware capacity/storage/reheating,
-  repeated-feedback adaptation through a full UI journey, physical-device QA
-  and production signing remain open. Next: add a production-UI journey proving
-  repeated feedback from distinct dishes affects later recommendations after
-  persisted reload, without overriding explicit safety or preferences. See
-  [MILESTONES.md](MILESTONES.md) and [Gauntlet 9383428](docs/qa/GAUNTLET_20261209_9383428.md).
+- Existing repository xxiamadelxx-blip/foodplan-ai, branch
+  m4/integrated-retail-20261022, draft PR
+  [#3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3). Exact
+  application/test commit [3c6f343](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3c6f343760d227571d0ae028b06835fdd179453b).
+- Android CI [#48223953954](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954): static audit, JVM tests and
+  debug APK PASS; 121/121 Android production-UI tests PASS. Real emulator
+  force-stop/cold relaunch passed 10/10 steps. Two TIME feedback events for
+  distinct recipes persisted through process death and their adaptation
+  explanation appeared in the actual UI after relaunch. Emulator evidence,
+  not physical-phone testing.
+- Actual Android screenshots: artifact
+  [#16247986495](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16247986495), 19 files. M5 evidence:
+  [#16247996545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16247996545). Debug APK (QA only):
+  [#16245939343](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16245939343).
+- M2 subgates in the exact run: documentary methods 150/150, raw K/P/F/C
+  recalculation 150/150 across 36 ingredient IDs, cooked-component
+  recalculation 9 records. Overall M2 remains OPEN: whole-dish
+  yield/retention/nutrition and current exact-SKU allergen/traces evidence are
+  incomplete.
+- Production planner export remains 7 days / 21 meals / 31 shopping needs.
+  The last actual public Magnit read is run
+  [#48199795205](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48199795205): 35/35 official pages, 28/31 exact pack
+  costs, known subtotal 7,745.56 ₽. Banana, egg and oil conversions and the
+  full weekly total remain UNKNOWN. Current PR gate
+  [#48223953877](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953877) passed offline checks; public reads were
+  skipped by the PR guard, so this is not new live-price evidence.
+- M6 update/profile restore
+  [#48223953833](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953833) passed an installed update from versionCode
+  8 to 9 and profile restoration on emulator with a disposable CI signer.
+  This is not production signing or a distributable APK.
+- Recipe mass expansion remains paused. MVP blockers include complete
+  affordable-week evidence, dietary adequacy, exact-SKU allergen clearance,
+  cookware capacity/storage/reheating, physical-device QA and production
+  signing. Next: close source-backed M2/M3/M4 gaps without presenting modeled
+  costs as verified prices. See [MILESTONES.md](MILESTONES.md) and
+  [Gauntlet 3c6f343](docs/qa/GAUNTLET_20261209_3C6F343.md).
 
 ## Previous development checkpoint · 8 December 2026 · exact pushed head `c265db5`
 
