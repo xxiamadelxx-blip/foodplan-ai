@@ -80,9 +80,7 @@ class RecipeFeedbackAdaptationE2ETest {
                 snapshot.tasteVotes,
                 snapshot.pantryGrams,
                 scenario.baseline,
-                snapshot.savedWeekSelection,
-                favoriteRecipeIds = snapshot.favoriteRecipeIds,
-                feedback = snapshot.recipeFeedback
+                snapshot.savedWeekSelection
             ) as? PlanningResult.Success
             assertNotNull("The current persisted week must remain restorable", current)
             val week = requireNotNull(current)
@@ -260,10 +258,7 @@ class RecipeFeedbackAdaptationE2ETest {
                                 )
                                 if (message.contains("повторных", ignoreCase = true) ||
                                     message.contains("несколько раз", ignoreCase = true)) {
-                                    Triple(
-                                        FeedbackMealSlot(dayIndex, mealIndex, meal.recipe.id),
-                                        message
-                                    )
+                                    FeedbackMealSlot(dayIndex, mealIndex, meal.recipe.id) to message
                                 } else null
                             }
                         }.firstOrNull() ?: continue
