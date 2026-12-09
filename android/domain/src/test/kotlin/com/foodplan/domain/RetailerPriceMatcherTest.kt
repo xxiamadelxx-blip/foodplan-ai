@@ -21,7 +21,10 @@ class RetailerPriceMatcherTest {
     @Test fun broccoliPackDoesNotAlsoMatchWhiteCabbage() {
         val title = "Капуста брокколи быстрозамороженная 400г"
 
+        assertFalse(RetailerProductMatcher.matchesIngredient("broccoli", title))
         assertTrue(RetailerProductMatcher.matchesPriceIngredient("broccoli", title))
         assertFalse(RetailerProductMatcher.matchesPriceIngredient("cabbage", title))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "broccoli", "Смесь брокколи с цветной капустой 400г"))
     }
 }
