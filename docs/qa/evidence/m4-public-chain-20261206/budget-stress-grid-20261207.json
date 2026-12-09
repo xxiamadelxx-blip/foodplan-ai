@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-07T03:53:28.401349+00:00",
+  "code_test_sha": "d32a1a21ce757e4e4f1157002b182b223c62b64d",
+  "budget_grid_rub": [
+    100,
+    356,
+    2500,
+    63218,
+    100000
+  ],
+  "inputs": {
+    "m3_actual_week_artifact": "https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47744172834/artifacts/16027421233",
+    "m3_export_status": "PASS_AGGREGATION_ONLY",
+    "m3_days": 7,
+    "m3_meals": 21,
+    "m3_ingredient_count": 31,
+    "m3_shopping_csv_sha256": "cd5687e894a231a4dafa980f4c2159a16e09a1495e082289b6c399b54b38ef0e",
+    "m4_public_price_run": "https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47738294077",
+    "m4_price_evidence_artifact": "https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47738294077/artifacts/16024971448",
+    "archived_week_json": "docs/qa/evidence/m4-public-chain-20261206/actual-week-shopping.json",
+    "archived_week_json_sha256": "85e26b7f42bde1c4bbad9b97a9a6e41b4c7f4844e0fcf76d59164c74e5a6577d",
+    "latest_m3_week_exactly_matches_archived_price_week": true,
+    "match_basis": "31 ingredient IDs and every to-buy gram quantity; no pantry stock in the fixture"
+  },
+  "results": [
+    {
+      "budget_rub": 100,
+      "price_status": "PARTIAL_FULL_WEEK_PRICE_UNKNOWN",
+      "priced_ingredients": 28,
+      "required_ingredients": 31,
+      "known_subtotal_kopeks": 780296,
+      "known_subtotal_exceeds_budget": true,
+      "full_week_total_kopeks": null,
+      "full_week_within_budget": null,
+      "modeled_week_cost_range_kopeks": {
+        "minimum": 813845,
+        "maximum": 813845
+      },
+      "unit_conversion_unknown_ids": [
+        "banana",
+        "egg",
+        "oil"
+      ]
+    },
+    {
+      "budget_rub": 356,
+      "price_status": "PARTIAL_FULL_WEEK_PRICE_UNKNOWN",
+      "priced_ingredients": 28,
+      "required_ingredients": 31,
+      "known_subtotal_kopeks": 780296,
+      "known_subtotal_exceeds_budget": true,
+      "full_week_total_kopeks": null,
+      "full_week_within_budget": null,
+      "modeled_week_cost_range_kopeks": {
+        "minimum": 813845,
+        "maximum": 813845
+      },
+      "unit_conversion_unknown_ids": [
+        "banana",
+        "egg",
+        "oil"
+      ]
+    },
+    {
+      "budget_rub": 2500,
+      "price_status": "PARTIAL_FULL_WEEK_PRICE_UNKNOWN",
+      "priced_ingredients": 28,
+      "required_ingredients": 31,
+      "known_subtotal_kopeks": 780296,
+      "known_subtotal_exceeds_budget": true,
+      "full_week_total_kopeks": null,
+      "full_week_within_budget": null,
+      "modeled_week_cost_range_kopeks": {
+        "minimum": 813845,
+        "maximum": 813845
+      },
+      "unit_conversion_unknown_ids": [
+        "banana",
+        "egg",
+        "oil"
+      ]
+    },
+    {
+      "budget_rub": 63218,
+      "price_status": "PARTIAL_FULL_WEEK_PRICE_UNKNOWN",
+      "priced_ingredients": 28,
+      "required_ingredients": 31,
+      "known_subtotal_kopeks": 780296,
+      "known_subtotal_exceeds_budget": false,
+      "full_week_total_kopeks": null,
+      "full_week_within_budget": null,
+      "modeled_week_cost_range_kopeks": {
+        "minimum": 813845,
+        "maximum": 813845
+      },
+      "unit_conversion_unknown_ids": [
+        "banana",
+        "egg",
+        "oil"
+      ]
+    },
+    {
+      "budget_rub": 100000,
+      "price_status": "PARTIAL_FULL_WEEK_PRICE_UNKNOWN",
+      "priced_ingredients": 28,
+      "required_ingredients": 31,
+      "known_subtotal_kopeks": 780296,
+      "known_subtotal_exceeds_budget": false,
+      "full_week_total_kopeks": null,
+      "full_week_within_budget": null,
+      "modeled_week_cost_range_kopeks": {
+        "minimum": 813845,
+        "maximum": 813845
+      },
+      "unit_conversion_unknown_ids": [
+        "banana",
+        "egg",
+        "oil"
+      ]
+    }
+  ],
+  "limits": [
+    "The known subtotal is not a complete basket total.",
+    "Public price evidence is indicative chain pricing, not checkout or local-stock evidence.",
+    "The modeled 8,138.45 RUB value is advisory and does not populate exact cost or within-budget fields.",
+    "Unresolved recipe-to-retail conversions remain banana, egg and oil."
+  ]
+}

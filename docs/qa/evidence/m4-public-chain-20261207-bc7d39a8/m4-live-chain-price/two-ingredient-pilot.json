@@ -1,0 +1,49 @@
+{
+  "status": "PASS_TWO_INGREDIENT_PILOT",
+  "not_full_7_day_basket": true,
+  "verified_ingredient_count": 2,
+  "seven_day_ingredient_count_unverified": true,
+  "lines": [
+    {
+      "ingredient_id": "rice",
+      "required_grams": 900,
+      "pack_grams": 800,
+      "packages": 2,
+      "price_per_pack_kopeks": 5499,
+      "subtotal_kopeks": 10998,
+      "public_url": "https://magnit.ru/product/3152910005-ris_dlinnozernyy_2_sort_800g_6",
+      "observed_at_utc": "2026-12-07T10:31:42.522397+00:00"
+    },
+    {
+      "ingredient_id": "buckwheat",
+      "required_grams": 850,
+      "pack_grams": 900,
+      "packages": 1,
+      "price_per_pack_kopeks": 12999,
+      "subtotal_kopeks": 12999,
+      "public_url": "https://magnit.ru/product/1342500014-grechka_yadritsa_mistral_900g",
+      "observed_at_utc": "2026-12-07T10:31:47.768983+00:00"
+    }
+  ],
+  "two_item_total_kopeks": 23997,
+  "budget_scenarios": {
+    "100": {
+      "budget_rub": 100,
+      "two_item_cost_within_budget": false
+    },
+    "356": {
+      "budget_rub": 356,
+      "two_item_cost_within_budget": true
+    },
+    "63218": {
+      "budget_rub": 63218,
+      "two_item_cost_within_budget": true
+    },
+    "100000": {
+      "budget_rub": 100000,
+      "two_item_cost_within_budget": true
+    }
+  },
+  "physical_allergens_verified": false,
+  "real_checkout_price_verified": false
+}

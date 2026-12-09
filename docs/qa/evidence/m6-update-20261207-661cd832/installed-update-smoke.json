@@ -1,0 +1,22 @@
+{
+  "checked_at_utc": "2026-12-07T09:29:21.685831+00:00",
+  "status": "PASS_EMULATOR_INSTALLED_VERSION_UPDATE_AND_PROFILE_RESTORE",
+  "device_type": "EMULATOR",
+  "physical_device_verified": false,
+  "package_name": "com.foodplan.ai",
+  "baseline_source_sha": "5358945767d22cfaf56b55772ac0b2c1b8a3d7ed",
+  "baseline_version_code": 8,
+  "updated_version_code": 9,
+  "baseline_version_code_test_override": false,
+  "actual_main_to_candidate_version_increase": true,
+  "baseline_apk_sha256": "aef5d5707c4cbb7adeb77197592189940252b54aea26eefc238665cc90df634f",
+  "updated_apk_sha256": "d0c118c015ea011b5e0375d153dde2d69c53624e208a80bb56bee49445011edd",
+  "ephemeral_signer_sha256": "c00924d2e5744349412f1210d5bee9915ff1dc603b4225d27099728ecf40a20a",
+  "signer_scope": "EPHEMERAL_PER_CI_RUN",
+  "same_signer_verified": true,
+  "adb_install_replace_succeeded": true,
+  "saved_profile_restored_after_update": true,
+  "synthetic_profile_fixture_used": true,
+  "persistent_release_signer_verified": false,
+  "public_release_gate": "BLOCKED"
+}

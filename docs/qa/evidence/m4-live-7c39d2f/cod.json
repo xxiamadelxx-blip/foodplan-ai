@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T14:14:55.381168+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000239574-treska_file_600g",
+  "ingredient_id": "cod",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000239574-treska_file_600g",
+  "product_title": "Треска филе Магнит 600г",
+  "pack_grams": 600,
+  "visible_price_kopeks": 44999,
+  "allergens_verified": false,
+  "source_sha256": "acf795efd3c31719e6ae6bb0ecfc698e5a8d3243b64de21eba7754ec4980693d"
+}

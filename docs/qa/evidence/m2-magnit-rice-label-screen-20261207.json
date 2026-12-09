@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "checked_at_utc": "2026-12-07T17:53:26Z",
+  "ingredient_id": "rice",
+  "retailer": "Magnit",
+  "retailer_item": {
+    "product_url": "https://magnit.ru/product/3152910005-ris_dlinnozernyy_2_sort_800g_6",
+    "article": "3152910005",
+    "displayed_title": "Рис длиннозерный 800г",
+    "pack_grams": 800,
+    "brand_scope": "Различные бренды",
+    "captured_price_evidence": "docs/qa/evidence/m4-public-chain-20261207-661cd832/rice.json",
+    "captured_price_evidence_sha256": "0aa0a4dce0df96af4361802b45ece06ea4ae6a14e2ef84454374e318ba2019ce"
+  },
+  "manufacturer_candidate": {
+    "product_url": "https://madebytander.com/catalog/krupy-i-sakhar/ris-dlinnozernyy-2-sort/",
+    "retrieval_outcome": "HTTP_404",
+    "checked_on": "2026-12-07",
+    "decision": "NOT_CURRENT_PRODUCT_EVIDENCE"
+  },
+  "excluded_comparator": {
+    "product_url": "https://madebytander.com/catalog/krupy-i-sakhar/magnit-ris-shlifovannyy-dlinnozernyy-1-sort-800g/",
+    "displayed_title": "МАГНИТ Рис шлифованный длиннозерный 1 сорт 800г",
+    "decision": "DIFFERENT_GRADE_NOT_SUBSTITUTABLE"
+  },
+  "label_evidence": {
+    "gtin": null,
+    "package_back_label_image_url": null,
+    "package_back_label_sha256": null,
+    "composition_text": null,
+    "possible_trace_text": null,
+    "composition_and_traces_inspected": false,
+    "trace_allergen_disclosure_verified": false,
+    "allergen_clearance": "UNKNOWN"
+  },
+  "decision": "BLOCKED_EXACT_SKU_BACK_LABEL_UNAVAILABLE",
+  "scope_limit": "The Magnit article and 800 g pack are usable as price evidence only. The page's variable brand and missing package composition/traces do not identify a stable manufacturer SKU or clear any allergy restriction."
+}

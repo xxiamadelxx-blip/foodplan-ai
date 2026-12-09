@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T10:32:17.117493+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1445100176-morkov_mytaya_fasovannaya_1upak",
+  "ingredient_id": "carrot",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1445100176-morkov_mytaya_fasovannaya_1upak",
+  "product_title": "Морковь мытая 1кг",
+  "pack_grams": 1000,
+  "visible_price_kopeks": 9999,
+  "allergens_verified": false,
+  "source_sha256": "242b3cee43505ca2bc0ec28a0b3868d9395e481661fac2de57f7a0686595b023"
+}
