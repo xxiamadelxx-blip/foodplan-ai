@@ -614,6 +614,75 @@ class FoodPlanAppFlowTest {
         ScreenshotEvidence.capture("foodplan-vegan-week.png")
     }
 
+    @Test fun loweringBudgetShowsKnownPriceShortfallWithoutUnpinningMeals() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-budget-counterfactual")
+        val profile = FoodProfile(
+            age = "34", heightCm = "170", weightKg = "70", budgetRub = "63218",
+            city = "Санкт-Петербург", stores = setOf("Пятёрочка"), household = "1",
+            mealsPerDay = "3", cookingMinutes = "90",
+            appliances = setOf("Плита", "Сковорода", "Кастрюля")
+        )
+        val baseline = RecipeConstructor.constructWeek(profile, emptyMap(), emptyMap())
+            as PlanningResult.Success
+        val capturedSelection = SavedWeekPlanner.capture(
+            baseline, profile, emptyMap(), emptyMap()
+        )
+        val pinnedSelection = capturedSelection.copy(mealsByDay =
+            capturedSelection.mealsByDay.map { day -> day.map { it.copy(isPinned = true) } })
+
+        runBlocking {
+            store.save(profile)
+            // These are explicit user estimates in the test account, not live
+            // retailer observations or evidence of actual market prices.
+            OfflineRecipes.ingredients.values.forEach { ingredient ->
+                store.saveManualPrice(
+                    profile.city, "Пятёрочка", ingredient.id, 10_000L,
+                    ingredient.packGrams
+                )
+            }
+            store.saveWeekSelection(pinnedSelection)
+        }
+        val seeded = runBlocking { store.snapshot.first() }
+        val scope = "${profile.city}|Пятёрочка|"
+        val scopedPrices = seeded.manualPrices.filterKeys { it.startsWith(scope) }
+            .mapKeys { it.key.removePrefix(scope) }
+        val scopedPacks = seeded.manualPricePackGrams.filterKeys { it.startsWith(scope) }
+            .mapKeys { it.key.removePrefix(scope) }
+        val estimatedAtMinimumBudget = com.foodplan.domain.ManualBasketPrices.estimate(
+            baseline.shopping, scopedPrices, "100", scopedPacks
+        )
+        assertTrue("The user estimate fixture must prove that the known subtotal exceeds 100 ₽",
+            estimatedAtMinimumBudget.knownTotalKopeks > 10_000L)
+
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        rule.onNodeWithText("На неделю: 63218 ₽", substring = true).assertExists()
+        rule.onNodeWithTag("home-edit-shopping").performClick()
+        rule.onNodeWithTag("home-weekly-budget-exact-input")
+            .performScrollTo().performTextReplacement("100")
+        rule.onNodeWithTag("home-weekly-budget-exact-input").performImeAction()
+        rule.onNodeWithTag("home-save-shopping-choices")
+            .performScrollTo().assertIsEnabled().performClick()
+        FoodPlanFlowTestSupport.awaitText(rule, "Настройки покупок сохранены")
+        val lowered = FoodPlanFlowTestSupport.awaitSnapshot(
+            rule, store, "the lower weekly budget"
+        ) { it.profile.budgetRub == "100" }
+        assertEquals("Changing budget alone must preserve the user's pinned week",
+            pinnedSelection, lowered.savedWeekSelection)
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-budget-exceeded")
+        rule.onNodeWithTag("home-budget-exceeded").assertIsDisplayed()
+        rule.onNodeWithText("Оценка по вашей цене", substring = true).assertExists()
+        if (estimatedAtMinimumBudget.missingLines > 0) {
+            rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+                .assertExists()
+        } else {
+            rule.onNodeWithText("Корзина превышает бюджет", substring = true).assertExists()
+        }
+        ScreenshotEvidence.capture("foodplan-budget-shortfall.png")
+    }
+
     @Test fun confirmedPurchaseFlowsThroughTheRealAppIntoPantryAndShopping() {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
         val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-purchase-flow")

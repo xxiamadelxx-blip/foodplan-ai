@@ -1654,7 +1654,8 @@ private fun GroceriesHome(
                     if (quotes.knownSubtotalExceedsBudget)
                         Text("Даже известные цены уже превышают ваш бюджет.",
                             color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall)
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("home-budget-exceeded"))
                 } else {
                     Text("Предварительная стоимость по $quoteBasis: " +
                         "${ManualBasketPrices.formatKopeks(quotes.knownTotalKopeks)} ₽",
@@ -1662,7 +1663,8 @@ private fun GroceriesHome(
                     if (quotes.budgetEstimate == false) Text(
                         "Корзина превышает бюджет. Попробуйте заменить блюда.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error)
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("home-budget-exceeded"))
                 }
                 if (quotes.missingLines > 0 &&
                     autoQuote?.completeEstimateKopeks == null) {
