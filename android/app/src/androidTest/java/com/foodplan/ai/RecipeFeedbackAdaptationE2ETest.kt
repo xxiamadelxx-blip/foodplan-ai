@@ -1,6 +1,7 @@
 package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -110,21 +111,37 @@ class RecipeFeedbackAdaptationE2ETest {
             )
             val replacement = previews.firstOrNull { it.recipe.id != source.recipeId }
             assertNotNull("The real planner must provide a compatible replacement", replacement)
+            val selectedReplacement = requireNotNull(replacement)
+            val sourceRecipeName = OfflineRecipes.recipes.single {
+                it.id == source.recipeId
+            }.name
 
             rule.onNodeWithTag("home-day-chip-${source.dayIndex}")
                 .performScrollTo().performClick()
+            rule.waitForIdle()
+            rule.onNodeWithTag("home-day-chip-${source.dayIndex}")
+                .assertIsSelected()
             rule.onNodeWithTag("home-meal-${source.mealIndex}")
-                .performScrollTo().performClick()
+                .performScrollTo()
+                .assertTextContains(sourceRecipeName, substring = true)
+                .performClick()
             rule.onNodeWithTag("home-open-replacement").performClick()
             rule.onNodeWithTag("home-feedback-${scenario.feedbackReason.name}")
                 .performScrollTo().performClick()
-            rule.onNodeWithTag("home-replacement-${requireNotNull(replacement).recipe.id}")
+                .assertIsSelected()
+            rule.onNodeWithTag("home-replacement-${selectedReplacement.recipe.id}")
                 .performScrollTo().performClick()
+            rule.waitForIdle()
+            rule.onNodeWithTag("home-meal-${source.mealIndex}")
+                .assertTextContains(selectedReplacement.recipe.name, substring = true)
 
             val confirmedRecipeIds = scenario.sourceMeals
                 .take(index + 1).map { it.recipeId }.toSet()
             snapshot = FoodPlanFlowTestSupport.awaitSnapshot(
-                rule, store, "the ${scenario.feedbackReason.name} report for source meal ${index + 1}"
+                rule, store,
+                "the ${scenario.feedbackReason.name} report for " +
+                    "${source.recipeId} at ${source.dayIndex}/${source.mealIndex} " +
+                    "replaced with ${selectedReplacement.recipe.id}"
             ) {
                 it.savedWeekSelection != null &&
                     it.recipeFeedback.any { event ->
@@ -132,7 +149,7 @@ class RecipeFeedbackAdaptationE2ETest {
                             event.reason == scenario.feedbackReason
                     } &&
                     it.savedWeekSelection.mealsByDay[source.dayIndex][source.mealIndex]
-                        .recipeId != source.recipeId &&
+                        .recipeId == selectedReplacement.recipe.id &&
                     it.recipeFeedback.filter { event ->
                         event.reason == scenario.feedbackReason &&
                             event.recipeId in confirmedRecipeIds
