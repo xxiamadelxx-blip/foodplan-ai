@@ -38,7 +38,6 @@ private data class FeedbackAdaptationScenario(
     val baseline: PlanningResult.Success,
     val feedbackReason: FeedbackReason,
     val sourceMeals: List<FeedbackMealSlot>,
-    val expectedFeedback: List<RecipeFeedback>,
     val adapted: PlanningResult.Success,
     val explanationMeal: FeedbackMealSlot,
     val explanation: String
@@ -153,7 +152,7 @@ class RecipeFeedbackAdaptationE2ETest {
 
         rule.onNodeWithText("Настройки").performClick()
         rule.onNodeWithTag("home-start-new-week").performScrollTo().performClick()
-        rule.onNodeWithText("Начать новую неделю?").assertTextContains("Начать новую неделю")
+        rule.onNodeWithText("Начать новую неделю?").assertTextContains("Начать новую неделю", substring = true)
         rule.onNodeWithText("Начать заново").performClick()
         FoodPlanFlowTestSupport.awaitPlanSettled(rule)
 
@@ -274,8 +273,7 @@ class RecipeFeedbackAdaptationE2ETest {
                             baseline = baseline,
                             feedbackReason = reason,
                             sourceMeals = pair,
-                            expectedFeedback = feedback,
-                            adapted = adapted,
+                                            adapted = adapted,
                             explanationMeal = explained.first,
                             explanation = explained.second
                         )
