@@ -170,49 +170,58 @@ class FoodPlanScenarioFlowTest {
             ))
         )
         runBlocking { store.save(profile) }
-        val initial = RecipeConstructor.constructWeek(profile, emptyMap()) as
-            PlanningResult.Success
-        assertTrue("Short-time profile must receive only recipes within its cap",
-            initial.days.flatMap { it.meals }.all {
-                it.recipe.preparation.totalMinutes <= 30
-            })
+        // Observe the real DataStore snapshot before the Save action so the E2E
+        // assertion covers the transition instead of subscribing after the callback.
+        val observation = FoodPlanFlowTestSupport.observeSnapshots(store)
+        assertTrue("The profile store must emit its initial snapshot",
+            observation.awaitInitial())
+        try {
+            val initial = RecipeConstructor.constructWeek(profile, emptyMap()) as
+                PlanningResult.Success
+            assertTrue("Short-time profile must receive only recipes within its cap",
+                initial.days.flatMap { it.meals }.all {
+                    it.recipe.preparation.totalMinutes <= 30
+                })
 
-        rule.setContent { MaterialTheme { FoodPlanApp(store,
-            automaticCatalogReadingEnabled = false) } }
-        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
-        rule.onNodeWithText("Рецепты").performClick()
-        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
-        rule.onNodeWithTag("home-meal-0").performScrollTo().performClick()
-        rule.onNodeWithText("Выбрано: готовить на 3 дн.").performScrollTo().assertExists()
-        rule.onNodeWithTag("home-save-meal-selection")
-            .assertIsDisplayed().assertIsEnabled().performClick()
-        val batched = FoodPlanFlowTestSupport.awaitSnapshot(
-            rule, store, "the three-day cooked-ahead selection"
-        ) { snapshot ->
-            snapshot.savedWeekSelection?.mealsByDay?.getOrNull(0)?.getOrNull(0)
-                ?.batchDays == 3
+            rule.setContent { MaterialTheme { FoodPlanApp(store,
+                automaticCatalogReadingEnabled = false) } }
+            FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+            rule.onNodeWithText("Рецепты").performClick()
+            FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
+            rule.onNodeWithTag("home-meal-0").performScrollTo().performClick()
+            rule.onNodeWithText("Выбрано: готовить на 3 дн.").performScrollTo().assertExists()
+            rule.onNodeWithTag("home-save-meal-selection")
+                .assertIsDisplayed().assertIsEnabled().performClick()
+            val batched = FoodPlanFlowTestSupport.awaitSnapshot(
+                rule, observation, "the three-day cooked-ahead selection"
+            ) { snapshot ->
+                snapshot.savedWeekSelection?.mealsByDay?.getOrNull(0)?.getOrNull(0)
+                    ?.batchDays == 3
+            }
+            FoodPlanFlowTestSupport.awaitText(
+                rule, "Изменения меню сохранены на устройстве", substring = true)
+            rule.onNodeWithTag("home-week-save-saved")
+                .assertTextContains("Изменения меню сохранены", substring = true)
+            val selection = requireNotNull(batched.savedWeekSelection)
+            assertEquals("The first day must anchor the batch", 0,
+                selection.mealsByDay[0][0].batchStartDay)
+            assertTrue("The same cooked dish must occupy that meal slot for three days",
+                (0..2).all { day ->
+                    selection.mealsByDay[day][0].recipeId == selection.mealsByDay[0][0].recipeId &&
+                        selection.mealsByDay[day][0].batchStartDay == 0 &&
+                        selection.mealsByDay[day][0].batchDays == 3
+                })
+            val restored = SavedWeekPlanner.restore(
+                batched.profile, batched.tasteVotes, batched.pantryGrams,
+                RecipeConstructor.constructWeek(batched.profile, batched.tasteVotes,
+                    batched.pantryGrams), selection
+            ) as PlanningResult.Success
+            assertEquals(ShoppingAggregation.fromDays(
+                restored.days, batched.profile.household.toInt(), batched.pantryGrams
+            ), restored.shopping)
+        } finally {
+            observation.cancel()
         }
-        FoodPlanFlowTestSupport.awaitText(
-            rule, "Изменения меню сохранены на устройстве", substring = true)
-        rule.onNodeWithTag("home-week-save-saved")
-            .assertTextContains("Изменения меню сохранены", substring = true)
-        val selection = requireNotNull(batched.savedWeekSelection)
-        assertEquals("The first day must anchor the batch", 0,
-            selection.mealsByDay[0][0].batchStartDay)
-        assertTrue("The same cooked dish must occupy that meal slot for three days",
-            (0..2).all { day ->
-                selection.mealsByDay[day][0].recipeId == selection.mealsByDay[0][0].recipeId &&
-                    selection.mealsByDay[day][0].batchStartDay == 0 &&
-                    selection.mealsByDay[day][0].batchDays == 3
-            })
-        val restored = SavedWeekPlanner.restore(
-            batched.profile, batched.tasteVotes, batched.pantryGrams,
-            RecipeConstructor.constructWeek(batched.profile, batched.tasteVotes,
-                batched.pantryGrams), selection
-        ) as PlanningResult.Success
-        assertEquals(ShoppingAggregation.fromDays(
-            restored.days, batched.profile.household.toInt(), batched.pantryGrams
-        ), restored.shopping)
     }
 
     @Test fun substantialPantryStockReducesPurchasesWithoutChangingTheSelectedWeek() {
