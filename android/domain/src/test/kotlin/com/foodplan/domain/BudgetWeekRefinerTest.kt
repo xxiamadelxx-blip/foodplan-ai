@@ -1,5 +1,6 @@
 package com.foodplan.domain
 
+import java.util.concurrent.CancellationException
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -278,4 +279,43 @@ class BudgetWeekRefinerTest {
             result.basket.items.firstOrNull { it.ingredientId=="chicken" }?.productUrl)
     }
 
+    @Test fun cancellationDuringBudgetCandidateSearchIsPropagated() {
+        val p = profile("100")
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val cancellation = CancellationException("stop budget search")
+        var checks = 0
+
+        var observed: CancellationException? = null
+        try {
+            BudgetWeekRefiner.refine(
+                initial, p, emptyMap(), syntheticCatalog(), "Магнит", 110000L,
+                checkCancellation = {
+                    checks++
+                    if (checks == 12) throw cancellation
+                }
+            )
+        } catch (failure: CancellationException) {
+            observed = failure
+        }
+
+        assertSame(cancellation, observed)
+        assertEquals(12, checks)
+    }
+
+    @Test fun applyingAnAlreadyRankedAlternativePreservesReplacementResults() {
+        val p = profile("25000")
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val candidate = MealReplacement.alternatives(
+            p, emptyMap(), initial, 0, 0, maxResults = OfflineRecipes.recipes.size
+        ).first()
+
+        val ordinary = MealReplacement.replace(
+            p, emptyMap(), initial, 0, 0, candidate.id
+        )
+        val reused = MealReplacement.replaceRankedAlternative(
+            p, emptyMap(), initial, 0, 0, candidate
+        )
+
+        assertEquals(ordinary, reused)
+    }
 }

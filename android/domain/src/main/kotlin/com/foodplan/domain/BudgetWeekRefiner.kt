@@ -38,8 +38,10 @@ object BudgetWeekRefiner {
         selectedStores: Set<String> = setOf(store),
         maxStoreVisits: Int = 1,
         manualPricesByStore: Map<String, Map<String, Long>> = emptyMap(),
-        manualPackGramsByStore: Map<String, Map<String, Int>> = emptyMap()
+        manualPackGramsByStore: Map<String, Map<String, Int>> = emptyMap(),
+        checkCancellation: () -> Unit = {}
     ): BudgetWeekResult {
+        checkCancellation()
         val budget=WeeklyBudget.parse(profile.budgetRub)?.toLong()
             ?: return BudgetWeekResult(plan,unpriced(plan,profile),0,BudgetWeekStatus.MISSING_PRICES)
         fun shopping(days:List<PlannedDay>) =
@@ -61,19 +63,24 @@ object BudgetWeekRefiner {
         var working=plan
         var workingNeeds=shopping(working.days)
         var quoted=quote(workingNeeds)
+        checkCancellation()
         var changes=0
         // Partial prices can still prove that the known subtotal exceeds the
         // budget. Only accept swaps that lower priced cost without increasing
         // unknown purchase needs; an incomplete week remains UNKNOWN.
         while (quoted.fitsBudget==false && changes<5) {
+            checkCancellation()
             var best: PlanningResult.Success?=null
             var bestNeeds: List<ShoppingNeed>?=null
             var bestQuote: BudgetBasket?=null
             var savings=0L
             for (day in working.days.indices) {
+                checkCancellation()
                 for (slot in working.days[day].meals.indices) {
+                    checkCancellation()
                     val meal=working.days[day].meals[slot]
                     if (isUserLocked(day,slot,meal,lockedMeals)) continue
+                    checkCancellation()
                     val choices=MealReplacement.alternatives(
                         profile,votes,working,day,slot,
                         maxResults=OfflineRecipes.recipes.size,
@@ -83,10 +90,11 @@ object BudgetWeekRefiner {
                         .filter { calorieComparable(meal.recipe,it) }
                         .take(MAX_BUDGET_CANDIDATES_PER_SLOT)
                         .toList()
+                    checkCancellation()
                     for (candidate in choices) {
-                        val alternative = MealReplacement.replace(
-                            profile,votes,working,day,slot,candidate.id,pantryGrams,
-                            favoriteRecipeIds, feedback
+                        checkCancellation()
+                        val alternative = MealReplacement.replaceRankedAlternative(
+                            profile, votes, working, day, slot, candidate, pantryGrams
                         ) as? PlanningResult.Success ?: continue
                         val alternativeNeeds=shopping(alternative.days)
                         val price=quote(alternativeNeeds)
@@ -111,16 +119,20 @@ object BudgetWeekRefiner {
         // Extra budget makes room for more food diversity, not unnecessary
         // spending on identical ingredients. All candidates must still fit.
         val minPrice=quoted.cheapestCompleteBasketKopeks ?: 0L
+        checkCancellation()
         if (quoted.fitsBudget==true && minPrice>0L &&
             quoted.budgetKopeks>=minPrice*2L) {
             repeat(3) {
+                checkCancellation()
                 val seen=proteinTypes(working)
                 var upgrade: PlanningResult.Success?=null
                 var upgradeNeeds: List<ShoppingNeed>?=null
                 var upgradeBasket: BudgetBasket?=null
                 var newDiversity=seen.size
                 for (day in working.days.indices) {
+                    checkCancellation()
                     for (slot in working.days[day].meals.indices) {
+                        checkCancellation()
                         val meal=working.days[day].meals[slot]
                         if (meal.recipe.type!=MealType.MAIN ||
                             isUserLocked(day,slot,meal,lockedMeals)) continue
@@ -128,6 +140,7 @@ object BudgetWeekRefiner {
                         // below the old 200-recipe cutoff as the catalogue grows.
                         // Search the full eligible pool, then limit only candidates
                         // that meet BOTH protein diversity and energy constraints.
+                        checkCancellation()
                         val choices=MealReplacement.alternatives(
                             profile,votes,working,day,slot,
                             maxResults=OfflineRecipes.recipes.size,
@@ -139,11 +152,12 @@ object BudgetWeekRefiner {
                                 candidate.ingredients.any { it.id in proteins && it.id !in seen }
                             }
                             .take(32).toList()
+                        checkCancellation()
                         for (candidate in choices) {
+                            checkCancellation()
                             if (!calorieComparable(meal.recipe,candidate)) continue
-                            val option=MealReplacement.replace(
-                                profile,votes,working,day,slot,candidate.id,pantryGrams,
-                                favoriteRecipeIds, feedback
+                            val option=MealReplacement.replaceRankedAlternative(
+                                profile, votes, working, day, slot, candidate, pantryGrams
                             ) as? PlanningResult.Success ?: continue
                             val variety=proteinTypes(option).size
                             if (variety<=newDiversity) continue
@@ -165,6 +179,7 @@ object BudgetWeekRefiner {
                 }
             }
         }
+        checkCancellation()
         return BudgetWeekResult(working,quoted,changes,
             if(!quoted.complete) BudgetWeekStatus.MISSING_PRICES
             else if(quoted.fitsBudget==true) BudgetWeekStatus.WITHIN_BUDGET

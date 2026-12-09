@@ -23,6 +23,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 private const val PLANNER_TRACE_TAG = "FoodPlanPlanTrace"
 
@@ -371,6 +373,7 @@ fun FoodPlanHomeScreen(
             return@LaunchedEffect
         val revisionAtStart = weekRevision
         val calculated = withContext(Dispatchers.Default) {
+            val context = currentCoroutineContext()
             BudgetWeekRefiner.refine(current, profile, votes, retailerOffers,
                 store, refinementPriceNow, pantryGrams,
                 manualPriceKopeksByIngredient = freshRefinementPrices,
@@ -379,7 +382,8 @@ fun FoodPlanHomeScreen(
                 selectedStores = profile.stores,
                 maxStoreVisits = profile.maxStoreVisits.coerceIn(1, profile.stores.size),
                 manualPricesByStore = refinementManualInputs.pricesByStore,
-                manualPackGramsByStore = refinementManualInputs.packGramsByStore)
+                manualPackGramsByStore = refinementManualInputs.packGramsByStore,
+                checkCancellation = { context.ensureActive() })
         }
         if (calculated.numberOfMealChanges > 0 && weekRevision == revisionAtStart &&
             planned === current) {

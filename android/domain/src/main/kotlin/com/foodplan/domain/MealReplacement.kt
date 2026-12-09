@@ -74,17 +74,60 @@ object MealReplacement {
             "Изменились ограничения или техника: пересоберите неделю, " +
                 "прежде чем заменять отдельное блюдо."
         ))
-        val replacement = alternatives(profile,votes,plan,day,meal,
-            maxResults=OfflineRecipes.recipes.size,
-            favoriteRecipeIds=favoriteRecipeIds,
-            feedback=feedback).firstOrNull { it.id == newRecipeId }
-            ?: return PlanningResult.Blocked(listOf("Рецепт нельзя использовать с текущими ограничениями."))
+        val replacement = alternatives(profile, votes, plan, day, meal,
+            maxResults = OfflineRecipes.recipes.size,
+            favoriteRecipeIds = favoriteRecipeIds, feedback = feedback)
+            .firstOrNull { it.id == newRecipeId }
+            ?: return PlanningResult.Blocked(listOf(
+                "Рецепт нельзя использовать с текущими ограничениями."
+            ))
+        return replaceRankedAlternative(
+            profile, votes, plan, day, meal, replacement, pantryGrams
+        )
+    }
+
+    /**
+     * Apply a candidate previously returned by alternatives for these exact inputs.
+     * BudgetWeekRefiner evaluates many candidates; repeating the full catalog
+     * ranking for each candidate can occupy every DefaultDispatcher worker.
+     */
+    internal fun replaceRankedAlternative(
+        profile: FoodProfile,
+        votes: Map<String, TasteRating>,
+        plan: PlanningResult.Success,
+        day: Int,
+        meal: Int,
+        replacement: OfflineRecipe,
+        pantryGrams: Map<String, Int> = emptyMap()
+    ): PlanningResult {
+        val old = plan.days.getOrNull(day)?.meals?.getOrNull(meal)
+            ?: return PlanningResult.Blocked(listOf("Такого приёма пищи нет."))
+        val canonicalReplacement = OfflineRecipes.recipes.firstOrNull {
+            it.id == replacement.id
+        }
+        if (canonicalReplacement != replacement || replacement.id == old.recipe.id ||
+            replacement.type != old.recipe.type
+        ) return PlanningResult.Blocked(listOf(
+            "Рецепт нельзя использовать с текущими ограничениями."
+        ))
+        val untouchedMeals = plan.days.flatMapIndexed { dayIndex, plannedDay ->
+            plannedDay.meals.filterIndexed { mealIndex, _ ->
+                dayIndex != day || mealIndex != meal
+            }
+        }
+        if (PlannedWeekEligibility.incompatibleRecipeIds(
+                profile, untouchedMeals, votes
+            ).isNotEmpty()
+        ) return PlanningResult.Blocked(listOf(
+            "Изменились ограничения или техника: пересоберите неделю, " +
+                "прежде чем заменять отдельное блюдо."
+        ))
         val days = plan.days.mapIndexed { index, item ->
             if (index != day) item else {
                 val updated = item.meals.toMutableList()
                 updated[meal] = PlannedMeal(replacement, old.servings,
                     OfflineRecipes.nutrition(replacement) * old.servings)
-                PlannedDay(index,updated)
+                PlannedDay(index, updated)
             }
         }
         val remainingConflicts = PlannedWeekEligibility.incompatibleRecipeIds(
@@ -94,7 +137,7 @@ object MealReplacement {
             "После замены в меню остаются блюда, несовместимые с текущими ограничениями. " +
                 "пересоберите неделю."
         ))
-        val shopping = ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
+        val shopping = ShoppingAggregation.fromDays(days, profile.household.toInt(), pantryGrams)
         val warnings = SevenDayPlanner.refreshEnergyTargetWarnings(
             plan.warnings, days, plan.calorieTargetEstimate)
         return PlanningResult.Success(days, shopping,
