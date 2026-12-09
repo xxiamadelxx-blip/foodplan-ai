@@ -131,6 +131,27 @@ class RecipeBatchPlannerTest {
         })
     }
 
+
+    @Test fun newlyExcludedIngredientCannotRemainInUnchangedDaysAfterReplacement() {
+        val p = profile()
+        val previous = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val selected = previous.days[0].meals[0].recipe
+        val selectedIngredients = selected.ingredients.map { it.id }.toSet()
+        val forbidden = previous.days[2].meals[2].recipe.ingredients
+            .first { it.id !in selectedIngredients }.id
+        val restricted = p.copy(foodPortrait = p.foodPortrait.copy(
+            restrictions = StrictFoodRestrictions(excludedIngredientIds = setOf(forbidden))
+        ))
+
+        val result = RecipeBatchPlanner.apply(restricted, emptyMap(), previous,
+            0, 0, selected.id, 1, CookingEffort.ALL_OUT)
+
+        assertTrue(result is PlanningResult.Blocked)
+        assertTrue((result as PlanningResult.Blocked).reasons.any {
+            it.contains("пересоберите всю неделю")
+        })
+    }
+
     @Test fun corruptProfileAndPantryAreBlockedInsteadOfCrashing() {
         val p = profile()
         val previous = SevenDayPlanner.plan(p) as PlanningResult.Success
