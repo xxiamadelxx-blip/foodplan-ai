@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 · strict profile checks on saved-week changes
+
+- App/test SHA [493dca112d87a3b3192e4825761fb5261351bbfc](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/493dca112d87a3b3192e4825761fb5261351bbfc) adds a shared week eligibility check before meal replacement or batch edits. It rechecks retained meals against strict exclusions, diet, equipment, cooking time and skill while preserving each meal's effort override.
+- Two regression tests were added first and failed on the old behavior; the common guard fixed both paths. Android CI [#48307368355](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355): 515/515 JVM tests and debug APK passed; M2 documentary/raw recalculation gates are 150/150 and cooked-component audit is 9 records.
+- Current UI suite **failed 2/121**: first-budget flow waited 30 seconds; the offline primary flow waited 90 seconds and still showed `home-plan-computing`. M5 OS force-stop/cold relaunch independently passed **10/10 on emulator**. The slow suite was not concealed by a larger timeout; cause remains under investigation.
+- M4 gate [#48307368384](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368384) passed offline checks but skipped public SKU reads by PR guard. Latest usable live quote evidence remains the earlier 35/35-page sample with 28/31 exact pack lines; complete total is UNKNOWN.
+- M6 [#48307368359](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359) passed emulator update/profile restore with a disposable signer. The QA artifact is unsigned/non-installable; production signing is not verified.
+- Detailed result and open blockers: [Gauntlet 493dca1](docs/qa/GAUNTLET_20261209_493DCA1.md) and [MILESTONES.md](MILESTONES.md).
+
 ## 2026-12-09 · C1 purchase model, exact replacement E2E, fresh M4 prices
 
 - Source/test SHA [cf2792dd](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cf2792ddc67702dc4126740405e2f3fb9afc0ee9) contains stronger production UI E2E assertions: selected day, source meal, feedback reason, visible replacement title, and exact persisted replacement ID. Android CI [#48259217615](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615): 513/513 JVM, 121/121 Android UI, M5 emulator force-stop/cold relaunch 10/10. The earlier run had one timeout; this run passed with the stricter target checks.

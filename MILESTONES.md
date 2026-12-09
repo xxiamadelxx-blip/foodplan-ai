@@ -1,30 +1,50 @@
 # FoodPlan AI · MILESTONES
 
 Последняя ревизия: 09.12.2026 · точный app/test SHA
-[cf2792ddc67702dc4126740405e2f3fb9afc0ee9](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cf2792ddc67702dc4126740405e2f3fb9afc0ee9), ветка m4/integrated-retail-20261022
-, draft PR #3.
+[493dca112d87a3b3192e4825761fb5261351bbfc](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/493dca112d87a3b3192e4825761fb5261351bbfc), ветка `m4/integrated-retail-20261022`, draft PR #3.
 
-Android CI [#48259217615](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615) — SUCCESS: 513/513 JVM tests, debug APK, 121/121 Android UI tests; M5 OS force-stop/cold relaunch 10/10 на эмуляторе. UI screenshot artifact [#16262978773](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615/artifacts/16262978773); M5 evidence [#16263465817](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615/artifacts/16263465817).
-M4 manual workflow [#48261934587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48261934587) прочитал 35/35 официальных SKU страниц, но полный недельный чек не подтверждён: 28/31 строк, известная сумма 7 745,56 ₽; банан/яйцо/масло остаются UNKNOWN по количеству покупных единиц. M3 частичная корзина в 356 ₽: 7 товаров / 337,51 ₽, 25 потребностей не покрыты; это не полноценный рацион. Артефакт [#16263980562](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48261934587/artifacts/16263980562).
-M2: documentary methods 150/150, raw nutrition 150/150, cooked-component 9 записей; whole-dish applicability/nutrition и точные SKU allergens/traces остаются OPEN.
-M6 [#48259217756](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217756) PASS emulator update/profile restore; unsigned non-installable QA artifact [#16261653916](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217756/artifacts/16261653916). Production signing и физический телефон не проверены. Источник истины по этапам — этот файл.
+Android CI [#48307368355](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355): static/JVM/APK PASS; UI **119/121**
+(2 initial-plan settle timeouts); M5 OS force-stop/cold relaunch **10/10 PASS on
+emulator**. Evidence: screenshots [#16287243830](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287243830),
+M5 [#16287558776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287558776), debug APK
+[#16287231511](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287231511), JVM reports
+[#16287845131](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287845131).
+
+M2 documentary methods/raw nutrition are 150/150 each and cooked-component
+audit covers 9 records; whole-dish yield/nutrition applicability and current
+exact-SKU allergen/traces are OPEN. M4 run [#48307368384](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368384)
+passed offline controls and generated the actual 7-day / 21-meal / 31-need week;
+live SKU reads and price checks were skipped by PR guard. Previous live evidence
+is on code SHA cf2792d: 35/35 pages, 28/31 exact packs, known subtotal 7 745,56 ₽,
+total UNKNOWN. The 356 ₽ audit covered only 7/31 needs for 337,51 ₽. M6
+[#48307368359](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359)
+passed emulator in-place update/profile restore with disposable signing; artifact
+[#16285439947](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359/artifacts/16285439947)
+is unsigned and non-installable. Physical device and permanent release signing
+remain unverified.
 
 ## Активный приоритет разработки — функциональный MVP
 
-Массовое наполнение каталога рецептов приостановлено. Приоритет — сквозная бизнес-логика и интеграция существующего приложения. Срез ниже основан на app/test SHA cf2792ddc67702dc4126740405e2f3fb9afc0ee9; подробные границы есть в [функциональном аудите](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
+Массовое наполнение каталога рецептов приостановлено. Приоритет — сквозная
+бизнес-логика и интеграция существующего приложения. Таблица основана на
+app/test SHA 493dca112d87a3b3192e4825761fb5261351bbfc; точный функциональный аудит остаётся
+[здесь](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md).
 
-| Новый этап | Фактический статус на exact SHA cf2792d | Следующая проверяемая работа |
+| Новый этап | Фактический статус на exact SHA 493dca1 | Следующая проверяемая работа |
 |---|---|---|
-| M1 — аудит архитектуры и функций | Путь UI → DataStore → планировщик → покупки описан в функциональном аудите и покрыт production UI/DataStore тестами. | Сверять статус только по текущему коду и exact CI. |
-| M2 — модель пищевого портрета и безопасность | FoodPortrait разделяет строгие ограничения и гибкие предпочтения; редактирование и visual taste survey интегрированы. Documentary methods 150/150, raw K/P/F/C 150/150 по 36 IDs, cooked-component recalculation 9 записей. | Whole-dish yield/retention/adequacy и exact-SKU allergen/traces остаются OPEN; физическая готовка всех 150 блюд не требуется. |
-| M3 — кухня, магазины, товары, запасы и финансы | Частичная интеграция: техника фильтрует рецепты; сеть, бюджет, пользовательские цены/упаковки и запасы участвуют в расчётах. DataStore сохраняет покупки/остатки; планирование не списывает pantry автоматически. | Добавлять магазины и преобразования только по source-backed данным; не называть цену каталога наличием или checkout ценой. |
-| M4 — единый движок персонального планирования | Production planner экспортировал 7 дней / 21 блюдо / 31 потребность. Live run #48261934587 прочитал 35/35 страниц; 28/31 недельных строк имеют известные упаковки, subtotal 7 745,56 ₽. Публичные 10-яичная упаковка (99,99 ₽) и бутылка 900 мл масла (99,19 ₽) подтверждены как товары, но расход в штуках/массе остаётся UNKNOWN; цена товара отделена от пищевой идентичности. | Полный недельный чек и бюджет остаются UNKNOWN. Source-backed banana/C1 egg/oil диапазоны — только advisory; искать подтверждение применимой SKU-единицы или сохранять UNKNOWN. |
-| M5 — недельное меню и список покупок | Android CI #48259217615: 121/121 production UI tests; M5 OS force-stop/cold relaunch 10/10 на эмуляторе. UI screenshots [#16262978773](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615/artifacts/16262978773), M5 evidence [#16263465817](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615/artifacts/16263465817). | Физический Android остаётся отдельным QA. |
-| M6 — изменение плана и адаптация | Замена/feedback E2E проверяет выбор дня и блюда, точный ID replacement и сохранение выбранного рецепта; Android CI #48259217615 — 121/121. M6 #48259217756 подтвердил обновление версии и profile restore в одноразовом эмуляторе. | Unsigned artifact #16261653916 не является release; production signing и обновление установочного APK остаются неподтверждёнными. |
-| M7 — интеграция пользовательского интерфейса | Compose/DataStore связывают onboarding, профиль, кухню, меню, бюджет, pantry, retail quotes, замену, приготовление и shopping. Добавлен retailer product title в строке покупок, store-scoped для quote. | Продолжать полноценный сценарий без демонстрационных экранов и без выдуманных цен. |
-| M8 — сквозная проверка и MVP | OPEN. UI/data path и representative counterfactuals прошли; текущий live week остаётся 28/31 упаковочных строк, total/budget fit UNKNOWN; dietary adequacy, exact SKU allergens/traces, вместимость/хранение, физический телефон и production signing открыты. | Следующий пакет: привести ценовые диапазоны для banana/C1 egg/oil в соответствие с неопределённостью, не продвигать их в exact quote; затем продолжить whole-dish nutrition/adequacy evidence. |
+| M1 — аудит архитектуры и функций | Основной путь UI → DataStore → планировщик → покупки реализован. Предыдущий exact UI run прошёл 121/121 на cf2792d; текущий #48307368355 — 119/121 из-за двух таймаутов ожидания первичного меню. | Установить причину медленного/не завершившегося первичного расчёта на эмуляторе. Не увеличивать таймауты, пока не отделена проблема исполнения от состояния приложения. |
+| M2 — модель пищевого портрета и безопасность | FoodPortrait различает строгие ограничения и гибкие предпочтения; изменение сохранённой недели теперь fail-closed повторно проверяет ограничения. Новые regression tests прошли. Documentary methods 150/150, raw K/P/F/C 150/150 по 36 ingredient IDs, cooked-component audit 9 записей. | Whole-dish yield/retention/nutrition adequacy и актуальные exact-SKU allergen/traces остаются OPEN; использовать независимые применимые источники, физически готовить все 150 блюд не требуется. |
+| M3 — кухня, магазины, товары, запасы и финансы | Частичная интеграция: техника фильтрует рецепты, выбранные магазины/бюджет/пользовательские цены/запасы участвуют в расчёте. Export: 7 дней / 21 блюдо / 31 потребность. При 356 ₽ покрыты только 7 потребностей за 337,51 ₽. | Не заявлять полную affordability; подключать только source-backed ассортимент, упаковки и преобразования. |
+| M4 — единый движок персонального планирования | Production planner собрал 7/21/31. Последняя свежая live выборка на code SHA cf2792d: 35/35 страниц, 28/31 упаковок, известная сумма 7 745,56 ₽. Run #48307368384 подтвердил offline controls, но публичные чтения пропущены защитой PR. | Полный недельный чек и budget fit UNKNOWN. Не переводить banana/egg/oil из UNKNOWN в точные упаковки без применимого source-backed преобразования. |
+| M5 — недельное меню и список покупок | M5 OS force-stop/cold relaunch 10/10 PASS на эмуляторе (#48307368355); UI suite текущего SHA 119/121. | Разобрать два таймаута начального планирования; физическое Android остаётся отдельной проверкой. |
+| M6 — изменение плана и адаптация | Замена/feedback E2E ранее прошли 121/121; текущие strict-exclusion regression tests зелёные в JVM. M6 #48307368359 прошёл installed update/profile restore на эмуляторе. | Unsigned artifact #16285439947 не является release; постоянная подпись и распространяемый APK открыты. |
+| M7 — интеграция пользовательского интерфейса | Compose/DataStore связывают onboarding, профиль, кухню, меню, budget, pantry, retail quotes, replace/cook и shopping. Текущая UI suite имеет 2 таймаута до меню, поэтому весь сквозной gate не закрыт. | Повторно проверить первичный сценарий после установления root cause; сохранять реальные цены и данные пользователя без подмен. |
+| M8 — сквозная проверка и MVP | OPEN. Текущий UI gate не полный; whole-dish dietary adequacy, exact SKU allergens/traces, 3 unknown purchase-unit conversions, complete-week budget, kitchen capacity/storage, physical phone и production signing открыты. | Сначала разобрать два initial-plan timeouts; затем продолжить whole-dish nutrition/adequacy evidence и отдельные профильные контрфакты. |
 
-Точные детали цен и границ: [M4 exact-SHA quote and live evidence](docs/qa/M4_PUBLIC_WEEK_QUOTE_REPLAY_20261209_CF2792D.md). Debug APK — QA only; M6 unsigned artifact не является устанавливаемым или распространяемым релизом.
+Evidence and limitations: [Gauntlet 493dca1](docs/qa/GAUNTLET_20261209_493DCA1.md),
+[M4 public week replay](docs/qa/M4_PUBLIC_WEEK_QUOTE_REPLAY_20261209_CF2792D.md).
+QA debug APK and unsigned M6 artifacts are not public releases.
+
 ## Историческая последовательность M0 → M6 — статус на предыдущем SHA
 
 | Этап | Текущее подтверждение | Что остаётся открытым |

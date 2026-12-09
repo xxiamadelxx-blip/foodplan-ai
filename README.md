@@ -21,25 +21,29 @@
 
 ## Последняя проверка
 
-Точный app/test SHA: [cf2792ddc67702dc4126740405e2f3fb9afc0ee9](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cf2792ddc67702dc4126740405e2f3fb9afc0ee9), ветка m4/integrated-retail-20261022, draft PR #3. Android CI [#48259217615](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615) — SUCCESS: 513/513 JVM tests, debug APK, 121/121 Android UI tests, включая проверку выбора дня/блюда и сохранённой замены; M5 force-stop/cold relaunch 10/10 на эмуляторе. UI screenshots: [artifact #16262978773](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615/artifacts/16262978773); M5 evidence: [#16263465817](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615/artifacts/16263465817).
+Точный app/test SHA: [`493dca112d87a3b3192e4825761fb5261351bbfc`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/493dca112d87a3b3192e4825761fb5261351bbfc), ветка
+`m4/integrated-retail-20261022`, draft PR #3. Android CI
+[#48307368355](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355): JVM/APK PASS, UI **119/121** (два таймаута
+ожидания первичного меню), M5 force-stop/cold relaunch **10/10 PASS на
+эмуляторе**. Артефакты: [UI screenshots #16287243830](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287243830),
+[M5 proof #16287558776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287558776),
+[debug APK #16287231511](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287231511),
+[JVM reports #16287845131](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287845131).
 
-Ручной M4 live run [#48261934587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48261934587) проверил 35/35 официальных карточек товаров. Производственная неделя: 7 дней / 21 блюдо / 31 продукт; 28 строк имеют подтверждённые целые упаковки, известная сумма — 7 745,56 ₽. Банан, яйцо и масло остаются без точного пересчёта порции в покупную единицу; полный чек и бюджетный результат — UNKNOWN. Публичные цены не являются ценами на кассе или подтверждением местного наличия. Полная доказательная запись: [M4 exact-SHA quote and live evidence](docs/qa/M4_PUBLIC_WEEK_QUOTE_REPLAY_20261209_CF2792D.md); [artifact #16263980562](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48261934587/artifacts/16263980562).
+Текущие строгие ограничения повторно проверяются для сохранённых блюд при
+локальной замене и приготовлении на несколько дней. M2 целых блюд и exact-SKU
+allergens/traces остаётся OPEN. M4 current PR gate пропустил public SKU reads;
+известная live-неделя 28/31 покупаемых упаковок и 7 745,56 ₽ subtotal была
+прочитана на предыдущем code SHA, полный чек и budget fit UNKNOWN. M6
+[#48307368359](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359)
+прошёл emulator update/profile restore, но его QA APK
+[unsigned/non-installable #16285439947](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359/artifacts/16285439947).
+Физический Android и постоянная подпись не проверены.
 
-Ограниченный бюджетный прогон в том же M4 run покрывает 7 продуктов и 25 потребностей оставляет открытыми; потрачено 337,51 ₽ из 356 ₽. Это только частичная корзина, не полный рацион и не подтверждение его пищевой достаточности. M2 остаётся OPEN: применимость пищевой ценности целых блюд и точные SKU-аллергены/следы не полностью подтверждены.
+Полный exact-SHA разбор и открытые задачи: [Gauntlet 493dca1](docs/qa/GAUNTLET_20261209_493DCA1.md)
+и [MILESTONES.md](MILESTONES.md). Это ещё не MVP release.
 
-M6 [#48259217756](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217756) прошёл эмуляторное обновление и восстановление профиля, но выпускной артефакт [#16261653916](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217756/artifacts/16261653916) unsigned и non-installable. Production signing и физический Android не проверены. Массовое наполнение рецептов приостановлено; следующий этап указан в [MILESTONES.md](MILESTONES.md).
-
-Бесплатное offline-first Android-приложение для России. **Цель:** персональное
-планирование на семь дней и понятный список продуктов с учётом магазина и
-бюджета. Подтверждённые магазинные цены доступны не для всех сетей и товаров;
-неполный итог всегда показывается как UNKNOWN. Пользователь выбирает привычные
-сети и максимальное число магазинов на одну закупку; известные цены и целые
-упаковки распределяются по этим магазинам, а введённые вручную цены остаются
-оценками пользователя.
-
-**Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
-
-## Current development checkpoint · 9 December 2026 · verified app/test SHA a696c15
+## Previous development checkpoint · 9 December 2026 · verified app/test SHA a696c15
 
 Branch `m4/integrated-retail-20261022`, draft PR #3. Exact app/test SHA
 [`a696c156771a93fa51db81406034e9fa41833f12`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a696c156771a93fa51db81406034e9fa41833f12).
