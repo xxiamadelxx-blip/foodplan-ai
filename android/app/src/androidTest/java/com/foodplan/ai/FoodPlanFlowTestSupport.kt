@@ -11,9 +11,39 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /** Real on-device DataStore files keep production flows isolated between E2E scenarios. */
+internal class ProfileSnapshotObservation(store: ProfileStore) {
+    internal val latest = AtomicReference<ProfileSnapshot?>(null)
+    internal val observedStates = mutableListOf<String>()
+    private val firstEmission = CountDownLatch(1)
+    private val observer = CoroutineScope(Dispatchers.IO).launch {
+        store.snapshot.collect { snapshot ->
+            latest.set(snapshot)
+            firstEmission.countDown()
+            synchronized(observedStates) {
+                observedStates += snapshot.persistenceDiagnostic()
+                if (observedStates.size > 16) observedStates.removeAt(0)
+            }
+        }
+    }
+
+    fun awaitInitial(timeoutMillis: Long = 5_000): Boolean =
+        firstEmission.await(timeoutMillis, TimeUnit.MILLISECONDS)
+
+    fun cancel() {
+        observer.cancel()
+    }
+
+    private fun ProfileSnapshot.persistenceDiagnostic(): String =
+        "pantry=$pantryGrams, lots=${pantryItems.map { "${it.ingredientId}:${it.grams}:${it.lotId}" }}, " +
+            "week=${savedWeekSelection?.mealsByDay?.map { day -> day.map { "${it.recipeId}:${it.batchDays}" } }}, " +
+            "manualPrices=$manualPrices, packs=$manualPricePackGrams"
+}
+
 internal object FoodPlanFlowTestSupport {
     private val dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -57,23 +87,32 @@ internal object FoodPlanFlowTestSupport {
         }
     }
 
+    fun observeSnapshots(store: ProfileStore): ProfileSnapshotObservation =
+        ProfileSnapshotObservation(store)
+
     fun awaitSnapshot(
         rule: ComposeContentTestRule,
         store: ProfileStore,
         stage: String,
         predicate: (ProfileSnapshot) -> Boolean
     ): ProfileSnapshot {
-        val latest = AtomicReference<ProfileSnapshot?>(null)
-        val observedStates = mutableListOf<String>()
-        val observer = CoroutineScope(Dispatchers.IO).launch {
-            store.snapshot.collect { snapshot ->
-                latest.set(snapshot)
-                synchronized(observedStates) {
-                    observedStates += snapshot.persistenceDiagnostic()
-                    if (observedStates.size > 8) observedStates.removeAt(0)
-                }
-            }
+        val observation = observeSnapshots(store)
+        try {
+            return awaitSnapshot(rule, observation, stage, predicate)
+        } finally {
+            observation.cancel()
         }
+    }
+
+    /** Await snapshots from an observer that can start before the UI action. */
+    fun awaitSnapshot(
+        rule: ComposeContentTestRule,
+        observation: ProfileSnapshotObservation,
+        stage: String,
+        predicate: (ProfileSnapshot) -> Boolean
+    ): ProfileSnapshot {
+        val latest = observation.latest
+        val observedStates = observation.observedStates
         try {
             rule.waitUntil(timeoutMillis = 30_000) {
                 latest.get()?.let(predicate) == true
@@ -124,14 +163,7 @@ internal object FoodPlanFlowTestSupport {
                     }}, UI diagnostics: ${uiState.joinToString("; ")}",
                 timeout
             )
-        } finally {
-            observer.cancel()
         }
         return checkNotNull(latest.get())
     }
-
-    private fun ProfileSnapshot.persistenceDiagnostic(): String =
-        "week=${savedWeekSelection?.mealsByDay?.map { day ->
-            day.map { meal -> "${meal.recipeId}:${meal.batchDays}" }
-        }}, manualPrices=${manualPrices}, packs=${manualPricePackGrams}"
 }

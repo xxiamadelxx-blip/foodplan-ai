@@ -735,17 +735,26 @@ class FoodPlanAppFlowTest {
             FoodPlanApp(store, automaticCatalogReadingEnabled = false)
         } }
         val purchaseTag = "home-confirm-purchase-${purchasedNeed.ingredient.id}"
-        rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithTag(purchaseTag).fetchSemanticsNodes().isNotEmpty()
-        }
-        rule.onNodeWithTag(purchaseTag).performScrollTo().performClick()
-        rule.onNodeWithTag("home-purchase-grams")
-            .performTextReplacement(purchasedNeed.grams.toString())
-        rule.onNodeWithTag("home-purchase-confirm").assertIsEnabled().performClick()
+        val purchaseObservation = FoodPlanFlowTestSupport.observeSnapshots(store)
+        val saved = try {
+            assertTrue("DataStore observer must start before purchase confirmation",
+                purchaseObservation.awaitInitial())
+            rule.waitUntil(timeoutMillis = 30_000) {
+                rule.onAllNodesWithTag(purchaseTag).fetchSemanticsNodes().isNotEmpty()
+            }
+            rule.onNodeWithTag(purchaseTag).performScrollTo().performClick()
+            rule.onNodeWithTag("home-purchase-grams")
+                .performTextReplacement(purchasedNeed.grams.toString())
+            rule.onNodeWithTag("home-purchase-confirm").assertIsEnabled().performClick()
 
-        val saved = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the confirmed package in household stock") {
-            it.pantryGrams[purchasedNeed.ingredient.id] == purchasedNeed.grams &&
-                it.savedWeekSelection != null
+            FoodPlanFlowTestSupport.awaitSnapshot(
+                rule, purchaseObservation, "the confirmed package in household stock"
+            ) {
+                it.pantryGrams[purchasedNeed.ingredient.id] == purchasedNeed.grams &&
+                    it.savedWeekSelection != null
+            }
+        } finally {
+            purchaseObservation.cancel()
         }
         rule.onNodeWithTag("home-purchase-saved").performScrollTo()
             .assertTextContains("Добавили", substring = true)

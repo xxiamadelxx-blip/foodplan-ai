@@ -101,10 +101,18 @@ fun FoodPlanApp(
                 scope.launch {
                     val saved = try {
                         store.addConfirmedPurchaseToPantry(purchaseId, ingredientId, grams)
-                        store.snapshot.first().pantryItems.any {
-                            it.lotId == purchaseId && it.ingredientId == ingredientId &&
-                                it.grams == grams
-                        }
+                        // DataStore's next emission is authoritative. Wait for the
+                        // exact lot rather than treating a stale initial snapshot as
+                        // a failed purchase.
+                        withTimeoutOrNull(5_000) {
+                            store.snapshot.first { snapshot ->
+                                snapshot.pantryItems.any {
+                                    it.lotId == purchaseId &&
+                                        it.ingredientId == ingredientId &&
+                                        it.grams == grams
+                                } && (snapshot.pantryGrams[ingredientId] ?: 0) >= grams
+                            }
+                        } != null
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
