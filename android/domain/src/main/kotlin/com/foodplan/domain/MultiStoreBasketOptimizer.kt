@@ -30,7 +30,8 @@ object MultiStoreBasketOptimizer {
             costKopeks = item.costKopeks,
             priceSource = item.priceSource,
             remainderGrams = item.packs * item.gramsPerPack - requiredGrams,
-            storeName = store
+            storeName = store,
+            observedAtEpochMs = item.observedAtEpochMs
         )
     }
 

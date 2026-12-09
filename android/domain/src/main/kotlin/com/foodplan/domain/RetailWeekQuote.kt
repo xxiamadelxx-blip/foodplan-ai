@@ -19,7 +19,9 @@ data class RetailWeekQuoteLine(
     /** Price for ONE published physical package, never inferred week cost. */
     val observedPackPriceKopeks: Long? = null,
     /** Separate population-level estimate; never counted as verified coverage. */
-    val modeledPurchaseConversion: ApproximatePurchaseConversion? = null
+    val modeledPurchaseConversion: ApproximatePurchaseConversion? = null,
+    /** Timestamp of the public retailer price observation, when available. */
+    val observedAtEpochMs: Long? = null
 )
 
 /** Whole-week range combining observed pack prices with explicit sourced models. */
@@ -163,7 +165,9 @@ object RetailWeekQuoter {
                 },
                 observedPack = pack,
                 observedPackPriceKopeks = packOnly?.product?.priceKopeks,
-                modeledPurchaseConversion = modeledConversion
+                modeledPurchaseConversion = modeledConversion,
+                observedAtEpochMs = best?.first?.observedAtEpochMs
+                    ?: packOnly?.observedAtEpochMs
             )
         }
 
@@ -179,7 +183,7 @@ object RetailWeekQuoter {
                     skuName = null, skuUrl = null, packages = null,
                     estimatedCostKopeks = null,
                     observedPack = null, observedPackPriceKopeks = null,
-                    modeledPurchaseConversion = null,
+                    modeledPurchaseConversion = null, observedAtEpochMs = null,
                     explanation = "Один SKU неоднозначно сопоставлен разным продуктам"
                 )
             else line

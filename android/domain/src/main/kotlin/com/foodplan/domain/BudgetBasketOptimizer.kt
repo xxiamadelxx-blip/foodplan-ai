@@ -15,7 +15,8 @@ data class BudgetSelectedItem(
     val reviewCount: Int?,
     val availability: ListingAvailability,
     val priceSource: BasketPriceSource = BasketPriceSource.RETAILER_OBSERVATION,
-    val storeName: String? = null
+    val storeName: String? = null,
+    val observedAtEpochMs: Long? = null
 )
 data class BudgetBasket(
     val items: List<BudgetSelectedItem>,
@@ -44,7 +45,8 @@ object BudgetBasketOptimizer {
         val ratingStars: Double?,
         val reviewCount: Int?,
         val availability: ListingAvailability,
-        val priceSource: BasketPriceSource
+        val priceSource: BasketPriceSource,
+        val observedAtEpochMs: Long? = null
     )
     private data class Upgrade(
         val index: Int, val candidate: Option, val gain: Double, val extra: Long,
@@ -81,7 +83,8 @@ object BudgetBasketOptimizer {
                 val packs = ceil(need.grams.toDouble() / item.packGrams).toLong()
                 Option(item.ingredientId,item.productName,item.productUrl,item.packGrams,
                     packs,Math.multiplyExact(packs,item.priceKopeks),item.ratingStars,
-                    item.reviewCount,item.availability,BasketPriceSource.RETAILER_OBSERVATION)
+                    item.reviewCount,item.availability,BasketPriceSource.RETAILER_OBSERVATION,
+                    item.observedAtEpochMs)
             }.sortedWith(compareBy<Option> { it.cost }
                 .thenByDescending { it.availability == ListingAvailability.IN_STOCK }
                 .thenBy { it.productUrl.orEmpty() }).toList()
@@ -138,7 +141,8 @@ object BudgetBasketOptimizer {
         val items = selection.map { option -> BudgetSelectedItem(
             option.ingredientId,option.productName,option.productUrl,
             option.packGrams,option.packs,option.cost,
-            option.ratingStars,option.reviewCount,option.availability,option.priceSource
+            option.ratingStars,option.reviewCount,option.availability,option.priceSource,
+            observedAtEpochMs = option.observedAtEpochMs
         ) }
         val total = items.fold(0L) { sum,item -> Math.addExact(sum,item.costKopeks) }
         val allPriced = missing.isEmpty()

@@ -51,7 +51,9 @@ data class RetailerLineEstimate(
     /** Estimated grams left after buying whole packages and using this week's need. */
     val remainderGrams: Long? = null,
     /** Populated when a basket is allowed to source items from multiple stores. */
-    val storeName: String? = null
+    val storeName: String? = null,
+    /** Timestamp of the selected retailer observation; null for user-entered estimates. */
+    val observedAtEpochMs: Long? = null
 )
 enum class BasketPriceSource { RETAILER_OBSERVATION, USER_ENTERED }
 data class RetailerBasketEstimate(
@@ -230,7 +232,8 @@ object RetailerBasketPricing {
                         best.first.productName,best.first.productUrl,
                         best.first.packGrams,best.second,best.third,
                         BasketPriceSource.RETAILER_OBSERVATION,
-                        best.second * best.first.packGrams - needed.grams)
+                        best.second * best.first.packGrams - needed.grams,
+                        observedAtEpochMs = best.first.observedAtEpochMs)
             }
         }
         val missing = lines.count { it.costKopeks == null }

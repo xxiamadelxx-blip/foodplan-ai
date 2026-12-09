@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 
 private val manualMassUnsupportedIngredients = setOf("banana", "egg", "oil", "chickpeas")
 
@@ -1543,9 +1544,16 @@ private fun GroceriesHome(
                 // Refresh the freshness cutoff whenever this store's quote data
                 // changes. A timestamp captured on first entry can predate a
                 // price fetched or saved moments later and incorrectly hide it.
-                val pricingNow = remember(profile.city, selectedStores, retailerOffers,
+                var pricingNow by remember(profile.city, selectedStores, retailerOffers,
                     manualPrices, manualPricePackGrams, manualPriceUpdatedAtEpochMs) {
-                    System.currentTimeMillis()
+                    mutableLongStateOf(System.currentTimeMillis())
+                }
+                LaunchedEffect(profile.city, selectedStores, retailerOffers, manualPrices,
+                    manualPricePackGrams, manualPriceUpdatedAtEpochMs) {
+                    while (true) {
+                        delay(60_000L)
+                        pricingNow = System.currentTimeMillis()
+                    }
                 }
                 val scopedPricePrefix = "${profile.city}|$shop|"
                 val storedManualPrices = manualPrices.filterKeys {
@@ -1759,6 +1767,22 @@ private fun GroceriesHome(
                             style = MaterialTheme.typography.titleMedium)
                         Text("Фасовка уточняется · Цена магазина неизвестна",
                             style = MaterialTheme.typography.bodySmall)
+                    }
+                    val retailerPricedLine = line?.takeIf {
+                        it.priceSource == BasketPriceSource.RETAILER_OBSERVATION
+                    }
+                    val retailerObservedAt = retailerPricedLine?.observedAtEpochMs
+                        ?: if (pricedLine == null && physicalPackPrice != null)
+                            unitQuote?.observedAtEpochMs else null
+                    if (retailerPricedLine != null ||
+                        (pricedLine == null && physicalPackPrice != null)) {
+                        val priceStore = retailerPricedLine?.storeName
+                            ?: if (retailerPricedLine != null) shop else "Магнит"
+                        Text(retailerPriceObservationLabel(priceStore,
+                            retailerObservedAt, pricingNow),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag(
+                                "home-retailer-price-freshness-${need.ingredient.id}"))
                     }
                     if (pricedLine != null && verifiedPackGrams != null &&
                         verifiedPackCount != null && verifiedPackCount > 0) {
@@ -2182,5 +2206,28 @@ private fun HomePantryStockSection(
                 TextButton(onClick = { editingIngredientId = null }) { Text("Отмена") }
             }
         )
+    }
+}
+
+private fun retailerPriceObservationLabel(
+    storeName: String,
+    observedAtEpochMs: Long?,
+    nowEpochMs: Long
+): String {
+    val ageMs = observedAtEpochMs?.takeIf { it <= nowEpochMs }?.let { observedAt ->
+        runCatching { Math.subtractExact(nowEpochMs, observedAt) }.getOrNull()
+    }?.takeIf { it >= 0L }
+    val age = ageMs?.let {
+        when {
+            it < 60_000L -> "менее минуты"
+            it < 3_600_000L -> "${(it / 60_000L).coerceAtLeast(1L)} мин."
+            it < 86_400_000L -> "${(it / 3_600_000L).coerceAtLeast(1L)} ч"
+            else -> "${(it / 86_400_000L).coerceAtLeast(1L)} дн."
+        }
+    }
+    return if (age == null) {
+        "Время наблюдения цены в каталоге «$storeName» неизвестно; наличие и цена на кассе не подтверждены."
+    } else {
+        "Публичная цена в каталоге «$storeName» наблюдалась $age назад; наличие и цена на кассе не подтверждены."
     }
 }
