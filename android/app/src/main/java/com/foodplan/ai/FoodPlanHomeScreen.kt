@@ -21,6 +21,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.currentCoroutineContext
@@ -128,7 +129,8 @@ fun FoodPlanHomeScreen(
         fun trace(stage: String) {
             val elapsedMs = (System.nanoTime() - startedAtNanos) / 1_000_000L
             Log.i(PLANNER_TRACE_TAG,
-                "stage=$stage id=$traceId ready=$readyForPlanning elapsedMs=$elapsedMs")
+                "stage=$stage id=$traceId ready=$readyForPlanning elapsedMs=$elapsedMs " +
+                    "thread=${Thread.currentThread().name}/${Thread.currentThread().id}")
         }
         fun outcome(result: PlanningResult) =
             if (result is PlanningResult.Success) "success" else "blocked"
@@ -157,9 +159,11 @@ fun FoodPlanHomeScreen(
                 "Не удалось собрать меню. Проверьте настройки питания и попробуйте ещё раз."
             ))
         }
-        trace("state-commit-${outcome(restored)}")
-        planned = restored
-        completedInitialPlanInput = initialPlanInput
+        withContext(Dispatchers.Main.immediate) {
+            trace("state-commit-${outcome(restored)}")
+            planned = restored
+            completedInitialPlanInput = initialPlanInput
+        }
     }
     var weekRevision by remember { mutableIntStateOf(0) }
     var newWeekSequence by remember { mutableIntStateOf(0) }
@@ -340,13 +344,17 @@ fun FoodPlanHomeScreen(
             val result = withContext(Dispatchers.IO) {
                 VkusvillPublicSearchAdapter().scan(currentShopping)
             }
-            publicSearchResult = result
-            // Avoid repeated requests on every tab switch within a session.
-            completedSearchKey = key
-            lastSearchFinishedAtMs = System.currentTimeMillis()
-            lastSearchComplete = result.complete
+            withContext(Dispatchers.Main.immediate) {
+                publicSearchResult = result
+                // Avoid repeated requests on every tab switch within a session.
+                completedSearchKey = key
+                lastSearchFinishedAtMs = System.currentTimeMillis()
+                lastSearchComplete = result.complete
+            }
         } finally {
-            publicSearchLoading = false
+            withContext(NonCancellable + Dispatchers.Main.immediate) {
+                publicSearchLoading = false
+            }
         }
     }
 
@@ -385,14 +393,16 @@ fun FoodPlanHomeScreen(
                 manualPackGramsByStore = refinementManualInputs.packGramsByStore,
                 checkCancellation = { context.ensureActive() })
         }
-        if (calculated.numberOfMealChanges > 0 && weekRevision == revisionAtStart &&
-            planned === current) {
-            commitWeekPlan(calculated.plan, calculated.numberOfMealChanges,
-                calculated.basket.items.any {
-                    it.priceSource == BasketPriceSource.USER_ENTERED
-                }, calculated.basket.items.any {
-                    it.priceSource == BasketPriceSource.RETAILER_OBSERVATION
-                })
+        withContext(Dispatchers.Main.immediate) {
+            if (calculated.numberOfMealChanges > 0 &&
+                weekRevision == revisionAtStart && planned === current) {
+                commitWeekPlan(calculated.plan, calculated.numberOfMealChanges,
+                    calculated.basket.items.any {
+                        it.priceSource == BasketPriceSource.USER_ENTERED
+                    }, calculated.basket.items.any {
+                        it.priceSource == BasketPriceSource.RETAILER_OBSERVATION
+                    })
+            }
         }
     }
 
@@ -620,19 +630,21 @@ fun FoodPlanHomeScreen(
                                                         recipeFeedback
                                                     )
                                                 }
-                                                regeneratingDay = false
-                                                if (weekRevision != revisionAtStart ||
-                                                    planned !== startingPlan) return@launch
-                                                when (updated) {
-                                                    is PlanningResult.Success -> {
-                                                        commitWeekPlan(updated)
-                                                        dayRegenerationMessage =
-                                                            "Меню дня обновлено. Список покупок пересчитан."
-                                                        selectedSlot = null
+                                                withContext(Dispatchers.Main.immediate) {
+                                                    regeneratingDay = false
+                                                    if (weekRevision != revisionAtStart ||
+                                                        planned !== startingPlan) return@withContext
+                                                    when (updated) {
+                                                        is PlanningResult.Success -> {
+                                                            commitWeekPlan(updated)
+                                                            dayRegenerationMessage =
+                                                                "Меню дня обновлено. Список покупок пересчитан."
+                                                            selectedSlot = null
+                                                        }
+                                                        is PlanningResult.Blocked ->
+                                                            dayRegenerationMessage =
+                                                                updated.reasons.joinToString(" ")
                                                     }
-                                                    is PlanningResult.Blocked ->
-                                                        dayRegenerationMessage =
-                                                            updated.reasons.joinToString(" ")
                                                 }
                                             }
                                         }
@@ -851,16 +863,18 @@ fun FoodPlanHomeScreen(
                                             pantryGrams, favoriteRecipeIds = favoriteRecipeIds,
                                             feedback = recipeFeedback)
                                     }
-                                    planned = next
-                                    completedInitialPlanInput = initialPlanInput
-                                    weekRevision++
-                                    newWeekSequence++
-                                    automaticMealChanges = 0
-                                    dayIndex = 0
-                                    selectedSlot = null
-                                    showNewWeekConfirmation = false
-                                    recipeProblem = null
-                                    page = 1
+                                    withContext(Dispatchers.Main.immediate) {
+                                        planned = next
+                                        completedInitialPlanInput = initialPlanInput
+                                        weekRevision++
+                                        newWeekSequence++
+                                        automaticMealChanges = 0
+                                        dayIndex = 0
+                                        selectedSlot = null
+                                        showNewWeekConfirmation = false
+                                        recipeProblem = null
+                                        page = 1
+                                    }
                                 }
                             } else {
                                 showNewWeekConfirmation = false

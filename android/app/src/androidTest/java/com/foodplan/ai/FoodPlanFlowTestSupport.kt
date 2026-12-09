@@ -97,6 +97,13 @@ internal object FoodPlanFlowTestSupport {
             runCatching {
                 ScreenshotEvidence.capture("foodplan-android-test-failure.png")
             }
+            if ("home-plan-settled" in stages) {
+                throw AssertionError(
+                    "home-plan-settled is visible, but Compose UI inspection failed: " +
+                        "${timeout.javaClass.simpleName}: ${timeout.message}",
+                    timeout
+                )
+            }
             throw AssertionError(
                 "Planner did not settle within ${timeoutMillis}ms; visible state: $stages",
                 timeout
