@@ -627,6 +627,10 @@ class FoodPlanAppFlowTest {
         )
         val baseline = RecipeConstructor.constructWeek(profile, emptyMap(), emptyMap())
             as PlanningResult.Success
+        val quotedNeed = baseline.shopping.first { need ->
+            need.grams > 0 &&
+                need.ingredient.id !in setOf("banana", "egg", "oil", "chickpeas")
+        }
         val capturedSelection = SavedWeekPlanner.capture(
             baseline, profile, emptyMap(), emptyMap()
         )
@@ -675,7 +679,8 @@ class FoodPlanAppFlowTest {
             pinnedSelection, lowered.savedWeekSelection)
         FoodPlanFlowTestSupport.awaitTag(rule, "home-budget-exceeded")
         rule.onNodeWithTag("home-budget-exceeded").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Оценка по вашей цене", substring = true).assertExists()
+        rule.onNodeWithTag("home-manual-quote-${quotedNeed.ingredient.id}")
+            .assertTextContains("Оценка по вашей цене", substring = true)
         if (estimatedAtMinimumBudget.missingLines > 0) {
             rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
                 .assertExists()
