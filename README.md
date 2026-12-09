@@ -21,19 +21,20 @@
 
 ## Последняя проверка
 
-На exact application/test SHA [3c6f343](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3c6f343760d227571d0ae028b06835fdd179453b)
-Android CI [#48223953954](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954) прошёл static/JVM/debug APK и
+На exact application/test SHA [4a68709](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4a687091a23098db5424b2aee1d62437479f93c9)
+Android CI [#48234385926](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926) прошёл static/JVM/debug APK и
 121/121 Android UI tests; M5 force-stop/cold relaunch прошёл 10/10 шагов на
-Android эмуляторе. Проверены profiles A–E, budget shortfall, strict safety,
-pantry, замена, покупка и адаптация после сохранения двух TIME-сигналов через
-process death. [Фактические скриншоты UI, 19 изображений](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16247986495);
-M5 evidence [#16247996545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16247996545). Это не
-проверка физического телефона. M2 остаётся OPEN: documentary 150/150, raw
-nutrition 150/150, cooked-component 9; whole-dish applicability и exact-SKU
-allergen evidence неполны. Последняя live M4 оценка — 28/31 pack conversions
-и 7,745.56 ₽ известной части; полный итог UNKNOWN. M6 update 8→9 использовал
-disposable CI signer; production signing открыта. Массовое наполнение рецептов
-приостановлено; очередь в [MILESTONES.md](MILESTONES.md).
+Android эмуляторе. E2E готовки на несколько дней подтвердил сохранение batch
+selection через production DataStore. [Фактические скриншоты UI](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926/artifacts/16252139894);
+M5 evidence [#16251389616](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926/artifacts/16251389616).
+M2 остаётся OPEN: documentary 150/150, raw nutrition 150/150, cooked-component 9;
+whole-dish applicability и exact-SKU allergen evidence неполны. Последняя
+full-week live M4 оценка — 28/31 pack conversions и 7,745.56 ₽ известной части;
+полный итог UNKNOWN. M4 offline gate [#48234385887](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385887) не
+читал публичные страницы из-за PR guard. M6 update/profile restore 8→9 [#48234385872](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385872)
+использовал disposable CI signer. Production signing и физический телефон не
+проверены. Массовое наполнение рецептов приостановлено; очередь в
+[MILESTONES.md](MILESTONES.md).
 
 Бесплатное offline-first Android-приложение для России. **Цель:** персональное
 планирование на семь дней и понятный список продуктов с учётом магазина и
@@ -45,23 +46,23 @@ disposable CI signer; production signing открыта. Массовое нап
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 9 December 2026 · verified application/test SHA 3c6f343
+## Current development checkpoint · 9 December 2026 · verified application/test SHA 4a68709
 
 Branch m4/integrated-retail-20261022, draft PR #3. Exact source/test SHA
-[3c6f343760d227571d0ae028b06835fdd179453b](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3c6f343760d227571d0ae028b06835fdd179453b).
-Android CI [#48223953954](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954) passed static/JVM/APK,
-121/121 UI, and emulator force-stop/cold restart 10/10. Two distinct TIME
-signals survived process death and the planner's adaptation explanation
-appeared after relaunch in the real UI. Actual screenshots:
-[artifact #16247986495](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16247986495) (19 images);
-M5 evidence [#16247996545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48223953954/artifacts/16247996545). M2
+[4a687091a23098db5424b2aee1d62437479f93c9](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4a687091a23098db5424b2aee1d62437479f93c9).
+Android CI [#48234385926](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926) passed static/JVM/APK,
+121/121 UI, and emulator force-stop/cold restart 10/10. The batch-cooking E2E
+observes the DataStore before Save and confirms the 3-day selection is persisted.
+Actual screenshots: [artifact #16252139894](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926/artifacts/16252139894) (19 images);
+M5 evidence [#16251389616](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926/artifacts/16251389616). M2
 subgates 150/150 documentary methods, 150/150 raw nutrition and 9 cooked
 components pass; overall M2 stays open. Last exact live M4 evidence remains
 35/35 pages, 28/31 pack conversions and 7,745.56 ₽ known subtotal; full weekly
-total UNKNOWN. M6 update/profile restore passed 8→9 on emulator using a
+total UNKNOWN. M4 PR gate [#48234385887](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385887) passed offline controls
+but skipped live reads. M6 update/profile restore passed 8→9 on emulator using a
 disposable signer. Production signing, physical Android, dietary adequacy,
 exact-SKU allergen labels, cookware capacity and storage remain open. See
-[Gauntlet](docs/qa/GAUNTLET_20261209_3C6F343.md) and
+[Gauntlet](docs/qa/GAUNTLET_20261209_4A68709.md) and
 [MILESTONES](MILESTONES.md).
 
 ## Previous development checkpoint · 8 December 2026 · exact pushed head `a0f919f`

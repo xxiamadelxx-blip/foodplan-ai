@@ -1,6 +1,11 @@
 # CONTEXT.md · FoodPlan AI: постоянные требования и продуктовые решения
 
-**Дата последнего уточнения: 2026-12-08. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
+**Дата последнего уточнения: 2026-12-09. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
+
+
+## Проверенный снимок реализации · 09.12.2026
+
+Актуальный код и тесты этой рабочей ветки: [4a687091a23098db5424b2aee1d62437479f93c9](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4a687091a23098db5424b2aee1d62437479f93c9), draft PR #3. Android CI [#48234385926](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926) подтвердил JVM/APK, 121/121 UI-тест и 10/10 шагов Android force-stop/cold relaunch; M6 [#48234385872](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385872) подтвердил обновление versionCode 8→9 с восстановлением профиля на эмуляторе. M4 [#48234385887](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385887) прошёл offline-проверки, но live-чтение страниц пропущено PR guard. Цены и общий итог недельной корзины поэтому остаются частично UNKNOWN. Проверка не выполнялась на физическом телефоне; production-подпись не проверялась.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 

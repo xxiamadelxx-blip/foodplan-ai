@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-09 · актуальность цен и сохранение batch cooking
+
+- Кодовый commit [5e46010](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5e460106f9b8acbe8aa104de0eaaa3cb2954f59a) передаёт время наблюдения цены от retailer offer через single-store/multi-store quote до списка покупок. UI показывает относительную свежесть точной магазинной цены и упаковки; пользовательские оценки не получают фиктивную дату, а неизвестное/будущее время не объявляется свежим.
+- Тестовые коммиты [a13da5b](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a13da5b60cd3c65b1dbd03835ead7013d5690df2) и [4a68709](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4a687091a23098db5424b2aee1d62437479f93c9) исправили проверку подписи UI текста и запуск наблюдателя DataStore до сохранения блюда, готовящегося на несколько дней.
+- Android CI [#48234385926](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926) — **SUCCESS**: static/JVM/debug APK PASS, **121/121 Android production UI tests**, M5 OS force-stop/cold relaunch **10/10** на Android эмуляторе. Фактические UI скриншоты: artifact [#16252139894](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926/artifacts/16252139894); M5 evidence: [#16251389616](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385926/artifacts/16251389616). Это не подтверждение физического телефона.
+- M6 workflow [#48234385872](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385872) прошёл update/profile restore versionCode **8→9** на эмуляторе с disposable CI signer. Собранный unsigned release artifact не является устанавливаемым дистрибутивом; production signing не проверялась.
+- M4 gate [#48234385887](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48234385887) успешно проверил offline parser, упаковочную агрегацию и отрицательные сценарии. Публичные live reads были пропущены PR guard, поэтому это не новое подтверждение цен. Последняя full-week live оценка остаётся 28/31 конверсий и 7,745.56 ₽ известной части; полный итог UNKNOWN.
+- M2 subgates остаются documentary method **150/150**, raw K/P/F/C **150/150**, cooked-component recalculation **9 records**; overall M2 остаётся OPEN.
+- Полный статус и следующий пакет: [MILESTONES.md](MILESTONES.md); точный отчёт: [Gauntlet 4a68709](docs/qa/GAUNTLET_20261209_4A68709.md).
+
 ## 2026-12-09 · M5 — обратная связь переживает force-stop
 
 - Коммиты [20f02ef](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/20f02ef3ee0af5916460bf9b2bf35fcd457a990e) и [3c6f343](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3c6f343760d227571d0ae028b06835fdd179453b) усилили Android cold-restart E2E: реальные TIME feedback events двух разных блюд записываются через production DataStore; после process kill и нового PID сценарий открывает именно тот день недели, где production planner показывает объяснение адаптации, и проверяет текст в UI.
