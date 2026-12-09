@@ -114,9 +114,12 @@ class M5ColdRestartSeedTest {
                 .filter { it.reason == FeedbackReason.TIME }
                 .map { it.recipeId }
                 .toSet())
-        val mealWithAdaptationExplanation = batched.days.asSequence()
-            .flatMap { day -> day.meals.asSequence() }
-            .firstOrNull { meal ->
+        val mealWithAdaptationExplanation = batched.days.withIndex()
+            .asSequence()
+            .flatMap { (dayIndex, day) ->
+                day.meals.asSequence().map { dayIndex to it }
+            }
+            .firstOrNull { (_, meal) ->
                 RecipeFeedbackScoring.explain(
                     feedbackSnapshot.profile,
                     meal.recipe,
@@ -129,15 +132,25 @@ class M5ColdRestartSeedTest {
             "At least one saved meal must visibly explain the repeated TIME feedback",
             mealWithAdaptationExplanation
         )
+        val explanationTarget = requireNotNull(mealWithAdaptationExplanation)
+        val feedbackExplanation = RecipeFeedbackScoring.explain(
+            feedbackSnapshot.profile,
+            explanationTarget.second.recipe,
+            feedbackSnapshot.tasteVotes,
+            pantryIngredientIds = feedbackSnapshot.pantryGrams.keys,
+            feedback = feedbackSnapshot.recipeFeedback
+        )
 
-        // The test host reads this label after seeding; it is a synthetic product name only and is never sourced from a user's profile.
         targetContext.openFileOutput("m5-feedback-explanation.txt",
             android.content.Context.MODE_PRIVATE).use { output ->
-            output.write("После повторных отметок «долго готовить»".toByteArray(Charsets.UTF_8))
+            output.write(feedbackExplanation.toByteArray(Charsets.UTF_8))
+        }
+        targetContext.openFileOutput("m5-feedback-explanation-day.txt",
+            android.content.Context.MODE_PRIVATE).use { output ->
+            output.write(explanationTarget.first.toString().toByteArray(Charsets.UTF_8))
         }
 
-        // The test host reads this label after seeding; it is a synthetic
-        // product name only and is never sourced from a user's profile.
+        // The test host reads this synthetic product name, never a user's profile.
         targetContext.openFileOutput("m5-pantry-covered-label.txt",
             android.content.Context.MODE_PRIVATE).use { output ->
             output.write(ShoppingDisplayNames.forIngredient(coveredNeed.ingredient.id)

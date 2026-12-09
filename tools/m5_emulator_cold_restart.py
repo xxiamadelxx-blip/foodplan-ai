@@ -258,6 +258,20 @@ def run_probe(output_dir: Path):
         if not pantry_covered_label:
             raise RuntimeError("PANTRY_COVERED_PRODUCT_LABEL_MISSING_FROM_SEED")
         evidence["pantry_covered_product_label"] = pantry_covered_label
+        feedback_explanation = adb(
+            "exec-out", "run-as", PACKAGE, "cat",
+            "files/m5-feedback-explanation.txt"
+        ).strip()
+        if not feedback_explanation.startswith("После повторных отметок «долго готовить»"):
+            raise RuntimeError("INVALID_SEEDED_FEEDBACK_EXPLANATION")
+        feedback_target_day = adb(
+            "exec-out", "run-as", PACKAGE, "cat",
+            "files/m5-feedback-explanation-day.txt"
+        ).strip()
+        if not re.fullmatch(r"[0-6]", feedback_target_day):
+            raise RuntimeError("INVALID_FEEDBACK_TARGET_DAY: " + feedback_target_day)
+        evidence["feedback_explanation"] = feedback_explanation
+        evidence["feedback_target_day_index"] = int(feedback_target_day)
 
         adb("shell", "am", "start", "-W", "-n", COMPONENT, timeout=60)
         last_xml, _ = await_ui("Покупки на неделю")
@@ -295,10 +309,12 @@ def run_probe(output_dir: Path):
         evidence["steps"].append("day_2_linked_batch_restored_in_real_ui")
         screenshot(output_dir / "03-restored-meal-day2.png")
 
-        # Verify the two explicit TIME reports are still reflected in the real
-        # recipe card after Android killed and relaunched the application.
-        last_xml, nodes = await_ui_scrolling(
-            "После повторных отметок «долго готовить»")
+        # Select the saved-week day that instrumentation identified as
+        # showing the repeated-feedback explanation, then inspect the real UI.
+        feedback_day_label = f"День {int(feedback_target_day) + 1}"
+        last_xml, nodes = await_ui_scrolling(feedback_day_label, direction="backward")
+        tap_label(nodes, feedback_day_label)
+        last_xml, nodes = await_ui_scrolling(feedback_explanation)
         evidence["steps"].append(
             "repeated_time_feedback_explanation_survives_force_stop_cold_relaunch"
         )
