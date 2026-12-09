@@ -88,8 +88,8 @@ object RecipeBatchPlanner {
             profile, updated.flatMap { it.meals }, votes
         )
         if (incompatibleRemainingMeals.isNotEmpty()) return PlanningResult.Blocked(listOf(
-            "Изменились ограничения или техника: в текущем меню есть неподходящие блюда. " +
-                "Пересоберите неделю перед заменой отдельного блюда."
+            "Изменились ограничения или техника: пересоберите всю неделю, " +
+                "прежде чем заменять отдельное блюдо."
         ))
         val shopping = ShoppingAggregation.fromDays(
             updated, profile.household.toInt(), pantryGrams)

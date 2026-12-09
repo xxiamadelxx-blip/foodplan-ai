@@ -71,8 +71,8 @@ object MealReplacement {
                 profile, untouchedMeals, votes
             ).isNotEmpty()
         ) return PlanningResult.Blocked(listOf(
-            "Изменились ограничения или техника: в текущем меню есть неподходящие блюда. " +
-                "Пересоберите неделю перед заменой отдельного блюда."
+            "Изменились ограничения или техника: пересоберите неделю, " +
+                "прежде чем заменять отдельное блюдо."
         ))
         val replacement = alternatives(profile,votes,plan,day,meal,
             maxResults=OfflineRecipes.recipes.size,
@@ -92,7 +92,7 @@ object MealReplacement {
         )
         if (remainingConflicts.isNotEmpty()) return PlanningResult.Blocked(listOf(
             "После замены в меню остаются блюда, несовместимые с текущими ограничениями. " +
-                "Пересоберите неделю."
+                "пересоберите неделю."
         ))
         val shopping = ShoppingAggregation.fromDays(days,profile.household.toInt(),pantryGrams)
         val warnings = SevenDayPlanner.refreshEnergyTargetWarnings(
