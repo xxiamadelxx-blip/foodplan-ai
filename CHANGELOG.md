@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09 · planner timeout stack capture moved to Android Logcat
+
+- Exact code/test SHA [479ad8c4bd304b2a1c993da9cae7c2d8e698faa4](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/479ad8c4bd304b2a1c993da9cae7c2d8e698faa4), Android CI [#48332817715](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48332817715): static/JVM/debug APK PASS; Android UI 119/121; the same 30s and 90s initial-plan waits failed.
+- The System.err worker snapshot added for this run was not present in the Actions log; it did not provide thread state evidence. M5 cold restart passed 10/10, and M6 installed update/profile restore passed with disposable signing.
+- Timeout capture now writes the dispatcher snapshot through the FoodPlanPlanTrace Android Logcat tag consumed by CI. This follow-up diagnostic awaits exact-SHA verification; no planner behavior changed.
+- M4 public reads were skipped by PR guard. The QA artifact remains unsigned and non-installable. Full MVP is still OPEN.
+- Details: [Gauntlet 479ad8c4](docs/qa/GAUNTLET_20261209_479AD8C4.md).
+
 ## 2026-12-09 · UI planner dispatch trace localized; thread snapshot queued
 
 - Exact code/workflow SHA [`1b95a28e327fec9f90cac2b38becd52f7f4870de`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/1b95a28e327fec9f90cac2b38becd52f7f4870de), Android CI [#48327409698](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48327409698): static/JVM/debug APK PASS; Android UI 119/121. The same 30s and 90s initial-plan waits failed.

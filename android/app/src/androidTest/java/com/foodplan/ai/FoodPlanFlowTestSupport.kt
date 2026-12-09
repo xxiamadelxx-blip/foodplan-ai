@@ -91,7 +91,8 @@ internal object FoodPlanFlowTestSupport {
                     }
                     .ifBlank { "No DefaultDispatcher threads observed." }
             }.getOrElse { "Snapshot failed: ${it.javaClass.simpleName}" }
-            System.err.println("FoodPlanDispatcherSnapshot:\n$defaultDispatcherSnapshot")
+            android.util.Log.i("FoodPlanPlanTrace",
+                "stage=dispatcher-snapshot $defaultDispatcherSnapshot")
             // The workflow captures this exact stuck screen after instrumentation.
             runCatching {
                 ScreenshotEvidence.capture("foodplan-android-test-failure.png")
