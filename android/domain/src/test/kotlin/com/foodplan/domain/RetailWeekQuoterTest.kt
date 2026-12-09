@@ -211,6 +211,17 @@ class RetailWeekQuoterTest {
             .lines.single().observedPackPriceKopeks)
     }
 
+    @Test fun c2EggPriceCannotUseC1YieldModel() {
+        val wrongCategory = officialCountOrVolume("egg", "Куриное яйцо С2 10шт", 8539L)
+        val basket = quote(63218L, listOf(wrongCategory), "egg")
+        val line = basket.lines.single()
+        assertNull(line.observedPackPriceKopeks)
+        assertNull(line.modeledPurchaseConversion)
+        assertEquals(listOf("egg"), basket.missingIngredientIds)
+        assertNull(basket.completeEstimateKopeks)
+        assertNull(basket.estimatedWithinBudget)
+    }
+
     @Test fun conflictingObservedUnitPricesAreNotTrusted() {
         val source = officialCountOrVolume("egg", "Куриное яйцо С1 10шт", 8539L)
         val conflict = source.copy(product = source.product.copy(priceKopeks = 9999L))
