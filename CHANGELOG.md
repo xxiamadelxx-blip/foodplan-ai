@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-09 · M4 price identity, retailer title and whole-week replay
+
+- Exact app/test SHA [a696c15](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a696c156771a93fa51db81406034e9fa41833f12) adds price-only retailer matching for frozen broccoli, 5% cottage cheese, chicken fillet and buckwheat groats while keeping strict nutrition/allergen identity separate. Regression tests reject mixed broccoli, chicken thigh/marinade, cottage cheese variants, buckwheat flour and flakes.
+- Shopping UI now shows the observed retailer product title beside its quote, only when the product belongs to the price source store. The UI test exercises the injected automatic reader and ensures a selected different store does not inherit a Magnit title or pack price.
+- M4 Kotlin replay of live capture [#48237550091](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48237550091) verifies the actual planner week: 7 days / 21 meals / 31 needs, 28 package-quoted lines, known subtotal 7,745.56 ₽, missing banana/egg/oil unit conversions, full total UNKNOWN. Modeled 8,080.25 ₽ remains advisory only.
+- Android CI [#48250586278](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48250586278) — **SUCCESS**: 512/512 JVM, debug APK, 121/121 Android UI tests and M5 force-stop/cold relaunch 10/10 on emulator. Screenshots [#16259492064](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48250586278/artifacts/16259492064); M5 evidence [#16258603901](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48250586278/artifacts/16258603901).
+- Current M4 PR gate [#48250586199](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48250586199) passed offline controls and skipped new public reads by PR guard. M6 package run [#48250586143](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48250586143) produced unsigned QA artifact [#16258437675](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48250586143/artifacts/16258437675), not a distributable APK.
+- M2 remains OPEN: documentary methods 150/150, raw K/P/F/C 150/150, cooked-component audit 9 records; whole-dish evidence and exact-SKU allergen labels remain incomplete. Physical Android and production signing have not been verified.
+- Full evidence and next work: [MILESTONES.md](MILESTONES.md) and [M4 quote replay report](docs/qa/M4_PUBLIC_WEEK_QUOTE_REPLAY_20261209_A696C156.md).
+
+
 ## 2026-12-09 · актуальность цен и сохранение batch cooking
 
 - Кодовый commit [5e46010](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5e460106f9b8acbe8aa104de0eaaa3cb2954f59a) передаёт время наблюдения цены от retailer offer через single-store/multi-store quote до списка покупок. UI показывает относительную свежесть точной магазинной цены и упаковки; пользовательские оценки не получают фиктивную дату, а неизвестное/будущее время не объявляется свежим.
