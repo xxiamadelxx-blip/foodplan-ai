@@ -198,7 +198,7 @@ class RecipeFeedbackAdaptationE2ETest {
                 expected.days[scenario.explanationMeal.dayIndex]
                     .meals[scenario.explanationMeal.mealIndex].recipe.name
             )
-        rule.onNodeWithTag("home-meal-reason-${scenario.explanationMeal.mealIndex}")
+        rule.onNodeWithTag("home-meal-reason-${scenario.explanationMeal.mealIndex}", useUnmergedTree = true)
             .performScrollTo().assertTextContains(scenario.explanation, substring = true)
         ScreenshotEvidence.capture("foodplan-repeated-feedback-adaptation.png")
     }
@@ -273,7 +273,7 @@ class RecipeFeedbackAdaptationE2ETest {
                             baseline = baseline,
                             feedbackReason = reason,
                             sourceMeals = pair,
-                                            adapted = adapted,
+                            adapted = adapted,
                             explanationMeal = explained.first,
                             explanation = explained.second
                         )
