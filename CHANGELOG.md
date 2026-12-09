@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 · C1 purchase model, exact replacement E2E, fresh M4 prices
+
+- Source/test SHA [cf2792dd](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cf2792ddc67702dc4126740405e2f3fb9afc0ee9) contains stronger production UI E2E assertions: selected day, source meal, feedback reason, visible replacement title, and exact persisted replacement ID. Android CI [#48259217615](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217615): 513/513 JVM, 121/121 Android UI, M5 emulator force-stop/cold relaunch 10/10. The earlier run had one timeout; this run passed with the stricter target checks.
+- The code at [376c1adb](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/376c1adb064d33966dc538f27f54c130f05a2fe8) restricts the C1 egg estimate to exact C1, ten-piece titles and adds source-scoped conversion notes. Model estimates remain advisory and do not alter exact purchase quotes.
+- Manual M4 live workflow [#48261934587](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48261934587) observed public prices on 35/35 product pages. Actual week coverage is 28/31, known subtotal 7,745.56 ₽; banana, egg and oil remain unit-conversion UNKNOWN. Full total and budget fit remain unknown. Evidence: [artifact #16263980562](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48261934587/artifacts/16263980562).
+- The 356 ₽ M3 partial budget audit selected 7 products at 337.51 ₽ and left 25 needs uncovered; it explicitly does not claim a complete diet or adequacy.
+- M6 [#48259217756](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217756) passed ephemeral emulator update/profile restore; unsigned non-installable QA artifact [#16261653916](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48259217756/artifacts/16261653916). Physical phone, production signature and public release remain open.
+- Exact scope and sources: [M4 public week replay report](docs/qa/M4_PUBLIC_WEEK_QUOTE_REPLAY_20261209_CF2792D.md).
+
 ## 2026-12-09 · M4 price identity, retailer title and whole-week replay
 
 - Exact app/test SHA [a696c15](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a696c156771a93fa51db81406034e9fa41833f12) adds price-only retailer matching for frozen broccoli, 5% cottage cheese, chicken fillet and buckwheat groats while keeping strict nutrition/allergen identity separate. Regression tests reject mixed broccoli, chicken thigh/marinade, cottage cheese variants, buckwheat flour and flakes.
