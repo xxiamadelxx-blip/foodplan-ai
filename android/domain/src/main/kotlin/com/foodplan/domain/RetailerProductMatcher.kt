@@ -64,7 +64,7 @@ object RetailerProductMatcher {
                     .containsMatchIn(title) &&
                 Regex("""(?<![\p{L}])филе(?![\p{L}])""").containsMatchIn(title)
             val isPreparedOrDifferentCut = listOf(
-                "бедро", "голен", "крыл", "фарш", "набор", "копчен",
+                "бедр", "голен", "крыл", "фарш", "набор", "копчен",
                 "марин", "готов", "гриль", "запеч", "паниров", "шницель",
                 "котлет", "наггет", "соус"
             ).any { it in title }
