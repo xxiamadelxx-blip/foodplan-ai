@@ -21,14 +21,16 @@
 
 ## Последняя проверка
 
-На exact pushed SHA `c265db5` Android CI собрал APK и прошёл JVM/static;
-эмуляторный UI — **116/117**, cold relaunch — **9/9**. Один E2E тайм-аут
-возник после подтверждения покупки: DataStore snapshot сохранил неделю, но
-домашние запасы остались пустыми. Кандидат проверяет читаемость сохранённого
-лота до подтверждения в UI; его точный Android CI ещё ожидается.
-Стоимость корзины Пятёрочки, cooked-yield безопасность и достаточность
-недельного бюджета остаются UNKNOWN. Текущая очередь и доказательства — в
-[MILESTONES.md](MILESTONES.md); массовое добавление рецептов остановлено.
+На точном source/test SHA [`292f723`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/292f723c9bab626f7245c8495b26ba90531cc855) Android CI
+[#48201888840](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48201888840) прошёл static/JVM/debug APK, **120/120 UI
+тестов** и M5 force-stop/cold relaunch **9/9 на эмуляторе**. Тесты покрывают
+первичный план/замену/покупки, низкий бюджет с сохранением закреплённых блюд,
+строгий vegan/exclusion flow и домашние запасы. Это не физический телефон.
+M4 имеет 35/35 публичных ценовых наблюдений, но только 28/31 подтверждённую
+покупаемую упаковку; полная стоимость и достаточность меню остаются UNKNOWN.
+M6 update/profile restore 8→9 прошёл с одноразовой CI-подписью, production
+signing остаётся открытым. Рецептурная массовая загрузка остановлена; актуальная
+очередь — в [MILESTONES.md](MILESTONES.md).
 
 Бесплатное offline-first Android-приложение для России. **Цель:** персональное
 планирование на семь дней и понятный список продуктов с учётом магазина и
@@ -40,7 +42,19 @@
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 8 December 2026 · exact pushed head `a0f919f`
+## Current development checkpoint · 9 December 2026 · verified source/test SHA `292f723`
+
+Branch `m4/integrated-retail-20261022`, draft PR #3. Exact source/test SHA
+[`292f723c9bab626f7245c8495b26ba90531cc855`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/292f723c9bab626f7245c8495b26ba90531cc855).
+Android CI passed **120/120 UI**, static/JVM/APK and emulator cold restart
+**9/9**. The 100 ₽ counterfactual preserves pinned meals and exposes the known
+price shortfall. Live M4 evidence at `e495119`: 35/35 public pages, 28/31
+package conversions, 7,745.56 ₽ known subtotal; three conversions and full total
+remain UNKNOWN. M6 8→9 profile restore passed using a disposable signer.
+Production signing, physical Android, full nutrition adequacy and all profile
+variants remain open. See [Gauntlet](docs/qa/GAUNTLET_20261209_292F723.md).
+
+## Previous development checkpoint · 8 December 2026 · exact pushed head `a0f919f`
 
 - Existing branch `m4/integrated-retail-20261022`, draft PR #3; exact head
   [`a0f919f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a0f919f87f2c8766ba0fd1c2dc27c752285b5265).

@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-09 · низкий бюджет, полный UI прогон и актуальные блокеры MVP
+
+- На source/test SHA `292f723c9bab626f7245c8495b26ba90531cc855` точный Android CI
+  [#48201888840](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48201888840) прошёл static/JVM/debug APK и **120/120
+  Android UI tests**; M5 force-stop/cold relaunch прошёл **9/9 на эмуляторе**.
+- Production UI counterfactual уменьшает пользовательский бюджет с 63,218 ₽ до
+  100 ₽, показывает дефицит известной части корзины и сохраняет закреплённые блюда.
+  Цены этого теста — пользовательские оценки, не магазинные.
+- Live публичный M4 run [#48199795205](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48199795205) прочитал 35/35
+  официальных страниц «Магнита». Точная упаковочная стоимость установлена для
+  28/31 потребности: известная часть 7,745.56 ₽; конверсии банана, яйца и масла,
+  полная недельная сумма и checkout price остаются UNKNOWN.
+- M6 [#48201888889](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48201888889) подтвердил update/profile restore 8→9
+  на эмуляторе с одноразовым CI signer. Production signing и физический телефон
+  не подтверждены; unsigned release artifact запрещён к распространению.
+- Полный статус и следующая задача: [MILESTONES.md](MILESTONES.md); точные
+  доказательства и ограничения: [Gauntlet 292f723](docs/qa/GAUNTLET_20261209_292F723.md).
+
 ## 2026-12-08 · подтверждение покупки и проверка сохранённого запаса
 
 - Exact Android CI на `c265db5` собрал JVM/APK и прошёл 116/117 UI-тестов;
