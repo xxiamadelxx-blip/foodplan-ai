@@ -308,6 +308,11 @@ class RetailWeekQuoterTest {
         assertTrue(listOf(bananaModel, eggModel, oilModel).all {
             it.sourceUrls.isNotEmpty() && it.methodSummary.isNotBlank()
         })
+        assertTrue(bananaModel.sourceUrls.any { it.contains("FICRCD%20Methodology") })
+        assertTrue(eggModel.sourceUrls.contains("https://base.garant.ru/70650974/"))
+        assertTrue(eggModel.sourceUrls.any { it.contains("elib.timacad.ru") })
+        assertTrue(eggModel.methodSummary.contains("56–65"))
+        assertTrue(oilModel.methodSummary.contains("фортифицированного"))
     }
 
     @Test fun modeledWeeklyRangeCoversEveryLineWithoutCertifyingExactTotalOrBudget() {

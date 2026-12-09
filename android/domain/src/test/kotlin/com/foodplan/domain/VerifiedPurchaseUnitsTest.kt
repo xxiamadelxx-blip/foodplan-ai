@@ -38,6 +38,7 @@ class VerifiedPurchaseUnitsTest {
                 purchasePack = entry.pack)
         }
         assertNotNull(MagnitPackOnlySkuCatalog.matching(item("banana", "Бананы 1кг")))
+        assertNotNull(MagnitPackOnlySkuCatalog.matching(item("egg", "Куриное яйцо С1 10шт")))
         assertNull(MagnitPackOnlySkuCatalog.matching(item("egg", "Куриное яйцо С2 10шт")))
         assertNull(MagnitPackOnlySkuCatalog.matching(item("egg", "Куриное яйцо 10шт")))
 

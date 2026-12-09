@@ -55,11 +55,12 @@ object ApproximatePurchaseConversions {
     private const val WATER_DENSITY_AT_20_G_PER_ML = 0.99820426
 
     private val bananaSources = listOf(
+        "https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/ficrcd/FICRCD%20Methodology%20and%20User%20Guide.pdf",
         "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/SR/SR28/asc/FOOD_DES.txt"
     )
     private val eggSources = listOf(
-        "https://www.yakcsm.ru/info/news/vybiraem-kurinye-yaytsa-k-paskhe/?special_version=Y",
         "https://protect.gost.ru/gost/details/3c98cc15-bf95-4baf-8e88-448176e80e03",
+        "https://base.garant.ru/70650974/",
         "https://elib.timacad.ru/dl/full/17-2012-6.pdf/download/17-2012-6.pdf"
     )
     private val oilSources = listOf(
@@ -128,7 +129,7 @@ object ApproximatePurchaseConversions {
             approximateRetailGrams = null,
             minimumCostKopeks = Math.multiplyExact(minimumPacks, pricePerCartonKopeks),
             maximumCostKopeks = Math.multiplyExact(maximumPacks, pricePerCartonKopeks),
-            methodSummary = "Диапазон смоделирован из массы C1 со скорлупой по ГОСТ и средних долей скорлупы в исследовании российских яиц; конкретную коробку не взвешивали.",
+            methodSummary = "Ориентир смоделирован по массе яиц C1 со скорлупой из ГОСТ и средним долям скорлупы 11,4–11,5% для групп 56–65 г в исследовании российского кросса; это средние по выборке, конкретную коробку не взвешивали.",
             userCaveat = "Фактическая масса яиц в коробке и содержимого может отличаться.",
             sourceUrls = eggSources
         )
@@ -152,7 +153,7 @@ object ApproximatePurchaseConversions {
             approximateRetailGrams = null,
             minimumCostKopeks = Math.multiplyExact(minimumPacks, pricePerBottleKopeks),
             maximumCostKopeks = Math.multiplyExact(maximumPacks, pricePerBottleKopeks),
-            methodSummary = "Диапазон использует относительную плотность рафинированного пищевого подсолнечного масла 0,918–0,923 при 20°C и плотность воды по NIST; плотность этого бренда не измерялась.",
+            methodSummary = "Ориентир использует спецификацию WFP для рафинированного фортифицированного подсолнечного масла (относительная плотность 0,918–0,923 при 20°C) и плотность воды по NIST; это SKU и марка не измерялись.",
             userCaveat = "Фактическая масса масла в бутылке зависит от марки.",
             sourceUrls = oilSources
         )

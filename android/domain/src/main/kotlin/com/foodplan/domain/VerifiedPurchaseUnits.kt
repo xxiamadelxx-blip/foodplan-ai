@@ -52,6 +52,11 @@ object MagnitPackOnlySkuCatalog {
         val pack: PurchasePack
     )
 
+    private val firstCategoryEggTitle = Regex(
+        """(?<![\p{L}\d])[cс]\s*1(?!\d)""",
+        RegexOption.IGNORE_CASE
+    )
+
     val entries = listOf(
         Entry("egg",
             "https://magnit.ru/product/3454700001-yaytso_stolovoe_s1_10sht_boks_20",
@@ -79,9 +84,15 @@ object MagnitPackOnlySkuCatalog {
                         "нут green ribbon 400г", "нут green ribbon 400 г"))
             ) &&
             when (entry.pack.unit) {
-                PurchaseUnit.PIECE -> Regex(
-                    """(?<![\p{L}\d])${entry.pack.quantity}\s*(?:шт\.?|штук)(?![\p{L}\d])""",
-                    RegexOption.IGNORE_CASE).containsMatchIn(product.productName)
+                PurchaseUnit.PIECE -> {
+                    val exactCount = Regex(
+                        """(?<![\p{L}\d])${entry.pack.quantity}\s*(?:шт\.?|штук)(?![\p{L}\d])""",
+                        RegexOption.IGNORE_CASE
+                    ).containsMatchIn(product.productName)
+                    val supportedEggCategory = entry.ingredientId != "egg" ||
+                        firstCategoryEggTitle.containsMatchIn(product.productName)
+                    exactCount && supportedEggCategory
+                }
                 PurchaseUnit.MILLILITRE -> Regex(
                     """(?<![\p{L}\d])${entry.pack.quantity}\s*мл(?![\p{L}\d])""",
                     RegexOption.IGNORE_CASE).containsMatchIn(product.productName)
