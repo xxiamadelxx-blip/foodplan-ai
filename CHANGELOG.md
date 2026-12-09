@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09 · UI planner dispatch trace localized; thread snapshot queued
+
+- Exact code/workflow SHA [`1b95a28e327fec9f90cac2b38becd52f7f4870de`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/1b95a28e327fec9f90cac2b38becd52f7f4870de), Android CI [#48327409698](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48327409698): static/JVM/debug APK PASS; Android UI 119/121. The same 30s and 90s initial-plan waits failed.
+- Lifecycle trace shows each failing Compose effect started, but did not enter the body of `withContext(Dispatchers.Default)` before timeout; successful construct/restore calls take about 45–301ms. This localizes the hang before menu calculation, but does not yet prove why dispatcher work is delayed.
+- M5 emulator OS force-stop/cold relaunch passed 10/10. M4 live-page reads were skipped by PR guard. M6 installed update/profile restore passed with disposable CI signing; its artifact remains unsigned and non-installable.
+- Added timeout-only worker-state/stack capture in the Android test helper. The follow-up diagnostic is pending exact-SHA CI. No timeout was increased and no planner behavior changed.
+- Details: [Gauntlet 1b95a28](docs/qa/GAUNTLET_20261209_1B95A28.md).
+
 ## 2026-12-09 · emulator planner trace is running
 
 - Diagnostic commit [697f79d3d1d276887bb9b980a8a0293820abaf54](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/697f79d3d1d276887bb9b980a8a0293820abaf54) adds internal lifecycle log markers around the initial plan effect, construction, saved-week restore and state commit. The emulator workflow prints those markers after instrumentation.

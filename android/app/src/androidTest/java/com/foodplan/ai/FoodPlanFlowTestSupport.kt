@@ -79,6 +79,19 @@ internal object FoodPlanFlowTestSupport {
                 "home-plan-settled").filter { tag ->
                 rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
             }
+            val defaultDispatcherSnapshot = runCatching {
+                Thread.getAllStackTraces().entries
+                    .filter { it.key.name.startsWith("DefaultDispatcher") }
+                    .sortedBy { it.key.name }
+                    .joinToString(separator = "\n") { entry ->
+                        val frames = entry.value.take(12).joinToString(" <- ") { frame ->
+                            "${frame.className}.${frame.methodName}"
+                        }
+                        "${entry.key.name} state=${entry.key.state} $frames"
+                    }
+                    .ifBlank { "No DefaultDispatcher threads observed." }
+            }.getOrElse { "Snapshot failed: ${it.javaClass.simpleName}" }
+            System.err.println("FoodPlanDispatcherSnapshot:\n$defaultDispatcherSnapshot")
             // The workflow captures this exact stuck screen after instrumentation.
             runCatching {
                 ScreenshotEvidence.capture("foodplan-android-test-failure.png")
