@@ -21,16 +21,17 @@
 
 ## Последняя проверка
 
-На точном source/test SHA [`292f723`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/292f723c9bab626f7245c8495b26ba90531cc855) Android CI
-[#48201888840](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48201888840) прошёл static/JVM/debug APK, **120/120 UI
-тестов** и M5 force-stop/cold relaunch **9/9 на эмуляторе**. Тесты покрывают
-первичный план/замену/покупки, низкий бюджет с сохранением закреплённых блюд,
-строгий vegan/exclusion flow и домашние запасы. Это не физический телефон.
-M4 имеет 35/35 публичных ценовых наблюдений, но только 28/31 подтверждённую
-покупаемую упаковку; полная стоимость и достаточность меню остаются UNKNOWN.
-M6 update/profile restore 8→9 прошёл с одноразовой CI-подписью, production
-signing остаётся открытым. Рецептурная массовая загрузка остановлена; актуальная
-очередь — в [MILESTONES.md](MILESTONES.md).
+На exact application/test SHA [`9383428`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/93834286e14e51aa4a1c77661a9d24fe4fb10e0e)
+Android CI [#48210285707](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707) прошёл static/JVM/debug APK и **120/120 Android
+UI тестов**; M5 force-stop/cold relaunch прошёл **9/9 на Android эмуляторе**.
+Включены representative profiles A–E, budget shortfall, strict safety, pantry,
+замена и подтверждённое сохранение покупки. Это не физический телефон. M2
+сохраняет статус OPEN: documentary 150/150, raw nutrition 150/150, cooked
+component 9, но whole-dish applicability and exact-SKU allergen evidence
+неполны. M4 public evidence покрывает 28/31 упаковочных конверсий, subtotal
+7,745.56 ₽; полная стоимость UNKNOWN. M6 update/profile restore прошёл с
+одноразовой CI-подписью; production signing открыт. Рецептурная массовая
+загрузка остановлена; актуальная очередь — в [MILESTONES.md](MILESTONES.md).
 
 Бесплатное offline-first Android-приложение для России. **Цель:** персональное
 планирование на семь дней и понятный список продуктов с учётом магазина и
@@ -42,17 +43,20 @@ signing остаётся открытым. Рецептурная массова
 
 **Корзина только в FoodPlan AI.** Никакого переноса в корзину магазина, оформления или оплаты заказа.
 
-## Current development checkpoint · 9 December 2026 · verified source/test SHA `292f723`
+## Current development checkpoint · 9 December 2026 · verified application/test SHA `9383428`
 
 Branch `m4/integrated-retail-20261022`, draft PR #3. Exact source/test SHA
-[`292f723c9bab626f7245c8495b26ba90531cc855`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/292f723c9bab626f7245c8495b26ba90531cc855).
-Android CI passed **120/120 UI**, static/JVM/APK and emulator cold restart
-**9/9**. The 100 ₽ counterfactual preserves pinned meals and exposes the known
-price shortfall. Live M4 evidence at `e495119`: 35/35 public pages, 28/31
-package conversions, 7,745.56 ₽ known subtotal; three conversions and full total
-remain UNKNOWN. M6 8→9 profile restore passed using a disposable signer.
-Production signing, physical Android, full nutrition adequacy and all profile
-variants remain open. See [Gauntlet](docs/qa/GAUNTLET_20261209_292F723.md).
+[`93834286e14e51aa4a1c77661a9d24fe4fb10e0e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/93834286e14e51aa4a1c77661a9d24fe4fb10e0e).
+Android CI passed static/JVM/APK, **120/120 UI**, confirmed pantry purchase and
+emulator cold restart **9/9**. Representative production UI profiles A–E are
+covered. M2 subgates 150/150 documentary methods, 150/150 raw nutrition and 9
+cooked components pass; overall M2 stays open. Last exact live M4 evidence
+remains 35/35 pages, 28/31 pack conversions and 7,745.56 ₽ known subtotal;
+full weekly total UNKNOWN. M6 update/profile restore passed 8→9 on emulator
+using a disposable signer. Production signing, physical Android, full nutrition
+adequacy, exact SKU allergen labels and repeated-feedback UI adaptation remain
+open. See [Gauntlet](docs/qa/GAUNTLET_20261209_9383428.md) and
+[MILESTONES](MILESTONES.md).
 
 ## Previous development checkpoint · 8 December 2026 · exact pushed head `a0f919f`
 

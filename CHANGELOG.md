@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-09 · подтверждённое сохранение покупки и production E2E
+
+- Кодовый commit [`93834286e14e51aa4a1c77661a9d24fe4fb10e0e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/93834286e14e51aa4a1c77661a9d24fe4fb10e0e) устраняет гонку подтверждения покупки: UI ждёт до 5 секунд, пока DataStore вернёт точную новую партию продукта и количество, и показывает успех только после подтверждения. E2E подписывается на snapshot до нажатия и сохраняет промежуточные состояния для диагностики.
+- Точный Android CI [#48210285707](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707) — **SUCCESS**: static audit, JVM tests, debug APK, **120/120 Android production UI tests**, confirmed purchase flow and M5 cold restart **9/9 на эмуляторе**. Реальные скриншоты — artifact [#16242610400](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707/artifacts/16242610400); M5 — [#16240892885](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707/artifacts/16240892885); debug QA APK — [#16241250275](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285707/artifacts/16241250275).
+- Предыдущий run [#48205565251](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48205565251) имел один сбой покупки с пустым последним наблюдённым запасом; повторная попытка того run прошла, но сама по себе не исключала гонку. Нынешний exact run подтвердил исправленный callback и UI сценарий.
+- M2 subgates в текущем CI: documentary method **150/150 PASS**, raw macro recalculation **150/150, 36 ingredient IDs**, cooked-component recalculation **9 записей PASS**. Overall M2 остаётся OPEN. M3 export подтвердил **7/21/31**; цены и безопасность cooked-yield остаются UNKNOWN.
+- M4 PR gate [#48210285706](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285706) успешно проверил offline parser/aggregation controls; по guard PR он не читал публичные страницы магазинов. Последний live Magnit probe остаётся #48199795205: 35/35 страниц, 28/31 упаковочных конверсий, известная часть 7,745.56 ₽; полный итог UNKNOWN.
+- M6 [#48210285679](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48210285679) прошёл installed update/profile restore 8→9 на Android emulator с disposable CI signer. Production signing остаётся BLOCKED. Физическое устройство не тестировалось.
+- Статусы и следующий пакет: [MILESTONES.md](MILESTONES.md); точные ограничения и артефакты: [Gauntlet 9383428](docs/qa/GAUNTLET_20261209_9383428.md).
+
 ## 2026-12-09 · низкий бюджет, полный UI прогон и актуальные блокеры MVP
 
 - На source/test SHA `292f723c9bab626f7245c8495b26ba90531cc855` точный Android CI
