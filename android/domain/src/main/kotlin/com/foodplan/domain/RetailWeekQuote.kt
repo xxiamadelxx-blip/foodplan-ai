@@ -86,7 +86,7 @@ object RetailWeekQuoter {
             val product = evidence.product
             val grams = product.packGrams ?: return@mapNotNull null
             val matched = requests.filter {
-                RetailerProductMatcher.matchesIngredient(
+                RetailerProductMatcher.matchesPriceIngredient(
                     it.ingredientId, product.productName)
             }
             if (matched.size != 1) return@mapNotNull null

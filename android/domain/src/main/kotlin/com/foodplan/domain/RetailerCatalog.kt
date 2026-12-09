@@ -187,7 +187,9 @@ object RetailerOfferChecks {
             nowEpochMs - offer.observedAtEpochMs <=
                 (if (indicativePriceOnly) RetailerBasketPricing.MAX_INDICATIVE_AGE_MS
                  else RetailerBasketPricing.MAX_OFFER_AGE_MS) &&
-            RetailerProductMatcher.matchesIngredient(ingredientId,offer.productName) &&
+            (if (indicativePriceOnly)
+                RetailerProductMatcher.matchesPriceIngredient(ingredientId, offer.productName)
+             else RetailerProductMatcher.matchesIngredient(ingredientId, offer.productName)) &&
             // Multiple possible producers are fine for a *price estimate* only.
             // They are NOT fine for trusting the generic nutrient reference
             // in meal optimization or allergy-related selection.
