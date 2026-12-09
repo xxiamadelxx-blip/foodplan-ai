@@ -21,28 +21,13 @@
 
 ## Последняя проверка
 
-Точный app/test SHA: [`493dca112d87a3b3192e4825761fb5261351bbfc`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/493dca112d87a3b3192e4825761fb5261351bbfc), ветка
-`m4/integrated-retail-20261022`, draft PR #3. Android CI
-[#48307368355](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355): JVM/APK PASS, UI **119/121** (два таймаута
-ожидания первичного меню), M5 force-stop/cold relaunch **10/10 PASS на
-эмуляторе**. Артефакты: [UI screenshots #16287243830](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287243830),
-[M5 proof #16287558776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287558776),
-[debug APK #16287231511](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287231511),
-[JVM reports #16287845131](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287845131).
+Точный app/test SHA: [`4dd9114a7ace64d18ed66efcacbc0aebb4751a4c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4dd9114a7ace64d18ed66efcacbc0aebb4751a4c), branch `m4/integrated-retail-20261022`, draft PR #3.
 
-Текущие строгие ограничения повторно проверяются для сохранённых блюд при
-локальной замене и приготовлении на несколько дней. M2 целых блюд и exact-SKU
-allergens/traces остаётся OPEN. M4 current PR gate пропустил public SKU reads;
-известная live-неделя 28/31 покупаемых упаковок и 7 745,56 ₽ subtotal была
-прочитана на предыдущем code SHA, полный чек и budget fit UNKNOWN. M6
-[#48307368359](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359)
-прошёл emulator update/profile restore, но его QA APK
-[unsigned/non-installable #16285439947](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359/artifacts/16285439947).
-Физический Android и постоянная подпись не проверены.
+Android CI [#48315746357](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357): static/JVM/APK PASS, UI **119/121**; the same two initial-plan waits repeated and remained at `home-plan-computing`. M5 force-stop/cold relaunch **10/10 PASS on emulator**. Evidence: [UI screenshot #16292912381](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292912381), [M5 #16292977327](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292977327), [debug APK #16292640779](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292640779).
 
-Полный exact-SHA разбор и открытые задачи: [Gauntlet 493dca1](docs/qa/GAUNTLET_20261209_493DCA1.md)
-и [MILESTONES.md](MILESTONES.md). Это ещё не MVP release.
+M2 method/raw-nutrition gates are 150/150 each; cooked-component audit covers 9 records. Whole-dish nutrition/adequacy and exact-SKU allergen traces remain OPEN. M3 production export is 7 days / 21 meals / 31 needs, aggregation-only. M4 public reads were skipped by PR guard; current complete-week total stays UNKNOWN. M6 emulator update/profile restore passed with a temporary signer, but artifact [#16293885113](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746352/artifacts/16293885113) is unsigned/non-installable. Physical Android and permanent release signing are unverified.
 
+Repeated UI timeouts are being instrumented; see [Gauntlet 4dd9114](docs/qa/GAUNTLET_20261209_4DD9114.md) and [MILESTONES.md](MILESTONES.md).
 ## Previous development checkpoint · 9 December 2026 · verified app/test SHA a696c15
 
 Branch `m4/integrated-retail-20261022`, draft PR #3. Exact app/test SHA

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 · repeated initial-week UI timeout and diagnostic instrumentation
+
+- Exact test SHA [4dd9114a7ace64d18ed66efcacbc0aebb4751a4c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4dd9114a7ace64d18ed66efcacbc0aebb4751a4c) passes the new invalid-budget contract check, static gates, JVM tests and debug APK build.
+- Android emulator UI reproduced the same two initial-plan timeouts (119/121). No timeout was extended. The `home-plan-computing` state alone does not identify whether the effect never starts, computation stalls, or state commit is missed.
+- Added internal planner lifecycle trace lines and captured the stuck screen through the existing UI artifact step, so the next exact emulator run can isolate the failing stage. This diagnostic does not change planning behavior.
+- M5 force-stop/cold relaunch passed 10/10 on emulator. M4 live reads were skipped by the PR guard. M6 update/profile restore passed with a disposable signer; the artifact remains unsigned and non-installable.
+- Detailed evidence: [Gauntlet 4dd9114](docs/qa/GAUNTLET_20261209_4DD9114.md). MVP and release remain open.
+
+
 ## 2026-12-09 · strict profile checks on saved-week changes
 
 - App/test SHA [493dca112d87a3b3192e4825761fb5261351bbfc](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/493dca112d87a3b3192e4825761fb5261351bbfc) adds a shared week eligibility check before meal replacement or batch edits. It rechecks retained meals against strict exclusions, diet, equipment, cooking time and skill while preserving each meal's effort override.

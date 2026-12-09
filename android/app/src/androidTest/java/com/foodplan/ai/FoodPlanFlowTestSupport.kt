@@ -65,9 +65,12 @@ internal object FoodPlanFlowTestSupport {
         }
     }
 
-    fun awaitPlanSettled(rule: ComposeContentTestRule) {
+    fun awaitPlanSettled(
+        rule: ComposeContentTestRule,
+        timeoutMillis: Long = 90_000L
+    ) {
         try {
-            rule.waitUntil(timeoutMillis = 90_000) {
+            rule.waitUntil(timeoutMillis = timeoutMillis) {
                 rule.onAllNodesWithTag("home-plan-settled")
                     .fetchSemanticsNodes().isNotEmpty()
             }
@@ -76,7 +79,14 @@ internal object FoodPlanFlowTestSupport {
                 "home-plan-settled").filter { tag ->
                 rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
             }
-            throw AssertionError("Planner did not settle; visible state: $stages", timeout)
+            // The workflow captures this exact stuck screen after instrumentation.
+            runCatching {
+                ScreenshotEvidence.capture("foodplan-android-test-failure.png")
+            }
+            throw AssertionError(
+                "Planner did not settle within ${timeoutMillis}ms; visible state: $stages",
+                timeout
+            )
         }
     }
 

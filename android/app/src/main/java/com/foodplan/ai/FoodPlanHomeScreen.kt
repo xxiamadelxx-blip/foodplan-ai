@@ -1,5 +1,6 @@
 package com.foodplan.ai
 
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+
+private const val PLANNER_TRACE_TAG = "FoodPlanPlanTrace"
 
 private val manualMassUnsupportedIngredients = setOf("banana", "egg", "oil", "chickpeas")
 
@@ -118,23 +121,41 @@ fun FoodPlanHomeScreen(
         PlanningResult.Blocked(listOf("Составляем меню…"))
     } else planned
     LaunchedEffect(initialPlanInput) {
+        val traceId = Integer.toHexString(System.identityHashCode(initialPlanInput))
+        val startedAtNanos = System.nanoTime()
+        fun trace(stage: String) {
+            val elapsedMs = (System.nanoTime() - startedAtNanos) / 1_000_000L
+            Log.i(PLANNER_TRACE_TAG,
+                "stage=$stage id=$traceId ready=$readyForPlanning elapsedMs=$elapsedMs")
+        }
+        fun outcome(result: PlanningResult) =
+            if (result is PlanningResult.Success) "success" else "blocked"
+
+        trace("effect-start")
         val restored = try {
             withContext(Dispatchers.Default) {
+                trace("construct-start")
                 val initial = RecipeConstructor.constructWeek(
                     initialPlanInput.profile, initialPlanInput.votes,
                     initialPlanInput.pantryGrams,
                     favoriteRecipeIds = favoriteRecipeIds, feedback = recipeFeedback
                 )
+                trace("construct-end-${outcome(initial)}")
                 SavedWeekPlanner.restore(initialPlanInput.profile, initialPlanInput.votes,
-                    initialPlanInput.pantryGrams, initial, savedWeekSelection)
+                    initialPlanInput.pantryGrams, initial, savedWeekSelection).also {
+                    trace("restore-end-${outcome(it)}")
+                }
             }
         } catch (cancelled: CancellationException) {
+            trace("cancelled")
             throw cancelled
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
+            trace("exception-${failure.javaClass.simpleName}")
             PlanningResult.Blocked(listOf(
                 "Не удалось собрать меню. Проверьте настройки питания и попробуйте ещё раз."
             ))
         }
+        trace("state-commit-${outcome(restored)}")
         planned = restored
         completedInitialPlanInput = initialPlanInput
     }

@@ -82,10 +82,7 @@ class FoodPlanHomeScreenTest {
             .performClick()
         assertEquals("The first budget must be persisted before building the week",
             "356", currentProfile.value.budgetRub)
-        rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithTag("home-plan-settled")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule, timeoutMillis = 30_000L)
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
         rule.onNodeWithTag("home-unknown-purchase-needs").assertExists()
     }

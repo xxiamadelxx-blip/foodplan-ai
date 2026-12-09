@@ -5,48 +5,16 @@
 
 ## Проверенный снимок реализации · 09.12.2026
 
-Точный app/test SHA рабочей ветки: [493dca112d87a3b3192e4825761fb5261351bbfc](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/493dca112d87a3b3192e4825761fb5261351bbfc), ветка
-`m4/integrated-retail-20261022`, draft PR #3. Android CI
-[#48307368355](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355) подтвердил 515/515 JVM-тестов, debug APK и
-статические/пищевые gates; эмуляторный UI suite завершился **FAIL: 119/121**.
-Два сценария ожидания начального меню остались в состоянии «Составляем меню…»:
-`settingFirstBudgetAfterOnboardingBuildsAProductionShoppingList` истёк через
-30 секунд, `coreOfflineFlowShowsRealShoppingThenSevenDaysWithoutRetailerService`
-через 90 секунд. Скриншотный артефакт: [#16287243830](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287243830).
+Точный app/test SHA рабочей ветки: [4dd9114a7ace64d18ed66efcacbc0aebb4751a4c](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4dd9114a7ace64d18ed66efcacbc0aebb4751a4c), ветка `m4/integrated-retail-20261022`, draft PR #3. Этот коммит добавил только контрактный JVM-тест бюджета; он не изменял приложение и не исправляет таймаут экрана.
 
-Независимая M5-проверка после UI suite прошла **10/10 OS-level force-stop и
-cold-relaunch шагов на Android emulator**: [artifact #16287558776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287558776).
-Это не физическое устройство. Статический прогон собрал QA debug APK
-[artifact #16287231511](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287231511); M2/JVM-отчёты
-[#16287845131](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368355/artifacts/16287845131).
+Android CI [#48315746357](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357): static/JVM/debug APK PASS; Android UI **119/121**. Два сбоя повторили предыдущий прогон: `settingFirstBudgetAfterOnboardingBuildsAProductionShoppingList` не дождался `home-plan-settled` за 30 секунд; `coreOfflineFlowShowsRealShoppingThenSevenDaysWithoutRetailerService` через 90 секунд оставался в `home-plan-computing`. Тесты не показывают, на каком этапе остановился эффект планирования; причина ещё не установлена. Скриншоты [#16292912381](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292912381).
 
-Код на этом SHA повторно проверяет сохранённые блюда против строгих
-исключений, диеты, кухонного оборудования, времени и уровня усилий перед
-сохранением локальной замены/партии. Два новых регрессионных теста сначала
-упали на ошибочном поведении, затем прошли после общего валидатора.
-Инструментальные тесты текущего UI не доказали регрессию этого кода: оба
-падения ждут первичное построение недели до замены. Причина замедления пока
-не установлена; не увеличивать таймауты вместо разбора.
+M5: **10/10** OS-level force-stop/cold-relaunch на Android emulator [#16292977327](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292977327); физический телефон этим не проверен. JVM reports [#16292980188](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292980188), QA debug APK [#16292640779](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292640779).
 
-M2-гейты остаются частичными: documentary methods 150/150, raw K/P/F/C
-150/150 по 36 ingredient IDs, cooked-component audit 9 записей. Выход,
-retention и применимость nutrition для целых блюд и свежие точные SKU
-allergen/traces остаются UNKNOWN/OPEN.
+M2 documentary methods/raw K/P/F/C: **150/150** каждый; cooked-component audit — 9 записей. Это не закрывает whole-dish yield/retention, пищевую достаточность или текущие exact-SKU аллергены/следы. M3 actual-week export: **7 дней / 21 блюдо / 31 потребность**, только `PASS_AGGREGATION_ONLY` [#16292245871](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746357/artifacts/16292245871).
 
-M4 gate [#48307368384](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368384)
-успешен на этом SHA, но публичное чтение 35 SKU и проверки ценового basket
-пропущены защитой PR; новых live-price данных он не добавил. Последний
-подтверждённый public-read run #48261934587 на предыдущем code SHA сохранил
-35/35 страниц, 28/31 точных упаковок и известную сумму 7 745,56 ₽; полный чек
-остаётся UNKNOWN. При бюджете 356 ₽ покрывались 7 товаров из 31 потребности за
-337,51 ₽ — это неполная корзина, не полноценный рацион.
+M4 [#48315746421](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746421): offline controls и production export завершились успешно, но публичное чтение SKU и ценовые проверки были пропущены PR guard. Последнее live evidence остаётся на SHA `cf2792d`: 35/35 страниц, 28/31 точных упаковок, известная сумма 7 745,56 ₽; полный итог UNKNOWN. M6 [#48315746352](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746352) прошёл emulator update/profile restore с одноразовой CI-подписью; [artifact #16293885113](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48315746352/artifacts/16293885113) unsigned/non-installable. Постоянная подпись и публичный APK не подтверждены.
 
-M6 [#48307368359](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359)
-успешно проверил обновление установленной версии и восстановление профиля в
-эмуляторе с временной CI-подписью. Артефакт
-[#16285439947](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48307368359/artifacts/16285439947)
-содержит unsigned/non-installable QA build. Постоянная release-подпись и
-физический Android не проверены.
 ## Приоритет разработки, утверждённый 2026-12-07
 
 Приостановить массовое наполнение каталога рецептов. Количество рецептов не
