@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 · real week planner responds to food-portrait signals
+
+- Code/test SHA [`8f24150d68fd28cbb42eca4adfa66b14fce01eae`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f24150d68fd28cbb42eca4adfa66b14fce01eae) adds two tests against the production seven-day planner. Flexible Italian/spicy/baked preferences change recipe representation; a personal low-protein target changes recipe selection, weekly nutrition estimates and shopping. Both preserve 7 days / 21 meals and surface macro-target gaps. This confirms planner-level sensitivity only; full nutrition adequacy is still unverified.
+- Android CI [#49038358766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358766) passed JVM/domain build and debug APK, **127/127 Android UI tests**, and **16/16 M5 force-stop/cold-relaunch checks**. Full domain suite: **531/531 PASS** in the isolated local Gradle harness. Settings UI → DataStore → changed visible week remains the next production E2E.
+- M6 [#49038358793](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358793) passed emulator installed-update/profile restore with a disposable signer. Artifact [#16644531818](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358793/artifacts/16644531818) is unsigned/non-installable (ZIP SHA-256 `8ca9fa61bbdcf48cf0cbd09d85999cb660a5b715f5a3154c21197f6ef0590113`). M4 [#49038358776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358776) passed offline gates and skipped new live reads under the PR guard. Previous live price evidence remains 28/31 exact pack conversions; full cost UNKNOWN.
+- Full M2, M4, functional MVP and user-installable release remain OPEN. See [Gauntlet 8f24150](docs/qa/GAUNTLET_20261212_8F24150.md).
+
 ## 2026-12-12 · kitchen edit survives OS force-stop and cold launch
 
 - Exact code/test SHA [`900a476cae9e30354bad7699263e85342f5452ab`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/900a476cae9e30354bad7699263e85342f5452ab) extends M5 from Compose remount to real emulator process death: production Settings removes the oven; host ADB force-stops FoodPlan; `MainActivity` is cold-launched; assertions confirm the oven-dependent meal stays absent, compatible pin returns, and shopping equals the saved week.
