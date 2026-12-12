@@ -5,15 +5,45 @@
 
 ## Проверенный снимок реализации · 12.12.2026
 
-Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Точный code/test SHA [`358815f83a46941741410f4d22bca56386eb73ac`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/358815f83a46941741410f4d22bca56386eb73ac). Android CI [#49020192266](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192266): **529/529 domain**, **1/1 app unit**, debug APK, **125/125 Android UI**, **10/10 OS force-stop/cold-relaunch** на эмуляторе. Предыдущий initial-plan timeout больше не воспроизводится в этой suite; физический Android не тестировался. Подробный результат: [Gauntlet 358815f](docs/qa/GAUNTLET_20261212_358815F.md).
+Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Последний
+проверенный code/test SHA
+[`fb6c0555b930965f1cbc34f081f1c0e9ee76f670`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/fb6c0555b930965f1cbc34f081f1c0e9ee76f670).
+Android CI [#49028734737](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734737):
+**529/529 domain**, **1/1 app unit**, debug APK, **126/126 Android UI**,
+**10/10 OS force-stop/cold-relaunch** на эмуляторе. Production UI контрфакт
+подтвердил удаление несовместимой закреплённой еды и сохранение пересчитанной
+недели с новым fingerprint профиля. Физический Android не тестировался.
+Подробности: [Gauntlet fb6c0555](docs/qa/GAUNTLET_20261212_FB6C0555.md).
 
-Пакет ограничил `refrigeratorDays` диапазоном 1–4 и включил срок конкретной инструкции в пользовательский текст с правильной формой слова «день». Новый тест сначала выявил отсутствие этого значения в инструкции, затем прошёл после исправления. В текущем каталоге все рецепты пока используют общий предел 4 дня, а не индивидуальные сокращённые сроки. Заморозка/качество конкретного рецепта этим не сертифицируется.
+Изменение профиля кухни теперь автоматически сохраняет восстановленный
+`SavedWeekSelection`, если fingerprint профиля изменился. Перед записью
+приложение сверяет fingerprint с актуальным DataStore snapshot, чтобы запоздавший
+ответ не записал меню для устаревших ограничений. На UI отображается результат
+сохранения. Это исправляет ранее подтверждённое расхождение, когда в памяти
+показывалась безопасная неделя, а после запуска DataStore всё ещё содержал
+старую духовочную карточку.
 
-M2 documentary methods/raw K/P/F/C — 150/150 каждый, cooked-component audit — 9 записей. Полный M2 остаётся OPEN: whole-dish yield/retention, nutritional adequacy и актуальные аллергенные labels/traces точных SKU не подтверждены. M3 production export — 7 дней / 21 блюдо / 31 потребность; это aggregation-only. Текущий M4 PR gate [#49020192244](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192244) прошёл offline и пропустил live reads по PR guard. Последнее отдельное live evidence [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 публичных страниц, 28/31 точная полная фасовка, известная часть 7 786,98 ₽; banana/egg/oil и полный итог UNKNOWN.
+M2 documentary methods/raw K/P/F/C — 150/150 каждый, cooked-component audit —
+9 записей. Полный M2 остаётся OPEN: whole-dish yield/retention, nutritional
+adequacy и актуальные аллергенные labels/traces точных SKU не подтверждены. M3
+production export — 7 дней / 21 блюдо / 31 потребность; это aggregation-only.
+Текущий M4 PR gate [#49028734768](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734768)
+прошёл offline checks; чтение новых публичных цен пропущено защитой PR. Последнее
+отдельное live evidence [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912):
+35/35 публичных страниц, 28/31 точная полная фасовка, известная часть 7 786,98 ₽;
+banana/egg/oil и полный итог UNKNOWN.
 
-M6 [#49020192271](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192271) подтвердил emulator update/profile restore versionCode 8→9 с disposable signer. Артефакт [#16635884959](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192271/artifacts/16635884959) unsigned/non-installable. Физический телефон, production signing и публичный APK не подтверждены.
+M6 [#49028734741](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734741)
+подтвердил emulator update/profile restore versionCode 8→9 с disposable signer.
+Артефакт [#16640226644](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734741/artifacts/16640226644)
+содержит unsigned/non-installable APK, SHA-256
+`a7b703087a6680c9efc0aed1aa678815b8df89b9d7dcb5281abb704e0fae889c`.
+Физический телефон, production signing и публичный APK не подтверждены.
 
-Бизнес-логика и сквозной UX остаются главным приоритетом; массовое наполнение рецептов приостановлено. M8 функционального MVP и distributable release остаётся OPEN. Следующая работа: production-UI контрфакт кухонного профиля — убрать духовку после сохранения недели, подтвердить удаление закреплённого несовместимого блюда и пересчёт совместимой недели/покупок.
+Бизнес-логика и сквозной UX остаются главным приоритетом; массовое наполнение
+рецептов приостановлено. M8 функционального MVP и distributable release остаётся
+OPEN. Следующая работа: повторно открыть приложение после изменения кухни и
+проверить восстановление безопасного сохранённого плана и списка покупок.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 

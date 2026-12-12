@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-12 · save the repaired week after a kitchen profile edit
+
+- Code/test SHA [`fb6c0555b930965f1cbc34f081f1c0e9ee76f670`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/fb6c0555b930965f1cbc34f081f1c0e9ee76f670) fixes a production state bug: after an equipment edit, the visible week was safe but DataStore kept the old saved selection. The initial planner effect now saves the restored week under the current profile fingerprint; the save callback rejects a stale profile fingerprint and stale callbacks cannot overwrite a newer save.
+- TDD E2E confirms an oven-dependent pinned meal is removed, an eligible pinned meal remains, and shopping is recalculated through the production Android UI. Exact Android CI [#49028734737](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734737): 529/529 domain, 1/1 app unit, debug APK, **126/126 Android UI**, and **10/10** emulator OS force-stop/cold-relaunch checks passed.
+- M6 [#49028734741](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734741) passed versionCode 8→9 update/profile restore on an emulator with a disposable signer. Artifact [#16640226644](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734741/artifacts/16640226644) is unsigned and non-installable, SHA-256 `a7b703087a6680c9efc0aed1aa678815b8df89b9d7dcb5281abb704e0fae889c`.
+- M4 [#49028734768](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734768) passed offline checks; fresh public reads were skipped by the PR guard. Previous live snapshot: [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912), 28/31 full-pack conversions; banana, egg, oil and full total remain UNKNOWN.
+- MVP/release remain OPEN. Full evidence: [Gauntlet fb6c0555](docs/qa/GAUNTLET_20261212_FB6C0555.md).
+
 ## 2026-12-12 · recipe-specific refrigerator limit and exact-SHA MVP Gauntlet
 
 - Code/test SHA [`358815f83a46941741410f4d22bca56386eb73ac`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/358815f83a46941741410f4d22bca56386eb73ac) now validates the 1–4 day per-recipe refrigerator limit and shows the configured duration in the user guidance with correct Russian grammar. A regression test failed before the fix because the configured duration was not displayed. All current catalog entries still use the general four-day value; no recipe-specific shorter durations are authored yet.
