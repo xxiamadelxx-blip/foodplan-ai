@@ -190,4 +190,52 @@ class SevenDayPlannerTest {
         assertTrue(result.warnings.any { it.contains("вашей цели 400 г") })
     }
 
+    @Test fun flexiblePortraitPreferencesInfluenceRealSevenDayMenu() {
+        val ordinary = SevenDayPlanner.plan(profile()) as PlanningResult.Success
+        val preferenceTags = setOf("итальянская", "пряное", "запечённое")
+        val profileWithPreferences = profile().copy(foodPortrait = FoodPortrait(
+            preferences = FoodPreferences(
+                cuisineTags = setOf("итальянская"),
+                tasteTags = setOf("пряное"),
+                cookingMethodTags = setOf("запечённое")
+            )
+        ))
+        val personalized = SevenDayPlanner.plan(profileWithPreferences) as PlanningResult.Success
+
+        assertEquals(7, personalized.days.size)
+        assertEquals(21, personalized.days.sumOf { it.meals.size })
+        val ordinaryPreferenceMatches = ordinary.days.flatMap { it.meals }.sumOf { meal ->
+            meal.recipe.tags.count { it in preferenceTags }
+        }
+        val personalizedPreferenceMatches = personalized.days.flatMap { it.meals }.sumOf { meal ->
+            meal.recipe.tags.count { it in preferenceTags }
+        }
+        assertTrue("The seven-day planner must select at least as many recipes matching " +
+            "the user's cuisine, taste and cooking method preferences",
+            personalizedPreferenceMatches > ordinaryPreferenceMatches)
+        assertEquals(ShoppingAggregation.fromDays(
+            personalized.days, profileWithPreferences.household.toInt()), personalized.shopping)
+    }
+
+    @Test fun personalMacroTargetChangesRecipeSelectionInTheRealWeekPlanner() {
+        val ordinary = SevenDayPlanner.plan(profile()) as PlanningResult.Success
+        val lowProteinTargetProfile = profile().copy(foodPortrait = FoodPortrait(
+            nutritionTargets = NutritionTargets(proteinGrams = 1)
+        ))
+        val lowerProtein = SevenDayPlanner.plan(lowProteinTargetProfile) as PlanningResult.Success
+
+        assertEquals(7, lowerProtein.days.size)
+        assertEquals(21, lowerProtein.days.sumOf { it.meals.size })
+        assertNotEquals("A personal macro target must reach production recipe selection",
+            ordinary.days.flatMap { it.meals }.map { it.recipe.id },
+            lowerProtein.days.flatMap { it.meals }.map { it.recipe.id })
+        val ordinaryAverageProtein = ordinary.days.map { it.nutrition.protein }.average()
+        val targetAverageProtein = lowerProtein.days.map { it.nutrition.protein }.average()
+        assertTrue("The menu should move toward the user's lower-protein target",
+            targetAverageProtein < ordinaryAverageProtein)
+        assertEquals(ShoppingAggregation.fromDays(
+            lowerProtein.days, lowProteinTargetProfile.household.toInt()), lowerProtein.shopping)
+        assertTrue(lowerProtein.warnings.any { it.contains("вашей цели 1 г") })
+    }
+
 }
