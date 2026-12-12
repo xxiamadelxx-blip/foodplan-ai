@@ -71,12 +71,8 @@ class FoodPlanAppFlowTest {
         val initialSnapshot = runBlocking { store.snapshot.first() }
         assertTrue("A new flow test must start with an empty DataStore",
             !initialSnapshot.previouslySaved)
-        val appCompositionGeneration = mutableIntStateOf(0)
-        rule.setContent { MaterialTheme {
-            key(appCompositionGeneration.intValue) {
-                FoodPlanApp(store, automaticCatalogReadingEnabled = false)
-            }
-        } }
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
 
         // First run: personal details, goal, restrictions/preferences and kitchen.
         // DataStore loads asynchronously on the first run. Wait for the actual
@@ -665,8 +661,12 @@ class FoodPlanAppFlowTest {
         val initial = runBlocking { store.snapshot.first() }
         assertEquals(ovenBreakfast.id, initial.savedWeekSelection?.mealsByDay?.get(0)?.get(0)?.recipeId)
 
-        rule.setContent { MaterialTheme { FoodPlanApp(store,
-            automaticCatalogReadingEnabled = false) } }
+        val appCompositionGeneration = mutableIntStateOf(0)
+        rule.setContent { MaterialTheme {
+            key(appCompositionGeneration.intValue) {
+                FoodPlanApp(store, automaticCatalogReadingEnabled = false)
+            }
+        } }
         FoodPlanFlowTestSupport.awaitPlanSettled(rule)
         rule.onNodeWithText("Настройки").performClick()
         rule.onNodeWithText("Изменить настройки").performScrollTo().performClick()
