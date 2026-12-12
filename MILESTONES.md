@@ -1,20 +1,20 @@
 # FoodPlan AI · MILESTONES
 
-Последняя ревизия: 12.12.2026. Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Проверенный code/test SHA [`14181ecabc62534c3c2409ad8286cdbb52d1f5ff`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/14181ecabc62534c3c2409ad8286cdbb52d1f5ff).
+Последняя ревизия: 12.12.2026. Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Проверенный code/test SHA [`358815f83a46941741410f4d22bca56386eb73ac`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/358815f83a46941741410f4d22bca56386eb73ac).
 
-Android CI [#49017730940](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49017730940): 528/528 domain tests, 1/1 app unit test, debug APK, 125/125 Android UI tests and emulator OS force-stop/cold relaunch 10/10 PASS. M6 [#49017730957](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49017730957) подтвердил update/profile restore на эмуляторе versionCode 8→9 с disposable signer; APK unsigned/non-installable. M4 PR gate [#49017730963](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49017730963) прошёл offline, live reads пропущены защитой PR.
+Android CI [#49020192266](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192266): 529/529 domain tests, 1/1 app unit test, debug APK, 125/125 Android UI tests and emulator OS force-stop/cold relaunch 10/10 PASS. M6 [#49020192271](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192271) подтвердил update/profile restore на эмуляторе versionCode 8→9 с disposable signer; APK unsigned/non-installable. M4 PR gate [#49020192244](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192244) прошёл offline, live reads пропущены защитой PR.
 
 M2 recipe-data subgates: documentary methods 150/150, raw K/P/F/C 150/150, cooked-component audit 9; whole-dish yield/retention, adequacy и exact-SKU allergen/traces остаются OPEN. Production week export: 7 days / 21 meals / 31 needs, aggregation-only. Последний отдельный live M4 run [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 public pages, 28/31 exact pack conversions, known subtotal 7,786.98 ₽; banana/egg/oil and full-week total UNKNOWN. Функциональный MVP и distributable release остаются OPEN.
 
-Подробные evidence: [Gauntlet 14181ec](docs/qa/GAUNTLET_20261212_14181ECA.md), [functional audit 12 Dec](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md).
+Подробные evidence: [Gauntlet 358815f](docs/qa/GAUNTLET_20261212_358815F.md), [functional audit 12 Dec](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md).
 
 ## Активный приоритет разработки — функциональный MVP
 
 Массовое наполнение каталога рецептов приостановлено. Приоритет — сквозная бизнес-логика и интеграция существующего приложения по M1–M8, без вымышленных цен, фасовок, запасов, аллергенных доказательств или готовой питательной ценности.
 
-| Новый этап | Фактический статус на exact SHA `14181ec` | Следующая проверяемая работа |
+| Новый этап | Фактический статус на exact SHA `358815f` | Следующая проверяемая работа |
 |---|---|---|
-| M1 — аудит архитектуры и функций | Основной Compose UI → DataStore → deterministic planner → shopping path связан; Android UI 125/125 PASS. | Продолжать проверять контрфакты профиля A–E на production UI и сохранять только точные результаты. |
+| M1 — аудит архитектуры и функций | Основной Compose UI → DataStore → deterministic planner → shopping path связан; Android UI 125/125 PASS. | На эмуляторе проверить production UI: удаление духовки должно убрать несовместимое закреплённое блюдо и пересчитать остальные результаты. |
 | M2 — единая модель пищевого портрета | Profile хранит предпочтения, строгие ограничения, бытовые параметры и storage settings; редактирование/миграция/перезапуск проверены частично. | Доказать, что каждый собранный параметр влияет на план; точные SKU allergens/traces остаются UNKNOWN. |
 | M3 — кухня, магазины, продукты, запасы и финансы | Кухонный профиль, бюджет, цены пользователя/retailer, pantry и потребности соединены с planner; недостающие данные fail closed. | Улучшать выбранные retailer source/package conversions; полный budget fit UNKNOWN. |
 | M4 — единый движок персонального планирования | Production planner генерирует 7 days / 21 meals / 31 needs; safety gates и deterministic ranking участвуют в выборе. | Whole-week package total and nutritional adequacy remain UNKNOWN; последняя live цена: 28/31 exact packs, 7,786.98 ₽ known subset. |
@@ -23,7 +23,11 @@ M2 recipe-data subgates: documentary methods 150/150, raw K/P/F/C 150/150, cooke
 | M7 — интеграция пользовательского интерфейса | Profile, kitchen/storage, budget/store, plan, recipes, feedback, pantry and shopping связаны в существующих 3 tabs; exact CI suite зелёная. | Углублять реальные store/price ошибки и улучшить проверки на полном выборе пользовательских профилей. |
 | M8 — сквозная проверка и MVP | Emulator gates PASS, но MVP/release OPEN из-за ценовой полноты, пищевых доказательств, физического Android и production signing. | Продолжить source-backed выбранные store/pack gaps и profile/store/budget counterfactuals; не объявлять MVP готовым. |
 
-## Текущее завершённое изменение · безопасная подсказка остатков
+## Текущее завершённое изменение · явный срок холодильного хранения
+
+На SHA `358815f` `RecipeStorageGuidance.refrigeratorDays` ограничен 1–4 днями и отображается в тексте инструкции; TDD тест обнаружил отсутствие срока до исправления. Каталог пока использует общее значение 4 дня во всех рецептах; персональная пригодность заморозки, объём хранения и качество разогрева остаются OPEN.
+
+## Предыдущее завершённое изменение · безопасная подсказка остатков
 
 Для code/test SHA `14181ec` инструкция остатков больше не требует разогревать каждое блюдо: цель 74 °C указана только для подачи горячим. Тест сначала воспроизвёл старую ошибку, затем прошёл с обновлённым текстом. Хранение ограничено профилем: до 1 дня без холодильника, до 4 дней с холодильником, до 7 дней при наличии холодильника и морозильника. Это общая safety guidance, а не проверка заморозки конкретного рецепта.
 

@@ -1,6 +1,14 @@
 # Changelog
 
-## 2026-12-12 · safe hot-serving advice and exact-SHA MVP Gauntlet
+## 2026-12-12 · recipe-specific refrigerator limit and exact-SHA MVP Gauntlet
+
+- Code/test SHA [`358815f83a46941741410f4d22bca56386eb73ac`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/358815f83a46941741410f4d22bca56386eb73ac) now validates the 1–4 day per-recipe refrigerator limit and shows the configured duration in the user guidance with correct Russian grammar. A regression test failed before the fix because the configured duration was not displayed. All current catalog entries still use the general four-day value; no recipe-specific shorter durations are authored yet.
+- Exact Android CI [#49020192266](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192266): 529/529 domain, 1/1 app unit, debug APK, 125/125 Android UI, and 10/10 emulator OS cold-relaunch checks passed.
+- M6 emulator update/profile restore [#49020192271](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192271) passed versionCode 8→9 with disposable signing. Its release APK artifact is unsigned and non-installable. M4 offline PR checks [#49020192244](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49020192244) passed; live public reads were skipped by the PR guard.
+- Last separate live price snapshot [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 official pages, exact purchase-unit coverage 28/31, known subtotal 7,786.98 ₽. Banana, egg, oil and full total remain UNKNOWN.
+- Functional MVP and distributable release remain OPEN. Details: [Gauntlet](docs/qa/GAUNTLET_20261212_358815F.md), [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md).
+
+## 2026-12-12 · safe hot-serving advice
 
 - Code/test SHA [`14181ecabc62534c3c2409ad8286cdbb52d1f5ff`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/14181ecabc62534c3c2409ad8286cdbb52d1f5ff) changes general leftovers guidance so only hot-served dishes are reheated to 74 °C. Added a regression test; the old instruction failed the new test before the fix.
 - Exact Android CI [#49017730940](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49017730940): 528/528 domain, 1/1 app unit, debug APK, 125/125 Android UI, and 10/10 emulator OS cold-relaunch checks passed.
