@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
@@ -21,8 +22,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
 import com.foodplan.domain.FoodProfile
+import com.foodplan.domain.CookingEffort
+import com.foodplan.domain.KitchenEquipment
+import com.foodplan.domain.MealReplacement
 import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.OfflineRecipes
+import com.foodplan.domain.RecipePreparationRules
 import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.ShoppingAggregation
 import com.foodplan.domain.ShoppingDisplayNames
@@ -614,6 +619,102 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithTag("home-day-nutrition").assertExists()
         rule.onNodeWithTag("home-meal-0").assertExists()
         ScreenshotEvidence.capture("foodplan-vegan-week.png")
+    }
+
+    @Test fun removingOvenFromEditedKitchenDropsIncompatiblePinAndPersistsReplannedWeek() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-kitchen-counterfactual")
+        val fullKitchen = KitchenEquipment.choices.toSet()
+        val profile = FoodProfile(
+            age = "30", heightCm = "170", weightKg = "70", budgetRub = "5000",
+            city = "Санкт-Петербург", stores = setOf("Магнит"), household = "2",
+            mealsPerDay = "3", cookingMinutes = "120", cookingEffort = CookingEffort.ALL_OUT,
+            appliances = fullKitchen
+        )
+        val base = RecipeConstructor.constructWeek(profile) as PlanningResult.Success
+        val ovenBreakfast = MealReplacement.alternatives(
+            profile, emptyMap(), base, 0, 0, maxResults = OfflineRecipes.recipes.size
+        ).first { "Духовка" in it.preparation.requiredEquipment }
+        val compatibleMain = MealReplacement.alternatives(
+            profile, emptyMap(), base, 0, 1, maxResults = OfflineRecipes.recipes.size
+        ).first { "Духовка" !in it.preparation.requiredEquipment }
+        val withCompatiblePin = MealReplacement.replace(
+            profile, emptyMap(), base, 0, 1, compatibleMain.id
+        ) as PlanningResult.Success
+        val selectedWeek = withCompatiblePin.copy(days = withCompatiblePin.days.mapIndexed { day, plannedDay ->
+            if (day != 0) plannedDay else plannedDay.copy(meals = plannedDay.meals.mapIndexed { slot, meal ->
+                when (slot) {
+                    0 -> meal.copy(recipe = ovenBreakfast,
+                        nutrition = OfflineRecipes.nutrition(ovenBreakfast) * meal.servings,
+                        isPinned = true)
+                    1 -> meal.copy(isPinned = true)
+                    else -> meal
+                }
+            })
+        })
+        val oldSelection = SavedWeekPlanner.capture(selectedWeek, profile, emptyMap(), emptyMap())
+        runBlocking {
+            store.save(profile)
+            store.saveWeekSelection(oldSelection)
+        }
+        val initial = runBlocking { store.snapshot.first() }
+        assertEquals(ovenBreakfast.id, initial.savedWeekSelection?.mealsByDay?.get(0)?.get(0)?.recipeId)
+
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        rule.onNodeWithText("Настройки").performClick()
+        rule.onNodeWithText("Изменить настройки").performScrollTo().performClick()
+        repeat(3) { rule.onNodeWithText("Далее").performClick() }
+        rule.onNodeWithText("Привычки и кухня").assertExists()
+        rule.onNodeWithText("Духовка").performScrollTo().assertIsSelected().performClick()
+        rule.onNodeWithText("Духовка").assertIsNotSelected()
+        rule.onNodeWithText("Сохранить изменения").performClick()
+
+        val updated = FoodPlanFlowTestSupport.awaitSnapshot(
+            rule, store, "profile change must persist the repaired weekly selection"
+        ) { snapshot ->
+            "Духовка" !in snapshot.profile.appliances &&
+                snapshot.savedWeekSelection?.profileFingerprint ==
+                SavedWeekPlanner.profileFingerprint(
+                    snapshot.profile, snapshot.tasteVotes, snapshot.pantryGrams
+                )
+        }
+        val saved = requireNotNull(updated.savedWeekSelection)
+        assertEquals(compatibleMain.id, saved.mealsByDay[0][1].recipeId)
+        assertTrue("Only recipes that meet the edited kitchen profile may be saved",
+            saved.mealsByDay.flatten().all { selection ->
+                val recipe = OfflineRecipes.recipes.first { it.id == selection.recipeId }
+                RecipePreparationRules.eligible(recipe.preparation, updated.profile)
+            })
+
+        rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
+        rule.onNodeWithTag("home-pinned-warning").assertExists()
+        rule.onNodeWithText(ovenBreakfast.name).assertDoesNotExist()
+        rule.onNodeWithText(compatibleMain.name).assertExists()
+
+        val recomputed = SavedWeekPlanner.restore(
+            updated.profile, updated.tasteVotes, updated.pantryGrams,
+            RecipeConstructor.constructWeek(
+                updated.profile, updated.tasteVotes, updated.pantryGrams,
+                favoriteRecipeIds = updated.favoriteRecipeIds,
+                feedback = updated.recipeFeedback
+            ), saved
+        ) as PlanningResult.Success
+        assertEquals(7, recomputed.days.size)
+        assertTrue(recomputed.days.flatMap { it.meals }.all { meal ->
+            RecipePreparationRules.eligible(meal.recipe.preparation, updated.profile)
+        })
+        assertEquals(ShoppingAggregation.fromDays(
+            recomputed.days, updated.profile.household.toInt(), updated.pantryGrams
+        ), recomputed.shopping)
+        assertEquals(compatibleMain.id, recomputed.days[0].meals[1].recipe.id)
+
+        rule.onNodeWithText("Продукты").performClick()
+        rule.onNodeWithText("На 2 чел. · ${recomputed.shopping.count { it.grams > 0 }} продуктов")
+            .assertExists()
     }
 
     @Test fun loweringBudgetShowsKnownPriceShortfallWithoutUnpinningMeals() {
