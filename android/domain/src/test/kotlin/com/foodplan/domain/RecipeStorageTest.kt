@@ -37,4 +37,14 @@ class RecipeStorageTest {
         assertTrue(instructions.contains("Если блюдо подают горячим"))
         assertFalse(instructions.contains("Перед подачей разогрейте"))
     }
+
+    @Test fun recipeStorageLimitIsShownAndCannotExceedGeneralFourDayGuidance() {
+        val instructions = RecipeBatchStoragePolicy.leftoverInstructions(
+            RecipeStorageGuidance(refrigeratorDays = 2)
+        )
+        assertTrue(instructions.contains("не позднее чем через 2 дня"))
+        assertTrue(runCatching {
+            RecipeStorageGuidance(refrigeratorDays = 5)
+        }.isFailure)
+    }
 }

@@ -12,7 +12,7 @@ data class RecipeStorageGuidance(
     init {
         require(refrigerateWithinHours in 1..4)
         require(refrigeratorMaxTemperatureC in 0..8)
-        require(refrigeratorDays in 1..7)
+        require(refrigeratorDays in 1..4)
         require(reheatingTargetC in 60..100)
         require(sourceReference.startsWith("https://"))
     }
@@ -43,11 +43,19 @@ object RecipeBatchStoragePolicy {
         return null
     }
 
-    fun leftoverInstructions(guidance: RecipeStorageGuidance): String =
-        "Уберите остатки в холодильник при температуре не выше ${guidance.refrigeratorMaxTemperatureC} °C " +
-            "в течение ${guidance.refrigerateWithinHours} часов. Используйте за 3–4 дня. " +
+    fun leftoverInstructions(guidance: RecipeStorageGuidance): String {
+        val days = guidance.refrigeratorDays
+        val dayWord = when (days) {
+            1 -> "день"
+            2, 3, 4 -> "дня"
+            else -> error("Validated refrigerator storage days are 1..4")
+        }
+        return "Уберите остатки в холодильник при температуре не выше ${guidance.refrigeratorMaxTemperatureC} °C " +
+            "в течение ${guidance.refrigerateWithinHours} часов. " +
+            "Используйте не позднее чем через $days $dayWord. " +
             "Если блюдо подают горячим, разогрейте его до ${guidance.reheatingTargetC} °C. " +
             "Источник: USDA FSIS."
+    }
 
     fun batchInstructions(days: Int): String? = when {
         days <= 1 -> null
