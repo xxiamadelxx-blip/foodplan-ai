@@ -49,6 +49,7 @@ android {
 }
 dependencies {
     implementation(project(":domain"))
+    testImplementation("junit:junit:4.13.2")
     implementation(platform("androidx.compose:compose-bom:2025.09.01"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.foundation:foundation")
