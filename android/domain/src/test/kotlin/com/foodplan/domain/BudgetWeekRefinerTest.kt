@@ -1,5 +1,6 @@
 package com.foodplan.domain
 
+import java.util.concurrent.CancellationException
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -39,6 +40,19 @@ class BudgetWeekRefinerTest {
         assertEquals(BudgetWeekStatus.MISSING_PRICES,result.status)
         assertNull(result.basket.fitsBudget)
         assertEquals(0,result.numberOfMealChanges)
+    }
+
+    @Test fun groupedExactBudgetFlowsThroughThePricedWeekRefiner() {
+        val p=profile("63 218")
+        val initial=SevenDayPlanner.plan(p) as PlanningResult.Success
+        val result=BudgetWeekRefiner.refine(initial,p,emptyMap(),syntheticCatalog(),
+            "Магнит",110000L)
+
+        assertTrue(result.basket.complete)
+        assertEquals(6_321_800L,result.basket.budgetKopeks)
+        assertNotNull(result.basket.fitsBudget)
+        assertEquals(result.basket.fitsBudget == true,
+            result.status == BudgetWeekStatus.WITHIN_BUDGET)
     }
 
     @Test fun budgetNeverExceededWhenDeclaredAffordable() {
@@ -113,16 +127,49 @@ class BudgetWeekRefinerTest {
         assertEquals(forward.basket.items,reversed.basket.items)
     }
 
-    @Test fun automaticallyOptimizesOnlyWhenFullRealOfferSetIsAvailable() {
-        val p=profile("2500")
-        val initial=SevenDayPlanner.plan(p) as PlanningResult.Success
-        val incomplete=BudgetWeekRefiner.refine(initial,p,emptyMap(),
-            syntheticCatalog().filter { it.ingredientId == "rice" },
-            "Магнит",110000L)
-        assertEquals(BudgetWeekStatus.MISSING_PRICES,incomplete.status)
-        assertEquals(0,incomplete.numberOfMealChanges)
-        assertEquals(initial.days,incomplete.plan.days)
-        assertNull(incomplete.basket.fitsBudget)
+    @Test fun incompleteOverBudgetBasketCanReduceKnownSubtotalWithoutGrowingUnknownNeeds() {
+        val p=profile("100")
+        val breakfast=OfflineRecipes.recipes.first { it.id=="breakfast_oats_apple_water" }
+        val chicken=OfflineRecipes.recipes.first { it.id=="main_chicken_rice_broccoli_pan" }
+        val tofu=OfflineRecipes.recipes.first { it.id=="main_tofu_rice_broccoli_pan" }
+        val days=(0..6).map { day ->
+            val main=if(day==0) tofu else chicken
+            PlannedDay(day,listOf(
+                PlannedMeal(breakfast,1.0,OfflineRecipes.nutrition(breakfast)),
+                PlannedMeal(main,1.0,OfflineRecipes.nutrition(main))
+            ))
+        }
+        val initial=PlanningResult.Success(days,
+            ShoppingAggregation.fromDays(days,p.household.toInt()),null,emptyList())
+        val offers=syntheticCatalog().filterNot { it.ingredientId=="oil" }.map { offer ->
+            offer.copy(priceKopeks=when(offer.ingredientId) {
+                "chicken" -> 100_000L
+                else -> 1_000L
+            })
+        }
+        val before=BudgetBasketOptimizer.choose(initial.shopping,offers,p.city,"Магнит",
+            100L,110000L)
+        assertFalse(before.complete)
+        assertEquals(false,before.fitsBudget)
+        assertTrue(before.estimatedTotalKopeks>before.budgetKopeks)
+
+        val result=BudgetWeekRefiner.refine(initial,p,emptyMap(),offers,"Магнит",110000L)
+        assertTrue(result.numberOfMealChanges>0)
+        assertTrue(result.basket.estimatedTotalKopeks<before.estimatedTotalKopeks)
+        assertTrue(result.status in setOf(
+            BudgetWeekStatus.MISSING_PRICES,BudgetWeekStatus.OVER_BUDGET))
+        assertNotEquals(BudgetWeekStatus.WITHIN_BUDGET,result.status)
+
+        val oldMissing=before.missingIngredientIds.toSet()
+        val newMissing=result.basket.missingIngredientIds.toSet()
+        assertTrue("A swap must not introduce an unpriced product",
+            oldMissing.containsAll(newMissing))
+        val oldUnknownGrams=initial.shopping.associate { it.ingredient.id to it.grams }
+        val newUnknownGrams=result.plan.shopping.associate { it.ingredient.id to it.grams }
+        newMissing.forEach { id ->
+            assertTrue("A swap must not increase an unknown purchase need: $id",
+                newUnknownGrams.getValue(id)<=oldUnknownGrams.getValue(id))
+        }
     }
 
     @Test fun automaticOptimizerNeverRewritesExplicitMealChoicesEvenIfAboveBudget() {
@@ -140,6 +187,27 @@ class BudgetWeekRefinerTest {
         assertEquals(0,result.numberOfMealChanges)
         assertEquals(locked.days,result.plan.days)
         assertNotEquals(BudgetWeekStatus.WITHIN_BUDGET,result.status)
+    }
+
+    @Test fun pinnedMealSelectionsAreNotRewrittenByAutomaticBudgetOptimization() {
+        val p = profile("100")
+        val original = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val unpinned = BudgetWeekRefiner.refine(original, p, emptyMap(),
+            syntheticCatalog(), "Магнит", 110000L)
+        assertTrue("This price profile should demonstrate an available optimizer swap",
+            unpinned.numberOfMealChanges > 0)
+
+        val pinnedDays = original.days.map { day ->
+            day.copy(meals = day.meals.map { meal -> meal.copy(isPinned = true) })
+        }
+        val pinned = original.copy(days = pinnedDays,
+            shopping = ShoppingAggregation.fromDays(pinnedDays, p.household.toInt()))
+        val result = BudgetWeekRefiner.refine(pinned, p, emptyMap(),
+            syntheticCatalog(), "Магнит", 110000L)
+
+        assertEquals(0, result.numberOfMealChanges)
+        assertEquals(pinned.days, result.plan.days)
+        assertNotEquals(BudgetWeekStatus.WITHIN_BUDGET, result.status)
     }
 
     @Test fun explicitBatchIsNotSilentlyBrokenByGenerousBudgetDiversitySearch() {
@@ -169,4 +237,85 @@ class BudgetWeekRefinerTest {
             refined.status != BudgetWeekStatus.WITHIN_BUDGET)
     }
 
+    @Test fun freshUserPackagePricesCanChangeMenuAndRemainClearlyUserEstimates() {
+        val p=profile("2500")
+        val breakfast=OfflineRecipes.recipes.first { it.id=="breakfast_oats_apple_water" }
+        val chicken=OfflineRecipes.recipes.first { it.id=="main_chicken_rice_broccoli_pan" }
+        val days=(0..6).map { day ->
+            PlannedDay(day,listOf(
+                PlannedMeal(breakfast,1.0,OfflineRecipes.nutrition(breakfast)),
+                PlannedMeal(chicken,1.0,OfflineRecipes.nutrition(chicken))
+            ))
+        }
+        val initial=PlanningResult.Success(days,
+            ShoppingAggregation.fromDays(days,p.household.toInt()),null,emptyList())
+        val packGrams=OfflineRecipes.ingredients.values
+            .filterNot { it.id in setOf("banana","egg","oil","chickpeas") }
+            .associate { it.id to it.packGrams }
+        val manualPrices=packGrams.keys.associateWith { id ->
+            if (id=="chicken") 150_000L else 100L
+        }
+        val nonComparableOffers=syntheticCatalog().filter {
+            it.ingredientId in setOf("banana","egg","oil","chickpeas")
+        }
+
+        val result=BudgetWeekRefiner.refine(
+            initial,p,emptyMap(),nonComparableOffers,"Магнит",110_000L,
+            manualPriceKopeksByIngredient=manualPrices,
+            manualPackGramsByIngredient=packGrams
+        )
+
+        assertTrue("Fresh user costs above budget should cause safe meal alternatives; " +
+            "changes=${result.numberOfMealChanges}, status=${result.status}, " +
+            "knownTotal=${result.basket.estimatedTotalKopeks}, " +
+            "missing=${result.basket.missingIngredientIds}",
+            result.numberOfMealChanges>0)
+        assertTrue(result.basket.items.any { it.priceSource==BasketPriceSource.USER_ENTERED })
+        assertFalse("A basket containing user estimates cannot confirm stock",
+            result.basket.stockConfirmed)
+        assertNotEquals(BudgetWeekStatus.MISSING_PRICES,result.status)
+        assertNotEquals("A user estimate must not be presented as retailer evidence",
+            "https://magnit.ru/product/fixture-chicken",
+            result.basket.items.firstOrNull { it.ingredientId=="chicken" }?.productUrl)
+    }
+
+    @Test fun cancellationDuringBudgetCandidateSearchIsPropagated() {
+        val p = profile("100")
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val cancellation = CancellationException("stop budget search")
+        var checks = 0
+
+        var observed: CancellationException? = null
+        try {
+            BudgetWeekRefiner.refine(
+                initial, p, emptyMap(), syntheticCatalog(), "Магнит", 110000L,
+                checkCancellation = {
+                    checks++
+                    if (checks == 12) throw cancellation
+                }
+            )
+        } catch (failure: CancellationException) {
+            observed = failure
+        }
+
+        assertSame(cancellation, observed)
+        assertEquals(12, checks)
+    }
+
+    @Test fun applyingAnAlreadyRankedAlternativePreservesReplacementResults() {
+        val p = profile("25000")
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val candidate = MealReplacement.alternatives(
+            p, emptyMap(), initial, 0, 0, maxResults = OfflineRecipes.recipes.size
+        ).first()
+
+        val ordinary = MealReplacement.replace(
+            p, emptyMap(), initial, 0, 0, candidate.id
+        )
+        val reused = MealReplacement.replaceRankedAlternative(
+            p, initial, 0, 0, candidate
+        )
+
+        assertEquals(ordinary, reused)
+    }
 }

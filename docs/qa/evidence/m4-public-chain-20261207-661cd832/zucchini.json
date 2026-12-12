@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T09:32:28.334991+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/3412080003-kabachki",
+  "ingredient_id": "zucchini",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/3412080003-kabachki",
+  "product_title": "Кабачки 700г",
+  "pack_grams": 700,
+  "visible_price_kopeks": 19599,
+  "allergens_verified": false,
+  "source_sha256": "fd884ad45ce95a15f7f0b8b4933fe40b074ce526f0d69a6afb1994065e43f679"
+}

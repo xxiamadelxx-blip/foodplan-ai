@@ -1,5 +1,7 @@
 package com.foodplan.domain
 
+import kotlin.math.ceil
+
 /** User-entered prices are estimates, never represented as live shop prices. */
 data class PriceEstimate(
     val knownTotalKopeks: Long,
@@ -12,6 +14,7 @@ data class PriceEstimate(
 }
 
 object ManualBasketPrices {
+    internal val packageMassNotComparable = setOf("banana", "egg", "oil", "chickpeas")
     fun fromRubles(text: String): Long? {
         val normalized = text.trim().replace(',','.')
         if (!normalized.matches(Regex("[0-9]{1,7}(\\.[0-9]{1,2})?"))) return null
@@ -30,7 +33,8 @@ object ManualBasketPrices {
 
     fun estimate(
         shopping: List<ShoppingNeed>, pricesByIngredient: Map<String, Long>,
-        budgetRub: String
+        budgetRub: String,
+        packageGramsByIngredient: Map<String, Int> = emptyMap()
     ): PriceEstimate {
         var subtotal = 0L
         var known = 0
@@ -38,9 +42,13 @@ object ManualBasketPrices {
         for (need in shopping) {
             if (need.packsToBuy == 0) continue
             val price = pricesByIngredient[need.ingredient.id]
-            if (price == null || price !in 1L..10_000_000L) missing++ else {
+            val packageGrams = packageGramsByIngredient[need.ingredient.id]
+                ?.takeIf { it in 1..50_000 }
+            if (need.ingredient.id in packageMassNotComparable || price == null ||
+                price !in 1L..10_000_000L || packageGrams == null) missing++ else {
+                val packages = ceil(need.grams.toDouble() / packageGrams).toLong()
                 subtotal = Math.addExact(subtotal, Math.multiplyExact(
-                    price, need.packsToBuy.toLong()))
+                    price, packages))
                 known++
             }
         }

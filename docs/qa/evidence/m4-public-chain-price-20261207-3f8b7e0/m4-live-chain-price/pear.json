@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T11:58:13.892716+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000521260-grushi_golden",
+  "ingredient_id": "pear",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000521260-grushi_golden",
+  "product_title": "Груши Голден 700г",
+  "pack_grams": 700,
+  "visible_price_kopeks": 15399,
+  "allergens_verified": false,
+  "source_sha256": "8a935f11bffb6e38c1a681605a57f4fe2d259770ca1d182f7711f056467a14fc"
+}

@@ -43,6 +43,41 @@ class RecipeBatchPlannerTest {
         assertEquals(part.grams*chosen.servings*6,batchGrams,0.01)
     }
 
+    @Test fun multiDayBatchRequiresRefrigeration() {
+        val p = profile().copy(refrigeratorAvailable = false)
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val blocked = RecipeBatchPlanner.apply(
+            p, emptyMap(), initial, 0, 1, initial.days[0].meals[1].recipe.id,
+            3, CookingEffort.ALL_OUT
+        )
+
+        assertTrue("A multi-day batch must be blocked without a refrigerator",
+            blocked is PlanningResult.Blocked)
+    }
+
+    @Test fun batchesBeyondFourDaysRequireFreezerAndSayWhy() {
+        val p = profile().copy(refrigeratorAvailable = true, freezerAvailable = false)
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val blocked = RecipeBatchPlanner.apply(
+            p, emptyMap(), initial, 0, 1, initial.days[0].meals[1].recipe.id,
+            5, CookingEffort.ALL_OUT
+        ) as PlanningResult.Blocked
+
+        assertTrue(blocked.reasons.any { it.contains("морозильник", ignoreCase = true) })
+    }
+
+    @Test fun weekLongBatchRequiresAndAcceptsBothColdStorageOptions() {
+        val p = profile().copy(refrigeratorAvailable = true, freezerAvailable = true)
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val batch = RecipeBatchPlanner.apply(
+            p, emptyMap(), initial, 0, 1, initial.days[0].meals[1].recipe.id,
+            7, CookingEffort.ALL_OUT
+        ) as PlanningResult.Success
+
+        assertEquals(7, batch.days.count { it.meals[1].batchDays == 7 })
+        assertEquals(ShoppingAggregation.fromDays(batch.days, 2), batch.shopping)
+    }
+
     @Test fun editingMiddleOfExistingBatchClearsStaleBatchLabels() {
         val p=profile()
         val initial=SevenDayPlanner.plan(p) as PlanningResult.Success
@@ -95,6 +130,73 @@ class RecipeBatchPlannerTest {
         val blocked=RecipeBatchPlanner.apply(restricted,emptyMap(),initial,
             0,1,candidate.id,2,CookingEffort.FAST)
         assertTrue(blocked is PlanningResult.Blocked)
+    }
+
+    @Test fun changingToVeganCannotKeepIncompatibleMealsInRestOfWeek() {
+        val p = profile()
+        val previous = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val veganProfile = p.copy(diet = "Веганский")
+        val veganWeek = SevenDayPlanner.plan(veganProfile) as PlanningResult.Success
+        assertTrue(previous.days.flatMap { it.meals }.any {
+            "Веганский" !in OfflineRecipes.diets(it.recipe)
+        })
+        // The selected new meal is compatible, but the other 20 may not be.
+        val compatible = veganWeek.days[0].meals[1].recipe.id
+        val result = RecipeBatchPlanner.apply(veganProfile, emptyMap(),
+            previous, 0, 1, compatible, 1, CookingEffort.ALL_OUT)
+        assertTrue(result is PlanningResult.Blocked)
+        assertTrue((result as PlanningResult.Blocked).reasons.any {
+            it.contains("пересоберите всю неделю")
+        })
+    }
+
+    @Test fun newDislikeCannotRemainInUnchangedDaysAfterReplacement() {
+        val p = profile()
+        val previous = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val selectedBreakfast = previous.days[0].meals[0].recipe
+        val breakfastIds = selectedBreakfast.ingredients.map { it.id }.toSet()
+        val forbidden = previous.days[2].meals[2].recipe.ingredients
+            .first { it.id !in breakfastIds }.id
+        val result = RecipeBatchPlanner.apply(p.copy(disliked = forbidden),
+            emptyMap(), previous, 0, 0, selectedBreakfast.id,
+            1, CookingEffort.ALL_OUT)
+        assertTrue(result is PlanningResult.Blocked)
+        assertTrue((result as PlanningResult.Blocked).reasons.any {
+            it.contains("пересоберите всю неделю")
+        })
+    }
+
+
+    @Test fun newlyExcludedIngredientCannotRemainInUnchangedDaysAfterReplacement() {
+        val p = profile()
+        val previous = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val selected = previous.days[0].meals[0].recipe
+        val selectedIngredients = selected.ingredients.map { it.id }.toSet()
+        val forbidden = previous.days[2].meals[2].recipe.ingredients
+            .first { it.id !in selectedIngredients }.id
+        val restricted = p.copy(foodPortrait = p.foodPortrait.copy(
+            restrictions = StrictFoodRestrictions(excludedIngredientIds = setOf(forbidden))
+        ))
+
+        val result = RecipeBatchPlanner.apply(restricted, emptyMap(), previous,
+            0, 0, selected.id, 1, CookingEffort.ALL_OUT)
+
+        assertTrue(result is PlanningResult.Blocked)
+        assertTrue((result as PlanningResult.Blocked).reasons.any {
+            it.contains("пересоберите всю неделю")
+        })
+    }
+
+    @Test fun corruptProfileAndPantryAreBlockedInsteadOfCrashing() {
+        val p = profile()
+        val previous = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val meal = previous.days[0].meals[1].recipe.id
+        assertTrue(RecipeBatchPlanner.apply(p.copy(household = "unknown"),
+            emptyMap(), previous, 0, 1, meal, 1,
+            CookingEffort.ALL_OUT) is PlanningResult.Blocked)
+        assertTrue(RecipeBatchPlanner.apply(p, emptyMap(), previous, 0, 1,
+            meal, 1, CookingEffort.ALL_OUT, mapOf("rice" to -1))
+            is PlanningResult.Blocked)
     }
 
     @Test fun pantryIsDeductedOnlyOnceFromWeeklyIngredients() {

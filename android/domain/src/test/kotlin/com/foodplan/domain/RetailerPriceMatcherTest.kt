@@ -1,0 +1,52 @@
+package com.foodplan.domain
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RetailerPriceMatcherTest {
+    @Test fun fivePercentCottageCheeseCanBePricedWithoutPassingTheNutritionIdentityGate() {
+        val title = "Творог Коровка из Кореновки 5% 180г"
+
+        assertFalse(RetailerProductMatcher.matchesIngredient("cottage_cheese", title))
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("cottage_cheese", title))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "cottage_cheese", "Творог 9% 180г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "cottage_cheese", "Творожный сыр 5% 150г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "cottage_cheese", "Творог зернёный 5% 180г"))
+    }
+
+    @Test fun broccoliPackDoesNotAlsoMatchWhiteCabbage() {
+        val title = "Капуста брокколи быстрозамороженная 400г"
+
+        assertFalse(RetailerProductMatcher.matchesIngredient("broccoli", title))
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("broccoli", title))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient("cabbage", title))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "broccoli", "Смесь брокколи с цветной капустой 400г"))
+    }
+
+    @Test fun chickenFilletCanBePricedWithoutPassingTheNutritionIdentityGate() {
+        val title = "Филе цыпленка-бройлера 1кг"
+
+        assertFalse(RetailerProductMatcher.matchesIngredient("chicken", title))
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("chicken", title))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "chicken", "Филе бедра цыпленка 700г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "chicken", "Филе цыпленка в маринаде 700г"))
+    }
+
+    @Test fun buckwheatGroatsCanBePricedWithoutPassingTheNutritionIdentityGate() {
+        val title = "Крупа Мистраль Гречневая ядрица 900г"
+
+        assertFalse(RetailerProductMatcher.matchesIngredient("buckwheat", title))
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("buckwheat", title))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "buckwheat", "Мука гречневая 500г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "buckwheat", "Хлопья гречневые 400г"))
+    }
+}

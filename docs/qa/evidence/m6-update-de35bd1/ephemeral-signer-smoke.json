@@ -1,0 +1,16 @@
+{
+  "package_name": "com.foodplan.ai",
+  "version_code": 9,
+  "sha256": "3478db1cad30c499a3cd2c9513bc255774ffa5d96d7247f37a517be9fd8d7510",
+  "bytes": 9129734,
+  "pinned_signer_sha256": "973ee776eed684c6353674238546da2ffaf0b9877f33be6e394889ef6b4aaa14",
+  "signature_verified": true,
+  "technical_gate": "PASS_SIGNED_INTERNAL_QA_CANDIDATE",
+  "public_release_gate": "BLOCKED",
+  "reason": "Independent M2/M3/M4/M5 and physical acceptance still required",
+  "checked_at_utc": "2026-12-07T12:54:00.357782+00:00",
+  "test_only_signing_smoke": true,
+  "signer_scope": "EPHEMERAL_PER_CI_RUN",
+  "persistent_release_signer_verified": false,
+  "installable_apk_distributed": false
+}

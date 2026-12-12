@@ -36,6 +36,30 @@ class MealReplacementTest {
             "main_cod_rice_broccoli_pan")
         assertTrue(blocked is PlanningResult.Blocked)
     }
+
+    @Test fun strictPortraitExclusionBlocksReplacementUntilConflictingWeekIsReplanned() {
+        val p = profile()
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val currentBreakfast = initial.days[0].meals[0].recipe
+        val breakfastIngredients = currentBreakfast.ingredients.map { it.id }.toSet()
+        val forbidden = initial.days[2].meals[2].recipe.ingredients
+            .first { it.id !in breakfastIngredients }.id
+        val replacement = MealReplacement.alternatives(p, emptyMap(), initial, 0, 0)
+            .first { candidate -> candidate.ingredients.none { it.id == forbidden } }
+        val restricted = p.copy(foodPortrait = p.foodPortrait.copy(
+            restrictions = StrictFoodRestrictions(excludedIngredientIds = setOf(forbidden))
+        ))
+
+        assertTrue(MealReplacement.alternatives(restricted, emptyMap(), initial, 0, 0).isEmpty())
+        val result = MealReplacement.replace(restricted, emptyMap(), initial, 0, 0,
+            replacement.id)
+
+        assertTrue(result is PlanningResult.Blocked)
+        assertTrue((result as PlanningResult.Blocked).reasons.any {
+            it.contains("пересоберите неделю")
+        })
+    }
+
     @Test fun invalidSlotDoesNotProduceFabricatedPlan() {
         val p=profile()
         val initial=SevenDayPlanner.plan(p) as PlanningResult.Success

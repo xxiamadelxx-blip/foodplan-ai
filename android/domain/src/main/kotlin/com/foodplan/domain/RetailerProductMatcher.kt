@@ -17,7 +17,10 @@ object RetailerProductMatcher {
         "beef" to listOf("говядина","говяж"),
         "pork" to listOf("свинина","свин"),
         "cod" to listOf("треска","трески"),
-        "salmon" to listOf("лосось","семга","сёмга"),
+        // Retail titles commonly use genitive forms (e.g. "филе лосося").
+        // ё is normalized below, so both displayed spellings are covered.
+        "salmon" to listOf("лосось", "лосося", "лососю", "лососем", "лососе",
+            "семга", "семги", "семгу", "семгой", "семге"),
         "tofu" to listOf("тофу"),"chickpeas" to listOf("нут"),
         "broccoli" to listOf("брокколи"),"carrot" to listOf("морковь","морков"),
         "zucchini" to listOf("кабачок","кабачки"),
@@ -38,6 +41,59 @@ object RetailerProductMatcher {
         "yogurt" to listOf("йогурт"),
         "cheese" to listOf("гауда")
     )
+
+    /**
+     * Price-only matching may use a same-category retail variant whose exact
+     * nutrition identity is not certified. Keep this separate from meal
+     * eligibility: it never establishes allergen safety or nutrient equivalence.
+     */
+    fun matchesPriceIngredient(ingredientId: String, productName: String): Boolean {
+        if (ingredientId == "broccoli") {
+            val title = productName.lowercase().replace('ё', 'е')
+            val isBroccoli = Regex("""(?<![\p{L}])брокколи(?![\p{L}])""")
+                .containsMatchIn(title)
+            val isMixedProduct = listOf(
+                "смесь", "с овощами", "в соусе", "паниров", "сыром"
+            ).any { it in title }
+            return isBroccoli && !isMixedProduct
+        }
+        if (ingredientId == "chicken") {
+            val title = productName.lowercase().replace('ё', 'е')
+            val hasChickenFillet =
+                Regex("""(?<![\p{L}])(?:курин[а-я]*|цыплен[а-я]*)(?![\p{L}])""")
+                    .containsMatchIn(title) &&
+                Regex("""(?<![\p{L}])филе(?![\p{L}])""").containsMatchIn(title)
+            val isPreparedOrDifferentCut = listOf(
+                "бедр", "голен", "крыл", "фарш", "набор", "копчен",
+                "марин", "готов", "гриль", "запеч", "паниров", "шницель",
+                "котлет", "наггет", "соус"
+            ).any { it in title }
+            return hasChickenFillet && !isPreparedOrDifferentCut
+        }
+        if (ingredientId == "buckwheat") {
+            val title = productName.lowercase().replace('ё', 'е')
+            val isBuckwheat = Regex("""(?<![\p{L}])греч(?:ка|нев[а-я]*)(?![\p{L}])""")
+                .containsMatchIn(title)
+            val isDifferentProduct = listOf(
+                "мука", "хлоп", "макарон", "лапш", "хлеб", "печень",
+                "смесь", "каша", "быстрого приготовления", "готов"
+            ).any { it in title }
+            return isBuckwheat && !isDifferentProduct
+        }
+        if (ingredientId == "cottage_cheese") {
+            val title = productName.lowercase().replace('ё', 'е')
+            val isCottageCheese = Regex("""(?<![\p{L}])творог(?![\p{L}])""")
+                .containsMatchIn(title)
+            val isFivePercent = Regex("""(?<!\d)5\s*%(?!\d)""")
+                .containsMatchIn(title)
+            val isDifferentProduct = listOf(
+                "зернен", "творожный", "десерт", "глазирован", "с сахаром",
+                "ваниль", "фрукт", "ягод"
+            ).any { it in title }
+            return isCottageCheese && isFivePercent && !isDifferentProduct
+        }
+        return matchesIngredient(ingredientId, productName)
+    }
 
     /** All catalogue ingredients must have an explicit name policy. */
     fun supportedIngredientIds(): Set<String> = aliases.keys
@@ -67,6 +123,9 @@ object RetailerProductMatcher {
                     "с цукини", "с моцарелл", "шницель", "вялен"
                 ).any { it in title }) return false
         }
+        // Broccoli is sold under the broader word "капуста"; do not
+        // let one package price satisfy both the broccoli and white-cabbage needs.
+        if (ingredientId == "cabbage" && "брокколи" in title) return false
         val basis=IngredientWeightBasisRegistry.basisFor(ingredientId)
         // SKU display titles cannot establish manufacturer/allergen equivalence.
         // Extra checks only prevent *known* substitutions for differently sourced foods.

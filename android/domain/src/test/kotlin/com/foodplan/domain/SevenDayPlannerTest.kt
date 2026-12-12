@@ -41,6 +41,14 @@ class SevenDayPlannerTest {
         val result = SevenDayPlanner.plan(profile().copy(allergens="продукт неизвестного состава"))
         assertTrue(result is PlanningResult.Blocked)
     }
+    @Test fun unknownIntoleranceFailsClosed() {
+        val result = SevenDayPlanner.plan(profile().copy(
+            foodPortrait = FoodPortrait(restrictions = StrictFoodRestrictions(
+                intoleranceTerms = setOf("непонятный продукт")
+            ))
+        ))
+        assertTrue(result is PlanningResult.Blocked)
+    }
     @Test fun noAppliancesOnlyChoosesActualNoCookRecipes() {
         val result = SevenDayPlanner.plan(profile().copy(appliances=emptySet()))
         assertTrue(result is PlanningResult.Success)
@@ -81,6 +89,71 @@ class SevenDayPlannerTest {
             assertTrue(kotlin.math.abs(family.grams - item.grams * 3) <= 2)
         }
     }
+    @Test fun realWeekMacroOptimizationPreservesSevenDaysAndCanonicalBasket() {
+        // Real catalog and production planner, not hand-picked recipes.
+        val p = M3ActualWeekExport.fixtureProfile()
+        val planned = SevenDayPlanner.plan(p) as PlanningResult.Success
+        assertEquals(7, planned.days.size)
+        assertEquals(21, planned.days.sumOf { it.meals.size })
+        assertEquals(
+            ShoppingAggregation.fromDays(planned.days, p.household.toInt()),
+            planned.shopping
+        )
+        val target = requireNotNull(planned.calorieTargetEstimate)
+        for (day in planned.days) {
+            val rawKcal = day.meals.sumOf { OfflineRecipes.nutrition(it.recipe).kcal }
+            assertTrue(rawKcal > 0.0)
+            val intendedScale = target / rawKcal
+            val allowedScale = intendedScale.coerceIn(0.75, 2.5)
+            assertEquals(rawKcal * allowedScale, day.nutrition.kcal, 0.01)
+            // Reference proportions remain a diagnostic, NOT nutrient
+            // adequacy or validated restaurant/retailer labels.
+            val points = MacroBalanceChooser.outsideReferencePoints(day.nutrition)
+            assertNotNull(points)
+            assertTrue("Macro reference regression on day ${day.index + 1}: $points",
+                points!! < 0.01)
+        }
+        assertTrue(planned.warnings.any { it.contains("предварительные") })
+    }
+
+    @Test fun plannerWarnsWhenBoundedPortionsCannotMeetCalculatedEnergyEstimate() {
+        val p = profile().copy(
+            age = "30", heightCm = "250", weightKg = "400",
+            activity = "Очень высокая", goal = "Набор массы"
+        )
+        val planned = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val target = requireNotNull(planned.calorieTargetEstimate)
+        val unreachableDay = planned.days.first {
+            kotlin.math.abs(it.nutrition.kcal - target) > 1.0
+        }
+
+        assertTrue(planned.warnings.any {
+            it.contains("День ${unreachableDay.index + 1}") &&
+                it.contains("расчётного ориентира") &&
+                it.contains("ккал")
+        })
+    }
+
+    @Test fun macroOptimizationNeverOverridesVeganDietOrDislikedIngredients() {
+        val p = profile().copy(
+            diet = "Веганский", disliked = "курица, рис",
+            budgetRub = "356"
+        )
+        val votes = mapOf(
+            "buckwheat_chicken" to TasteRating.LIKE,
+            "chicken_soup_v2" to TasteRating.LIKE,
+            "rice_vegetables_v2" to TasteRating.LIKE
+        )
+        val result = SevenDayPlanner.plan(p, votes) as PlanningResult.Success
+        assertEquals(21, result.days.sumOf { it.meals.size })
+        assertTrue(result.days.flatMap { it.meals }.all { meal ->
+            "Веганский" in OfflineRecipes.diets(meal.recipe) &&
+                meal.recipe.ingredients.none { it.id == "chicken" || it.id == "rice" }
+        })
+        assertEquals(result.shopping,
+            ShoppingAggregation.fromDays(result.days, p.household.toInt()))
+    }
+
     @Test fun catalogueTasteTagsUseSurveyVocabulary() {
         assertTrue(OfflineRecipes.recipes.any { "курица" in it.tags })
         assertTrue(OfflineRecipes.recipes.any { "рис" in it.tags })
@@ -97,6 +170,24 @@ class SevenDayPlannerTest {
     }
     @Test fun ambiguousDislikeDoesNotGetSilentlyIgnored() {
         assertTrue(SevenDayPlanner.plan(profile().copy(disliked="неизвестный овощ")) is PlanningResult.Blocked)
+    }
+
+    @Test fun explicitDailyCalorieTargetOverridesAnthropometricEstimate() {
+        val result = SevenDayPlanner.plan(profile().copy(
+            foodPortrait = FoodPortrait(
+                nutritionTargets = NutritionTargets(caloriesKcal = 1777)
+            )
+        )) as PlanningResult.Success
+        assertEquals(1777, result.calorieTargetEstimate)
+        assertTrue(kotlin.math.abs(result.days.first().nutrition.kcal - 1777) < 2)
+    }
+    @Test fun unmetPersonalMacroTargetIsShownAsAnEstimate() {
+        val result = SevenDayPlanner.plan(profile().copy(
+            foodPortrait = FoodPortrait(
+                nutritionTargets = NutritionTargets(proteinGrams = 400)
+            )
+        )) as PlanningResult.Success
+        assertTrue(result.warnings.any { it.contains("вашей цели 400 г") })
     }
 
 }

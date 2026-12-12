@@ -4,13 +4,39 @@ Android Kotlin + Jetpack Compose, offline-first и проверяемые рас
 
 ## Слои
 1. UI (Compose): анкета, 25 карточек вкуса, меню, рецепты, корзина.
-2. Профиль (DataStore Preferences для небольших настроек в M1; далее Room для структурированных рецептов/планов/остатков/истории).
+2. Профиль (DataStore Preferences для локального пользователя; `food_portrait_v1` хранит отдельные строгие ограничения, гибкие предпочтения и цели КБЖУ; далее Room для структурированных рецептов/планов/остатков/истории).
 3. Domain: валидатор профиля, фильтр ингредиентов/аллергенов, калькулятор питательности, подборщик меню, расчёт корзины.
 4. Data: проверенный локальный каталог, кэш источников пищевой ценности, отдельные адаптеры цен российских сетей.
 5. Integrations: только opt-in; ненадёжный или отозванный источник цен не блокирует локальный каталог.
 
+## Текущая исполняемая интеграция
+
+`MainActivity/FoodPlanApp` читает профиль, вкусовые оценки, домашние запасы,
+ценовые наблюдения и сохранённый выбор из Android DataStore. Основной маршрут
+идёт через `FoodPlanHomeScreen` → `RecipeConstructor.constructWeek` →
+`SevenDayPlanner`/`RecipeRanker`/`MacroBalanceChooser` →
+`ShoppingAggregation`. Выбранные блюда и партия готовки проходят через
+`RecipeBatchPlanner` и сохраняются через `SavedWeekPlanner`. Публичные цены
+попадают в `RetailerOffer`, затем используются `BudgetWeekRefiner` и
+`RetailerBasketPricing`.
+
+`FoodProfile.foodPortrait` группирует `StrictFoodRestrictions`,
+`FoodPreferences` и `NutritionTargets`. `RecipeRanker` выполняет аллергены,
+непереносимости, явные исключения, диету, кухонное оборудование и навык до
+мягкой оценки любимых и нелюбимых ингредиентов, кухонь и тегов. Сохранённый
+legacy-текст `disliked` пока остаётся строгим исключением для совместимости;
+новые soft dislikes хранятся отдельно в portrait. `SevenDayPlanner` использует
+пользовательскую калорийность для масштаба порции и макроцели для мягкого
+выбора; предупреждения и UI явно называют КБЖУ расчётами по сырому составу.
+
+Количество домашнего запаса влияет на покупки, но не является командой менять
+закреплённые блюда. Fingerprint недельного выбора исключает остатки, магазин,
+город и бюджет; изменение остатков строит тот же набор блюд с новым списком
+покупок. Ограничения питания, цели, кухня, домохозяйство и оценки вкуса остаются
+частью fingerprint.
+
 ## Модель
-Profile(id, age, sex, bodyMeasures, activity, goal, budget, city, stores[], diet, allergens[], exclusions[], household, kitchen, cookingEffort, cookingMinutes).
+Profile(id, age, sex, bodyMeasures, activity, goal, budget, city, selectedStores[], maxStoreVisits, diet, allergens[], exclusions[], household, kitchen, cookingEffort, cookingMinutes).
 Recipe(id, ingredientRefs[quantity,basis], steps, yield, tags, allergens, completeness, nutritionSource, provenance).
 PriceOffer(ingredientId, storeId, city, packGrams, priceKopeks, observedAt, provenance, status).
 PantryStock(ingredientId, quantityGrams).
@@ -19,7 +45,7 @@ Basket(lines[need, pantryUsed, packCount, packCost], verified, unavailable, tota
 PreferenceVote(dishId, one of LIKE/OK/DISLIKE/UNKNOWN).
 
 ## Потоки
-Профиль → безопасные ограничения → каталог → кандидаты → целевая функция для недели → граммовки → объединённый список ингредиентов → вычет остатков → упаковки → предложения магазинов → бюджет и его достоверность → UI.
+Профиль → безопасные ограничения → каталог → кандидаты → целевая функция для недели → граммовки → объединённый список ингредиентов → вычет остатков → целые упаковки → выбор из выбранных магазинов с лимитом посещений → бюджет и его достоверность → UI.
 При изменении блюда инвалидация сметы производится атомарно по всей неделе.
 
 ## Валидация

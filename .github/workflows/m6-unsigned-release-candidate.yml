@@ -1,0 +1,103 @@
+name: M6 unsigned Android release candidate (NOT distribution)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'tools/m6_unsigned_release_gate.py'
+      - 'tools/m6_ephemeral_sign_smoke.sh'
+      - 'tools/m6_prepare_update_baseline.py'
+      - 'tools/m6_installed_update_smoke.py'
+      - 'tools/test_m6_update_smoke.py'
+      - 'tools/test_m6_signed_internal_gate.py'
+      - 'tools/m6_signed_internal_gate.py'
+      - '.github/workflows/m6-unsigned-release-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: foodplan-m6-packaging-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  packaging-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fail-closed signed verifier tests without any signing secrets
+        run: python -m unittest discover -s tools -p "test_m6_signed_internal_gate.py" -v
+      - name: Test baseline version and installed-update fail-closed rules
+        run: python -m unittest discover -s tools -p "test_m6_update_smoke.py" -v
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Use supported Android 36 compile platform and Android build-tools
+        run: |
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Assemble UNSIGNED release variant, never load secrets on PR
+        working-directory: android
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Fetch public main source for installed-version baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          baseline_dir="$RUNNER_TEMP/foodplan-main-baseline"
+          git worktree add --detach "$baseline_dir" origin/main
+          baseline_sha="$(git -C "$baseline_dir" rev-parse HEAD)"
+          python tools/m6_prepare_update_baseline.py \
+            --current-gradle android/app/build.gradle.kts \
+            --baseline-gradle "$baseline_dir/android/app/build.gradle.kts" \
+            --baseline-settings "$baseline_dir/android/settings.gradle.kts" \
+            --baseline-sha "$baseline_sha" \
+            --output m6-build-evidence/update-baseline.json
+          (
+            cd "$baseline_dir/android"
+            gradle --no-daemon :app:assembleRelease
+          )
+          cp "$baseline_dir/android/app/build/outputs/apk/release/app-release-unsigned.apk" \
+            "$RUNNER_TEMP/foodplan-main-baseline-unsigned.apk"
+          echo "M6_BASELINE_SHA=$baseline_sha" >> "$GITHUB_ENV"
+      - name: Independent APK identity, build type and signature audit
+        run: |
+          python tools/m6_unsigned_release_gate.py \
+            --apk android/app/build/outputs/apk/release/app-release-unsigned.apk \
+            --aapt "${ANDROID_HOME}/build-tools/35.0.0/aapt" \
+            --apksigner "${ANDROID_HOME}/build-tools/35.0.0/apksigner" \
+            --output m6-build-evidence/unsigned-rc.json
+      - name: Allow emulator hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install previous APK, update in place and restore profile
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            bash -n tools/m6_ephemeral_sign_smoke.sh
+            bash tools/m6_ephemeral_sign_smoke.sh android/app/build/outputs/apk/release/app-release-unsigned.apk "${ANDROID_HOME}/build-tools/35.0.0" m6-build-evidence/ephemeral-signer-smoke.json "$RUNNER_TEMP/foodplan-main-baseline-unsigned.apk" m6-build-evidence/installed-update-smoke.json "$M6_BASELINE_SHA"
+      - name: Archive technical evidence and unsigned non-installable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: m6-UNSIGNED-noninstallable-release-build-DO-NOT-DISTRIBUTE
+          path: |
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            m6-build-evidence/unsigned-rc.json
+            m6-build-evidence/ephemeral-signer-smoke.json
+            m6-build-evidence/update-baseline.json
+            m6-build-evidence/installed-update-smoke.json
+          if-no-files-found: error
+      - name: Release stays blocked
+        run: |
+          echo "The one-run signer and both temporary APKs stay on the ephemeral CI emulator."
+          echo "Persistent release signing and public distribution remain BLOCKED."

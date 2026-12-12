@@ -11,7 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.ProfileValidator
+import com.foodplan.domain.SavedWeekSelection
+import com.foodplan.domain.PurchasePack
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.CancellationException
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,7 +28,10 @@ class MainActivity : ComponentActivity() {
 
 /** One-time setup -> taste survey -> normal app. Settings can reopen setup later. */
 @Composable
-fun FoodPlanApp(store: ProfileStore) {
+fun FoodPlanApp(
+    store: ProfileStore,
+    automaticCatalogReadingEnabled: Boolean = true
+) {
     val snapshot by store.snapshot.collectAsState(initial = null)
     if (snapshot == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -53,9 +61,129 @@ fun FoodPlanApp(store: ProfileStore) {
         FoodPlanHomeScreen(
             profile = loaded.profile,
             votes = loaded.tasteVotes,
+            recipeFeedback = loaded.recipeFeedback,
+            onRecordRecipeFeedback = { id, reason ->
+                scope.launch { store.recordRecipeFeedback(id, reason) }
+            },
+            favoriteRecipeIds = loaded.favoriteRecipeIds,
+            onSetRecipeFavorite = { id, value ->
+                scope.launch { store.setRecipeFavorite(id, value) }
+            },
             pantryGrams = loaded.pantryGrams,
+            pantryItems = loaded.pantryItems,
+            onSavePantryGrams = { ingredientId, grams ->
+                scope.launch { store.savePantryGrams(ingredientId, grams) }
+            },
+            onSavePantryItem = { ingredientId, grams, bestBefore, completed ->
+                scope.launch {
+                    val saved = runCatching {
+                        store.savePantryItem(ingredientId, grams, bestBefore)
+                    }.isSuccess
+                    completed(saved)
+                }
+            },
+            onSavePantryLotItem = { ingredientId, lotId, grams, bestBefore, completed ->
+                scope.launch {
+                    val saved = runCatching {
+                        store.savePantryLotItem(ingredientId, lotId, grams, bestBefore)
+                    }.isSuccess
+                    completed(saved)
+                }
+            },
+            onRemovePantryLotItem = { ingredientId, lotId, completed ->
+                scope.launch {
+                    val saved = runCatching {
+                        store.removePantryLotItem(ingredientId, lotId)
+                    }.isSuccess
+                    completed(saved)
+                }
+            },
+            onAddConfirmedPurchaseToPantry = { purchaseId, ingredientId, grams, completed ->
+                scope.launch {
+                    val saved = try {
+                        store.addConfirmedPurchaseToPantry(purchaseId, ingredientId, grams)
+                        // DataStore's next emission is authoritative. Wait for the
+                        // exact lot rather than treating a stale initial snapshot as
+                        // a failed purchase.
+                        withTimeoutOrNull(5_000) {
+                            store.snapshot.first { snapshot ->
+                                snapshot.pantryItems.any {
+                                    it.lotId == purchaseId &&
+                                        it.ingredientId == ingredientId &&
+                                        it.grams == grams
+                                } && (snapshot.pantryGrams[ingredientId] ?: 0) >= grams
+                            }
+                        } != null
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
+            },
             retailerOffers = loaded.retailerOffers,
-            onSaveProfile = { profile -> scope.launch { store.save(profile) } },
+            automaticCatalogReadingEnabled = automaticCatalogReadingEnabled,
+            onSaveRetailerOffer = { offer ->
+                scope.launch { store.saveRetailerOffer(offer) }
+            },
+            manualPrices = loaded.manualPrices,
+            manualPricePackGrams = loaded.manualPricePackGrams,
+            manualPricePackUnits = loaded.manualPricePackUnits,
+            manualPriceUpdatedAtEpochMs = loaded.manualPriceUpdatedAtEpochMs,
+            onSaveManualPrice = { city, storeName, ingredientId, kopeks, packGrams, completed ->
+                scope.launch {
+                    val key = "$city|$storeName|$ingredientId"
+                    val saved = try {
+                        store.saveManualPrice(city, storeName, ingredientId, kopeks, packGrams)
+                        withTimeoutOrNull(5_000) {
+                            store.snapshot.first { snapshot ->
+                                snapshot.manualPrices[key] == kopeks &&
+                                    snapshot.manualPricePackGrams[key] == packGrams &&
+                                    snapshot.manualPriceUpdatedAtEpochMs[key] != null
+                            }
+                        } != null
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
+            },
+            onSaveManualApproximatePrice = { city, storeName, ingredientId, kopeks, pack, completed ->
+                scope.launch {
+                    val key = "$city|$storeName|$ingredientId"
+                    val saved = try {
+                        store.saveManualPrice(city, storeName, ingredientId, kopeks, pack)
+                        withTimeoutOrNull(5_000) {
+                            store.snapshot.first { snapshot ->
+                                snapshot.manualPrices[key] == kopeks &&
+                                    snapshot.manualPricePackUnits[key] == pack &&
+                                    snapshot.manualPriceUpdatedAtEpochMs[key] != null
+                            }
+                        } != null
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
+            },
+            onSaveProfile = { profile, completed ->
+                scope.launch {
+                    val saved = try {
+                        store.save(profile)
+                        true
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
+            },
             onOpenSettings = {
                 draft = loaded.profile
                 editingSettings = true
@@ -64,8 +192,32 @@ fun FoodPlanApp(store: ProfileStore) {
             },
             onReviewTastes = { showTasteSurvey = true },
             savedWeekSelection = loaded.savedWeekSelection,
-            onSaveWeekSelection = { selected ->
-                scope.launch { store.saveWeekSelection(selected) }
+            preparedMealKeys = loaded.preparedMealKeys,
+            onConfirmMealCooked = { key, usageGrams, selection, completed ->
+                scope.launch {
+                    val saved = try {
+                        store.confirmMealCooked(key, usageGrams, selection)
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
+            },
+            onSaveWeekSelection = { selected, completed ->
+                scope.launch {
+                    val saved = try {
+                        store.saveWeekSelection(selected)
+                        withTimeoutOrNull(5_000) {
+                            store.snapshot.first { it.savedWeekSelection == selected }
+                        } != null
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
             },
             onStartNewWeek = { onCleared ->
                 scope.launch {

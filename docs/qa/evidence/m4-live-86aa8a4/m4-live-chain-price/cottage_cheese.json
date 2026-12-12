@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T16:44:40.604174+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000091079-korovka_iz_korenovki_tvorog_5_180g_fl_p_kmkk_12",
+  "ingredient_id": "cottage_cheese",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000091079-korovka_iz_korenovki_tvorog_5_180g_fl_p_kmkk_12",
+  "product_title": "Творог Коровка из Кореновки 5% 180г",
+  "pack_grams": 180,
+  "visible_price_kopeks": 6999,
+  "allergens_verified": false,
+  "source_sha256": "990b09d842982b2248e3d1926d9b0a38e00da4a82766bbcbe53737265853a2e5"
+}

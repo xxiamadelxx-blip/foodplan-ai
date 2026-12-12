@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T14:14:40.550499+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/9072651210-kartofel_1kg",
+  "ingredient_id": "potato",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/9072651210-kartofel_1kg",
+  "product_title": "Картофель 2кг",
+  "pack_grams": 2000,
+  "visible_price_kopeks": 9998,
+  "allergens_verified": false,
+  "source_sha256": "06dbce35b453d5c118eb9663b5519a88813fadea547ab23a2423752e6d067d07"
+}

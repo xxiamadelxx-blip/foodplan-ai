@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "source": {
+    "title": "Effects of Household Cooking on Mineral Composition and Retention in Widespread Italian Vegetables",
+    "authors": [
+      "Silvia Lisciani",
+      "Altero Aguzzi",
+      "Paolo Gabrielli",
+      "Emanuela Camilli",
+      "Loretta Gambelli",
+      "Luisa Marletta",
+      "Stefania Marconi"
+    ],
+    "journal": "Nutrients",
+    "citation": "2025 Jan 24;17(3):423",
+    "doi": "10.3390/nu17030423",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11820475/?report=xml",
+    "table_locator": "Table 1, preparation and cooking method applied to the samples",
+    "captured_source_bytes": 288713,
+    "captured_source_sha256": "2e9ca2eb2678a6b6f2c03802b827036b433a731713504bc086cb916f30b1fdc4"
+  },
+  "source_fact_snapshot": "Lisciani et al. (2025), Nutrients 17(3):423, Table 1: Romanesche zucchini, unpeeled longitudinal slices, grilled on a non-stick pan with a stone base for 16 ± 5.7 min, weight after cooking / weight before cooking 0.4 ± 0.05. Dark green zucchini, longitudinal slices, grilled on the same pan for 20 ± 0.7 min, ratio 0.5 ± 0.09. The paper states that Table 1 data are mean ± standard deviation. Samples were weighed after cooling to room temperature.",
+  "source_fact_snapshot_sha256": "76dec80d19999f2ee0f75ce9fd0dc5dd35a5c0e394ac127c3d2c1d67daf3188a",
+  "published_measurements": [
+    {
+      "sample": "Romanesche zucchini",
+      "preparation": "unpeeled longitudinal slices",
+      "cooking_method": "grilling on a non-stick pan with a stone base",
+      "mean_cooking_time_minutes": 16.0,
+      "cooking_time_standard_deviation_minutes": 5.7,
+      "mean_weight_after_over_before_ratio": 0.4,
+      "ratio_standard_deviation": 0.05
+    },
+    {
+      "sample": "dark green zucchini",
+      "preparation": "longitudinal slices; the methods section states that zucchini was not peeled",
+      "cooking_method": "grilling on a non-stick pan with a stone base",
+      "mean_cooking_time_minutes": 20.0,
+      "cooking_time_standard_deviation_minutes": 0.7,
+      "mean_weight_after_over_before_ratio": 0.5,
+      "ratio_standard_deviation": 0.09
+    }
+  ],
+  "foodplan_candidate": {
+    "recipe_id": "cur_beef_zucchini_rice",
+    "ingredient_id": "zucchini",
+    "fooddata_central_id": 169291,
+    "raw_input_grams": 210,
+    "authored_shape": "raw skin-on slices approximately 1 cm thick",
+    "authored_method": "electric grill, medium direct heat, approximately 2–3 minutes per side, until soft with grill marks",
+    "target_total_grill_time_minutes": "4–6"
+  },
+  "applicability_review": {
+    "shared_features": [
+      "Both are zucchini prepared as longitudinal slices and grilled."
+    ],
+    "unmatched_features": [
+      "The source uses a non-stick pan with a stone base; FoodPlan specifies an electric grill with medium direct heat.",
+      "The source mean cooking times are 16 and 20 minutes; FoodPlan specifies about 4–6 total minutes.",
+      "FoodPlan FDC 169291 does not identify a zucchini cultivar, while the source reports materially different ratios for two varieties."
+    ],
+    "decision": "REJECTED_FOR_NUMERIC_TRANSFER",
+    "transferred_factor": null,
+    "estimated_cooked_component_grams": null,
+    "cooked_component_state": "UNKNOWN"
+  },
+  "scope_limit": "This source screen does not establish a cooking-yield factor for the FoodPlan electric-grill method, measured FoodPlan cooked mass, whole-dish yield or cooked K/P/F/C, nutrient retention, cultivar equivalence, retail SKU identity, allergen clearance, or physical cooking results. The recipe and whole-dish fields remain UNKNOWN where no applicable evidence exists; overall M2 remains OPEN."
+}
