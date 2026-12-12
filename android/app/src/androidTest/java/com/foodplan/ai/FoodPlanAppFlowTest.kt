@@ -1,6 +1,8 @@
 package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -69,8 +71,12 @@ class FoodPlanAppFlowTest {
         val initialSnapshot = runBlocking { store.snapshot.first() }
         assertTrue("A new flow test must start with an empty DataStore",
             !initialSnapshot.previouslySaved)
-        rule.setContent { MaterialTheme { FoodPlanApp(store,
-            automaticCatalogReadingEnabled = false) } }
+        val appCompositionGeneration = mutableIntStateOf(0)
+        rule.setContent { MaterialTheme {
+            key(appCompositionGeneration.intValue) {
+                FoodPlanApp(store, automaticCatalogReadingEnabled = false)
+            }
+        } }
 
         // First run: personal details, goal, restrictions/preferences and kitchen.
         // DataStore loads asynchronously on the first run. Wait for the actual
@@ -721,6 +727,24 @@ class FoodPlanAppFlowTest {
             recomputed.days, updated.profile.household.toInt(), updated.pantryGrams
         ), recomputed.shopping)
         assertEquals(compatibleMain.id, recomputed.days[0].meals[1].recipe.id)
+
+        // Dispose the entire production app composition, then reconstruct it
+        // from DataStore exactly as after relaunch. The repaired week must not
+        // resurrect the oven recipe or lose the compatible pin.
+        rule.runOnIdle { appCompositionGeneration.intValue++ }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        val relaunched = runBlocking { store.snapshot.first() }
+        assertEquals(saved, relaunched.savedWeekSelection)
+        assertEquals(recomputed.shopping, ShoppingAggregation.fromDays(
+            recomputed.days, relaunched.profile.household.toInt(), relaunched.pantryGrams
+        ))
+        rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
+        rule.onNodeWithText(ovenBreakfast.name).assertDoesNotExist()
+        rule.onNodeWithTag("home-meal-1").assertTextContains(
+            compatibleMain.name, substring = true
+        )
+        rule.onNodeWithTag("home-pinned-warning").assertDoesNotExist()
 
         rule.onNodeWithText("Продукты").performClick()
         rule.onNodeWithText("На 2 чел. · ${recomputed.shopping.count { it.grams > 0 }} продуктов")
