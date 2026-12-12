@@ -8,7 +8,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
@@ -671,10 +670,21 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Духовка").assertIsNotSelected()
         rule.onNodeWithText("Сохранить изменения").performClick()
 
+        val editedProfile = FoodPlanFlowTestSupport.awaitSnapshot(
+            rule, store, "the oven was removed from the saved kitchen profile"
+        ) { "Духовка" !in it.profile.appliances }
+        rule.onNodeWithText("Рецепты").performClick()
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
+        rule.onNodeWithTag("home-pinned-warning").assertExists()
+        rule.onNodeWithText(ovenBreakfast.name).assertDoesNotExist()
+        rule.onNodeWithText(compatibleMain.name).assertExists()
+        ScreenshotEvidence.capture("foodplan-kitchen-without-oven.png")
+
         val updated = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "profile change must persist the repaired weekly selection"
         ) { snapshot ->
-            "Духовка" !in snapshot.profile.appliances &&
+            snapshot.profile == editedProfile.profile &&
                 snapshot.savedWeekSelection?.profileFingerprint ==
                 SavedWeekPlanner.profileFingerprint(
                     snapshot.profile, snapshot.tasteVotes, snapshot.pantryGrams
@@ -687,13 +697,6 @@ class FoodPlanAppFlowTest {
                 val recipe = OfflineRecipes.recipes.first { it.id == selection.recipeId }
                 RecipePreparationRules.eligible(recipe.preparation, updated.profile)
             })
-
-        rule.onNodeWithText("Рецепты").performClick()
-        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
-        FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
-        rule.onNodeWithTag("home-pinned-warning").assertExists()
-        rule.onNodeWithText(ovenBreakfast.name).assertDoesNotExist()
-        rule.onNodeWithText(compatibleMain.name).assertExists()
 
         val recomputed = SavedWeekPlanner.restore(
             updated.profile, updated.tasteVotes, updated.pantryGrams,
