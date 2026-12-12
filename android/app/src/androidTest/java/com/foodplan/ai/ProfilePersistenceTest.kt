@@ -25,6 +25,8 @@ import com.foodplan.domain.SevenDayPlanner
 import com.foodplan.domain.ShoppingAggregation
 import com.foodplan.domain.PreparedMealAccounting
 import com.foodplan.domain.KitchenEquipment
+import com.foodplan.domain.PurchasePack
+import com.foodplan.domain.PurchaseUnit
 import com.foodplan.domain.M3ActualWeekExport
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -208,6 +210,29 @@ class ProfilePersistenceTest {
         assertEquals(13999L, legacyUpdate.manualPrices["Санкт-Петербург|Лента|rice"])
         assertEquals(null, legacyUpdate.manualPricePackGrams["Санкт-Петербург|Лента|rice"])
         assertEquals(null, legacyUpdate.manualPriceUpdatedAtEpochMs["Санкт-Петербург|Лента|rice"])
+    }
+
+    @Test fun sourceBackedManualUnitPricePersistsWithoutBecomingRecipeGrams() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = ProfileStore(context)
+        val city = "FoodPlan-test-${System.currentTimeMillis()}"
+        val key = "$city|Магнит|egg"
+        val pack = PurchasePack(PurchaseUnit.PIECE, 10)
+
+        store.saveManualPrice(city, "Магнит", "egg", 8_539L, pack)
+        val reopened = ProfileStore(context).snapshot.first()
+
+        assertEquals(8_539L, reopened.manualPrices[key])
+        assertEquals(pack, reopened.manualPricePackUnits[key])
+        assertEquals(null, reopened.manualPricePackGrams[key])
+        assertTrue((reopened.manualPriceUpdatedAtEpochMs[key] ?: 0L) > 0L)
+        try {
+            store.saveManualPrice(city, "Магнит", "chickpeas", 8_539L,
+                PurchasePack(PurchaseUnit.NET_WITH_LIQUID_GRAM, 400))
+            throw AssertionError("A drained-gram conversion must not be inferred for chickpeas")
+        } catch (_: IllegalArgumentException) {
+            // Unsupported physical units remain blocked from approximate pricing.
+        }
     }
 
     @Test fun pantryGramsSurviveDataStoreReopening() = runBlocking {

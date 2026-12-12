@@ -22,6 +22,10 @@ import androidx.compose.ui.test.performTextReplacement
 import com.foodplan.domain.CookingEffort
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.PantryEntry
+import com.foodplan.domain.ManualApproximateBasketPrices
+import com.foodplan.domain.PurchasePack
+import com.foodplan.domain.PlanningResult
+import com.foodplan.domain.RecipeConstructor
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -274,6 +278,59 @@ class FoodPlanHomeScreenTest {
             .performScrollTo().assertExists()
         rule.onNodeWithText("Оценка по вашей цене: 1 уп. по ${need.grams} г · ~10.00 ₽")
             .performScrollTo().assertExists()
+    }
+
+    @Test fun productsScreenAcceptsAndClearlyLabelsAUserPriceForASupportedUnitPack() {
+        val planned = RecipeConstructor.constructWeek(profile, emptyMap())
+            as PlanningResult.Success
+        val need = planned.shopping.first {
+            ManualApproximateBasketPrices.supportedPack(it.ingredient.id) != null
+        }
+        val pack = requireNotNull(
+            ManualApproximateBasketPrices.supportedPack(need.ingredient.id)
+        )
+        val prices = mutableStateOf(emptyMap<String, Long>())
+        val packs = mutableStateOf(emptyMap<String, PurchasePack>())
+        val updated = mutableStateOf(emptyMap<String, Long>())
+        var savedInput: Triple<String, Long, PurchasePack>? = null
+
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(),
+                manualPrices = prices.value,
+                manualPricePackUnits = packs.value,
+                manualPriceUpdatedAtEpochMs = updated.value,
+                automaticCatalogReadingEnabled = false,
+                onSaveManualApproximatePrice = {
+                        city, store, ingredientId, kopeks, enteredPack, completed ->
+                    val key = "$city|$store|$ingredientId"
+                    savedInput = Triple(ingredientId, kopeks, enteredPack)
+                    prices.value = prices.value + (key to kopeks)
+                    packs.value = packs.value + (key to enteredPack)
+                    updated.value = updated.value + (key to System.currentTimeMillis())
+                    completed(true)
+                }
+            )
+        } }
+        awaitPlanSettled()
+
+        rule.onNodeWithTag("home-manual-price-unit-gap-${need.ingredient.id}")
+            .assertDoesNotExist()
+        rule.onNodeWithTag("home-toggle-manual-price-${need.ingredient.id}")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-manual-price-${need.ingredient.id}")
+            .performScrollTo().performTextReplacement("12.50")
+        rule.onNodeWithTag("home-manual-pack-${need.ingredient.id}").assertDoesNotExist()
+        rule.onNodeWithTag("home-save-manual-price-${need.ingredient.id}")
+            .performScrollTo().assertIsEnabled().performClick()
+
+        assertEquals(Triple(need.ingredient.id, 1_250L, pack), savedInput)
+        rule.onNodeWithTag("home-manual-price-saved")
+            .assertTextContains("Сохранили вашу цену", substring = true)
+        rule.onNodeWithTag("home-manual-approx-quote-${need.ingredient.id}")
+            .performScrollTo().assertTextContains("ориентир по вашей цене", substring = true)
+        rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+            .assertExists()
     }
 
     @Test fun failedManualPriceWriteKeepsTheEditorOpenAndExplainsTheFailure() {

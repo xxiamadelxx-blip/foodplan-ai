@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.ProfileValidator
 import com.foodplan.domain.SavedWeekSelection
+import com.foodplan.domain.PurchasePack
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -128,6 +129,7 @@ fun FoodPlanApp(
             },
             manualPrices = loaded.manualPrices,
             manualPricePackGrams = loaded.manualPricePackGrams,
+            manualPricePackUnits = loaded.manualPricePackUnits,
             manualPriceUpdatedAtEpochMs = loaded.manualPriceUpdatedAtEpochMs,
             onSaveManualPrice = { city, storeName, ingredientId, kopeks, packGrams, completed ->
                 scope.launch {
@@ -138,6 +140,26 @@ fun FoodPlanApp(
                             store.snapshot.first { snapshot ->
                                 snapshot.manualPrices[key] == kopeks &&
                                     snapshot.manualPricePackGrams[key] == packGrams &&
+                                    snapshot.manualPriceUpdatedAtEpochMs[key] != null
+                            }
+                        } != null
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    completed(saved)
+                }
+            },
+            onSaveManualApproximatePrice = { city, storeName, ingredientId, kopeks, pack, completed ->
+                scope.launch {
+                    val key = "$city|$storeName|$ingredientId"
+                    val saved = try {
+                        store.saveManualPrice(city, storeName, ingredientId, kopeks, pack)
+                        withTimeoutOrNull(5_000) {
+                            store.snapshot.first { snapshot ->
+                                snapshot.manualPrices[key] == kopeks &&
+                                    snapshot.manualPricePackUnits[key] == pack &&
                                     snapshot.manualPriceUpdatedAtEpochMs[key] != null
                             }
                         } != null

@@ -1,10 +1,18 @@
 package com.foodplan.ai
 
+import com.foodplan.domain.ManualApproximateBasketPrices
+import com.foodplan.domain.PurchasePack
+
 internal const val MANUAL_PRICE_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
 
 internal data class FreshStoreManualPrices(
     val pricesByStore: Map<String, Map<String, Long>>,
     val packGramsByStore: Map<String, Map<String, Int>>
+)
+
+internal data class ManualApproximatePriceInput(
+    val priceKopeks: Long,
+    val pack: PurchasePack
 )
 
 /** Keep user-entered estimates tied to their selected city and store. */
@@ -43,4 +51,27 @@ internal fun freshManualPricesByStore(
             .mapKeys { it.key.removePrefix(prefix) }
     }
     return FreshStoreManualPrices(pricesByStore, packGramsByStore)
+}
+
+/** Fresh physical-unit estimates stay out of the exact gram-pack optimizer. */
+internal fun freshManualApproximatePricesByStore(
+    city: String,
+    stores: Set<String>,
+    prices: Map<String, Long>,
+    packs: Map<String, PurchasePack>,
+    updatedAt: Map<String, Long>,
+    nowEpochMs: Long
+): Map<String, Map<String, ManualApproximatePriceInput>> = stores.associateWith { store ->
+    val prefix = "$city|$store|"
+    prices.mapNotNull { (key, price) ->
+        if (!key.startsWith(prefix) || price !in 1L..10_000_000L) return@mapNotNull null
+        val ingredientId = key.removePrefix(prefix)
+        val pack = packs[key] ?: return@mapNotNull null
+        val savedAt = updatedAt[key] ?: return@mapNotNull null
+        if (ManualApproximateBasketPrices.supportedPack(ingredientId) != pack ||
+            savedAt > nowEpochMs || nowEpochMs - savedAt > MANUAL_PRICE_MAX_AGE_MS) {
+            return@mapNotNull null
+        }
+        ingredientId to ManualApproximatePriceInput(price, pack)
+    }.toMap()
 }

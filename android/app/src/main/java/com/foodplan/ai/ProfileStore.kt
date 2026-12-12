@@ -29,6 +29,9 @@ import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.PantryEntry
 import com.foodplan.domain.PantryInventory
 import com.foodplan.domain.PantryConsumptionResult
+import com.foodplan.domain.PurchasePack
+import com.foodplan.domain.PurchaseUnit
+import com.foodplan.domain.ManualApproximateBasketPrices
 import com.foodplan.domain.FeedbackReason
 import com.foodplan.domain.RecipeFeedback
 import org.json.JSONObject
@@ -47,6 +50,8 @@ data class ProfileSnapshot(
     val manualPrices: Map<String, Long>,
     /** Explicit user-confirmed package quantities, keyed city|store|ingredient. */
     val manualPricePackGrams: Map<String, Int> = emptyMap(),
+    /** Source-backed physical pack units for approximate user-entered prices. */
+    val manualPricePackUnits: Map<String, PurchasePack> = emptyMap(),
     /** Epoch time of the last user confirmation, keyed like manualPrices. */
     val manualPriceUpdatedAtEpochMs: Map<String, Long> = emptyMap(),
     val pantryGrams: Map<String, Int>,
@@ -77,6 +82,7 @@ class ProfileStore(
         val tasteVotes = stringSetPreferencesKey("taste_votes")
         val manualPrices = stringSetPreferencesKey("manual_prices")
         val manualPricePackGrams = stringSetPreferencesKey("manual_price_pack_grams_v1")
+        val manualPricePackUnits = stringSetPreferencesKey("manual_price_pack_units_v1")
         val manualPriceUpdatedAt = stringSetPreferencesKey("manual_price_updated_at_v1")
         val pantryInventory = stringSetPreferencesKey("pantry_inventory_v1")
         val confirmedPantryPurchases = stringSetPreferencesKey("confirmed_pantry_purchases_v1")
@@ -162,6 +168,24 @@ class ProfileStore(
                     val grams = pieces.getOrNull(3)?.toIntOrNull()
                     if (pieces.size != 4 || grams == null || grams !in 1..50_000) null else
                         (pieces.take(3).joinToString("|")) to grams
+                }.toMap(),
+            manualPricePackUnits = (pref[Key.manualPricePackUnits] ?: emptySet())
+                .mapNotNull { item ->
+                    val pieces = item.split('|')
+                    val ingredientId = pieces.getOrNull(2)
+                    val unit = pieces.getOrNull(3)?.let { storedUnit ->
+                        PurchaseUnit.entries.firstOrNull { it.name == storedUnit }
+                    }
+                    val quantity = pieces.getOrNull(4)?.toIntOrNull()
+                    if (pieces.size != 5 || ingredientId == null || unit == null ||
+                        quantity == null || quantity !in 1..50_000) {
+                        null
+                    } else {
+                        val pack = PurchasePack(unit, quantity)
+                        pack.takeIf {
+                            ManualApproximateBasketPrices.supportedPack(ingredientId) == it
+                        }?.let { pieces.take(3).joinToString("|") to it }
+                    }
                 }.toMap(),
             manualPriceUpdatedAtEpochMs = (pref[Key.manualPriceUpdatedAt] ?: emptySet())
                 .mapNotNull { item ->
@@ -408,6 +432,9 @@ class ProfileStore(
             prefs[Key.manualPricePackGrams] =
                 (prefs[Key.manualPricePackGrams] ?: emptySet())
                     .filterNot { it.startsWith("$key|") }.toSet()
+            prefs[Key.manualPricePackUnits] =
+                (prefs[Key.manualPricePackUnits] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet()
             prefs[Key.manualPriceUpdatedAt] =
                 (prefs[Key.manualPriceUpdatedAt] ?: emptySet())
                     .filterNot { it.startsWith("$key|") }.toSet()
@@ -428,6 +455,36 @@ class ProfileStore(
             prefs[Key.manualPricePackGrams] =
                 (prefs[Key.manualPricePackGrams] ?: emptySet())
                     .filterNot { it.startsWith("$key|") }.toSet() + "$key|$packGrams"
+            prefs[Key.manualPricePackUnits] =
+                (prefs[Key.manualPricePackUnits] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet()
+            prefs[Key.manualPriceUpdatedAt] =
+                (prefs[Key.manualPriceUpdatedAt] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet() + "$key|$now"
+        }
+    }
+
+    suspend fun saveManualPrice(
+        city: String, store: String, id: String, kopeks: Long, pack: PurchasePack
+    ) {
+        require(kopeks in 1L..10_000_000L)
+        require(ManualApproximateBasketPrices.supportedPack(id) == pack) {
+            "Unsupported physical pack for an approximate ingredient price"
+        }
+        require(!city.contains('|') && !store.contains('|') && !id.contains('|'))
+        val key = "$city|$store|$id"
+        val now = System.currentTimeMillis()
+        dataStore.edit { prefs ->
+            prefs[Key.manualPrices] =
+                (prefs[Key.manualPrices] ?: emptySet()).filterNot { it.startsWith("$key|") }
+                    .toSet() + "$key|$kopeks"
+            prefs[Key.manualPricePackGrams] =
+                (prefs[Key.manualPricePackGrams] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet()
+            prefs[Key.manualPricePackUnits] =
+                (prefs[Key.manualPricePackUnits] ?: emptySet())
+                    .filterNot { it.startsWith("$key|") }.toSet() +
+                    "$key|${pack.unit.name}|${pack.quantity}"
             prefs[Key.manualPriceUpdatedAt] =
                 (prefs[Key.manualPriceUpdatedAt] ?: emptySet())
                     .filterNot { it.startsWith("$key|") }.toSet() + "$key|$now"

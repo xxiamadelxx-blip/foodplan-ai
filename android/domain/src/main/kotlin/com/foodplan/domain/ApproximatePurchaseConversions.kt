@@ -68,6 +68,14 @@ object ApproximatePurchaseConversions {
         "https://nvlpubs.nist.gov/nistpubs/ir/2013/NIST.IR.7383e2013.pdf"
     )
 
+    /** Only the physical units with an existing source-backed model can be entered manually. */
+    fun supportedPack(ingredientId: String): PurchasePack? = when (ingredientId) {
+        "banana" -> PurchasePack(PurchaseUnit.UNPEELED_GRAM, 1_000)
+        "egg" -> PurchasePack(PurchaseUnit.PIECE, 10)
+        "oil" -> PurchasePack(PurchaseUnit.MILLILITRE, 900)
+        else -> null
+    }
+
     fun estimate(
         ingredientId: String,
         requiredEdibleGrams: Int,
