@@ -75,8 +75,9 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Рецепты").performClick()
         rule.onNodeWithTag("home-meal-1").performClick()
 
-        rule.onNodeWithTag("home-batch-days-5").performScrollTo().assertIsNotEnabled()
-        rule.onNodeWithTag("home-batch-days-4").performScrollTo().assertIsEnabled()
+        rule.onNodeWithText("Готовить на сколько дней?").assertExists()
+        rule.onAllNodesWithTag("home-batch-days-5").assertCountEquals(0)
+        rule.onNodeWithTag("home-batch-days-4").assertIsEnabled()
         rule.onNodeWithTag("home-batch-storage-warning")
             .assertTextContains("морозильник", substring = true)
         rule.onNodeWithText("Как хранить остатки").assertExists()

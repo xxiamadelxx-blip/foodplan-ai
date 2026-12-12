@@ -113,7 +113,7 @@ class FoodPortraitFormTest {
             MaterialTheme { ProfileFormStep(4, draft.value) { draft.value = it } }
         }
 
-        rule.onNodeWithTag("profile-storage-freezer")
+        rule.onNodeWithText("Морозильник")
             .performScrollTo().performClick()
         rule.runOnIdle {
             assertTrue(draft.value.refrigeratorAvailable)
@@ -121,15 +121,15 @@ class FoodPortraitFormTest {
             assertEquals(4, draft.value.foodPortrait.routine.defaultCookAheadDays)
         }
 
-        rule.onNodeWithTag("profile-storage-refrigerator")
+        rule.onNodeWithText("Холодильник")
             .performScrollTo().performClick()
         rule.runOnIdle {
             assertTrue(!draft.value.refrigeratorAvailable)
             assertEquals(1, draft.value.foodPortrait.routine.defaultCookAheadDays)
         }
-        rule.onNodeWithTag("profile-storage-refrigerator")
+        rule.onNodeWithText("Холодильник")
             .performScrollTo().performClick()
-        rule.onNodeWithTag("profile-storage-freezer")
+        rule.onNodeWithText("Морозильник")
             .performScrollTo().performClick()
         rule.onNodeWithText("7 дня").performScrollTo().performClick()
         rule.runOnIdle {

@@ -1078,9 +1078,8 @@ fun FoodPlanHomeScreen(
                             style = MaterialTheme.typography.labelLarge)
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            (1..remainingCookDays).forEach { count ->
+                            (1..allowedCookDays).forEach { count ->
                                 FilterChip(selected = effectiveCookDays == count,
-                                    enabled = count <= allowedCookDays,
                                     modifier = Modifier.testTag("home-batch-days-$count"),
                                     onClick = { cookDays = count },
                                     label = { Text("$count дн.") })
