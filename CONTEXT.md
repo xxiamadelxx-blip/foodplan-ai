@@ -7,13 +7,17 @@
 
 Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Последний
 проверенный code/test SHA
-[`fb6c0555b930965f1cbc34f081f1c0e9ee76f670`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/fb6c0555b930965f1cbc34f081f1c0e9ee76f670).
-Android CI [#49028734737](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734737):
+[`effc7308c99af56d0faa6f5cba105101369848da`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/effc7308c99af56d0faa6f5cba105101369848da).
+Android CI [#49031031977](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031977):
 **529/529 domain**, **1/1 app unit**, debug APK, **126/126 Android UI**,
-**10/10 OS force-stop/cold-relaunch** на эмуляторе. Production UI контрфакт
-подтвердил удаление несовместимой закреплённой еды и сохранение пересчитанной
-недели с новым fingerprint профиля. Физический Android не тестировался.
-Подробности: [Gauntlet fb6c0555](docs/qa/GAUNTLET_20261212_FB6C0555.md).
+**10/10 OS force-stop/cold-relaunch** на эмуляторе. Production UI проверяет
+изменение кухни с духовкой на кухню без духовки, сохраняет совместимую
+закреплённую еду, удаляет несовместимую и пересчитывает покупки. Полная
+Compose-композиция приложения пересоздаётся из того же DataStore; опасная
+карточка не возвращается, закреплённый рецепт и список продуктов сохраняются.
+Отдельный M5 OS force-stop пока использует общую pantry/batch fixture, не эту
+конкретную правку кухни. Физический Android не тестировался. Подробности:
+[Gauntlet effc7308](docs/qa/GAUNTLET_20261212_EFFC7308.md).
 
 Изменение профиля кухни теперь автоматически сохраняет восстановленный
 `SavedWeekSelection`, если fingerprint профиля изменился. Перед записью
@@ -27,23 +31,24 @@ M2 documentary methods/raw K/P/F/C — 150/150 каждый, cooked-component au
 9 записей. Полный M2 остаётся OPEN: whole-dish yield/retention, nutritional
 adequacy и актуальные аллергенные labels/traces точных SKU не подтверждены. M3
 production export — 7 дней / 21 блюдо / 31 потребность; это aggregation-only.
-Текущий M4 PR gate [#49028734768](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734768)
+Текущий M4 PR gate [#49031031963](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031963)
 прошёл offline checks; чтение новых публичных цен пропущено защитой PR. Последнее
 отдельное live evidence [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912):
 35/35 публичных страниц, 28/31 точная полная фасовка, известная часть 7 786,98 ₽;
 banana/egg/oil и полный итог UNKNOWN.
 
-M6 [#49028734741](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734741)
+M6 [#49031031992](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031992)
 подтвердил emulator update/profile restore versionCode 8→9 с disposable signer.
-Артефакт [#16640226644](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49028734741/artifacts/16640226644)
-содержит unsigned/non-installable APK, SHA-256
-`a7b703087a6680c9efc0aed1aa678815b8df89b9d7dcb5281abb704e0fae889c`.
+Артефакт [#16641521501](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031992/artifacts/16641521501)
+содержит unsigned/non-installable APK; digest ZIP
+`sha256:ab17cbb3bb8dc7d2b7dc37670e85346b63e8b40fffb9d1c03b3e873f2fe810c`.
 Физический телефон, production signing и публичный APK не подтверждены.
 
 Бизнес-логика и сквозной UX остаются главным приоритетом; массовое наполнение
 рецептов приостановлено. M8 функционального MVP и distributable release остаётся
-OPEN. Следующая работа: повторно открыть приложение после изменения кухни и
-проверить восстановление безопасного сохранённого плана и списка покупок.
+OPEN. Следующая работа: проверить изменение кухни в M5 ADB force-stop flow,
+затем после холодного запуска сверить безопасное меню, совместимый pin и
+пересчитанное число покупок через реальный Android UI.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 

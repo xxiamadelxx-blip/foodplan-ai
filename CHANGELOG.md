@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 · restore kitchen-replanned week from DataStore
+
+- Test SHA [`effc7308c99af56d0faa6f5cba105101369848da`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/effc7308c99af56d0faa6f5cba105101369848da) remounts the complete production Compose app after the user removes the oven. The app reloads the same DataStore, keeps the compatible pinned meal, does not restore the incompatible oven meal, and preserves the recomputed shopping aggregation.
+- Exact Android CI [#49031031977](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031977): 529/529 domain tests, 1/1 app unit test, debug APK, 126/126 Android UI tests, and 10/10 emulator OS force-stop/cold-relaunch checks passed. The separate M5 force-stop scenario still uses the general seed fixture, so the kitchen-edit journey is not yet covered by OS process death.
+- Exact M6 [#49031031992](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031992) passed emulator update/profile restore with a disposable signer. Artifact [#16641521501](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031992/artifacts/16641521501) is an unsigned, non-installable APK. M4 offline checks [#49031031963](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031963) passed; public reads were skipped by the PR guard. Previous separate live evidence remains [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912), 28/31 exact package conversions, full total UNKNOWN.
+- Functional MVP/release remain OPEN. Full status and next test: [Gauntlet effc7308](docs/qa/GAUNTLET_20261212_EFFC7308.md).
+
 ## 2026-12-12 · save the repaired week after a kitchen profile edit
 
 - Code/test SHA [`fb6c0555b930965f1cbc34f081f1c0e9ee76f670`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/fb6c0555b930965f1cbc34f081f1c0e9ee76f670) fixes a production state bug: after an equipment edit, the visible week was safe but DataStore kept the old saved selection. The initial planner effect now saves the restored week under the current profile fingerprint; the save callback rejects a stale profile fingerprint and stale callbacks cannot overwrite a newer save.
