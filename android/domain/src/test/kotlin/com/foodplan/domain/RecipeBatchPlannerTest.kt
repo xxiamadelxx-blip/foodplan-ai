@@ -43,6 +43,41 @@ class RecipeBatchPlannerTest {
         assertEquals(part.grams*chosen.servings*6,batchGrams,0.01)
     }
 
+    @Test fun multiDayBatchRequiresRefrigeration() {
+        val p = profile().copy(refrigeratorAvailable = false)
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val blocked = RecipeBatchPlanner.apply(
+            p, emptyMap(), initial, 0, 1, initial.days[0].meals[1].recipe.id,
+            3, CookingEffort.ALL_OUT
+        )
+
+        assertTrue("A multi-day batch must be blocked without a refrigerator",
+            blocked is PlanningResult.Blocked)
+    }
+
+    @Test fun batchesBeyondFourDaysRequireFreezerAndSayWhy() {
+        val p = profile().copy(refrigeratorAvailable = true, freezerAvailable = false)
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val blocked = RecipeBatchPlanner.apply(
+            p, emptyMap(), initial, 0, 1, initial.days[0].meals[1].recipe.id,
+            5, CookingEffort.ALL_OUT
+        ) as PlanningResult.Blocked
+
+        assertTrue(blocked.reasons.any { it.contains("морозильник", ignoreCase = true) })
+    }
+
+    @Test fun weekLongBatchRequiresAndAcceptsBothColdStorageOptions() {
+        val p = profile().copy(refrigeratorAvailable = true, freezerAvailable = true)
+        val initial = SevenDayPlanner.plan(p) as PlanningResult.Success
+        val batch = RecipeBatchPlanner.apply(
+            p, emptyMap(), initial, 0, 1, initial.days[0].meals[1].recipe.id,
+            7, CookingEffort.ALL_OUT
+        ) as PlanningResult.Success
+
+        assertEquals(7, batch.days.count { it.meals[1].batchDays == 7 })
+        assertEquals(ShoppingAggregation.fromDays(batch.days, 2), batch.shopping)
+    }
+
     @Test fun editingMiddleOfExistingBatchClearsStaleBatchLabels() {
         val p=profile()
         val initial=SevenDayPlanner.plan(p) as PlanningResult.Success

@@ -715,11 +715,14 @@ fun FoodPlanHomeScreen(
                                             recipeEffort = meal.selectedEffort ?: profile.cookingEffort
                                             val remainingDays =
                                                 (result.days.size - dayIndex).coerceAtLeast(1)
+                                            val safeBatchDays = RecipeBatchStoragePolicy
+                                                .maxSafeBatchDays(profile,
+                                                    remainingDays.coerceIn(1, 7))
                                             cookDays = meal.batchDays.takeIf {
                                                 meal.batchStartDay == dayIndex && it > 1
-                                            }?.coerceIn(1, remainingDays)
+                                            }?.coerceIn(1, safeBatchDays)
                                                 ?: profile.foodPortrait.routine.defaultCookAheadDays
-                                                    .coerceIn(1, remainingDays)
+                                                    .coerceIn(1, safeBatchDays)
                                             choosingAnother = false
                                             replacementFeedbackReason = null
                                             selectedReplacementProducts = emptySet()
@@ -904,6 +907,13 @@ fun FoodPlanHomeScreen(
     val slot = selectedSlot
     val current = visiblePlan as? PlanningResult.Success
     if (slot != null && current != null) {
+        val remainingCookDays = (current.days.size - dayIndex).coerceIn(1, 7)
+        val allowedCookDays = RecipeBatchStoragePolicy.maxSafeBatchDays(
+            profile, remainingCookDays)
+        val effectiveCookDays = cookDays.coerceIn(1, allowedCookDays)
+        LaunchedEffect(slot, allowedCookDays) {
+            if (cookDays != effectiveCookDays) cookDays = effectiveCookDays
+        }
         val meal = current.days.getOrNull(dayIndex)?.meals?.getOrNull(slot)
         if (meal != null) {
             // Keep the transition action outside scrollable recipe content:
@@ -1068,15 +1078,25 @@ fun FoodPlanHomeScreen(
                             style = MaterialTheme.typography.labelLarge)
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            (1..(current.days.size - dayIndex)).forEach { count ->
-                                FilterChip(selected = cookDays == count,
+                            (1..remainingCookDays).forEach { count ->
+                                FilterChip(selected = effectiveCookDays == count,
+                                    enabled = count <= allowedCookDays,
+                                    modifier = Modifier.testTag("home-batch-days-$count"),
                                     onClick = { cookDays = count },
                                     label = { Text("$count дн.") })
                             }
                         }
-                        Text("Выбрано: готовить на $cookDays дн.",
+                        Text("Выбрано: готовить на $effectiveCookDays дн.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary)
+                        if (remainingCookDays > allowedCookDays) {
+                            RecipeBatchStoragePolicy.rejectionMessage(
+                                profile, allowedCookDays + 1)?.let { message ->
+                                Text(message, color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.testTag("home-batch-storage-warning"))
+                            }
+                        }
                         Text("На ${profile.household} чел. Потребность в продуктах пересчитается.",
                             style = MaterialTheme.typography.bodySmall)
                         if (!choosingAnother) {
@@ -1090,6 +1110,14 @@ fun FoodPlanHomeScreen(
                             Text("Приготовление:", style = MaterialTheme.typography.labelLarge)
                             meal.recipe.steps.forEachIndexed { idx, step ->
                                 Text("${idx + 1}. $step", style = MaterialTheme.typography.bodySmall)
+                            }
+                            Text("Как хранить остатки", style = MaterialTheme.typography.labelLarge)
+                            Text(RecipeBatchStoragePolicy.leftoverInstructions(
+                                meal.recipe.storageGuidance),
+                                style = MaterialTheme.typography.bodySmall)
+                            RecipeBatchStoragePolicy.batchInstructions(effectiveCookDays)?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.testTag("home-batch-storage-guidance"))
                             }
                             val canConfirmCooking = meal.batchDays <= 1 ||
                                 meal.batchStartDay == dayIndex
@@ -1130,12 +1158,12 @@ fun FoodPlanHomeScreen(
 
                         if (choosingAnother) {
                             val previews = remember(current, profile, votes, pantryGrams,
-                                retailerOffers, dayIndex, slot, recipeEffort, cookDays,
+                                retailerOffers, dayIndex, slot, recipeEffort, effectiveCookDays,
                                 selectedReplacementProducts, favoriteRecipeIds,
                                 freshRefinementPrices, freshRefinementPackGrams, recipeFeedback) {
                                 RecipeConstructor.suggestReplacements(
                                     profile, votes, current, dayIndex, slot, recipeEffort,
-                                    cookingDays = cookDays, pantryGrams = pantryGrams,
+                                    cookingDays = effectiveCookDays, pantryGrams = pantryGrams,
                                     offers = retailerOffers, nowEpochMs = System.currentTimeMillis(),
                                     maxResults = 12,
                                     selectedIngredientIds = selectedReplacementProducts,
@@ -1156,7 +1184,7 @@ fun FoodPlanHomeScreen(
                                     onClick = {
                                         val updated = RecipeBatchPlanner.apply(profile,
                                             votes, current, dayIndex, slot, option.recipe.id,
-                                            cookDays, recipeEffort, pantryGrams)
+                                            effectiveCookDays, recipeEffort, pantryGrams)
                                         when (updated) {
                                             is PlanningResult.Success -> {
                                                 replacementFeedbackReason?.let { reason ->
@@ -1220,8 +1248,6 @@ fun FoodPlanHomeScreen(
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.testTag("home-recipe-problem")) }
-                        Text("Приготовленное заранее блюдо храните по правилам пищевой безопасности.",
-                            style = MaterialTheme.typography.bodySmall)
                     }
                 },
                 confirmButton = {
@@ -1244,7 +1270,7 @@ fun FoodPlanHomeScreen(
                                 modifier = Modifier.testTag("home-save-meal-selection"),
                                 onClick = {
                                 val updated = RecipeBatchPlanner.apply(profile,votes,
-                                    current,dayIndex,slot,meal.recipe.id,cookDays,recipeEffort,pantryGrams)
+                                    current,dayIndex,slot,meal.recipe.id,effectiveCookDays,recipeEffort,pantryGrams)
                                 when (updated) {
                                     is PlanningResult.Success -> {
                                         commitWeekPlan(updated)

@@ -28,6 +28,7 @@ import com.foodplan.domain.NoveltyPreference
 import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.ShoppingDisplayNames
 import com.foodplan.domain.GroceryStoreChoices
+import com.foodplan.domain.RecipeBatchStoragePolicy
 
 @Composable
 fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
@@ -159,14 +160,16 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 }
                 Text("Отмечайте «Не пробовал» в опросе и подтверждайте приготовление: эти сигналы помогают выбирать новые или знакомые блюда. Это мягкое предпочтение и не меняет строгие ограничения.",
                     style = MaterialTheme.typography.bodySmall)
+                val maxSafeBatchDays = RecipeBatchStoragePolicy.maxSafeBatchDays(p)
+                val safeDefaultCookDays = routine.defaultCookAheadDays.coerceIn(1, maxSafeBatchDays)
                 OneChoice("Готовить блюдо сразу на несколько дней",
-                    (1..4).map { "$it ${if (it == 1) "день" else "дня"}" },
-                    "${routine.defaultCookAheadDays} ${if (routine.defaultCookAheadDays == 1) "день" else "дня"}") {
+                    (1..maxSafeBatchDays).map { "$it ${if (it == 1) "день" else "дня"}" },
+                    "$safeDefaultCookDays ${if (safeDefaultCookDays == 1) "день" else "дня"}") {
                     val days = it.substringBefore(' ').toInt()
                     change(p.copy(foodPortrait = p.foodPortrait.copy(
                         routine = routine.copy(defaultCookAheadDays = days))))
                 }
-                Text("Неделя считается с понедельника: дни 1–5 — будни, дни 6–7 — выходные. Число блюд, повторы и готовность пробовать новое влияют на подбор; готовка на несколько дней задаёт исходный выбор при замене. Сроки хранения блюд приложение пока не проверяет.",
+                Text("Неделя считается с понедельника: дни 1–5 — будни, дни 6–7 — выходные. Число блюд, повторы и готовность пробовать новое влияют на подбор; готовка на несколько дней задаёт исходный выбор при замене.",
                     style = MaterialTheme.typography.bodySmall)
                 Field("Максимум минут на приготовление", p.cookingMinutes, true) {
                     change(p.copy(cookingMinutes = it))
@@ -177,6 +180,41 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 MultiChoice("Что есть на кухне?", KitchenEquipment.choices, p.appliances) {
                     change(p.copy(appliances = p.appliances.toggle(it)))
                 }
+                Text("Хранение продуктов", style = MaterialTheme.typography.titleMedium)
+                fun changeStorageProfile(
+                    refrigeratorAvailable: Boolean = p.refrigeratorAvailable,
+                    freezerAvailable: Boolean = p.freezerAvailable
+                ) {
+                    val updated = p.copy(
+                        refrigeratorAvailable = refrigeratorAvailable,
+                        freezerAvailable = freezerAvailable
+                    )
+                    val maxSafeDays = RecipeBatchStoragePolicy.maxSafeBatchDays(updated)
+                    change(updated.copy(foodPortrait = p.foodPortrait.copy(
+                        routine = routine.copy(defaultCookAheadDays =
+                            routine.defaultCookAheadDays.coerceIn(1, maxSafeDays))
+                    )))
+                }
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        modifier = Modifier.testTag("profile-storage-refrigerator"),
+                        selected = p.refrigeratorAvailable,
+                        onClick = { changeStorageProfile(
+                            refrigeratorAvailable = !p.refrigeratorAvailable) },
+                        label = { Text("Холодильник") }
+                    )
+                    FilterChip(
+                        modifier = Modifier.testTag("profile-storage-freezer"),
+                        selected = p.freezerAvailable,
+                        onClick = { changeStorageProfile(
+                            freezerAvailable = !p.freezerAvailable) },
+                        label = { Text("Морозильник") }
+                    )
+                }
+                Text("Для готовки на 2–4 дня нужен холодильник. Для 5–7 дней — " +
+                    "ещё и морозильник; порции на поздние дни нужно заморозить.",
+                    style = MaterialTheme.typography.bodySmall)
                 Text("Число человек учитывается во всех порциях и продуктах. Бюджет и магазин выберете после знакомства, в разделе «Продукты».",
                     style = MaterialTheme.typography.bodyMedium)
             }

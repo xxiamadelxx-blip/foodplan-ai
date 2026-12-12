@@ -141,6 +141,7 @@ object SavedWeekPlanner {
                     !selection.servings.isFinite() ||
                     selection.servings !in 0.75..2.5 ||
                     selection.batchDays !in 1..7 ||
+                    RecipeBatchStoragePolicy.rejectionMessage(profile, selection.batchDays) != null ||
                     selection.batchStartDay != null &&
                         (selection.batchStartDay !in 0..dayIndex ||
                             selection.batchStartDay + selection.batchDays > base.days.size ||

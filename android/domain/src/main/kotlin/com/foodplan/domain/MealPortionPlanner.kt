@@ -68,6 +68,9 @@ object MealPortionPlanner {
             selected.batchStartDay == null && selected.batchDays != 1)
             return PlanningResult.Blocked(listOf(
                 "Сведения о приготовлении этого блюда сохранены неполно. Сначала обновите неделю."))
+        RecipeBatchStoragePolicy.rejectionMessage(profile, selected.batchDays)?.let {
+            return PlanningResult.Blocked(listOf(it))
+        }
 
         for (batchDay in startDay until endDay) {
             val counterpart = current.days[batchDay].meals.getOrNull(mealIndex)

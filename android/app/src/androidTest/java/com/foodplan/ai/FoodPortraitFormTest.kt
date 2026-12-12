@@ -100,4 +100,42 @@ class FoodPortraitFormTest {
                 draft.value.foodPortrait.routine.noveltyPreference)
         }
     }
+
+    @Test fun settingsFormUsesColdStorageForSafeCookAheadLengths() {
+        val draft = mutableStateOf(FoodProfile(
+            age="30", heightCm="170", weightKg="70",
+            refrigeratorAvailable = true,
+            freezerAvailable = true,
+            foodPortrait = com.foodplan.domain.FoodPortrait(routine =
+                com.foodplan.domain.MealRoutinePreferences(defaultCookAheadDays = 7))
+        ))
+        rule.setContent {
+            MaterialTheme { ProfileFormStep(4, draft.value) { draft.value = it } }
+        }
+
+        rule.onNodeWithTag("profile-storage-freezer")
+            .performScrollTo().performClick()
+        rule.runOnIdle {
+            assertTrue(draft.value.refrigeratorAvailable)
+            assertTrue(!draft.value.freezerAvailable)
+            assertEquals(4, draft.value.foodPortrait.routine.defaultCookAheadDays)
+        }
+
+        rule.onNodeWithTag("profile-storage-refrigerator")
+            .performScrollTo().performClick()
+        rule.runOnIdle {
+            assertTrue(!draft.value.refrigeratorAvailable)
+            assertEquals(1, draft.value.foodPortrait.routine.defaultCookAheadDays)
+        }
+        rule.onNodeWithTag("profile-storage-refrigerator")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("profile-storage-freezer")
+            .performScrollTo().performClick()
+        rule.onNodeWithText("7 дня").performScrollTo().performClick()
+        rule.runOnIdle {
+            assertTrue(draft.value.refrigeratorAvailable)
+            assertTrue(draft.value.freezerAvailable)
+            assertEquals(7, draft.value.foodPortrait.routine.defaultCookAheadDays)
+        }
+    }
 }

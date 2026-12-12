@@ -37,6 +37,9 @@ object RecipeBatchPlanner {
             current.days[startDay].meals.getOrNull(mealIndex) == null) {
             return PlanningResult.Blocked(listOf("Выбранное число дней не помещается в неделю."))
         }
+        RecipeBatchStoragePolicy.rejectionMessage(profile, cookingDays)?.let {
+            return PlanningResult.Blocked(listOf(it))
+        }
         val allergy = AllergenTerms.parse(profile.allergens)
         if (allergy.unknown.isNotEmpty() || allergy.terms.isNotEmpty()) {
             return PlanningResult.Blocked(listOf(

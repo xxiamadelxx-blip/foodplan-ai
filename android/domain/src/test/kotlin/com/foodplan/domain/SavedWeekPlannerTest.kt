@@ -32,6 +32,31 @@ class SavedWeekPlannerTest {
         assertEquals(0,restored.days[2].meals[0].batchStartDay)
     }
 
+    @Test fun storedFiveDayBatchIsRejectedWhenOnlyRefrigeratorIsAvailable() {
+        val p = profile().copy(refrigeratorAvailable = true, freezerAvailable = false)
+        val baseline = base(p)
+        val original = SavedWeekPlanner.capture(baseline, p, emptyMap(), emptyMap())
+        val recipeId = baseline.days[0].meals[1].recipe.id
+        val servings = baseline.days[0].meals[1].servings
+        val invalidBatch = original.copy(mealsByDay = original.mealsByDay.mapIndexed { day, meals ->
+            meals.mapIndexed { slot, saved ->
+                if (slot != 1 || day !in 0..4) saved else saved.copy(
+                    recipeId = recipeId,
+                    servings = servings,
+                    batchStartDay = 0,
+                    batchDays = 5
+                )
+            }
+        })
+
+        val restored = SavedWeekPlanner.restore(
+            p, emptyMap(), emptyMap(), baseline, invalidBatch
+        ) as PlanningResult.Success
+
+        assertEquals(baseline.days, restored.days)
+        assertTrue(restored.days.none { day -> day.meals.any { it.batchDays > 4 } })
+    }
+
     @Test fun replacementRecipeStaysAfterRestore() {
         val p=profile()
         val original=base(p)

@@ -9,6 +9,7 @@ import com.foodplan.domain.SavedWeekSelection
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -60,6 +61,29 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("Настройки").performClick()
         rule.onNodeWithText("Изменить настройки").assertExists()
         rule.onNodeWithText("Пересмотреть пищевые предпочтения").assertExists()
+    }
+
+    @Test fun recipeScreenBlocksUnsafeBatchLengthAndShowsLeftoverGuidance() {
+        val noFreezer = profile.copy(
+            refrigeratorAvailable = true,
+            freezerAvailable = false
+        )
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(noFreezer, emptyMap(), automaticCatalogReadingEnabled = false)
+        } }
+        awaitPlanSettled()
+        rule.onNodeWithText("Рецепты").performClick()
+        rule.onNodeWithTag("home-meal-1").performClick()
+
+        rule.onNodeWithTag("home-batch-days-5").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithTag("home-batch-days-4").performScrollTo().assertIsEnabled()
+        rule.onNodeWithTag("home-batch-storage-warning")
+            .assertTextContains("морозильник", substring = true)
+        rule.onNodeWithText("Как хранить остатки").assertExists()
+        rule.onNodeWithTag("home-batch-days-4").performClick()
+        rule.onNodeWithTag("home-batch-storage-guidance")
+            .assertTextContains("холодильнике", substring = true)
+        rule.onNodeWithText("74 °C", substring = true).assertExists()
     }
 
     @Test fun settingFirstBudgetAfterOnboardingBuildsAProductionShoppingList() {

@@ -119,6 +119,9 @@ data class FoodProfile(
     val cookingMinutes: String = "45",
     val cookingEffort: CookingEffort = CookingEffort.FAST,
     val appliances: Set<String> = setOf("Плита", "Сковорода", "Кастрюля"),
+    /** Cold storage is separate from cooking equipment but affects safe batch sizes. */
+    val refrigeratorAvailable: Boolean = true,
+    val freezerAvailable: Boolean = false,
     val foodPortrait: FoodPortrait = FoodPortrait()
 )
 
@@ -216,7 +219,11 @@ object ProfileValidator {
         portrait.routine.weekendMealsPerDay?.let {
             if (it !in 1..6) add("Приёмов пищи в выходные: укажите число от 1 до 6.")
         }
-        if (portrait.routine.defaultCookAheadDays !in 1..4)
-            add("Для готовки на несколько дней выберите от 1 до 4 дней.")
+        val cookAheadDays = portrait.routine.defaultCookAheadDays
+        if (cookAheadDays !in 1..7) {
+            add("Для готовки на несколько дней выберите от 1 до 7 дней.")
+        } else {
+            RecipeBatchStoragePolicy.rejectionMessage(p, cookAheadDays)?.let(::add)
+        }
     }
 }

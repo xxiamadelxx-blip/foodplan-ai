@@ -52,7 +52,9 @@ class ProfilePersistenceTest {
             allergens = "арахис, молоко", disliked = "сельдерей",
             household = "2", mealsPerDay = "4", cookingMinutes = "30",
             cookingEffort = CookingEffort.ALL_OUT,
-            appliances = setOf("Плита", "Мультиварка", "Аэрогриль", "Сковорода")
+            appliances = setOf("Плита", "Мультиварка", "Аэрогриль", "Сковорода"),
+            refrigeratorAvailable = false,
+            freezerAvailable = true
         )
         ProfileStore(context).save(expected)
         val loaded = ProfileStore(context).snapshot.first()

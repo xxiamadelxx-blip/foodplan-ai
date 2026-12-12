@@ -22,7 +22,9 @@ data class OfflineRecipe(
     val sourceReference: String? = null,
     /** Measured mass of the edible finished dish, not a sum of raw ingredients. */
     val cookedYieldGrams: Int? = null,
-    val cookedYieldSourceReference: String? = null
+    val cookedYieldSourceReference: String? = null,
+    /** General safe handling guidance applies unless recipe-specific evidence overrides it. */
+    val storageGuidance: RecipeStorageGuidance = RecipeStorageGuidance()
 )
 enum class RecipeEvidenceStatus { GENERATED_TEMPLATE, CURATED_DRAFT, INDEPENDENTLY_VERIFIED }
 enum class MealType { BREAKFAST, MAIN }

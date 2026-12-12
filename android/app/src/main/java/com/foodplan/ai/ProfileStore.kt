@@ -112,6 +112,8 @@ class ProfileStore(
         val cooking = stringPreferencesKey("cooking")
         val cookingEffort = stringPreferencesKey("cookingEffort")
         val appliances = stringSetPreferencesKey("appliances")
+        val refrigeratorAvailable = booleanPreferencesKey("refrigerator_available_v1")
+        val freezerAvailable = booleanPreferencesKey("freezer_available_v1")
     }
     val snapshot: Flow<ProfileSnapshot> = dataStore.data.map { pref ->
         val fallback = FoodProfile()
@@ -143,6 +145,9 @@ class ProfileStore(
                 cookingMinutes = pref[Key.cooking] ?: fallback.cookingMinutes,
                 cookingEffort = CookingEffort.fromStorageId(pref[Key.cookingEffort]),
                 appliances = pref[Key.appliances] ?: fallback.appliances,
+                refrigeratorAvailable = pref[Key.refrigeratorAvailable]
+                    ?: fallback.refrigeratorAvailable,
+                freezerAvailable = pref[Key.freezerAvailable] ?: fallback.freezerAvailable,
                 foodPortrait = decodedPortrait
             ),
             previouslySaved = pref[Key.saved] ?: false,
@@ -571,6 +576,8 @@ class ProfileStore(
             prefs[Key.cooking] = p.cookingMinutes
             prefs[Key.cookingEffort] = p.cookingEffort.storageId
             prefs[Key.appliances] = p.appliances
+            prefs[Key.refrigeratorAvailable] = p.refrigeratorAvailable
+            prefs[Key.freezerAvailable] = p.freezerAvailable
             prefs[Key.foodPortrait] = FoodPortraitCodec.encode(p.foodPortrait)
             prefs[Key.saved] = true
         }

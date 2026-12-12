@@ -40,11 +40,35 @@ class MealRoutineTest {
             score(MealRepetitionPreference.COMFORT_FOODS))
     }
 
-    @Test fun firstCookAheadPreferenceIsSafeSingleMealAndCanExtendToFourDays() {
+    @Test fun cookAheadPreferenceAllowsSevenDaysButNeverAnOutOfRangeValue() {
         assertEquals(1, MealRoutinePreferences().defaultCookAheadDays)
-        assertTrue(ProfileValidator.errors(M3ActualWeekExport.fixtureProfile().copy(
+        val week = M3ActualWeekExport.fixtureProfile()
+        assertTrue(ProfileValidator.errors(week.copy(
+            refrigeratorAvailable = true,
+            freezerAvailable = true,
+            foodPortrait = FoodPortrait(routine = MealRoutinePreferences(
+                defaultCookAheadDays = 7
+            ))
+        )).isEmpty())
+        val refrigeratorOnly = week.copy(
+            refrigeratorAvailable = true,
+            freezerAvailable = false,
             foodPortrait = FoodPortrait(routine = MealRoutinePreferences(
                 defaultCookAheadDays = 5
+            ))
+        )
+        assertTrue(ProfileValidator.errors(refrigeratorOnly).any {
+            it.contains("морозильник", ignoreCase = true)
+        })
+        assertTrue(ProfileValidator.errors(week.copy(
+            refrigeratorAvailable = false,
+            foodPortrait = FoodPortrait(routine = MealRoutinePreferences(
+                defaultCookAheadDays = 2
+            ))
+        )).any { it.contains("холодильник", ignoreCase = true) })
+        assertTrue(ProfileValidator.errors(week.copy(
+            foodPortrait = FoodPortrait(routine = MealRoutinePreferences(
+                defaultCookAheadDays = 8
             ))
         )).any { it.contains("готовки на несколько дней") })
     }
