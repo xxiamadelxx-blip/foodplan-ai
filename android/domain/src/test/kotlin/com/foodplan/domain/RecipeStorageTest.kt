@@ -1,6 +1,7 @@
 package com.foodplan.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,5 +30,11 @@ class RecipeStorageTest {
             p.copy(refrigeratorAvailable = false, freezerAvailable = true)))
         assertEquals(7, RecipeBatchStoragePolicy.maxSafeBatchDays(
             p.copy(freezerAvailable = true)))
+    }
+
+    @Test fun leftoverInstructionsDoNotRequireReheatingColdServedMeals() {
+        val instructions = RecipeBatchStoragePolicy.leftoverInstructions(RecipeStorageGuidance())
+        assertTrue(instructions.contains("Если блюдо подают горячим"))
+        assertFalse(instructions.contains("Перед подачей разогрейте"))
     }
 }

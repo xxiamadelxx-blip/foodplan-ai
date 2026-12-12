@@ -45,8 +45,8 @@ object RecipeBatchStoragePolicy {
 
     fun leftoverInstructions(guidance: RecipeStorageGuidance): String =
         "Уберите остатки в холодильник при температуре не выше ${guidance.refrigeratorMaxTemperatureC} °C " +
-            "в течение ${guidance.refrigerateWithinHours} часов. Используйте за 3–4 дня; " +
-            "перед подачей разогрейте до ${guidance.reheatingTargetC} °C. " +
+            "в течение ${guidance.refrigerateWithinHours} часов. Используйте за 3–4 дня. " +
+            "Если блюдо подают горячим, разогрейте его до ${guidance.reheatingTargetC} °C. " +
             "Источник: USDA FSIS."
 
     fun batchInstructions(days: Int): String? = when {
