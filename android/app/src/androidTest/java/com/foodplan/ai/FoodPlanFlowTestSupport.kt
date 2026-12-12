@@ -174,6 +174,7 @@ internal object FoodPlanFlowTestSupport {
                     "budget=${state?.profile?.budgetRub}, " +
                     "diet=${state?.profile?.diet}, stores=${state?.profile?.stores}, " +
                     "maxStoreVisits=${state?.profile?.maxStoreVisits}, " +
+                "appliances=${state?.profile?.appliances}, " +
                     "excluded=${state?.profile?.foodPortrait?.restrictions?.excludedIngredientIds}, " +
                     "allergens=${state?.profile?.allergens}, pantry=${state?.pantryGrams}, " +
                     "pantryItems=${state?.pantryItems}, " +

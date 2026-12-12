@@ -670,6 +670,12 @@ class FoodPlanAppFlowTest {
         rule.onNodeWithText("Духовка").assertIsNotSelected()
         rule.onNodeWithText("Сохранить изменения").performClick()
 
+        val expectedKitchen = fullKitchen - "Духовка"
+        rule.onNodeWithText("Настройки").performClick()
+        rule.onNodeWithText(
+            "Техника: ${expectedKitchen.sorted().joinToString(", ")}"
+        ).assertExists()
+
         val editedProfile = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the oven was removed from the saved kitchen profile"
         ) { "Духовка" !in it.profile.appliances }
