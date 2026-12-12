@@ -108,6 +108,34 @@ def visible_row_has_label(rows, label):
     return any(name == label for name, _amount in rows)
 
 
+def assert_kitchen_plan_reconciled(nodes, stale_recipe_name, retained_recipe_name):
+    """Fail if the cold-launched UI restores the removed-tool pin or drops a safe pin."""
+    visible = "\n".join(
+        value for node in nodes for value in (node.get("text", ""),
+                                               node.get("content-desc", ""))
+    )
+    if stale_recipe_name in visible:
+        raise RuntimeError("STALE_OVEN_RECIPE_RESTORED: " + stale_recipe_name)
+    if retained_recipe_name not in visible:
+        raise RuntimeError("COMPATIBLE_PIN_NOT_RESTORED: " + retained_recipe_name)
+
+
+def assert_shopping_product_count(nodes, expected_count):
+    """Check the user-facing grocery count against the replanned need rows."""
+    pattern = re.compile(r"На \d+ чел\. · (\d+) продуктов")
+    counts = {
+        int(match.group(1))
+        for node in nodes
+        for value in (node.get("text", ""), node.get("content-desc", ""))
+        if (match := pattern.search(value))
+    }
+    if expected_count not in counts:
+        raise RuntimeError(
+            "RECOMPUTED_SHOPPING_COUNT_MISMATCH: expected " +
+            str(expected_count) + ", visible " + str(sorted(counts))
+        )
+
+
 def center(bounds):
     match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
     if not match:
@@ -190,6 +218,11 @@ def screenshot(path):
     if completed.returncode != 0 or not completed.stdout.startswith(b"\x89PNG"):
         raise RuntimeError("SCREENSHOT_FAILED")
     path.write_bytes(completed.stdout)
+
+
+def assert_text_absent(nodes, text, failure_code):
+    if any(matches_text(node, text) for node in nodes):
+        raise RuntimeError(failure_code + ": " + text)
 
 
 def capture_failure_diagnostics(output_dir: Path):
@@ -369,6 +402,76 @@ def run_probe(output_dir: Path):
         )
         evidence["steps"].append("weekly_shopping_list_remains_visible_after_restart")
         screenshot(output_dir / "05-restored-weekly-shopping.png")
+
+        # A second isolated scenario follows a real Settings edit in the
+        # production Compose flow, then kills the app process from ADB. This
+        # verifies the repaired week, its compatible pin and derived shopping
+        # count after MainActivity reconstructs from the actual DataStore file.
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "pm", "clear", PACKAGE)
+        evidence["steps"].append("kitchen_restart_fixture_isolated_on_emulator")
+        kitchen_result = adb(
+            "shell", "am", "instrument", "-w", "-r",
+            "-e", "class",
+            "com.foodplan.ai.M5KitchenColdRestartSeedTest#editKitchenAndPersistSafeWeekForExternalColdRelaunch",
+            "-e", "foodplan_m5_kitchen_seed", "1", RUNNER, timeout=240
+        )
+        if not re.search(r"\bOK\s*\(1\s+test\)", kitchen_result) or "FAILURES" in kitchen_result:
+            raise RuntimeError("KITCHEN_EDIT_UI_SEED_FAILED: " + kitchen_result[-1800:])
+        evidence["steps"].append("production_settings_edit_removed_oven_and_saved_safe_week")
+        stale_recipe_name = adb(
+            "exec-out", "run-as", PACKAGE, "cat",
+            "files/m5-kitchen-stale-recipe-name.txt"
+        ).strip()
+        retained_recipe_name = adb(
+            "exec-out", "run-as", PACKAGE, "cat",
+            "files/m5-kitchen-retained-recipe-name.txt"
+        ).strip()
+        shopping_product_count_raw = adb(
+            "exec-out", "run-as", PACKAGE, "cat",
+            "files/m5-kitchen-shopping-product-count.txt"
+        ).strip()
+        if not stale_recipe_name or not retained_recipe_name or stale_recipe_name == retained_recipe_name:
+            raise RuntimeError("INVALID_KITCHEN_RESTART_FIXTURE_RECIPE_MARKERS")
+        if not shopping_product_count_raw.isdigit():
+            raise RuntimeError("INVALID_KITCHEN_RESTART_SHOPPING_COUNT_MARKER")
+        shopping_product_count = int(shopping_product_count_raw)
+        evidence["kitchen_removed_recipe"] = stale_recipe_name
+        evidence["kitchen_retained_pin"] = retained_recipe_name
+        evidence["kitchen_shopping_product_count"] = shopping_product_count
+
+        adb("shell", "am", "force-stop", PACKAGE)
+        if pid():
+            raise RuntimeError("KITCHEN_EDIT_FORCE_STOP_DID_NOT_KILL_PROCESS")
+        evidence["steps"].append("adb_force_stop_after_actual_kitchen_edit")
+        adb("shell", "am", "start", "-W", "-n", COMPONENT, timeout=60)
+        kitchen_pid = pid()
+        if not re.fullmatch(r"\d+", kitchen_pid):
+            raise RuntimeError("KITCHEN_EDIT_APP_DID_NOT_COLD_LAUNCH")
+        last_xml, nodes = await_ui("Покупки на неделю")
+        if any(matches_text(node, "Настроим питание один раз") for node in nodes):
+            raise RuntimeError("ONBOARDING_REAPPEARED_AFTER_KITCHEN_EDIT_RESTART")
+        evidence["kitchen_edit_relaunch_pid"] = kitchen_pid
+        evidence["steps"].append("cold_relaunch_opened_saved_kitchen_profile")
+
+        last_xml, nodes = open_tab(nodes, "Рецепты", "Меню и рецепты")
+        last_xml, nodes = await_ui_scrolling("День 1", direction="backward")
+        tap_label(nodes, "День 1")
+        last_xml, nodes = read_ui()
+        assert_text_absent(nodes, stale_recipe_name, "STALE_OVEN_RECIPE_RESTORED")
+        last_xml, nodes = await_ui_scrolling(retained_recipe_name)
+        assert_kitchen_plan_reconciled(nodes, stale_recipe_name, retained_recipe_name)
+        evidence["steps"].append("safe_meal_and_compatible_pin_visible_after_cold_relaunch")
+        screenshot(output_dir / "06-kitchen-edit-cold-relaunch-menu.png")
+
+        tap_label(nodes, "Продукты")
+        last_xml, nodes = await_ui_scrolling("Продукты на 7 дней", direction="backward")
+        last_xml, nodes = await_ui_scrolling(
+            f"· {shopping_product_count} продуктов", max_swipes=16
+        )
+        assert_shopping_product_count(nodes, shopping_product_count)
+        evidence["steps"].append("recomputed_weekly_shopping_count_visible_after_cold_relaunch")
+        screenshot(output_dir / "07-kitchen-edit-cold-relaunch-shopping.png")
 
         evidence["status"] = "PASS_EMULATOR_OS_FORCE_STOP_COLD_RELAUNCH"
         evidence["release_gate"] = "BLOCKED_EXTERNAL_PHYSICAL_ANDROID_AND_M2_M4"

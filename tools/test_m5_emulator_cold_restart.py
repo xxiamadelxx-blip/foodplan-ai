@@ -91,6 +91,32 @@ class ColdRestartHostTests(unittest.TestCase):
         self.assertTrue(cold.visible_row_has_label(rows, "Сыр Гауда"))
         self.assertFalse(cold.visible_row_has_label(rows, "Рис"))
 
+    def test_kitchen_relaunch_requires_safe_replanned_meal_and_kept_pin(self):
+        nodes = cold.xml_nodes("""<hierarchy>
+<node text="Меню и рецепты"/>
+<node text="Овсяная каша с яблоком"/>
+<node text="Тушёная курица с гречкой"/>
+</hierarchy>""")
+        cold.assert_kitchen_plan_reconciled(
+            nodes, "Омлет из духовки", "Тушёная курица с гречкой")
+        with self.assertRaisesRegex(RuntimeError, "STALE_OVEN_RECIPE_RESTORED"):
+            cold.assert_kitchen_plan_reconciled(
+                cold.xml_nodes("""<hierarchy>
+<node text="Омлет из духовки"/><node text="Тушёная курица с гречкой"/>
+</hierarchy>"""), "Омлет из духовки", "Тушёная курица с гречкой")
+        with self.assertRaisesRegex(RuntimeError, "COMPATIBLE_PIN_NOT_RESTORED"):
+            cold.assert_kitchen_plan_reconciled(
+                cold.xml_nodes("""<hierarchy><node text="Овсяная каша"/></hierarchy>"""),
+                "Омлет из духовки", "Тушёная курица с гречкой")
+
+    def test_kitchen_relaunch_shopping_count_matches_recomputed_week(self):
+        nodes = cold.xml_nodes("""<hierarchy>
+<node text="На 2 чел. · 19 продуктов"/>
+</hierarchy>""")
+        cold.assert_shopping_product_count(nodes, 19)
+        with self.assertRaisesRegex(RuntimeError, "RECOMPUTED_SHOPPING_COUNT_MISMATCH"):
+            cold.assert_shopping_product_count(nodes, 18)
+
     @patch("m5_emulator_cold_restart.adb")
     def test_taps_actual_accessibility_label_not_fixed_coordinates(self, fake_adb):
         nodes = cold.xml_nodes(UI)
