@@ -678,7 +678,8 @@ class FoodPlanAppFlowTest {
         FoodPlanFlowTestSupport.awaitTag(rule, "home-meal-0")
         rule.onNodeWithTag("home-pinned-warning").assertExists()
         rule.onNodeWithText(ovenBreakfast.name).assertDoesNotExist()
-        rule.onNodeWithText(compatibleMain.name).assertExists()
+        rule.onNodeWithTag("home-meal-1")
+            .assertTextContains(compatibleMain.name, substring = true)
         ScreenshotEvidence.capture("foodplan-kitchen-without-oven.png")
 
         val updated = FoodPlanFlowTestSupport.awaitSnapshot(
