@@ -9,7 +9,7 @@ E2E and MVP build. This explicit revision supersedes the older M0→M6 work orde
 below; those records remain QA history. Stop mass recipe intake while the core
 business flow is incomplete. Keep the existing recipe work and safety evidence.
 Current module statuses and next action belong in `MILESTONES.md`; the detailed
-audit is `docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md`.
+audit is `docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md`.
 
 ## Product UX is a hard contract
 

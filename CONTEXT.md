@@ -7,17 +7,14 @@
 
 Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Последний
 проверенный code/test SHA
-[`effc7308c99af56d0faa6f5cba105101369848da`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/effc7308c99af56d0faa6f5cba105101369848da).
-Android CI [#49031031977](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031977):
-**529/529 domain**, **1/1 app unit**, debug APK, **126/126 Android UI**,
-**10/10 OS force-stop/cold-relaunch** на эмуляторе. Production UI проверяет
-изменение кухни с духовкой на кухню без духовки, сохраняет совместимую
-закреплённую еду, удаляет несовместимую и пересчитывает покупки. Полная
-Compose-композиция приложения пересоздаётся из того же DataStore; опасная
-карточка не возвращается, закреплённый рецепт и список продуктов сохраняются.
-Отдельный M5 OS force-stop пока использует общую pantry/batch fixture, не эту
-конкретную правку кухни. Физический Android не тестировался. Подробности:
-[Gauntlet effc7308](docs/qa/GAUNTLET_20261212_EFFC7308.md).
+[`900a476cae9e30354bad7699263e85342f5452ab`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/900a476cae9e30354bad7699263e85342f5452ab).
+Android CI [#49034129181](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129181):
+domain/JVM and debug APK build PASS, **127/127 Android UI**, **16/16 M5 OS
+force-stop/cold-relaunch checks** on an emulator. The M5 flow edits the kitchen
+through production Settings UI, host-stops the process with ADB, cold-launches
+`MainActivity`, then confirms that an oven recipe stays absent, a compatible
+pinned meal returns and shopping matches the saved week. Physical Android was
+not tested. See [Gauntlet 900a476](docs/qa/GAUNTLET_20261212_900A476.md).
 
 Изменение профиля кухни теперь автоматически сохраняет восстановленный
 `SavedWeekSelection`, если fingerprint профиля изменился. Перед записью
@@ -31,24 +28,26 @@ M2 documentary methods/raw K/P/F/C — 150/150 каждый, cooked-component au
 9 записей. Полный M2 остаётся OPEN: whole-dish yield/retention, nutritional
 adequacy и актуальные аллергенные labels/traces точных SKU не подтверждены. M3
 production export — 7 дней / 21 блюдо / 31 потребность; это aggregation-only.
-Текущий M4 PR gate [#49031031963](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031963)
+Текущий M4 PR gate [#49034129197](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129197)
 прошёл offline checks; чтение новых публичных цен пропущено защитой PR. Последнее
 отдельное live evidence [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912):
 35/35 публичных страниц, 28/31 точная полная фасовка, известная часть 7 786,98 ₽;
 banana/egg/oil и полный итог UNKNOWN.
 
-M6 [#49031031992](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031992)
+M6 [#49034129170](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129170)
 подтвердил emulator update/profile restore versionCode 8→9 с disposable signer.
-Артефакт [#16641521501](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49031031992/artifacts/16641521501)
+Артефакт [#16641844445](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129170/artifacts/16641844445)
 содержит unsigned/non-installable APK; digest ZIP
-`sha256:ab17cbb3bb8dc7d2b7dc37670e85346b63e8b40fffb9d1c03b3e873f2fe810c`.
+`sha256:f591326d27f1db161efb22626cedda5cf65cf5ead2aa0af089a41844258f6a62`.
 Физический телефон, production signing и публичный APK не подтверждены.
 
 Бизнес-логика и сквозной UX остаются главным приоритетом; массовое наполнение
 рецептов приостановлено. M8 функционального MVP и distributable release остаётся
-OPEN. Следующая работа: проверить изменение кухни в M5 ADB force-stop flow,
-затем после холодного запуска сверить безопасное меню, совместимый pin и
-пересчитанное число покупок через реальный Android UI.
+OPEN. Следующая работа: проверить на полном семидневном production planner, что
+гибкие параметры пищевого портрета и личные КБЖУ-ориентиры действительно меняют
+результат по ожидаемому пути (ранжирование, количество блюд или порции), сохраняя
+строгие ограничения выше предпочтений. Полный точный SKU аллергенный статус
+остаётся UNKNOWN.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 

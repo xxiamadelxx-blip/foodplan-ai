@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 · kitchen edit survives OS force-stop and cold launch
+
+- Exact code/test SHA [`900a476cae9e30354bad7699263e85342f5452ab`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/900a476cae9e30354bad7699263e85342f5452ab) extends M5 from Compose remount to real emulator process death: production Settings removes the oven; host ADB force-stops FoodPlan; `MainActivity` is cold-launched; assertions confirm the oven-dependent meal stays absent, compatible pin returns, and shopping equals the saved week.
+- Android CI [#49034129181](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129181) passed **127/127 Android UI tests** and **16/16 M5 emulator checks**. Screenshot artifact [#16642552579](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129181/artifacts/16642552579); M5 evidence artifact [#16643365364](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129181/artifacts/16643365364), ZIP SHA-256 `a98ec369ab9755d4280a50b255fc6ba6c9fa0611fc680e6f18260a7011833db5`.
+- M6 [#49034129170](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129170) passed emulator update/profile restore using disposable signing. Its release artifact [#16641844445](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129170/artifacts/16641844445) is unsigned/non-installable. M4 offline gate [#49034129197](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49034129197) passed; public reads were skipped by the PR guard. Physical-phone behavior and production signing are not verified.
+- Functional MVP/release remain OPEN. Next: verify end-to-end influence of flexible food-portrait parameters and personal macro targets on the real week planner. See [Gauntlet 900a476](docs/qa/GAUNTLET_20261212_900A476.md).
+
 ## 2026-12-12 · restore kitchen-replanned week from DataStore
 
 - Test SHA [`effc7308c99af56d0faa6f5cba105101369848da`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/effc7308c99af56d0faa6f5cba105101369848da) remounts the complete production Compose app after the user removes the oven. The app reloads the same DataStore, keeps the compatible pinned meal, does not restore the incompatible oven meal, and preserves the recomputed shopping aggregation.
