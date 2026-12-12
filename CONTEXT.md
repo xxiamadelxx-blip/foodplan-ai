@@ -1,19 +1,19 @@
 # CONTEXT.md · FoodPlan AI: постоянные требования и продуктовые решения
 
-**Дата последнего уточнения: 2026-12-09. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
+**Дата последнего уточнения: 2026-12-12. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
 
-## Проверенный снимок реализации · 09.12.2026
+## Проверенный снимок реализации · 12.12.2026
 
-Рабочая ветка: m4/integrated-retail-20261022, draft PR #3. Последний завершённый exact code/test SHA [479ad8c4bd304b2a1c993da9cae7c2d8e698faa4](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/479ad8c4bd304b2a1c993da9cae7c2d8e698faa4), Android CI [#48332817715](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48332817715).
+Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Точный code/test SHA [`14181ecabc62534c3c2409ad8286cdbb52d1f5ff`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/14181ecabc62534c3c2409ad8286cdbb52d1f5ff). Android CI [#49017730940](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49017730940): **528/528 domain**, **1/1 app unit**, debug APK, **125/125 Android UI**, **10/10 OS force-stop/cold-relaunch** на эмуляторе. Предыдущий initial-plan timeout больше не воспроизводится в этой suite; физический Android не тестировался. Подробный результат: [Gauntlet 14181ec](docs/qa/GAUNTLET_20261212_14181ECA.md).
 
-Static/JVM/debug APK — PASS. Android emulator UI — FAIL, 119/121: settingFirstBudgetAfterOnboardingBuildsAProductionShoppingList не дождался home-plan-settled за 30 s; coreOfflineFlowShowsRealShoppingThenSevenDaysWithoutRetailerService остался в home-plan-computing после 90 s. Lifecycle markers показывают, что оба эффекта начинают работу, но не доходят до первой строки внутри withContext(Dispatchers.Default). Предыдущая попытка собирать worker stack через System.err не попала в GitHub Actions log; причина задержки dispatcher всё ещё не установлена. Не повышать таймауты.
+Пакет исправил leftovers copy: холодно подаваемое блюдо больше не предлагается разогревать безусловно; для горячей подачи остаётся температурный ориентир 74 °C. Общая инструкция хранения ссылается на USDA FSIS, но не сертифицирует заморозку/качество конкретного рецепта.
 
-Текущий stuck-screen artifact [#16299509712](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48332817715/artifacts/16299509712). M5 OS force-stop/cold relaunch: 10/10 PASS на Android emulator [artifact #16299189890](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48332817715/artifacts/16299189890); физический телефон этим не проверен. QA debug APK [#16298888818](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48332817715/artifacts/16298888818).
+M2 documentary methods/raw K/P/F/C — 150/150 каждый, cooked-component audit — 9 записей. Полный M2 остаётся OPEN: whole-dish yield/retention, nutritional adequacy и актуальные аллергенные labels/traces точных SKU не подтверждены. M3 production export — 7 дней / 21 блюдо / 31 потребность; это aggregation-only. Текущий M4 PR gate [#49017730963](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49017730963) прошёл offline и пропустил live reads по PR guard. Последнее отдельное live evidence [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 публичных страниц, 28/31 точная полная фасовка, известная часть 7 786,98 ₽; banana/egg/oil и полный итог UNKNOWN.
 
-M2 documentary methods/raw K/P/F/C — 150/150 каждый; cooked-component audit — 9 записей. M2 overall остаётся OPEN: whole-dish yield/retention/adequacy и текущая точная аллергенная маркировка/следы SKU не подтверждены. M3 production export — 7 дней / 21 блюдо / 31 потребность; это PASS_AGGREGATION_ONLY, не доказательство достаточности. M4 [#48332817545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48332817545) прошёл offline-контроли, live public-price checks были пропущены PR guard. Последнее live evidence остаётся 35/35 страниц, 28/31 exact packs, известная сумма 7 745,56 ₽; полный итог UNKNOWN. M6 [#48332817058](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48332817058) прошёл emulator update/profile restore с одноразовой CI-подписью; artifact [#16298274502](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/48332817058/artifacts/16298274502) unsigned/non-installable. Постоянная release-подпись и публичный APK не подтверждены.
+M6 [#49017730957](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49017730957) подтвердил emulator update/profile restore versionCode 8→9 с disposable signer. Артефакт [#16635083700](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49017730957/artifacts/16635083700) unsigned/non-installable. Физический телефон, production signing и публичный APK не подтверждены.
 
-Бизнес-логика и сквозной UX остаются главным приоритетом; массовое наполнение рецептов приостановлено. Следующее действие: выводить timeout snapshot в Android Logcat tag, который уже сохраняет workflow, затем по состояниям DefaultDispatcher-потоков исправить подтверждённую причину запуска планирования. M8 остаётся OPEN до полного Android-пути и пригодного release APK.
+Бизнес-логика и сквозной UX остаются главным приоритетом; массовое наполнение рецептов приостановлено. M8 функционального MVP и distributable release остаётся OPEN. Следующая работа: расширять только source-backed цены и фасовки для выбранного магазина и проверять контрфакты профиля/магазина/бюджета, сохраняя неизвестные позиции UNKNOWN.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 
@@ -21,7 +21,7 @@ M2 documentary methods/raw K/P/F/C — 150/150 каждый; cooked-component au
 является метрикой прогресса. Приоритет — сквозная бизнес-логика персонального
 рациона и объединение уже имеющихся частей приложения. Текущий порядок M1–M8
 зафиксирован в `MILESTONES.md`; детальная карта фактических связей —
-`docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261207.md`. Старые M0–M6 результаты остаются
+`docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md`. Старые M0–M6 результаты остаются
 историей QA и не меняют новый порядок.
 
 ### Продуктовая спецификация, подтверждённая 08.12.2026
