@@ -73,7 +73,7 @@ class FoodPlanHomeScreenTest {
         } }
         awaitPlanSettled()
         rule.onNodeWithText("Рецепты").performClick()
-        rule.onNodeWithTag("home-meal-1").performClick()
+        rule.onNodeWithTag("home-meal-1").performScrollTo().performClick()
 
         rule.onNodeWithText("Готовить на сколько дней?").assertExists()
         rule.onAllNodesWithTag("home-batch-days-5").assertCountEquals(0)
