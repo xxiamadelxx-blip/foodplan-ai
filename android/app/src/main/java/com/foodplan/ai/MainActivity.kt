@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.ProfileValidator
+import com.foodplan.domain.SavedWeekPlanner
 import com.foodplan.domain.SavedWeekSelection
 import com.foodplan.domain.PurchasePack
 import kotlinx.coroutines.flow.first
@@ -207,10 +208,23 @@ fun FoodPlanApp(
             onSaveWeekSelection = { selected, completed ->
                 scope.launch {
                     val saved = try {
-                        store.saveWeekSelection(selected)
-                        withTimeoutOrNull(5_000) {
-                            store.snapshot.first { it.savedWeekSelection == selected }
-                        } != null
+                        val current = store.snapshot.first()
+                        val fingerprint = SavedWeekPlanner.profileFingerprint(
+                            current.profile, current.tasteVotes, current.pantryGrams
+                        )
+                        if (selected.profileFingerprint != fingerprint) {
+                            false
+                        } else {
+                            store.saveWeekSelection(selected)
+                            withTimeoutOrNull(5_000) {
+                                store.snapshot.first {
+                                    it.savedWeekSelection == selected &&
+                                        SavedWeekPlanner.profileFingerprint(
+                                            it.profile, it.tasteVotes, it.pantryGrams
+                                        ) == selected.profileFingerprint
+                                }
+                            } != null
+                        }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {

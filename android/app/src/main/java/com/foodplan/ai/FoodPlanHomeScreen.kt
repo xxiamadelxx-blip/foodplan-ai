@@ -123,6 +123,10 @@ fun FoodPlanHomeScreen(
     var completedInitialPlanInput by remember {
         mutableStateOf<InitialWeekPlanInput?>(null)
     }
+    var weekSelectionSaving by remember { mutableStateOf(false) }
+    var weekSelectionSaveError by remember { mutableStateOf<String?>(null) }
+    var weekSelectionSaveMessage by remember { mutableStateOf<String?>(null) }
+    var weekSelectionSaveRequest by remember { mutableIntStateOf(0) }
     val planningInProgress = completedInitialPlanInput != initialPlanInput
     val visiblePlan = if (planningInProgress) {
         PlanningResult.Blocked(listOf("Составляем меню…"))
@@ -139,6 +143,10 @@ fun FoodPlanHomeScreen(
         fun outcome(result: PlanningResult) =
             if (result is PlanningResult.Success) "success" else "blocked"
 
+        weekSelectionSaveRequest++
+        weekSelectionSaving = false
+        weekSelectionSaveError = null
+        weekSelectionSaveMessage = null
         trace("effect-start")
         val restored = try {
             withContext(Dispatchers.Default) {
@@ -167,6 +175,36 @@ fun FoodPlanHomeScreen(
             trace("state-commit-${outcome(restored)}")
             planned = restored
             completedInitialPlanInput = initialPlanInput
+            val savedSelection = savedWeekSelection
+            val updatedProfileFingerprint = SavedWeekPlanner.profileFingerprint(
+                initialPlanInput.profile, initialPlanInput.votes,
+                initialPlanInput.pantryGrams
+            )
+            if (restored is PlanningResult.Success && savedSelection != null &&
+                savedSelection.profileFingerprint != updatedProfileFingerprint
+            ) {
+                val reconciledSelection = SavedWeekPlanner.capture(
+                    restored, initialPlanInput.profile, initialPlanInput.votes,
+                    initialPlanInput.pantryGrams
+                )
+                weekSelectionSaveRequest++
+                val request = weekSelectionSaveRequest
+                weekSelectionSaving = true
+                weekSelectionSaveError = null
+                weekSelectionSaveMessage = null
+                onSaveWeekSelection(reconciledSelection) { saved ->
+                    if (request == weekSelectionSaveRequest) {
+                        weekSelectionSaving = false
+                        if (saved) {
+                            weekSelectionSaveMessage =
+                                "Меню обновлено под новые настройки и сохранено."
+                        } else {
+                            weekSelectionSaveError =
+                                "Не удалось сохранить обновлённое меню. Повторите попытку."
+                        }
+                    }
+                }
+            }
         }
     }
     var weekRevision by remember { mutableIntStateOf(0) }
@@ -174,10 +212,6 @@ fun FoodPlanHomeScreen(
     var automaticMealChanges by remember { mutableIntStateOf(0) }
     var automaticMealChangesUsedManualPrices by remember { mutableStateOf(false) }
     var automaticMealChangesUsedRetailerPrices by remember { mutableStateOf(false) }
-    var weekSelectionSaving by remember { mutableStateOf(false) }
-    var weekSelectionSaveError by remember { mutableStateOf<String?>(null) }
-    var weekSelectionSaveMessage by remember { mutableStateOf<String?>(null) }
-    var weekSelectionSaveRequest by remember { mutableIntStateOf(0) }
     fun commitWeekPlan(
         updated: PlanningResult.Success,
         automaticChanges: Int = 0,
