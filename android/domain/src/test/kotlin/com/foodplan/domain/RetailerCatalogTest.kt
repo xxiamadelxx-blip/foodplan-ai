@@ -493,6 +493,8 @@ class RetailerCatalogTest {
         assertFalse(estimate.verifiedForCheckout)
         assertEquals("egg",RetailerVariantRiskRegistry.riskFor(
             "https://vkusvill.ru/goods/yaytso-kurinoe-s1-15544/?ref=home")?.ingredientId)
+        assertEquals(7,RetailerVariantRiskRegistry.riskFor(
+            "https://vkusvill.ru/goods/yaytso-kurinoe-s1-15544/?ref=home")?.observedSupplierCount)
     }
 
     @Test fun multiPackWholeMassDeterminesNumberOfPackages() {
