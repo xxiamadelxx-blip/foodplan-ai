@@ -147,19 +147,19 @@ class FoodPlanAppFlowTest {
             surveyed.profile.foodPortrait.routine.noveltyPreference)
         rule.onNodeWithText("Покупки на неделю").assertIsDisplayed()
 
-        // Set an exact arbitrary budget and store through the actual Products section.
+        // Profile A: set its 100 ₽ limit through the actual Products section.
         val exactBudgetInput = rule.onNodeWithTag("home-weekly-budget-exact-input")
         exactBudgetInput.assertIsDisplayed()
-        exactBudgetInput.performTextReplacement("356")
-        exactBudgetInput.assertTextContains("356")
+        exactBudgetInput.performTextReplacement("100")
+        exactBudgetInput.assertTextContains("100")
         exactBudgetInput.performImeAction()
         rule.onNodeWithText("Собрать список на неделю")
             .assertIsEnabled()
             .performScrollTo()
             .performClick()
         rule.waitForIdle()
-        val configured = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "the exact weekly budget") {
-            it.profile.budgetRub == "356"
+        val configured = FoodPlanFlowTestSupport.awaitSnapshot(rule, store, "profile A's exact minimum weekly budget") {
+            it.profile.budgetRub == "100" && it.savedWeekSelection != null
         }
         ScreenshotEvidence.capture("foodplan-after-budget.png")
         assertEquals(setOf("Пятёрочка"), configured.profile.stores)
@@ -169,7 +169,10 @@ class FoodPlanAppFlowTest {
             "salmon" in configured.profile.foodPortrait.preferences.dislikedIngredientIds)
         FoodPlanFlowTestSupport.awaitTag(rule, "home-unknown-purchase-needs")
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
+        rule.onNodeWithText("На неделю: 100 ₽", substring = true).assertExists()
         rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+            .assertExists()
+        rule.onNodeWithText("Пока нет достаточных актуальных цен", substring = true)
             .assertExists()
 
         // Check the production planner result for this saved UI profile, then use the UI to edit one meal.
@@ -181,6 +184,25 @@ class FoodPlanAppFlowTest {
         val baseline = baselineResult as PlanningResult.Success
         assertEquals(7, baseline.days.size)
         assertEquals(21, baseline.days.sumOf { it.meals.size })
+        assertTrue("Profile A's disliked salmon preference must reach deterministic ranking",
+            "salmon" in configured.profile.foodPortrait.preferences.dislikedIngredientIds)
+        val neutralTasteProfile = configured.profile.copy(
+            foodPortrait = configured.profile.foodPortrait.copy(
+                preferences = configured.profile.foodPortrait.preferences.copy(
+                    dislikedIngredientIds = configured.profile.foodPortrait.preferences
+                        .dislikedIngredientIds - "salmon"
+                )
+            )
+        )
+        val neutralTasteResult = RecipeConstructor.constructWeek(
+            neutralTasteProfile, configured.tasteVotes, configured.pantryGrams
+        )
+        assertTrue("The control profile must remain plannable",
+            neutralTasteResult is PlanningResult.Success)
+        val neutralTasteWeek = neutralTasteResult as PlanningResult.Success
+        assertTrue("Disliking salmon must change the week ranking when safe alternatives exist",
+            baseline.days.flatMap { it.meals }.map { it.recipe.id } !=
+                neutralTasteWeek.days.flatMap { it.meals }.map { it.recipe.id })
         assertTrue("Every planned recipe must fit the kitchen profile saved in onboarding",
             baseline.days.flatMap { it.meals }.all { meal ->
                 meal.recipe.preparation.requiredEquipment.all {

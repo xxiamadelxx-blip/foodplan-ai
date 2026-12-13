@@ -1,41 +1,37 @@
 # FoodPlan AI · MILESTONES
 
-Последняя ревизия: 13.12.2026. Рабочая ветка m4/integrated-retail-20261022,
-draft PR #3. Проверенный code/test SHA [518291200d5c19c9380598b3f5b67da9b204bb2b](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/518291200d5c19c9380598b3f5b67da9b204bb2b).
+Последняя ревизия: 13.12.2026. Cloud checkout `codex/foodplan-store-e2e-4e83`
+отслеживает `origin/m4/integrated-retail-20261022`, draft PR #3. Проверенный
+code/test SHA [1f53480213960528dcb8c53efbc4722ce4f9d0c6](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/1f53480213960528dcb8c53efbc4722ce4f9d0c6).
 
-Android CI [#49067045317](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045317) прошёл JVM/domain и debug APK,
-**133/133 Android UI tests** и **16/16 M5 emulator OS force-stop/cold-relaunch
-steps**. Production Settings → DataStore → shopping проверяет срок запасов:
-просроченный рис остаётся отображён в запасах, но не вычитает потребность; после
-исправления даты на будущую запись исчезает из покупок, выбранная неделя
-сохраняется. Также проходит whole-package 900 г rice purchase/surplus UI flow,
-добавленный на предыдущем проверенном SHA. Скриншоты
-[#16657266426](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045317/artifacts/16657266426), ZIP SHA-256
-`5e8d9061539294680cc14c341f1c42c890a803ad859bf1dad394f651f4d92623`; M5
-[#16657051974](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045317/artifacts/16657051974), ZIP SHA-256
-`1e22a2e81926359c77e21c2cfdec9bcb78f43ea61a3d0cf26b468e63503bb951`.
-Первая попытка [#49065684028](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49065684028) проверила правильную строку
-на экране, но упала на matcher без `substring=true`; исправленный exact-SHA suite
-прошёл. Это проверка эмулятора, не физического Android.
+Android CI [#49074264914](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49074264914) прошёл static/JVM, debug APK,
+**133/133 Android UI tests** и **17/17 M5 OS force-stop/cold-relaunch шагов**
+на эмуляторе. После OS force-stop и нового app PID тест подтверждает сохранение
+той же недели, количества/срока просроченной говядины, предупреждения и нужной
+покупки; пригодная часть запасов исключает закрытую позицию. M5 artifact
+[#16660010664](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49074264914/artifacts/16660010664), ZIP SHA-256
+`dab55e6f7633e3de241c3a0a79d1bf1ea9b50589ad5d0950496ea3e4ac9fb66a`; UI
+screenshots [#16659876274](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49074264914/artifacts/16659876274), ZIP SHA-256
+`3afdd3fd89421beb65f2a3d377f945fbba42aa761a87cd96cb6592f454ea9073`.
+Подробный [Gauntlet expired-stock cold restart](docs/qa/GAUNTLET_20261213_EXPIRED_STOCK_COLD_RESTART_1F534802.md).
+Это результат на эмуляторе, не на физическом Android.
 
 M4 live evidence [#49058724328](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058724328): 35/35 официальных страниц
 Магнита; 28/31 точных фасовок для текущей недели; известная часть 7 847,58 ₽.
 Банан/яйца/масло и полная сумма остаются UNKNOWN. При 356 ₽ частичная корзина
 составляет 344,93 ₽ за 7 продуктов и оставляет 25 потребностей непокрытыми.
-PR gate [#49067045365](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045365) прошёл offline и не добавил live
+Текущий PR gate [#49074264902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49074264902) прошёл offline и не добавил live
 price evidence. Это не подтверждает полноценную неделю.
 
-M6 [#49067045334](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045334) прошёл обновление на эмуляторе versionCode
-8→9 и восстановление синтетического профиля с ephemeral signer. Артефакт
-[#16656881044](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045334/artifacts/16656881044), ZIP SHA-256
-`088add16fa740da066e08bd8ce695e173b283168cdbbb65613892da319dd4795`; APK SHA-256
-`310bea0c4afa76203cc5e4a67865c07e374ec06c9929bb46902d20f4bd91449f` — unsigned,
+M6 [#49074264903](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49074264903) прошёл emulator installed-update/profile-restore
+smoke с ephemeral signer. Артефакт [#16658943261](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49074264903/artifacts/16658943261), ZIP SHA-256
+`1f697e844ac74f5902b61a2fbfd7757e6391faf5fe39d7ce0251bac874496dc0` — unsigned,
 non-installable. Production signing and physical update remain unverified.
 
 M2: methods 150/150, raw K/P/F/C 150/150 and 9 cooked-component recalculations;
-whole-dish yield/retention, nutritional adequacy, and exact-SKU allergen labels/
+whole-dish yield/retention, nutritional adequacy and exact-SKU allergen labels/
 traces remain OPEN. Physical Android, production signing and functional MVP remain
-OPEN. Reports: [expiry UI Gauntlet](docs/qa/GAUNTLET_20261213_EXPIRY_UI_5182912.md),
+OPEN. Reports: [expired-stock cold-relaunch Gauntlet](docs/qa/GAUNTLET_20261213_EXPIRED_STOCK_COLD_RESTART_1F534802.md),
 [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md),
 [M4 public price check](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_2F3A3E7.md).
 
@@ -46,18 +42,18 @@ OPEN. Reports: [expiry UI Gauntlet](docs/qa/GAUNTLET_20261213_EXPIRY_UI_5182912.
 
 | Этап | Фактический статус | Следующая проверяемая работа |
 |---|---|---|
-| M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; UI suite 133/133, M5 process-death flow 16/16 на emulator. | Поддерживать аудит в актуальном состоянии. |
+| M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; UI suite 133/133, M5 process-death flow 17/17 на emulator. | Поддерживать аудит в актуальном состоянии. |
 | M2 — единая модель пищевого портрета | Production Settings → DataStore → planner E2E подтверждено; строгий запрет побеждает конфликтующее предпочтение. | Whole-dish yield/retention, nutritional adequacy и exact-SKU allergen labels/traces остаются UNKNOWN. |
 | M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и потребности подключены к planner/shopping. Price-entry, выбранная сеть, unsupported-store UNKNOWN counterfactuals, а также профиль E с тремя запасами через Settings проходят production UI; pinned week survives. | Полная подтверждённая цена недели UNKNOWN; live exact pack conversion 28/31. Production UI E2E проверяет целую купленную упаковку/остаток и expiry counterfactual: expired stock остаётся видимым, но не вычитается из покупок; исправление срока уменьшает спрос, не меняя закреплённую неделю. |
 | M4 — единый движок персонального планирования | Production planner генерирует 7 days / 21 meals / 31 needs; safety, ranking, portions, inventory и budget refiner участвуют. Manual public read #49058724328 observed 35/35 pages; 28/31 week pack counts exact, known subtotal 7,847.58 ₽. | Banana/egg/oil package conversions and complete week total remain UNKNOWN. |
-| M5 — недельное меню и список покупок | UI E2E проверяет новое меню и покупки после изменения портрета, цены и магазина; Android UI E2E 133/133; M5 host ADB cold relaunch 16/16. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
-| M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback и safe profile restore интегрированы; emulator installed-update/profile restore PASS 8→9 with disposable signer (run #49067045334). | Production signing и физическое обновление не проверены; distributable APK отсутствует. |
-| M7 — интеграция пользовательского интерфейса | Профиль, кухня, магазин/бюджет, меню, обратная связь, pantry и shopping связаны в существующих tabs. | Продолжать UI counterfactuals по стоимости, ассортименту и разным профилям. |
+| M5 — недельное меню и список покупок | UI E2E проверяет новое меню и покупки после изменения портрета, цены и магазина; Android UI E2E 133/133; M5 host ADB cold relaunch 17/17. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
+| M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback и safe profile restore интегрированы; emulator installed-update/profile-restore smoke PASS with disposable signer (run #49074264903). | Production signing и физическое обновление не проверены; distributable APK отсутствует. |
+| M7 — интеграция пользовательского интерфейса | Профиль, кухня, магазин/бюджет, меню, обратная связь, pantry и shopping связаны в существующих tabs. | Production UI counterfactual профиля A: вместе проверить 100 ₽, минимальную кухню, disliked ingredients и честную неопределённость корзины. |
 | M8 — сквозная проверка и MVP | Emulator gates PASS, но функциональный MVP/release OPEN из-за пищевых/ценовых данных, физического Android и production signing. | Продолжать до сквозной приёмки; не заявлять готовый MVP. |
 
 ## Проверенные сквозные изменения
 
-На exact code/test SHA `518291200d5c19c9380598b3f5b67da9b204bb2b` production Settings → DataStore → planner/shopping UI подтверждает срок запасов. В сценарии 447 г риса с датой вчера продукт остаётся в pantry, но покупка требуется; после изменения срока на будущую дату сумма пригодного запаса применяется, rice purchase row исчезает, а закреплённая неделя сохраняется. Android CI #49067045317 прошёл 133/133 UI tests; M5 OS force-stop/cold-relaunch — 16/16. Первоначальный сбой #49065684028 был только у тестового полного text matcher; фактическая подпись на экране была правильной, исправленный matcher прошёл на том же кодовом SHA. Подробно: [expiry UI Gauntlet](docs/qa/GAUNTLET_20261213_EXPIRY_UI_5182912.md).
+На exact code/test SHA `1f53480213960528dcb8c53efbc4722ce4f9d0c6` Android-эмуляторный OS force-stop → новый PID → UI/DataStore подтверждает, что предупреждение о 1 571 г просроченной говядины и нужная покупка восстанавливаются после перезапуска. Пригодный продукт при этом не требует новой покупки. Android CI #49074264914 прошёл 133/133 UI tests; M5 cold-relaunch — 17/17. Первая попытка #49072896991 была перекрыта диалогом ANR Pixel Launcher; harness закрывает только этот системный overlay кнопкой Wait, итоговый exact-SHA запуск проходит. Полные шаги: [expired-stock cold-relaunch Gauntlet](docs/qa/GAUNTLET_20261213_EXPIRED_STOCK_COLD_RESTART_1F534802.md). Более ранний production UI контрфакт редактирования срока остаётся описан в [expiry UI Gauntlet](docs/qa/GAUNTLET_20261213_EXPIRY_UI_5182912.md).
 
 На SHA d6f0369 production Settings UI → DataStore → planner E2E изменяет недельный результат по гибким предпочтениям и личной белковой цели, при этом строго исключённый лосось не попадает в меню, даже если пользователь отметил его любимым.
 
@@ -74,6 +70,8 @@ OPEN. Reports: [expiry UI Gauntlet](docs/qa/GAUNTLET_20261213_EXPIRY_UI_5182912.
 ## Предыдущее завершённое изменение · безопасная подсказка остатков
 
 Для code/test SHA `14181ec` инструкция остатков больше не требует разогревать каждое блюдо: цель 74 °C указана только для подачи горячим. Тест сначала воспроизвёл старую ошибку, затем прошёл с обновлённым текстом. Хранение ограничено профилем: до 1 дня без холодильника, до 4 дней с холодильником, до 7 дней при наличии холодильника и морозильника. Это общая safety guidance, а не проверка заморозки конкретного рецепта.
+
+**Следующая конкретная задача:** production UI counterfactual для профиля A, объединяющий бюджет 100 ₽, минимальное оборудование и нелюбимые ингредиенты; проверить, что ограничения меню соблюдаются, а дефицит частичной корзины называется прямо.
 
 Exact current workflow links, artifacts and blockers: [profile E Gauntlet](docs/qa/GAUNTLET_20261213_PROFILE_E_PANTRY_2F3A3E7.md), [M4 public price check](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_2F3A3E7.md) and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md). Historical M0–M6 records below are unchanged.
 
