@@ -14,7 +14,10 @@ data class PriceEstimate(
 }
 
 object ManualBasketPrices {
-    internal val packageMassNotComparable = setOf("banana", "egg", "oil", "chickpeas")
+    // Banana, egg and oil still need a source-backed edible/unit conversion.
+    // Chickpea recipe grams are drained ready-to-eat grams, so a user-entered
+    // drained mass from the can label can be compared directly.
+    internal val packageMassNotComparable = setOf("banana", "egg", "oil")
     fun fromRubles(text: String): Long? {
         val normalized = text.trim().replace(',','.')
         if (!normalized.matches(Regex("[0-9]{1,7}(\\.[0-9]{1,2})?"))) return null

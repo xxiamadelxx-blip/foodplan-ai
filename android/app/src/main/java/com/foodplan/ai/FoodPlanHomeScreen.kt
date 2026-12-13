@@ -29,7 +29,7 @@ import kotlinx.coroutines.ensureActive
 
 private const val PLANNER_TRACE_TAG = "FoodPlanPlanTrace"
 
-private val manualMassUnsupportedIngredients = setOf("banana", "egg", "oil", "chickpeas")
+private val manualMassUnsupportedIngredients = setOf("banana", "egg", "oil")
 
 private data class InitialWeekPlanInput(
     val profile: FoodProfile,
@@ -2069,7 +2069,9 @@ private fun GroceriesHome(
                                 PurchaseUnit.MILLILITRE -> "Цена бутылки 900 мл, ₽"
                                 PurchaseUnit.UNPEELED_GRAM ->
                                     "Цена за 1 кг бананов с кожурой, ₽"
-                                else -> "Ваша цена за упаковку, ₽"
+                                else -> if (ingredientId == "chickpeas")
+                                    "Цена банки с нутом, ₽"
+                                else "Ваша цена за упаковку, ₽"
                             }
                             OutlinedTextField(
                                 value = manualPriceText,
@@ -2084,14 +2086,20 @@ private fun GroceriesHome(
                                 OutlinedTextField(
                                     value = manualPackText,
                                     onValueChange = { manualPackText = it.filter(Char::isDigit).take(5) },
-                                    label = { Text("Вес упаковки по этикетке, г") },
+                                    label = { Text(if (ingredientId == "chickpeas")
+                                        "Слитая масса нута по этикетке, г"
+                                    else "Вес упаковки по этикетке, г") },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     modifier = Modifier.fillMaxWidth()
                                         .testTag("home-manual-pack-$ingredientId")
                                 )
                             } else {
-                                Text("Введите цену только для этой фасовки. " +
+                                Text(if (ingredientId == "chickpeas")
+                                    "Введите цену банки и слитую массу нута с этикетки. " +
+                                        "Масса банки вместе с жидкостью не подходит; " +
+                                        "расчёт остаётся вашей оценкой."
+                                else "Введите цену только для этой фасовки. " +
                                     "Количество и итог останутся ориентировочными.",
                                     style = MaterialTheme.typography.bodySmall)
                             }
@@ -2158,6 +2166,8 @@ private fun GroceriesHome(
                             Text("Оценка учитывается 30 дней после сохранения. " +
                                 if (supportedUnitPack != null)
                                     "Сверьте цену и точное количество упаковки."
+                                else if (ingredientId == "chickpeas")
+                                    "Проверьте слитую массу на упаковке."
                                 else "Сверьте цену и вес по этикетке.",
                                 style = MaterialTheme.typography.bodySmall)
                         }

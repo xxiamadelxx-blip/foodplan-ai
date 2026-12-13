@@ -307,7 +307,8 @@ class FoodPlanHomeScreenTest {
     }
 
     @Test fun productsScreenAcceptsDrainedMassForAUserPricedChickpeaCan() {
-        val baseline = RecipeConstructor.constructWeek(profile, emptyMap())
+        val testProfile = profile.copy(stores = setOf("Магнит"))
+        val baseline = RecipeConstructor.constructWeek(testProfile, emptyMap())
             as PlanningResult.Success
         val day = 0
         val meal = baseline.days[day].meals.indexOfFirst {
@@ -315,12 +316,12 @@ class FoodPlanHomeScreenTest {
         }
         assertTrue("The generated day must include a main-meal slot", meal >= 0)
         val weekWithChickpeas = com.foodplan.domain.RecipeBatchPlanner.apply(
-            profile, emptyMap(), baseline, day, meal, "cur_chickpea_salad", 1,
+            testProfile, emptyMap(), baseline, day, meal, "cur_chickpea_salad", 1,
             CookingEffort.ALL_OUT
         ) as PlanningResult.Success
         val need = weekWithChickpeas.shopping.first { it.ingredient.id == "chickpeas" }
         val savedWeek = com.foodplan.domain.SavedWeekPlanner.capture(
-            weekWithChickpeas, profile, emptyMap(), emptyMap()
+            weekWithChickpeas, testProfile, emptyMap(), emptyMap()
         )
         val prices = mutableStateOf(emptyMap<String, Long>())
         val packs = mutableStateOf(emptyMap<String, Int>())
@@ -329,11 +330,20 @@ class FoodPlanHomeScreenTest {
 
         rule.setContent { MaterialTheme {
             FoodPlanHomeScreen(
-                profile, emptyMap(),
+                testProfile, emptyMap(),
                 manualPrices = prices.value,
                 manualPricePackGrams = packs.value,
                 manualPriceUpdatedAtEpochMs = updated.value,
                 savedWeekSelection = savedWeek,
+                // Synthetic retailer row with gross mass only. Production
+                // quotes must remain UNKNOWN for drained grams until a label
+                // or the user supplies the drained amount.
+                retailerOffers = listOf(com.foodplan.domain.RetailerOffer(
+                    "chickpeas", "Магнит", testProfile.city,
+                    "Нут консервированный 400 г",
+                    "https://magnit.ru/product/test-chickpeas-400",
+                    400, 50_000L, System.currentTimeMillis(), false
+                )),
                 automaticCatalogReadingEnabled = false,
                 onSaveManualPrice = { city, store, ingredientId, kopeks, packGrams, completed ->
                     val key = "$city|$store|$ingredientId"

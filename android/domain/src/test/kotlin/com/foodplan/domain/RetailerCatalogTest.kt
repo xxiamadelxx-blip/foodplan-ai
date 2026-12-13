@@ -65,8 +65,14 @@ class RetailerCatalogTest {
         val chickpeaNeed = ShoppingNeed(
             OfflineRecipes.ingredients.getValue("chickpeas"), 450, 1
         )
+        // Synthetic catalog row: title gives only gross can mass. It cannot
+        // take precedence over the user's explicit drained-mass label entry.
+        val grossCanOffer = RetailerOffer(
+            "chickpeas", "Магнит", "Санкт-Петербург", "Нут консервированный 400 г",
+            "https://magnit.ru/product/test-chickpeas-400", 400, 1L, 100_000L, false
+        )
         val quote = RetailerBasketPricing.estimate(
-            listOf(chickpeaNeed), emptyList(), "Санкт-Петербург", "Пятёрочка",
+            listOf(chickpeaNeed), listOf(grossCanOffer), "Санкт-Петербург", "Магнит",
             "1000", 110_000L,
             manualPriceKopeksByIngredient = mapOf("chickpeas" to 5_999L),
             manualPackGramsByIngredient = mapOf("chickpeas" to 240)
@@ -81,6 +87,36 @@ class RetailerCatalogTest {
         assertNull(line.productName)
         assertNull(line.productUrl)
         assertFalse(quote.verifiedForCheckout)
+    }
+
+    @Test fun retailerCanMassNeedsExplicitDrainedMassBeforeMatchingRecipeGrams() {
+        val need = ShoppingNeed(OfflineRecipes.ingredients.getValue("chickpeas"), 450, 1)
+        val gross = RetailerOffer(
+            "chickpeas", "Магнит", "Санкт-Петербург", "Нут консервированный 400 г",
+            "https://magnit.ru/product/test-chickpeas-gross", 400, 5_999L, 100_000L,
+            false
+        )
+        val declaredDrained = gross.copy(
+            productName = "Нут консервированный 400 г, масса основного продукта 240 г",
+            productUrl = "https://magnit.ru/product/test-chickpeas-drained",
+            packGrams = 240
+        )
+
+        assertFalse(RetailerOfferChecks.isUsable(
+            gross, "chickpeas", "Санкт-Петербург", "Магнит", 110_000L
+        ))
+        assertTrue(RetailerOfferChecks.isUsable(
+            declaredDrained, "chickpeas", "Санкт-Петербург", "Магнит", 110_000L
+        ))
+
+        val quote = RetailerBasketPricing.estimate(
+            listOf(need), listOf(declaredDrained), "Санкт-Петербург", "Магнит",
+            "1000", 110_000L
+        )
+        assertEquals(2L, quote.lines.single().packages)
+        assertEquals(240, quote.lines.single().chosenPackGrams)
+        assertEquals(BasketPriceSource.RETAILER_OBSERVATION,
+            quote.lines.single().priceSource)
     }
 
     @Test fun currentObservedStoreQuoteTakesPrecedenceOverPersonalEstimate() {

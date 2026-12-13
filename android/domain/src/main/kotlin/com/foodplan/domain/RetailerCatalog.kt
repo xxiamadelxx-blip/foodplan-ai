@@ -180,6 +180,11 @@ object RetailerOfferChecks {
             // A quoted full-pack price must never be used with a different mass.
             // Unclear or unit-count-only titles require explicit mass evidence.
             CatalogValueParser.packageGrams(offer.productName) == offer.packGrams &&
+            // Recipe chickpea needs are drained edible grams. A can's gross
+            // mass includes liquid unless the title explicitly names drained mass.
+            (ingredientId != "chickpeas" || Regex(
+                """(?i)(масса\s+основного\s+продукта|масса\s+без\s+жидкости|масса\s+слитого\s+продукта|слитая\s+масса)"""
+            ).containsMatchIn(offer.productName)) &&
             offer.priceKopeks in 1L..10_000_000L &&
             offer.ratingStars?.let { it.isFinite() && it in 0.0..5.0 } != false &&
             offer.reviewCount?.let { it >= 0 } != false &&
