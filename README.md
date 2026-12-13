@@ -26,7 +26,7 @@ production UI → DataStore → BudgetWeekRefiner E2E вводит магази�
 покупки и уменьшает известную сумму корзины. Тестовые цены синтетические и
 не являются данными магазина.
 
-[M5 force-stop evidence](docs/qa/GAUNTLET_20261213_STORE_PRICE_0FB0C50.md),
+[M5 force-stop evidence](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648087367),
 [emulator screenshots artifact #16648341595](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648341595),
 [M5 evidence artifact #16648087367](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648087367).
 Это проверки эмулятора; физический телефон не проверялся.
