@@ -1010,6 +1010,7 @@ class FoodPlanAppFlowTest {
             rule.onNodeWithText(
                 "Остаток после недели: ~$expectedSurplus г.", substring = true
             ).performScrollTo().assertExists()
+            ScreenshotEvidence.capture("foodplan-whole-rice-package-surplus.png")
 
             val purchaseTag = "home-confirm-purchase-rice"
             rule.onNodeWithTag(purchaseTag).performScrollTo().performClick()
@@ -1017,6 +1018,7 @@ class FoodPlanAppFlowTest {
                 .fetchSemanticsNode().config[SemanticsProperties.EditableText].text
             assertEquals("The whole package should be prefilled in the editable field",
                 "900", purchaseAmount)
+            ScreenshotEvidence.capture("foodplan-rice-package-confirmation.png")
             rule.onNodeWithTag("home-purchase-confirm").assertIsEnabled().performClick()
             val saved = FoodPlanFlowTestSupport.awaitSnapshot(
                 rule, observation, "the confirmed full rice package"
@@ -1025,6 +1027,12 @@ class FoodPlanAppFlowTest {
                     snapshot.savedWeekSelection == originalWeekSelection
             }
 
+            rule.waitUntil(timeoutMillis = 90_000) {
+                rule.onAllNodesWithTag("home-plan-settled")
+                    .fetchSemanticsNodes().isNotEmpty() &&
+                    rule.onAllNodesWithTag(purchaseTag)
+                        .fetchSemanticsNodes().isEmpty()
+            }
             assertEquals("The full package quantity must be persisted in home stock",
                 purchasedPackGrams, saved.pantryGrams["rice"])
             assertEquals("The receipt lot must retain the package amount",
@@ -1052,8 +1060,9 @@ class FoodPlanAppFlowTest {
 
             rule.onNodeWithTag("home-purchase-saved").performScrollTo()
                 .assertTextContains("Добавили", substring = true)
+            rule.onNodeWithTag("home-plan-settled").assertExists()
             rule.onNodeWithTag(purchaseTag).assertDoesNotExist()
-            ScreenshotEvidence.capture("foodplan-whole-rice-package-surplus.png")
+            ScreenshotEvidence.capture("foodplan-rice-purchase-saved.png")
         } finally {
             observation.cancel()
         }
