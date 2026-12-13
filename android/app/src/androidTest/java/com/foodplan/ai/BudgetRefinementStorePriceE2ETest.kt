@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.BudgetBasketOptimizer
@@ -200,4 +201,108 @@ class BudgetRefinementStorePriceE2ETest {
         rule.onNodeWithTag("home-manual-quote-chicken")
             .assertTextContains("Оценка по вашей цене", substring = true)
     }
+
+
+    @Test fun addingCheaperSelectedStoreReassignsQuoteAndKeepsPinnedPlan() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(
+            target, "foodplan-store-selection-price-scope"
+        )
+        val profile = FoodProfile(
+            age = "34", heightCm = "170", weightKg = "70", budgetRub = "2500",
+            city = "Санкт-Петербург", stores = setOf("Магнит"),
+            maxStoreVisits = 1, household = "1", mealsPerDay = "2",
+            cookingMinutes = "240", cookingEffort = CookingEffort.ALL_OUT,
+            appliances = com.foodplan.domain.KitchenEquipment.choices.toSet()
+        )
+        val recipes = OfflineRecipes
+        val breakfast = recipes.recipes.first { it.id == "breakfast_oats_apple_water" }
+        val chicken = recipes.recipes.first { it.id == "main_chicken_rice_broccoli_pan" }
+        val initialDays = (0..6).map { day ->
+            PlannedDay(day, listOf(
+                PlannedMeal(breakfast, 1.0, recipes.nutrition(breakfast)),
+                PlannedMeal(chicken, 1.0, recipes.nutrition(chicken))
+            ))
+        }
+        val initialPlan = PlanningResult.Success(
+            initialDays, ShoppingAggregation.fromDays(initialDays, 1), null, emptyList()
+        )
+        val fixedWeek = SavedWeekPlanner.capture(initialPlan, profile, emptyMap(), emptyMap())
+            .copy(mealsByDay = SavedWeekPlanner.capture(
+                initialPlan, profile, emptyMap(), emptyMap()
+            ).mealsByDay.map { day -> day.map { it.copy(isPinned = true) } })
+        // These are synthetic user-estimate fixtures, not observed market prices.
+        // Leave physical-unit items without gram-equivalent prices.
+        val notComparableByMass = setOf("banana", "egg", "oil", "chickpeas")
+        val pricedNeeds = initialPlan.shopping.filterNot {
+            it.ingredient.id in notComparableByMass
+        }
+        runBlocking {
+            store.save(profile)
+            pricedNeeds.forEach { need ->
+                store.saveManualPrice(
+                    profile.city, "Магнит", need.ingredient.id, 50_000L,
+                    need.ingredient.packGrams
+                )
+                store.saveManualPrice(
+                    profile.city, "Пятёрочка", need.ingredient.id, 10_000L,
+                    need.ingredient.packGrams
+                )
+            }
+            store.saveWeekSelection(fixedWeek)
+        }
+
+        rule.setContent {
+            MaterialTheme { FoodPlanApp(store, automaticCatalogReadingEnabled = false) }
+        }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        val beforeSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
+            rule, store, "the Magnet-only scoped-price week"
+        ) {
+            it.profile?.stores == setOf("Магнит") &&
+                it.savedWeekSelection == fixedWeek
+        }
+        assertEquals(fixedWeek, beforeSnapshot.savedWeekSelection)
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-manual-quote-chicken")
+        rule.onNodeWithTag("home-manual-quote-chicken")
+            .assertTextContains("Оценка по вашей цене", substring = true)
+        rule.onNodeWithText("Магазин: Магнит").assertExists()
+
+        fun chickenQuoteText(): String =
+            rule.onNodeWithTag("home-manual-quote-chicken")
+                .fetchSemanticsNode().config[SemanticsProperties.Text]
+                .joinToString(" ") { it.text }
+        val magnetQuote = chickenQuoteText()
+
+        rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
+        // GroceryStoreChoices index 0 is Пятёрочка; add it to the saved chain set.
+        rule.onNodeWithTag("home-store-choice-0").performScrollTo().performClick()
+        rule.onNodeWithTag("home-save-shopping-choices")
+            .performScrollTo().performClick()
+        FoodPlanFlowTestSupport.awaitText(rule, "Настройки покупок сохранены")
+
+        val updatedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
+            rule, store, "both selected stores after saving"
+        ) {
+            it.profile?.stores == setOf("Магнит", "Пятёрочка") &&
+                it.savedWeekSelection == fixedWeek
+        }
+        assertEquals("Changing the store set must not rewrite pinned meals",
+            fixedWeek, updatedSnapshot.savedWeekSelection)
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-multistore-assignment")
+        rule.onNodeWithTag("home-multistore-assignment")
+            .assertTextContains("Пятёрочка", substring = true)
+        rule.waitUntil(timeoutMillis = 30_000) {
+            runCatching { chickenQuoteText() }.getOrNull()?.let {
+                it.isNotBlank() && it != magnetQuote
+            } == true
+        }
+        val multiStoreQuote = chickenQuoteText()
+        assertNotEquals("The selected-store quote must use the cheaper scoped price",
+            magnetQuote, multiStoreQuote)
+        rule.onNodeWithTag("home-manual-quote-chicken")
+            .assertTextContains("Оценка по вашей цене", substring = true)
+        rule.onNodeWithText("Магазин: Пятёрочка").assertExists()
+    }
+
 }
