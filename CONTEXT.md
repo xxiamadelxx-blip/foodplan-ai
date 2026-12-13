@@ -2,54 +2,71 @@
 
 **Дата последнего уточнения: 2026-12-13. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
+## Current checkpoint · 13 Dec 2026 · verified SHA 10c90e57
 
-## Verified implementation snapshot · 13 Dec 2026
+Cloud checkout `codex/foodplan-store-e2e-4e83` отслеживает
+`origin/m4/integrated-retail-20261022`, draft PR #3. Точный кодовый SHA
+[`10c90e57596f6806b275ef9220a70a199f1c240f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/10c90e57596f6806b275ef9220a70a199f1c240f).
+Android CI [#49143951736](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736)
+прошёл static/JVM и debug APK, **136/136 Android UI tests**, а также **31/31 M5
+force-stop/cold-relaunch шагов** на эмуляторе. M5 evidence
+[#16690121282](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736/artifacts/16690121282),
+ZIP SHA-256 `f380e032b8dc8b9a5891ac4bdfe16238c32b0ee2ba5f269531190efa74c4d918`;
+скриншоты работающего UI [#16689623551](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736/artifacts/16689623551),
+ZIP SHA-256 `3683a6476e31df04a0e529ddf0e459c9d84b22f9ff8ad9155d7034c0867737a8`;
+debug APK [#16688658269](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736/artifacts/16688658269).
+Это Android-эмулятор, не физический телефон.
 
-Cloud checkout codex/foodplan-store-e2e-4e83 tracks
-origin/m4/integrated-retail-20261022, draft PR #3. Latest verified code/test
-SHA [72eff237b01f2ad38f51a243f0d3e01c2e12cc9d](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/72eff237b01f2ad38f51a243f0d3e01c2e12cc9d).
+Текущая проверка трёх официальных VkusVill карточек через Exa закреплена в
+[`docs/qa/M2_CURRENT_RETAIL_CARD_RECHECK_20261213_A08ADB99.md`](docs/qa/M2_CURRENT_RETAIL_CARD_RECHECK_20261213_A08ADB99.md).
+Все три карточки содержат варианты нескольких производителей, поэтому
+конкретный производитель упаковки, её этикетка и следы аллергенов не установлены.
+Прямые HTTP-запросы к страницам недоступны из облачного checkout и Actions;
+provider-transformed captures не выдаются за фото упаковки.
 
-Android CI [#49098569964](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49098569964)
-passed static/JVM checks, debug APK build, **135/135 Android UI tests**, and
-**31/31 M5 emulator force-stop/cold-relaunch steps**. The first generated week
-was saved through the production path and restored after force-stop. M5 evidence
-[#16670029776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49098569964/artifacts/16670029776),
-ZIP SHA-256 `185f29a37230771a662ddf9a483a3a1c4ccaba92cc416f641169c753aebf6114`;
-real UI screenshots [#16670139318](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49098569964/artifacts/16670139318),
-ZIP SHA-256 `a01032f5f7edc998f87a3ae52c2ce64b0a643bb727d356f51281de51baaf0d35`.
-This is emulator evidence, not physical-phone verification.
+Дополнительно текущие карточки Магнита для риса, овсяных хлопьев и гречки
+сохранены в [`docs/qa/M2_MAGNIT_CARD_LABEL_RECHECK_20261213_CA0D09B1.md`](docs/qa/M2_MAGNIT_CARD_LABEL_RECHECK_20261213_CA0D09B1.md).
+Карточка риса объединяет производителей, овсяная не показывает состав и следы,
+а гречка «Мистраль» показывает состав, но не предупреждения о следах. Точная
+этикетка конкретной упаковки и лота остаётся UNKNOWN. Страница Мистраль
+показывает 335 ккал/100 г, карточка Магнита — 351; Magnit не публикует EAN,
+поэтому идентичность маркировки и источник этого расхождения не разрешены.
 
-The preceding Android run [#49091955433](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49091955433)
-had one test failure: the manual chickpea-can price UI rendered the expected
-package/price sentence, but the assertion required exact full-text equality.
-The test now requests substring matching; production behavior was unchanged.
-The exact-SHA run passed all 135 UI tests.
+M4 PR gate [#49143951651](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951651)
+прошёл offline checks; публичное чтение цен пропущено PR guard. Последний
+ручной M4 live run #49100302403 на `72eff237` подтвердил 35/35 ценовых страниц,
+но только 28/31 точную массовую фасовку и subtotal 7 847,58 ₽; полный итог
+UNKNOWN. M6 [#49143951637](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951637)
+прошёл emulator update/profile restore с одноразовой CI-подписью. Artifact
+[#16689003251](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951637/artifacts/16689003251)
+SHA-256 `6dc4ffe0c48f98824ad014ac3c63a519c36010dea61e5467e9280711ae17bd14`
+остаётся unsigned/non-installable. Текущий код не является пользовательским релизом.
 
-Manual M4 read [#49100302403](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49100302403)
-confirmed current prices on **35/35** official Magnit pages. The production
-week remains **28/31** exact mass-pack conversions, with known subtotal
-**7,847.58 ₽** and full total UNKNOWN. A modeled estimate of **8,193.07 ₽** is
-not a confirmed purchase total. At a 356 ₽ cap, 7 products cost 344.93 ₽ and
-25 weekly needs remain uncovered. Official unit prices include 10 eggs for
-99.99 ₽ and 900 mL sunflower oil for 109.99 ₽, but the recipe-use-to-pack
-conversion remains UNKNOWN. Public page prices are not checkout prices or stock.
-Evidence artifact [#16670507138](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49100302403/artifacts/16670507138).
+Предыдущий полностью зелёный Android SHA — `a08adb99af0fc53d4f98c7abbe29ff9660eaca6c`.
+TDD test-only commit [`ca0d09b105d2cc3f2546087c66ed16489b7b3672`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/ca0d09b105d2cc3f2546087c66ed16489b7b3672)
+воспроизвёл старую подпись: CI [#49141298644](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49141298644)
+прошёл static/JVM и debug APK, UI результат **134/135** с единственным
+ожидаемым отказом `productsScreenAcceptsDrainedMassForAUserPricedChickpeaCan`
+(`3 уп. по 240 г` вместо количества банок и слитой массы); M5 прошёл **31/31**.
+Исправление [`10c90e57596f6806b275ef9220a70a199f1c240f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/10c90e57596f6806b275ef9220a70a199f1c240f)
+прошло точный Android CI [#49143951736](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736):
+**136/136 UI tests**, **31/31 M5**. Тест подтверждает количество банок,
+слитую массу и цену после пользовательского ввода; склонение для 1, 2, 5, 11
+и 21 банки проверено отдельными unit cases. Локально Android SDK/Gradle нет,
+поэтому Kotlin/эмулятор проверяются облачным CI.
 
-M2 yield coverage review found **28 component factors across 21/150 recipes**
-and **0/150 complete factor sets**. Whole-dish yield and cooked nutrition stay
-UNKNOWN. Documentary methods and raw K/P/F/C remain 150/150; 9 component
-recalculations exist. Adequacy and current exact-SKU allergen/traces remain OPEN.
-M6 [#49098569971](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49098569971)
-passed installed emulator update/profile restore from versionCode 8→9 with a
-disposable signer; its release artifact is unsigned and non-installable.
-Production signing, physical-device update and the functional MVP remain OPEN.
+Локальные проверки для последнего зелёного SHA `a08adb99`: Python **250/250**,
+`audit_m0.py` PASS, `audit_no_runtime_ai.py` PASS, current supplier-snapshot
+verifier PASS, `git diff --check` PASS. Android compile/UI/ADB evidence — exact
+GitHub CI; физический телефон не проверялся.
 
-See [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md),
-[M2 yield review](docs/qa/M2_FINISHED_YIELD_FACTOR_COVERAGE_REVIEW_20261213_72EFF237.md),
-and [MILESTONES.md](MILESTONES.md). Next concrete task: investigate current
-exact-SKU composition and trace-label evidence for selected retailer products.
-Only exact, current evidence may clear a product label; unknown traces remain
-UNKNOWN and the recipe catalog stays paused.
+Открыты M2 whole-dish yield/nutrition, dietary adequacy и exact-SKU labels/traces;
+M4 complete weekly cost/affordability; физическое устройство и production
+signing. Следующая проверяемая работа — отдельный current-source check для
+точной упаковки и маркировки товара из выбранного магазина; если карточка не
+идентифицирует поставщика, оставлять безопасность UNKNOWN. Масса слитого нута,
+введённая пользователем, остаётся user estimate и не разрешает автоматически
+конвертировать другие продукты.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 
