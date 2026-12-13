@@ -5,19 +5,51 @@
 
 ## Verified implementation snapshot · 13 Dec 2026
 
-Cloud checkout `codex/foodplan-store-e2e-4e83` tracks `origin/m4/integrated-retail-20261022`, draft PR #3. Latest verified code/test SHA [491e31a4a3ce36d8917826e65b89ced7f3f9d898](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/491e31a4a3ce36d8917826e65b89ced7f3f9d898).
+Cloud checkout codex/foodplan-store-e2e-4e83 tracks
+origin/m4/integrated-retail-20261022, draft PR #3. Latest verified code/test
+SHA [72eff237b01f2ad38f51a243f0d3e01c2e12cc9d](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/72eff237b01f2ad38f51a243f0d3e01c2e12cc9d).
 
-Android CI [#49078301306](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49078301306) passed static/JVM checks, debug APK build, **133/133 Android UI tests**, and **17/17 M5 Android-emulator OS force-stop/cold-relaunch checks**. The new-user production flow generates the first week and confirms DataStore has the same 21 recipe IDs as the deterministic plan. It exercises profile A (100 ₽, minimal kitchen, salmon disliked), checks equipment compatibility, confirms the dislike changes ranking when alternatives exist, and displays that the full basket cost is unknown due to insufficient current prices. This does not claim that 100 ₽ buys a complete or adequate week. M5 evidence [#16661163965](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49078301306/artifacts/16661163965), ZIP SHA-256 `45359960e0dae6d61204a094d2c417cff61f6d9116118cad9705427cdcbec0de`; UI screenshots [#16661124091](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49078301306/artifacts/16661124091), ZIP SHA-256 `8bfebabcb9adac585b581efbe65de7da7fa4a2d53ef157ea4156257064d56f79`. This is emulator evidence, not a physical-phone result.
+Android CI [#49098569964](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49098569964)
+passed static/JVM checks, debug APK build, **135/135 Android UI tests**, and
+**31/31 M5 emulator force-stop/cold-relaunch steps**. The first generated week
+was saved through the production path and restored after force-stop. M5 evidence
+[#16670029776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49098569964/artifacts/16670029776),
+ZIP SHA-256 `185f29a37230771a662ddf9a483a3a1c4ccaba92cc416f641169c753aebf6114`;
+real UI screenshots [#16670139318](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49098569964/artifacts/16670139318),
+ZIP SHA-256 `a01032f5f7edc998f87a3ae52c2ce64b0a643bb727d356f51281de51baaf0d35`.
+This is emulator evidence, not physical-phone verification.
 
-The first version of this production-flow test exposed a real product gap: before the fix, a new user's generated week existed only in Compose state until the first edit. Run [#49076683368](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49076683368) failed while waiting for the initial saved selection. Commit `491e31a4` now persists the first generated week in the production DataStore path; exact-SHA UI tests verify its ID-for-ID contents. Expired-stock cold-relaunch evidence is recorded in [its Gauntlet](docs/qa/GAUNTLET_20261213_EXPIRED_STOCK_COLD_RESTART_1F534802.md). A previous emulator attempt exposed a Pixel Launcher ANR overlay, not an app crash; the host ADB harness now taps `Wait` only for that exact system dialog. No production inventory accounting change was required.
+The preceding Android run [#49091955433](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49091955433)
+had one test failure: the manual chickpea-can price UI rendered the expected
+package/price sentence, but the assertion required exact full-text equality.
+The test now requests substring matching; production behavior was unchanged.
+The exact-SHA run passed all 135 UI tests.
 
-M6 [#49078301297](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49078301297) passed emulator installed-update/profile-restore smoke with a disposable signer, updating versionCode 8→9 and restoring the profile. Artifact [#16661561791](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49078301297/artifacts/16661561791), ZIP SHA-256 `3199d5ab3e68dfc2df7f6e49bc73bdaa2c707f38d895075081c2a12d000ca315`, is explicitly unsigned/non-installable. Production signing and physical-device update remain unverified.
+Manual M4 read [#49100302403](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49100302403)
+confirmed current prices on **35/35** official Magnit pages. The production
+week remains **28/31** exact mass-pack conversions, with known subtotal
+**7,847.58 ₽** and full total UNKNOWN. A modeled estimate of **8,193.07 ₽** is
+not a confirmed purchase total. At a 356 ₽ cap, 7 products cost 344.93 ₽ and
+25 weekly needs remain uncovered. Official unit prices include 10 eggs for
+99.99 ₽ and 900 mL sunflower oil for 109.99 ₽, but the recipe-use-to-pack
+conversion remains UNKNOWN. Public page prices are not checkout prices or stock.
+Evidence artifact [#16670507138](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49100302403/artifacts/16670507138).
 
-M4 PR gate [#49078301338](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49078301338) passed offline checks only; public page reads were skipped by the PR guard. Latest live evidence remains [#49058724328](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058724328): 35/35 official Magnit pages read, exact full-package conversions for 28/31 weekly needs, known subtotal 7,847.58 ₽; banana, egg, oil and complete total UNKNOWN. At 356 ₽, the observed-price partial basket covers 7 items for 344.93 ₽ and leaves 25 needs uncovered; this is not a complete or adequate week.
+M2 yield coverage review found **28 component factors across 21/150 recipes**
+and **0/150 complete factor sets**. Whole-dish yield and cooked nutrition stay
+UNKNOWN. Documentary methods and raw K/P/F/C remain 150/150; 9 component
+recalculations exist. Adequacy and current exact-SKU allergen/traces remain OPEN.
+M6 [#49098569971](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49098569971)
+passed installed emulator update/profile restore from versionCode 8→9 with a
+disposable signer; its release artifact is unsigned and non-installable.
+Production signing, physical-device update and the functional MVP remain OPEN.
 
-M2 documentary methods and raw K/P/F/C remain 150/150 each; 9 cooked-component recalculations are recorded. Whole-dish yield/retention, nutritional adequacy and exact-SKU allergen labels/traces remain OPEN. Physical Android, production signing and functional MVP remain OPEN. See the [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md), [M4 price report](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_2F3A3E7.md) and [MILESTONES.md](MILESTONES.md).
-
-Next concrete task: extend M5 force-stop coverage so the first week generated and auto-saved for a new user survives OS force-stop and a cold app process; verify the shopping UI after relaunch.
+See [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md),
+[M2 yield review](docs/qa/M2_FINISHED_YIELD_FACTOR_COVERAGE_REVIEW_20261213_72EFF237.md),
+and [MILESTONES.md](MILESTONES.md). Next concrete task: investigate current
+exact-SKU composition and trace-label evidence for selected retailer products.
+Only exact, current evidence may clear a product label; unknown traces remain
+UNKNOWN and the recipe catalog stays paused.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 
