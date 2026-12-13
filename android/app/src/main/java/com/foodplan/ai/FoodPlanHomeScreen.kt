@@ -627,6 +627,11 @@ fun FoodPlanHomeScreen(
                                 }
                                 Text("На ${profile.household} чел. · ${profile.mealsPerDay} приёма пищи в день",
                                     style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    "КБЖУ указано на человека; список покупок рассчитан на ${profile.household} чел.",
+                                    modifier = Modifier.testTag("home-household-nutrition-basis"),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
                                 profile.foodPortrait.routine.weekendMealsPerDay
                                     ?.takeIf { it != profile.mealsPerDay.toIntOrNull() }
                                     ?.let { weekendMeals ->
