@@ -24,6 +24,7 @@ import com.foodplan.domain.CookingEffort
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.PantryEntry
 import com.foodplan.domain.ManualApproximateBasketPrices
+import com.foodplan.domain.ManualBasketPrices
 import com.foodplan.domain.PurchasePack
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
@@ -303,6 +304,72 @@ class FoodPlanHomeScreenTest {
             .performScrollTo().assertExists()
         rule.onNodeWithText("Оценка по вашей цене: 1 уп. по ${need.grams} г · ~10.00 ₽")
             .performScrollTo().assertExists()
+    }
+
+    @Test fun productsScreenAcceptsDrainedMassForAUserPricedChickpeaCan() {
+        val baseline = RecipeConstructor.constructWeek(profile, emptyMap())
+            as PlanningResult.Success
+        val day = 0
+        val meal = baseline.days[day].meals.indexOfFirst {
+            it.recipe.type == com.foodplan.domain.MealType.MAIN
+        }
+        assertTrue("The generated day must include a main-meal slot", meal >= 0)
+        val weekWithChickpeas = com.foodplan.domain.RecipeBatchPlanner.apply(
+            profile, emptyMap(), baseline, day, meal, "cur_chickpea_salad", 1,
+            CookingEffort.ALL_OUT
+        ) as PlanningResult.Success
+        val need = weekWithChickpeas.shopping.first { it.ingredient.id == "chickpeas" }
+        val savedWeek = com.foodplan.domain.SavedWeekPlanner.capture(
+            weekWithChickpeas, profile, emptyMap(), emptyMap()
+        )
+        val prices = mutableStateOf(emptyMap<String, Long>())
+        val packs = mutableStateOf(emptyMap<String, Int>())
+        val updated = mutableStateOf(emptyMap<String, Long>())
+        var callbackValue: Triple<String, Long, Int>? = null
+
+        rule.setContent { MaterialTheme {
+            FoodPlanHomeScreen(
+                profile, emptyMap(),
+                manualPrices = prices.value,
+                manualPricePackGrams = packs.value,
+                manualPriceUpdatedAtEpochMs = updated.value,
+                savedWeekSelection = savedWeek,
+                automaticCatalogReadingEnabled = false,
+                onSaveManualPrice = { city, store, ingredientId, kopeks, packGrams, completed ->
+                    val key = "$city|$store|$ingredientId"
+                    callbackValue = Triple(ingredientId, kopeks, packGrams)
+                    prices.value = prices.value + (key to kopeks)
+                    packs.value = packs.value + (key to packGrams)
+                    updated.value = updated.value + (key to System.currentTimeMillis())
+                    completed(true)
+                }
+            )
+        } }
+        awaitPlanSettled()
+
+        rule.onNodeWithTag("home-manual-price-unit-gap-chickpeas")
+            .assertDoesNotExist()
+        rule.onNodeWithTag("home-toggle-manual-price-chickpeas")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-manual-price-chickpeas")
+            .performScrollTo().performTextReplacement("59.99")
+        rule.onNodeWithTag("home-manual-pack-chickpeas")
+            .performScrollTo().performTextReplacement("240")
+        rule.onNodeWithText("Слитая масса нута по этикетке, г", substring = true)
+            .assertExists()
+        rule.onNodeWithTag("home-save-manual-price-chickpeas")
+            .performScrollTo().assertIsEnabled().performClick()
+
+        assertEquals(Triple("chickpeas", 5_999L, 240), callbackValue)
+        val packsToBuy = (need.grams + 239) / 240
+        val expectedCost = ManualBasketPrices.formatKopeks(packsToBuy * 5_999L)
+        rule.onNodeWithTag("home-manual-quote-chickpeas")
+            .performScrollTo()
+            .assertTextContains("$packsToBuy уп. по 240 г")
+            .assertTextContains("~$expectedCost ₽")
+        rule.onNodeWithText("Введённые фасовка и цена не подтверждены магазином.",
+            substring = true).assertExists()
+        rule.onNodeWithTag("home-retailer-product-name-chickpeas").assertDoesNotExist()
     }
 
     @Test fun productsScreenAcceptsAndClearlyLabelsAUserPriceForASupportedUnitPack() {

@@ -61,6 +61,28 @@ class RetailerCatalogTest {
         assertNull(quote.budgetEstimate)
     }
 
+    @Test fun manuallyDeclaredDrainedChickpeaMassStaysAUserEstimate() {
+        val chickpeaNeed = ShoppingNeed(
+            OfflineRecipes.ingredients.getValue("chickpeas"), 450, 1
+        )
+        val quote = RetailerBasketPricing.estimate(
+            listOf(chickpeaNeed), emptyList(), "Санкт-Петербург", "Пятёрочка",
+            "1000", 110_000L,
+            manualPriceKopeksByIngredient = mapOf("chickpeas" to 5_999L),
+            manualPackGramsByIngredient = mapOf("chickpeas" to 240)
+        )
+
+        val line = quote.lines.single()
+        assertEquals(2L, line.packages)
+        assertEquals(240, line.chosenPackGrams)
+        assertEquals(11_998L, line.costKopeks)
+        assertEquals(30L, line.remainderGrams)
+        assertEquals(BasketPriceSource.USER_ENTERED, line.priceSource)
+        assertNull(line.productName)
+        assertNull(line.productUrl)
+        assertFalse(quote.verifiedForCheckout)
+    }
+
     @Test fun currentObservedStoreQuoteTakesPrecedenceOverPersonalEstimate() {
         val quote = RetailerBasketPricing.estimate(
             shopping, listOf(offer(grams = 800, price = 5_000L)),

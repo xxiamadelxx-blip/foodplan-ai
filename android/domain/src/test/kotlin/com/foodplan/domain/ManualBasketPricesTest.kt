@@ -84,4 +84,19 @@ class ManualBasketPricesTest {
         assertEquals(9_000L, estimate.knownTotalKopeks)
         assertTrue(estimate.estimateFitsBudget!!)
     }
+
+    @Test fun userEnteredDrainedChickpeaPackMassCanPriceTheRequiredEdibleGrams() {
+        val chickpeas = OfflineRecipes.ingredients.getValue("chickpeas")
+        val need = ShoppingNeed(chickpeas, 450, 1)
+        val estimate = ManualBasketPrices.estimate(
+            listOf(need), mapOf("chickpeas" to 5_999L), "200",
+            mapOf("chickpeas" to 240)
+        )
+
+        assertEquals(11_998L, estimate.knownTotalKopeks)
+        assertEquals(1, estimate.pricedLines)
+        assertEquals(0, estimate.missingLines)
+        assertEquals(true, estimate.estimateFitsBudget)
+        assertFalse(estimate.verifiedShopPrices)
+    }
 }
