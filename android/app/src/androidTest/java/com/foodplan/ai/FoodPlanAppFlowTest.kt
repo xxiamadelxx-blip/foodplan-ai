@@ -184,6 +184,10 @@ class FoodPlanAppFlowTest {
         val baseline = baselineResult as PlanningResult.Success
         assertEquals(7, baseline.days.size)
         assertEquals(21, baseline.days.sumOf { it.meals.size })
+        val persistedIds = requireNotNull(configured.savedWeekSelection)
+            .mealsByDay.flatten().map { it.recipeId }
+        assertEquals("DataStore must persist the exact deterministic profile A week",
+            baseline.days.flatMap { it.meals }.map { it.recipe.id }, persistedIds)
         assertTrue("Profile A's disliked salmon preference must reach deterministic ranking",
             "salmon" in configured.profile.foodPortrait.preferences.dislikedIngredientIds)
         val neutralTasteProfile = configured.profile.copy(

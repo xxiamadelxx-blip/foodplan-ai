@@ -193,6 +193,7 @@ fun FoodPlanApp(
             },
             onReviewTastes = { showTasteSurvey = true },
             savedWeekSelection = loaded.savedWeekSelection,
+            persistInitialWeekSelection = true,
             preparedMealKeys = loaded.preparedMealKeys,
             onConfirmMealCooked = { key, usageGrams, selection, completed ->
                 scope.launch {

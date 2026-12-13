@@ -85,6 +85,8 @@ fun FoodPlanHomeScreen(
     ) -> Unit = { _, _, _, completed -> completed(false) },
     onSaveWeekSelection: (SavedWeekSelection, (Boolean) -> Unit) -> Unit =
         { _, completed -> completed(false) },
+    /** Persist the first generated production week; previews can leave this off. */
+    persistInitialWeekSelection: Boolean = false,
     /** Persisted user favorite IDs, separate from general taste-survey tags. */
     favoriteRecipeIds: Set<String> = emptySet(),
     /** Explicit reasons for replaced recipes; never treated as ingredient exclusions. */
@@ -181,27 +183,31 @@ fun FoodPlanHomeScreen(
                 initialPlanInput.profile, initialPlanInput.votes,
                 initialPlanInput.pantryGrams
             )
-            if (restored is PlanningResult.Success && savedSelection != null &&
-                savedSelection.profileFingerprint != updatedProfileFingerprint
-            ) {
-                val reconciledSelection = SavedWeekPlanner.capture(
-                    restored, initialPlanInput.profile, initialPlanInput.votes,
-                    initialPlanInput.pantryGrams
+            val selectionNeedsSaving = restored is PlanningResult.Success &&
+                (savedSelection == null && persistInitialWeekSelection ||
+                    savedSelection != null &&
+                    savedSelection.profileFingerprint != updatedProfileFingerprint)
+            if (selectionNeedsSaving) {
+                val selection = SavedWeekPlanner.capture(
+                    restored as PlanningResult.Success, initialPlanInput.profile,
+                    initialPlanInput.votes, initialPlanInput.pantryGrams
                 )
                 weekSelectionSaveRequest++
                 val request = weekSelectionSaveRequest
                 weekSelectionSaving = true
                 weekSelectionSaveError = null
                 weekSelectionSaveMessage = null
-                onSaveWeekSelection(reconciledSelection) { saved ->
+                onSaveWeekSelection(selection) { saved ->
                     if (request == weekSelectionSaveRequest) {
                         weekSelectionSaving = false
                         if (saved) {
-                            weekSelectionSaveMessage =
-                                "Меню обновлено под новые настройки и сохранено."
+                            weekSelectionSaveMessage = if (savedSelection == null)
+                                "Меню на неделю сохранено."
+                            else "Меню обновлено под новые настройки и сохранено."
                         } else {
-                            weekSelectionSaveError =
-                                "Не удалось сохранить обновлённое меню. Повторите попытку."
+                            weekSelectionSaveError = if (savedSelection == null)
+                                "Не удалось сохранить меню на неделю. Повторите попытку."
+                            else "Не удалось сохранить обновлённое меню. Повторите попытку."
                         }
                     }
                 }
