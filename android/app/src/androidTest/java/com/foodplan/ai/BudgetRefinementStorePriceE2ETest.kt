@@ -2,7 +2,6 @@ package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.fetchSemanticsNode
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
