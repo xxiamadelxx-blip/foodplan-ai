@@ -147,6 +147,14 @@ def assert_recipe_name_visible(nodes, day_index, recipe_name):
         )
 
 
+def assert_restored_day_meals(day_index, recipe_names):
+    """Scan each day from its first meal so a retained bottom scroll cannot hide it."""
+    for meal_index, recipe_name in enumerate(recipe_names):
+        direction = "backward" if meal_index == 0 else "forward"
+        _xml, nodes = await_ui_scrolling(recipe_name, direction=direction)
+        assert_recipe_name_visible(nodes, day_index, recipe_name)
+
+
 def assert_shopping_labels_present(rows, expected_labels):
     observed = {name for name, _amount in rows}
     missing = sorted(set(expected_labels) - observed)
@@ -248,6 +256,40 @@ def await_ui_scrolling(needle, direction="forward", max_swipes=12):
             str(width // 2), str(end_y), "320")
         time.sleep(0.5)
     raise RuntimeError("UI_NOT_FOUND_AFTER_SCROLL: " + needle + "; XML: " + last_xml[-1000:])
+
+
+def await_day_tab(day_index, max_swipes=12):
+    """Reveal a day chip using the horizontal strip's own viewport and swipe axis."""
+    if day_index not in range(7):
+        raise ValueError("INVALID_WEEK_DAY_INDEX")
+    needle = f"День {day_index + 1}"
+    last_xml = ""
+    for attempt in range(max_swipes + 1):
+        last_xml, nodes = read_ui()
+        if dismiss_emulator_launcher_anr(nodes):
+            continue
+        if any(matches_text(node, needle) for node in nodes):
+            return last_xml, nodes
+        if attempt == max_swipes:
+            break
+        viewport = next((node for node in nodes
+                         if node.get("class") == "android.widget.HorizontalScrollView"
+                         and node.get("scrollable") == "true"), None)
+        if viewport is None:
+            raise RuntimeError("HORIZONTAL_DAY_TAB_VIEWPORT_MISSING: " + needle)
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
+                             viewport.get("bounds", ""))
+        if match is None:
+            raise RuntimeError("HORIZONTAL_DAY_TAB_VIEWPORT_HAS_INVALID_BOUNDS")
+        left, top, right, bottom = map(int, match.groups())
+        if right - left < 50 or bottom <= top:
+            raise RuntimeError("HORIZONTAL_DAY_TAB_VIEWPORT_HAS_EMPTY_BOUNDS")
+        y = (top + bottom) // 2
+        adb("shell", "input", "swipe", str(right - 24), str(y),
+            str(left + 24), str(y), "320")
+        time.sleep(0.5)
+    raise RuntimeError("DAY_TAB_NOT_FOUND_AFTER_HORIZONTAL_SCROLL: " + needle +
+                       "; XML: " + last_xml[-1000:])
 
 
 def tap_label(nodes, label):
@@ -408,13 +450,11 @@ def run_probe(output_dir: Path):
         evidence["steps"].append("initial_week_profile_restored_in_new_process")
         last_xml, nodes = open_tab(nodes, "Рецепты", "Меню и рецепты")
         for day_index, recipe_names in enumerate(first_week_meals):
+            last_xml, nodes = await_day_tab(day_index)
             day_label = f"День {day_index + 1}"
-            last_xml, nodes = await_ui_scrolling(day_label, direction="backward")
             tap_label(nodes, day_label)
             time.sleep(0.5)
-            for recipe_name in recipe_names:
-                last_xml, nodes = await_ui_scrolling(recipe_name)
-                assert_recipe_name_visible(nodes, day_index, recipe_name)
+            assert_restored_day_meals(day_index, recipe_names)
             evidence["steps"].append(
                 f"initial_generated_day_{day_index + 1}_restored_with_same_meals"
             )

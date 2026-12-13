@@ -2,7 +2,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import m5_emulator_cold_restart as cold
 
@@ -49,6 +49,49 @@ class ColdRestartHostTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,
                                     "INITIAL_WEEK_PURCHASES_MISSING_AFTER_COLD_RELAUNCH"):
             cold.assert_shopping_labels_present(rows, ["Рис", "Капуста"])
+
+    @patch("m5_emulator_cold_restart.await_ui_scrolling")
+    @patch("m5_emulator_cold_restart.assert_recipe_name_visible")
+    def test_first_week_meal_scan_rewinds_for_breakfast_then_moves_down(
+            self, assert_visible, await_scrolling):
+        await_scrolling.return_value = ("<hierarchy />", [])
+        cold.assert_restored_day_meals(
+            0, ["Завтрак", "Обед", "Ужин"]
+        )
+
+        self.assertEqual([
+            call("Завтрак", direction="backward"),
+            call("Обед", direction="forward"),
+            call("Ужин", direction="forward"),
+        ], await_scrolling.call_args_list)
+        self.assertEqual(3, assert_visible.call_count)
+
+    @patch("m5_emulator_cold_restart.time.sleep")
+    @patch("m5_emulator_cold_restart.adb")
+    @patch("m5_emulator_cold_restart.read_ui")
+    def test_offscreen_week_day_is_revealed_by_horizontal_tab_scroll(
+            self, read_ui, adb, _sleep):
+        before = """<hierarchy>
+<node class="android.widget.HorizontalScrollView" scrollable="true"
+ bounds="[16,68][304,116]">
+ <node text="День 4" bounds="[287,82][304,102]"/>
+</node></hierarchy>"""
+        after = """<hierarchy>
+<node class="android.widget.HorizontalScrollView" scrollable="true"
+ bounds="[16,68][304,116]">
+ <node text="День 5" bounds="[32,82][79,102]"/>
+</node></hierarchy>"""
+        read_ui.side_effect = [
+            (before, cold.xml_nodes(before)),
+            (after, cold.xml_nodes(after)),
+        ]
+
+        result = cold.await_day_tab(4)
+
+        self.assertEqual((after, cold.xml_nodes(after)), result)
+        adb.assert_called_once_with(
+            "shell", "input", "swipe", "280", "92", "40", "92", "320"
+        )
 
     @patch("m5_emulator_cold_restart.time.sleep")
     @patch("m5_emulator_cold_restart.tap_label")
