@@ -266,7 +266,7 @@ class FoodPlanScenarioFlowTest {
                 rule.onNodeWithTag("home-pantry-amount")
                     .performTextReplacement(need.grams.toString())
                 rule.onNodeWithTag("home-pantry-save")
-                    .performScrollTo().assertIsEnabled().performClick()
+                    .assertIsEnabled().performClick()
 
                 val afterEdit = FoodPlanFlowTestSupport.awaitSnapshot(
                     rule, observation, "profile E pantry ingredient ${index + 1}"
