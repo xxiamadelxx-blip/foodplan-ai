@@ -3,10 +3,11 @@
 
 Normal connectedDebugAndroidTest verifies DataStore and Compose recreation,
 but does not terminate the OS process. This independent host-side probe does:
-seed a synthetic week and repeated explicit feedback through Android
-instrumentation -> launch -> force-stop -> assert PID is gone -> relaunch with
-a new PID -> check persisted feedback, the 3-day batch and groceries through
-real UIAutomator. No AI and no secrets.
+generate and save a first-time week through the production UI, force-stop the
+app, relaunch with a new PID, and compare all seven days and shopping with the
+deterministic plan. It then checks repeated explicit feedback, a 3-day batch,
+expired stock and a kitchen edit after separate cold relaunches. No AI or
+secrets.
 A physical phone remains a separately unverified release criterion.
 """
 import argparse
@@ -107,6 +108,53 @@ def visible_shopping_rows(nodes):
 def visible_row_has_label(rows, label):
     """Match a product label only when it has a real quantity/package row."""
     return any(name == label for name, _amount in rows)
+
+
+def parse_week_meal_manifest(contents):
+    """Parse a seven-day, ordered manifest emitted from the real DataStore plan."""
+    days = [[] for _ in range(7)]
+    occupied_slots = [set() for _ in range(7)]
+    try:
+        for line in contents.splitlines():
+            if not line:
+                continue
+            day_raw, slot_raw, name = line.split("\t", 2)
+            day, slot = int(day_raw), int(slot_raw)
+            if day not in range(7) or slot < 0 or not name.strip():
+                raise ValueError("invalid day, meal slot or recipe name")
+            if slot in occupied_slots[day]:
+                raise ValueError("duplicate meal slot")
+            occupied_slots[day].add(slot)
+            days[day].append((slot, name.strip()))
+        if any(not entries for entries in days):
+            raise ValueError("missing day")
+        ordered = []
+        for day, entries in enumerate(days):
+            entries.sort(key=lambda entry: entry[0])
+            if [slot for slot, _name in entries] != list(range(len(entries))):
+                raise ValueError(f"unordered meal slots for day {day}")
+            ordered.append([name for _slot, name in entries])
+        return ordered
+    except (ValueError, TypeError) as error:
+        raise ValueError("INVALID_INITIAL_WEEK_MANIFEST: " + str(error)) from error
+
+
+def assert_recipe_name_visible(nodes, day_index, recipe_name):
+    if not any(matches_text(node, recipe_name) for node in nodes):
+        raise RuntimeError(
+            f"INITIAL_WEEK_MEALS_MISSING_AFTER_COLD_RELAUNCH: "
+            f"day {day_index + 1}: {recipe_name}"
+        )
+
+
+def assert_shopping_labels_present(rows, expected_labels):
+    observed = {name for name, _amount in rows}
+    missing = sorted(set(expected_labels) - observed)
+    if missing:
+        raise RuntimeError(
+            "INITIAL_WEEK_PURCHASES_MISSING_AFTER_COLD_RELAUNCH: " +
+            ", ".join(missing[:12])
+        )
 
 
 def assert_kitchen_plan_reconciled(nodes, stale_recipe_name, retained_recipe_name):
@@ -292,7 +340,122 @@ def run_probe(output_dir: Path):
                 raise RuntimeError("APK_MISSING: " + str(package_file))
             adb("install", "-r", str(package_file), timeout=120)
         adb("shell", "pm", "clear", PACKAGE)
-        evidence["steps"].append("synthetic_profile_isolated_from_previous_tests")
+        evidence["steps"].append("emulator_profile_isolated_from_previous_tests")
+
+        # Start with a completed new-user profile but no selected week. The
+        # production MainActivity must generate and persist the initial week.
+        # The success message only appears after the real DataStore callback
+        # confirms the write. A deterministic week manifest was prepared
+        # before app launch and is used to compare the post-relaunch UI.
+        first_week_seed = adb(
+            "shell", "am", "instrument", "-w",
+            "-e", "class",
+            "com.foodplan.ai.M5ColdRestartSeedTest#prepareNewUserWithoutWeekForAutomaticSave",
+            "-e", "foodplan_m5_initial_week_seed", "1", RUNNER, timeout=150
+        )
+        if not re.search(r"\bOK\s*\(1\s+test\)", first_week_seed) or "FAILURES" in first_week_seed:
+            raise RuntimeError("INITIAL_WEEK_NO_WEEK_SEED_FAILED: " + first_week_seed[-1600:])
+        evidence["steps"].append("new_user_profile_seeded_without_saved_week")
+        adb("shell", "am", "start", "-W", "-n", COMPONENT, timeout=60)
+        last_xml, nodes = await_ui("Покупки на неделю")
+        last_xml, nodes = open_tab(nodes, "Рецепты", "Меню и рецепты")
+        last_xml, nodes = await_ui("Меню на неделю сохранено.")
+        screenshot(output_dir / "09-first-generated-week-saved.png")
+        evidence["steps"].append("production_ui_confirms_first_week_datastore_save")
+        meals_manifest = adb(
+            "exec-out", "run-as", PACKAGE, "cat",
+            "files/m5-initial-week-meals.txt"
+        )
+        first_week_meals = parse_week_meal_manifest(meals_manifest)
+        if len(first_week_meals) != 7 or sum(map(len, first_week_meals)) != 21:
+            raise RuntimeError("FIRST_GENERATED_WEEK_SHAPE_MISMATCH")
+        shopping_manifest = adb(
+            "exec-out", "run-as", PACKAGE, "cat",
+            "files/m5-initial-week-shopping.txt"
+        )
+        expected_initial_shopping = [
+            line.strip() for line in shopping_manifest.splitlines() if line.strip()
+        ]
+        if not expected_initial_shopping:
+            raise RuntimeError("FIRST_GENERATED_WEEK_SHOPPING_MANIFEST_EMPTY")
+        shopping_count_raw = adb(
+            "exec-out", "run-as", PACKAGE, "cat",
+            "files/m5-initial-week-shopping-count.txt"
+        ).strip()
+        if not shopping_count_raw.isdigit() or int(shopping_count_raw) != len(expected_initial_shopping):
+            raise RuntimeError("FIRST_GENERATED_WEEK_SHOPPING_MANIFEST_COUNT_MISMATCH")
+        expected_shopping_count = int(shopping_count_raw)
+        evidence["steps"].append("deterministic_initial_week_manifest_ready_for_relaunch_comparison")
+        evidence["initial_week_recipe_names"] = first_week_meals
+        evidence["initial_week_shopping_product_count"] = expected_shopping_count
+
+        first_pid = pid()
+        if not re.fullmatch(r"\d+", first_pid):
+            raise RuntimeError("FIRST_GENERATED_WEEK_APP_NOT_RUNNING_BEFORE_FORCE_STOP")
+        evidence["initial_week_pid_before_stop"] = first_pid
+        adb("shell", "am", "force-stop", PACKAGE)
+        if pid():
+            raise RuntimeError("FIRST_GENERATED_WEEK_FORCE_STOP_DID_NOT_KILL_PROCESS")
+        evidence["steps"].append("adb_force_stop_after_initial_week_save")
+        adb("shell", "am", "start", "-W", "-n", COMPONENT, timeout=60)
+        last_xml, nodes = await_ui("Покупки на неделю")
+        relaunched_pid = pid()
+        if not re.fullmatch(r"\d+", relaunched_pid) or relaunched_pid == first_pid:
+            raise RuntimeError("FIRST_GENERATED_WEEK_NO_DISTINCT_COLD_RELAUNCH_PID")
+        if any(matches_text(node, "Настроим питание один раз") for node in nodes):
+            raise RuntimeError("ONBOARDING_REAPPEARED_AFTER_INITIAL_WEEK_COLD_START")
+        evidence["initial_week_pid_after_relaunch"] = relaunched_pid
+        evidence["steps"].append("initial_week_profile_restored_in_new_process")
+        last_xml, nodes = open_tab(nodes, "Рецепты", "Меню и рецепты")
+        for day_index, recipe_names in enumerate(first_week_meals):
+            day_label = f"День {day_index + 1}"
+            last_xml, nodes = await_ui_scrolling(day_label, direction="backward")
+            tap_label(nodes, day_label)
+            time.sleep(0.5)
+            for recipe_name in recipe_names:
+                last_xml, nodes = await_ui_scrolling(recipe_name)
+                assert_recipe_name_visible(nodes, day_index, recipe_name)
+            evidence["steps"].append(
+                f"initial_generated_day_{day_index + 1}_restored_with_same_meals"
+            )
+            if day_index in (0, 6):
+                screenshot(output_dir / f"{10 + day_index}-first-week-day-{day_index + 1}-after-restart.png")
+
+        last_xml, nodes = open_tab(nodes, "Продукты", "Покупки на неделю")
+        assert_shopping_product_count(nodes, expected_shopping_count)
+        visible_initial_rows = set()
+        prior_initial_screen = None
+        stable_initial_screens = 0
+        display = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
+        if display is None:
+            raise RuntimeError("CANNOT_DETERMINE_SCREEN_SIZE_FOR_INITIAL_SHOPPING")
+        width, height = map(int, display.groups())
+        for _ in range(40):
+            visible_initial_rows.update(visible_shopping_rows(nodes))
+            current_initial_screen = tuple(
+                (node.get("text", ""), node.get("content-desc", ""),
+                 node.get("bounds", "")) for node in nodes
+            )
+            stable_initial_screens = stable_initial_screens + 1 \
+                if current_initial_screen == prior_initial_screen else 0
+            if stable_initial_screens >= 2:
+                break
+            prior_initial_screen = current_initial_screen
+            adb("shell", "input", "swipe", str(width // 2), str(height * 78 // 100),
+                str(width // 2), str(height * 25 // 100), "320")
+            time.sleep(0.5)
+            last_xml, nodes = read_ui()
+        else:
+            raise RuntimeError("INITIAL_WEEK_SHOPPING_LIST_DID_NOT_STABILIZE_AFTER_RELAUNCH")
+        assert_shopping_labels_present(visible_initial_rows, expected_initial_shopping)
+        evidence["steps"].append("initial_week_shopping_lines_match_after_cold_relaunch")
+        screenshot(output_dir / "17-first-week-shopping-after-restart.png")
+
+        # The original pantry/feedback fixture is kept separate from the
+        # first-week persistence journey so both tests start from known data.
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "pm", "clear", PACKAGE)
+        evidence["steps"].append("first_week_cold_restart_fixture_cleared_before_pantry_fixture")
 
         result = adb("shell", "am", "instrument", "-w",
                      "-e", "class", SEED_TEST, "-e", "foodplan_m5_seed", "1",

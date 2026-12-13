@@ -8,6 +8,7 @@ import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.KitchenEquipment
 import com.foodplan.domain.PantryInventory
 import com.foodplan.domain.PlanningResult
+import com.foodplan.domain.RecipeConstructor
 import com.foodplan.domain.RecipeFeedbackScoring
 import com.foodplan.domain.RecipeBatchPlanner
 import com.foodplan.domain.SavedWeekPlanner
@@ -18,18 +19,80 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The full Android UI suite never modifies this fixture: the normal run
- * verifies DataStore availability only. An explicit host-side ADB probe
- * invokes this SAME test with -e foodplan_m5_seed 1, then terminates the app
- * from OUTSIDE the instrumentation process and performs a cold relaunch.
+ * The full Android UI suite never modifies this fixture: normal runs only
+ * verify DataStore availability. Explicit host-side ADB probes create test
+ * profiles and week manifests here, then terminate the app from OUTSIDE the
+ * instrumentation process and inspect the production UI after cold relaunch.
  */
 @RunWith(AndroidJUnit4::class)
 class M5ColdRestartSeedTest {
+    @Test fun prepareNewUserWithoutWeekForAutomaticSave() = runBlocking {
+        val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = ProfileStore(targetContext)
+        val args = InstrumentationRegistry.getArguments()
+        if (args.getString("foodplan_m5_initial_week_seed") != "1") {
+            assertNotNull("DataStore snapshot must be accessible", store.snapshot.first().profile)
+            return@runBlocking
+        }
+
+        val before = store.snapshot.first()
+        assertTrue("The Android emulator package must be freshly cleared",
+            !before.previouslySaved)
+        val profile = FoodProfile(
+            sex = "Мужской", age = "30", heightCm = "175", weightKg = "75",
+            goal = "Поддержание", budgetRub = "63 218", city = "Санкт-Петербург",
+            stores = setOf("Пятёрочка"), household = "2", mealsPerDay = "3",
+            cookingMinutes = "120", cookingEffort = CookingEffort.ALL_OUT,
+            appliances = KitchenEquipment.choices.toSet(), allergens = "", disliked = "",
+            diet = "Всеядный"
+        )
+        store.save(profile)
+        store.clearWeekSelection()
+        val seeded = store.snapshot.first()
+        assertEquals("The user profile must be persisted before initial planning",
+            profile, seeded.profile)
+        assertNull("The cold-restart scenario must start without a saved week",
+            seeded.savedWeekSelection)
+        assertTrue(seeded.previouslySaved)
+        val planning = RecipeConstructor.constructWeek(
+            seeded.profile, seeded.tasteVotes, seeded.pantryGrams,
+            favoriteRecipeIds = seeded.favoriteRecipeIds,
+            feedback = seeded.recipeFeedback
+        )
+        assertTrue("The unplanned profile must produce a real seven-day plan",
+            planning is PlanningResult.Success)
+        val week = planning as PlanningResult.Success
+        assertEquals(7, week.days.size)
+        assertEquals("The initial test profile has three meals per day", 21,
+            week.days.sumOf { it.meals.size })
+
+        val mealsManifest = week.days.mapIndexed { dayIndex, day ->
+            day.meals.mapIndexed { mealIndex, meal ->
+                "$dayIndex\t$mealIndex\t${meal.recipe.name}"
+            }
+        }.flatten().joinToString("\n", postfix = "\n")
+        val shoppingNames = week.shopping.filter { it.grams > 0 }
+            .map { ShoppingDisplayNames.forIngredient(it.ingredient.id) }
+        assertTrue("The first generated week must create real shopping needs",
+            shoppingNames.isNotEmpty())
+        val files = mapOf(
+            "m5-initial-week-meals.txt" to mealsManifest,
+            "m5-initial-week-shopping.txt" to shoppingNames.joinToString("\n", postfix = "\n"),
+            "m5-initial-week-shopping-count.txt" to shoppingNames.size.toString()
+        )
+        files.forEach { (name, contents) ->
+            targetContext.openFileOutput(name, android.content.Context.MODE_PRIVATE).use {
+                it.write(contents.toByteArray(Charsets.UTF_8))
+            }
+        }
+    }
+
     @Test fun prepareSavedWeekForExternalProcessRestart() = runBlocking {
         val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
         val store = ProfileStore(targetContext)

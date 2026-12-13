@@ -23,6 +23,33 @@ class ColdRestartHostTests(unittest.TestCase):
         self.assertTrue(any(cold.matches_text(n, "День 2") for n in nodes))
         self.assertEqual((260, 745), cold.center(nodes[1]["bounds"]))
 
+    def test_first_week_manifest_requires_seven_days_and_ordered_meal_slots(self):
+        manifest = "\n".join(
+            f"{day}\t{slot}\tMeal {day}-{slot}"
+            for day in range(7) for slot in range(3)
+        )
+        expected = cold.parse_week_meal_manifest(manifest)
+        self.assertEqual(7, len(expected))
+        self.assertEqual(["Meal 0-0", "Meal 0-1", "Meal 0-2"], expected[0])
+        self.assertEqual(["Meal 6-0", "Meal 6-1", "Meal 6-2"], expected[6])
+        with self.assertRaisesRegex(ValueError, "INVALID_INITIAL_WEEK_MANIFEST"):
+            cold.parse_week_meal_manifest(manifest.replace("6\t2\tMeal 6-2", "5\t2\tMeal 5-2"))
+
+    def test_cold_restart_requires_expected_meals_and_shopping(self):
+        menu_nodes = cold.xml_nodes("""<hierarchy>
+<node text="Блюдо 1"/><node text="Блюдо 2"/><node text="Блюдо 3"/>
+</hierarchy>""")
+        cold.assert_recipe_name_visible(menu_nodes, 0, "Блюдо 1")
+        with self.assertRaisesRegex(RuntimeError,
+                                    "INITIAL_WEEK_MEALS_MISSING_AFTER_COLD_RELAUNCH"):
+            cold.assert_recipe_name_visible(menu_nodes, 1, "Блюдо 4")
+
+        rows = {("Рис", "Купить 200 г")}
+        cold.assert_shopping_labels_present(rows, ["Рис"])
+        with self.assertRaisesRegex(RuntimeError,
+                                    "INITIAL_WEEK_PURCHASES_MISSING_AFTER_COLD_RELAUNCH"):
+            cold.assert_shopping_labels_present(rows, ["Рис", "Капуста"])
+
     @patch("m5_emulator_cold_restart.time.sleep")
     @patch("m5_emulator_cold_restart.tap_label")
     @patch("m5_emulator_cold_restart.read_ui")
