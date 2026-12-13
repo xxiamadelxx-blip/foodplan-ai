@@ -6,43 +6,50 @@
 ## Verified implementation snapshot · 13 Dec 2026
 
 Working branch m4/integrated-retail-20261022, draft PR #3. Latest verified
-code/test SHA [d6f03696e64d83af51b60f69e2ae1135934bf5b2](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d6f03696e64d83af51b60f69e2ae1135934bf5b2). Android CI [#49041001377](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377) passed JVM/domain checks,
-debug APK build, **128/128 Android UI tests**, and **16/16 M5 emulator
-force-stop / cold relaunch checks**. The production Settings → DataStore →
-planner E2E changed cuisine, taste and cooking method, set a personal protein
-target, and marked salmon both liked and strictly excluded. The saved seven-day
-result changed, the strict exclusion held, and the visible meal and shopping UI
-matched the new planner output. M5 also verifies a kitchen edit through host
-ADB process death and cold MainActivity launch. Emulator evidence only;
-physical Android was not tested. See [Gauntlet d6f0369](docs/qa/GAUNTLET_20261212_D6F03696.md).
+code/test SHA [0fb0c50eff9c2028de59e80eced951b473c03001](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/0fb0c50eff9c2028de59e80eced951b473c03001).
+Android CI [#49047269276](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276) passed JVM/domain checks,
+debug APK build, **129/129 Android UI tests**, and **16/16 M5 emulator
+force-stop / cold relaunch checks**. A production shopping UI → DataStore →
+BudgetWeekRefiner E2E enters a fresh user price scoped to Magnit, changes at
+least one unlocked meal, preserves a pinned breakfast, rebuilds shopping, and
+reduces the known basket subtotal. The test prices are explicitly synthetic
+user estimates; they are not current retailer prices. See
+[price refinement Gauntlet](docs/qa/GAUNTLET_20261213_STORE_PRICE_0FB0C50.md).
 
-The new portrait E2E passes alongside **531/531 local domain checks** from the
-unchanged domain suite at source/test SHA 8f24150. M5 evidence artifact
-[#16645910714](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645910714), ZIP SHA-256
-5cf342e42cafbe4b4397e87b5d3ff9f5d719d551137b72cb621c297a81b1b418;
-screenshots [#16645566410](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645566410).
+M5 evidence [artifact #16648087367](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648087367),
+ZIP SHA-256 bde7c2e7660328f6484fcff4748ec0bed440d7423d5ae7238c1213f37232321b;
+UI screenshots [#16648341595](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648341595).
+The M5 scenario is emulator ADB evidence, not physical-phone testing. The
+production food-portrait E2E remains in the exact 129-test suite: user taste,
+cuisine, cooking method and macro target change the saved visible week, while
+a strict salmon exclusion beats a conflicting favorite.
 
-M2 documentary methods/raw K/P/F/C are 150/150 each; cooked-component audit
-has 9 records. Full M2 remains OPEN: whole-dish yield/retention, nutritional
-adequacy and exact-SKU allergen labels/traces are unverified. Production menu
-export remains 7 days / 21 meals / 31 shopping needs. M4 PR gate [#49041001338](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001338)
-passed offline checks; public reads were skipped by the PR guard. Latest
-separate live price evidence is still [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912):
-35/35 official pages, 28/31 full-pack conversions, known subtotal 7,786.98 ₽;
-banana/egg/oil and total basket cost UNKNOWN.
+M6 [#49047269147](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269147) passed installed emulator update and
+profile restore with a disposable CI signer. Its unsigned, non-installable
+artifact is [#16647797735](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269147/artifacts/16647797735),
+ZIP SHA-256 fe73feba94c3681a07ae7949342c68eb22723f76d6d4077e7de4b117d4cd8b74;
+the unsigned APK SHA-256 is a7b703087a6680c9efc0aed1aa678815b8df89b9d7dcb5281abb704e0fae889c.
+Production signing, physical-device update, and distributable release remain
+unverified.
 
-M6 [#49041001331](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331) passed installed emulator update and profile
-restore with a disposable signer. Artifact [#16645765787](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331/artifacts/16645765787),
-ZIP SHA-256 b09b6291c2468dd977a7cb8c92427066e2e859bceaac898c35ad7f5338f0c6f0,
-contains an unsigned, non-installable APK. Physical-device update,
-production signing, and public release are not confirmed.
+The exact CI exported the deterministic production planner week: 7 days, 21
+meals, and 31 shopping needs. This verifies generation and aggregation only.
+M4 PR gate [#49047269163](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269163) passed its offline checks;
+public price reads were skipped by the PR guard. Latest separate live evidence
+remains [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 official pages, 28/31
+exact full-pack conversions, known subtotal 7,786.98 ₽; banana, egg, oil, and
+the complete basket total are UNKNOWN. The new E2E uses synthetic estimates and
+does not close these live-price gaps.
 
-Business logic and end-to-end integration remain the priority; mass recipe
-expansion stays paused. Functional MVP and distributable release remain OPEN.
-Next: add a production shopping UI counterfactual proving fresh store-scoped
-user prices drive the unlocked weekly plan toward a lower-cost recipe set,
-while pinned meals remain stable. Keep M2 evidence, full basket price,
-physical-device QA and production signing open.
+The unchanged domain suite last ran **531/531 PASS** at source/test SHA 8f24150.
+M2 documentary methods and raw K/P/F/C are 150/150 each; cooked-component audit
+has 9 records. Whole-dish yield/retention, nutritional adequacy, and exact-SKU
+allergen labels/traces remain OPEN. Physical Android, production signing, and
+the complete affordable basket remain OPEN. Functional MVP is not complete.
+
+Next: add a production UI counterfactual proving that changing the selected
+store changes the scoped quote and visible unknowns, while never presenting a
+user estimate as a retailer-observed price.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 
