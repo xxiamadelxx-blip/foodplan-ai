@@ -26,6 +26,14 @@
 
 # Changelog
 
+## 2026-12-13 · pantry profile E and verified live price snapshot
+
+- Exact app/test SHA `2f3a3e7be85cb8f195f15125bccf84cad23013d5`: production Settings UI adds three pantry items; DataStore persists them, the selected week is unchanged, and covered needs leave shopping. Exact Android CI [#49058564901](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058564901) passed 131/131 Android UI tests and 16/16 emulator OS force-stop/cold-relaunch checks.
+- Manual M4 live read [#49058724328](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058724328) observed 35/35 official Magnit pages; exact full-pack coverage is 28/31 with known subtotal 7,847.58 ₽. Banana, egg, oil, and the full total remain UNKNOWN. A 356 ₽ partial budget covers 7 products for 344.93 ₽ and leaves 25 needs uncovered.
+- M6 emulator update/profile restore passed with disposable signing; its APK is unsigned and non-installable. Production signing and physical-device update remain unverified. Whole-dish nutrition, exact-SKU allergen data and an affordable complete week remain open.
+- Next: test the complete 900 g rice package purchase through production UI, including the package surplus saved to pantry. Details: [profile E Gauntlet](docs/qa/GAUNTLET_20261213_PROFILE_E_PANTRY_2F3A3E7.md), [M4 price check](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_2F3A3E7.md), [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md).
+
+
 ## 2026-12-13 · unsupported store keeps previous user price unknown
 
 - Exact code/test SHA [cb0e8333b60fd63463942a28ce143a9220dbf14e](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cb0e8333b60fd63463942a28ce143a9220dbf14e) adds a production shopping UI → DataStore → MultiStoreBasketOptimizer E2E. The user removes Магнит and selects unsupported-price chain Лента. The old estimate stays scoped to Магнит, Lenta chicken price and total remain UNKNOWN, and the pinned week stays unchanged. The test also adds a stable per-ingredient tag to the existing visible unknown-price line; no quote behavior or copy changes. The estimate is synthetic, not a retailer observation.

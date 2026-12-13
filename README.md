@@ -16,45 +16,14 @@ milestone записи ниже — исторические результат�
 
 ## Последняя проверка
 
-Последний завершённый exact code/test SHA:
-[cb0e8333b60fd63463942a28ce143a9220dbf14e](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cb0e8333b60fd63463942a28ce143a9220dbf14e), ветка
-m4/integrated-retail-20261022, draft PR #3. Android CI
-[#49055146532](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532)
-прошёл JVM/domain и debug APK gates, **131/131 Android UI tests** и **16/16
-M5 emulator OS force-stop/cold-relaunch steps**. Новый сквозной сценарий
-переключает закупку с «Магнита» на неподдерживаемую по ценам «Ленту»: прежняя
-оценка остаётся сохранённой только под ключом Магнита, цена курицы и полная
-стоимость для Ленты остаются неизвестными, меню закреплено. Цена теста —
-синтетическая пользовательская оценка, не данные магазина.
+Текущий проверенный code/test SHA:
+[2f3a3e7be85cb8f195f15125bccf84cad23013d5](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/2f3a3e7be85cb8f195f15125bccf84cad23013d5), ветка `m4/integrated-retail-20261022`, draft PR #3. Android CI [#49058564901](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058564901) прошёл JVM/domain и debug APK, **131/131 UI tests**, **16/16 M5 force-stop/cold-relaunch** на эмуляторе. Сквозной профиль E добавляет три запаса через Settings, сокращает покупки и сохраняет выбранную неделю. Это не проверка физического телефона.
 
-[M5 force-stop evidence #16651457374](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532/artifacts/16651457374),
-SHA-256 ZIP `e25511127cb592f06be8fc464aae7e977337d7bbf3f7e91520cf399f11a62c76`;
-[emulator screenshots #16651267755](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532/artifacts/16651267755),
-SHA-256 ZIP `45bc227d278aceec960003f69e20532b5411140bd8d5e225f2912daa11a45c84`.
-Это результаты эмулятора; физический телефон не проверялся.
+M4 live workflow [#49058724328](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058724328) прочитал 35/35 официальных страниц Magnit: точные упаковки для 28/31 потребностей, известная сумма **7 847,58 ₽**. Банан, яйцо, масло и полная сумма остаются UNKNOWN. Для бюджета 356 ₽ partial basket покупает 7 товаров за 344,93 ₽ и оставляет 25 потребностей непокрытыми. [Отчёт M4](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_2F3A3E7.md).
 
-M6 [#49055146572](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146572)
-прошёл обновление установленной версии и восстановление профиля на эмуляторе
-с одноразовой CI-подписью. Артефакт
-[#16651685692](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146572/artifacts/16651685692)
-— явно unsigned и non-installable, SHA-256 ZIP
-`4aa86242ec5410755ef76dfaca887966c192627aa69914ad2a3a482c14ab9321`.
-Производственная подпись и пригодный пользователю APK не подтверждены.
+M6 emulator update/profile restore прошёл с одноразовой подписью CI; APK в артефакте явно unsigned/non-installable. Производственная подпись и обновление на физическом устройстве не проверены. M2 whole-dish yield/retention, nutritional adequacy и exact-SKU allergen traces остаются OPEN. Functional MVP и пользовательский release APK не готовы. См. [актуальный аудит](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md), [Gauntlet](docs/qa/GAUNTLET_20261213_PROFILE_E_PANTRY_2F3A3E7.md) и [MILESTONES.md](MILESTONES.md).
 
-M4 PR gate [#49055146525](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146525)
-прошёл offline checks; публичные страницы и сравнение корзины пропущены PR
-guard. Актуальное отдельное live evidence остаётся 28/31 точных упаковок,
-7 786,98 ₽ известного subtotal; банан, яйцо, масло и полный итог UNKNOWN
-([#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912)).
-M2 whole-dish yield/retention, nutritional adequacy и exact-SKU allergen
-labels/traces остаются открыты. Functional MVP и выпускаемый APK — OPEN.
-[Полный Gauntlet](docs/qa/GAUNTLET_20261213_STORE_SELECTION_CB0E833.md),
-[аудит модулей](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md) и
-[карта milestone](MILESTONES.md).
-
-Следующий проверяемый шаг: провести профиль E (ограниченный список магазинов,
-существенные запасы) через ввод трёх продуктов в production Settings UI и
-проверить, что покупки сокращаются без изменения выбранной недели.
+Следующая задача: проверить покупку полной упаковки риса 900 г через production UI — цена целой пачки, ожидаемый остаток, зачисление полной массы в домашние запасы, обновление списка покупок и сохранение недели.
 
 ## Previous development checkpoint · 9 December 2026 · verified app/test SHA a696c15
 

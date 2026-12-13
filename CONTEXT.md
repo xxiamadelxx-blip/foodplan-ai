@@ -5,56 +5,54 @@
 
 ## Verified implementation snapshot · 13 Dec 2026
 
-Working branch m4/integrated-retail-20261022, draft PR #3. Latest verified
-code/test SHA [cb0e8333b60fd63463942a28ce143a9220dbf14e](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cb0e8333b60fd63463942a28ce143a9220dbf14e).
-Android CI [#49055146532](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532) passed JVM/domain checks,
-debug APK build, **131/131 Android UI tests**, and **16/16 M5 emulator OS
-force-stop / cold relaunch checks**.
+Working branch `m4/integrated-retail-20261022`, draft PR #3. Latest verified
+code/test SHA [2f3a3e7be85cb8f195f15125bccf84cad23013d5](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/2f3a3e7be85cb8f195f15125bccf84cad23013d5).
+Android CI [#49058564901](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058564901) passed JVM/domain, debug APK,
+**131/131 Android UI tests**, and **16/16 M5 emulator OS force-stop / cold
+relaunch checks**. The profile E UI E2E enters three substantial stock amounts
+through Settings, confirms DataStore quantities, preserves the selected week,
+and removes the fully covered purchases from the shopping screen. This is
+emulator evidence, not a physical-device result. Full report:
+[profile E Gauntlet](docs/qa/GAUNTLET_20261213_PROFILE_E_PANTRY_2F3A3E7.md).
 
-The production shopping UI → DataStore → BudgetWeekRefiner counterfactual
-enters a Magnit-scoped user estimate, changes an unlocked meal, preserves a
-pinned breakfast, rebuilds shopping, and lowers the known subtotal. A second
-production UI counterfactual starts with Magnit selected, adds Пятёрочка, and
-proves the basket assignment and chicken quote use Пятёрочка's lower scoped
-estimate while the entire pinned week remains unchanged. The latest production
-UI counterfactual then switches to unsupported-price chain Лента: the original
-Magnit estimate remains in DataStore under its original store key but is not
-shown as a Lenta quote; chicken and total basket remain UNKNOWN, and pinned
-meals remain unchanged. All test prices are synthetic user estimates, not
-current retailer prices. See the
-[store-selection Gauntlet](docs/qa/GAUNTLET_20261213_STORE_SELECTION_CB0E833.md).
+The production shopping UI also covers scoped user-price refinement, adding a
+second selected shop, and switching to unsupported-price Лента. Store changes
+preserve the pinned week; a price estimate remains scoped to its original shop,
+and unsupported prices stay UNKNOWN. Test estimates are synthetic.
 
-M5 evidence [artifact #16651457374](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532/artifacts/16651457374),
-ZIP SHA-256 `e25511127cb592f06be8fc464aae7e977337d7bbf3f7e91520cf399f11a62c76`;
-screenshots [#16651267755](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532/artifacts/16651267755),
-ZIP SHA-256 `45bc227d278aceec960003f69e20532b5411140bd8d5e225f2912daa11a45c84`.
-These are emulator results, not physical-device testing. The production food
-portrait Settings → DataStore → planner E2E remains in the same suite.
+M5 evidence [artifact #16653620358](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058564901/artifacts/16653620358),
+ZIP SHA-256 `e8f42c1ac0486e33f1f98147c81980480f51cbd9068ea5fe5cabe83e55d7aea5`;
+screenshots [#16652809049](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058564901/artifacts/16652809049),
+ZIP SHA-256 `3d2041a13cb88e29b27b264df4726ee04fdf74a68bb3fd6702f68aa486ea7479`.
 
-M6 [#49055146572](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146572) passed installed emulator update and
-profile restore with disposable CI signing. Its unsigned, non-installable
-artifact is [#16651685692](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146572/artifacts/16651685692),
-ZIP SHA-256 `4aa86242ec5410755ef76dfaca887966c192627aa69914ad2a3a482c14ab9321`.
+M6 [#49058564902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058564902) passed installed emulator update
+from `main` versionCode 8 to 9 and restored a synthetic profile with a
+disposable CI signer. Artifact [#16652654396](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058564902/artifacts/16652654396)
+is explicitly unsigned/non-installable; ZIP SHA-256
+`ccc2989f77cffa0bcc4faf22cd233a6f3e33209163bde3a8037d6725be9aa68f`, APK
+SHA-256 `310bea0c4afa76203cc5e4a67865c07e374ec06c9929bb46902d20f4bd91449f`.
 Production signing, physical-device update, and a user-installable release
 remain unverified.
 
-The exact CI exported the deterministic production planner week: 7 days, 21
-meals, and 31 shopping needs. This verifies generation and aggregation only.
-M4 PR gate [#49055146525](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146525) passed offline checks; public
-price-page reads and live basket comparison were skipped by the PR guard.
-Latest separate live evidence remains [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912):
-35/35 official pages, 28/31 exact full-pack conversions, known subtotal
-7,786.98 ₽; banana, egg, oil, and complete basket total are UNKNOWN.
+The production planner exported 7 days / 21 meals / 31 shopping needs. Manual
+M4 workflow [#49058724328](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058724328)
+read 35/35 official Magnit pages. The current week has **28/31** exact
+full-package conversions and a known subtotal of **7,847.58 ₽**; banana, egg,
+oil and the complete total remain UNKNOWN. The M3 price-backed partial basket
+spends **344.93 ₽ of 356 ₽** on seven products and leaves 25 weekly needs
+uncovered. Neither result proves checkout prices, complete affordability,
+stock, nutrition or allergen safety. See the
+[M4 price report](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_2F3A3E7.md).
 
-The unchanged domain suite last ran **531/531 PASS** at source/test SHA 8f24150.
-M2 documentary methods and raw K/P/F/C are 150/150 each; cooked-component audit
-has 9 records. Whole-dish yield/retention, nutritional adequacy, and exact-SKU
-allergen labels/traces remain OPEN. The full affordable basket, physical
-Android, production signing, and functional MVP remain OPEN.
+M2 documentary methods and raw K/P/F/C remain 150/150 each; the cooked-
+component audit has 9 records. Whole-dish yield/retention, nutritional
+adequacy and exact-SKU allergen labels/traces remain OPEN. Physical Android,
+production signing and functional MVP remain OPEN. The latest module snapshot
+is [the 13 Dec functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md).
 
-Next: exercise profile E's substantial home inventory through the production
-Settings editor for three ingredients; prove the saved week stays unchanged
-while each fully stocked need leaves the seven-day shopping list.
+Next: verify the whole-package 900 g purchase path through the production UI:
+one package's full price, visible remainder, transfer of the full purchased
+amount into pantry, updated shopping list, and unchanged selected week.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 
