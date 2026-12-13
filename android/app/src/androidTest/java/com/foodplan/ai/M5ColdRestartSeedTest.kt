@@ -70,6 +70,11 @@ class M5ColdRestartSeedTest {
         store.savePantryItem(coveredNeed.ingredient.id, coveredNeed.grams, null)
         val stocked = ProfileStore(targetContext).snapshot.first()
         assertEquals(coveredNeed.grams, stocked.pantryGrams[coveredNeed.ingredient.id])
+        assertTrue("The cold-relaunch fixture must contain expired pantry stock",
+            stocked.pantryItems.any { entry ->
+                entry.bestBeforeIsoDate?.let { java.time.LocalDate.parse(it) }
+                    ?.isBefore(java.time.LocalDate.now()) == true
+            })
         val currentBaseline = SevenDayPlanner.plan(stocked.profile, stocked.tasteVotes,
             stocked.pantryGrams) as PlanningResult.Success
         val restoredBaseline = SavedWeekPlanner.restore(
