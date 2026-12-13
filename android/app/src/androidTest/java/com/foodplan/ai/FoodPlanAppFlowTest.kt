@@ -1068,4 +1068,116 @@ class FoodPlanAppFlowTest {
         }
     }
 
+    @Test fun expiredPantryLotDoesNotReduceShoppingUntilItsDateIsCorrectedInSettings() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(
+            target, "foodplan-expired-pantry"
+        )
+        val profile = FoodProfile(
+            age = "30", heightCm = "170", weightKg = "70", budgetRub = "63218",
+            city = "Санкт-Петербург", stores = setOf("Пятёрочка"), household = "1",
+            mealsPerDay = "3", cookingMinutes = "60",
+            cookingEffort = CookingEffort.ALL_OUT,
+            appliances = KitchenEquipment.choices.toSet()
+        )
+        val baseline = RecipeConstructor.constructWeek(profile, emptyMap())
+            as PlanningResult.Success
+        val riceRecipe = OfflineRecipes.recipes.first {
+            it.id == "main_chicken_rice_broccoli_pan"
+        }
+        val selectedDays = baseline.days.map { day ->
+            val mainSlot = day.meals.indexOfFirst { it.recipe.type == riceRecipe.type }
+            assertTrue("Every day must have a main-meal slot", mainSlot >= 0)
+            day.copy(meals = day.meals.mapIndexed { index, meal ->
+                if (index == mainSlot) meal.copy(
+                    recipe = riceRecipe,
+                    servings = 0.75,
+                    nutrition = OfflineRecipes.nutrition(riceRecipe) * 0.75,
+                    isPinned = true
+                ) else meal
+            })
+        }
+        val initialPlan = PlanningResult.Success(
+            selectedDays,
+            ShoppingAggregation.fromDays(selectedDays, household = 1),
+            baseline.calorieTargetEstimate,
+            baseline.warnings
+        )
+        val originalWeekSelection = SavedWeekPlanner.capture(
+            initialPlan, profile, emptyMap(), emptyMap()
+        )
+        val riceNeed = initialPlan.shopping.single { it.ingredient.id == "rice" }
+        val today = java.time.LocalDate.now()
+        val expiredDate = today.minusDays(1).toString()
+        val correctedDate = today.plusDays(1).toString()
+        runBlocking {
+            store.save(profile)
+            store.savePantryItem("rice", riceNeed.grams, expiredDate)
+            store.saveWeekSelection(originalWeekSelection)
+        }
+        val beforeUi = runBlocking { store.snapshot.first() }
+        assertEquals("Expired rice should remain visible as inventory, not usable stock",
+            emptyMap<String, Int>(), beforeUi.pantryGrams)
+        assertEquals(riceNeed.grams, beforeUi.pantryItems.single {
+            it.ingredientId == "rice"
+        }.grams)
+        assertEquals(originalWeekSelection, beforeUi.savedWeekSelection)
+
+        val observation = FoodPlanFlowTestSupport.observeSnapshots(store)
+        try {
+            assertTrue("The production DataStore observer must start before editing expiry",
+                observation.awaitInitial())
+            rule.setContent { MaterialTheme {
+                FoodPlanApp(store, automaticCatalogReadingEnabled = false)
+            } }
+            FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+            rule.onNodeWithTag("home-unknown-quote-rice")
+                .performScrollTo().assertExists()
+
+            rule.onNodeWithText("Настройки").performClick()
+            rule.onNodeWithTag("home-pantry-line-rice")
+                .performScrollTo().assertTextContains("просрочено $expiredDate")
+            ScreenshotEvidence.capture("foodplan-expired-rice-in-pantry.png")
+            rule.onNodeWithText("Изменить").performScrollTo().performClick()
+            rule.onNodeWithTag("home-pantry-expiry")
+                .performTextReplacement(correctedDate)
+            rule.onNodeWithTag("home-pantry-save").assertIsEnabled().performClick()
+
+            val corrected = FoodPlanFlowTestSupport.awaitSnapshot(
+                rule, observation, "the corrected rice expiry date"
+            ) { snapshot ->
+                snapshot.pantryGrams["rice"] == riceNeed.grams &&
+                    snapshot.pantryItems.singleOrNull {
+                        it.ingredientId == "rice"
+                    }?.bestBeforeIsoDate == correctedDate &&
+                    snapshot.savedWeekSelection != null
+            }
+            assertEquals("Correcting inventory metadata must keep the selected week",
+                originalWeekSelection, corrected.savedWeekSelection)
+            assertEquals(riceNeed.grams, corrected.pantryGrams["rice"])
+
+            rule.onNodeWithText("Продукты").performClick()
+            FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+            assertTrue("Unexpired rice must cover this week's purchase need",
+                rule.onAllNodesWithTag("home-unknown-quote-rice")
+                    .fetchSemanticsNodes().isEmpty())
+            val restored = SavedWeekPlanner.restore(
+                corrected.profile, corrected.tasteVotes, corrected.pantryGrams,
+                RecipeConstructor.constructWeek(corrected.profile, corrected.tasteVotes,
+                    corrected.pantryGrams,
+                    favoriteRecipeIds = corrected.favoriteRecipeIds,
+                    feedback = corrected.recipeFeedback),
+                corrected.savedWeekSelection
+            ) as PlanningResult.Success
+            assertEquals("The same pinned week must remain selected",
+                originalWeekSelection.mealsByDay.flatten().map { it.recipeId },
+                restored.days.flatMap { it.meals }.map { it.recipe.id })
+            assertEquals("The corrected in-date stock should cover the full recipe demand",
+                0, restored.shopping.single { it.ingredient.id == "rice" }.grams)
+            ScreenshotEvidence.capture("foodplan-expiry-corrected-shopping.png")
+        } finally {
+            observation.cancel()
+        }
+    }
+
 }
