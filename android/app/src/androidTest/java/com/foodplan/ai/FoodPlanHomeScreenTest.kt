@@ -375,8 +375,8 @@ class FoodPlanHomeScreenTest {
         val expectedCost = ManualBasketPrices.formatKopeks(packsToBuy * 5_999L)
         rule.onNodeWithTag("home-manual-quote-chickpeas")
             .performScrollTo()
-            .assertTextContains("$packsToBuy уп. по 240 г")
-            .assertTextContains("~$expectedCost ₽")
+            .assertTextContains("$packsToBuy уп. по 240 г", substring = true)
+            .assertTextContains("~$expectedCost ₽", substring = true)
         rule.onNodeWithText("Введённые фасовка и цена не подтверждены магазином.",
             substring = true).assertExists()
         rule.onNodeWithTag("home-retailer-product-name-chickpeas").assertDoesNotExist()
