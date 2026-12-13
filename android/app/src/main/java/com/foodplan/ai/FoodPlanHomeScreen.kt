@@ -1948,7 +1948,9 @@ private fun GroceriesHome(
                         Text("Купить ${need.grams} г",
                             style = MaterialTheme.typography.titleMedium)
                         Text("Фасовка уточняется · Цена магазина неизвестна",
-                            style = MaterialTheme.typography.bodySmall)
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag(
+                                "home-unknown-quote-${need.ingredient.id}"))
                     }
                     val retailerPricedLine = line?.takeIf {
                         it.priceSource == BasketPriceSource.RETAILER_OBSERVATION
