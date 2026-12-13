@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -922,6 +923,137 @@ class FoodPlanAppFlowTest {
         rule.waitForIdle()
         ScreenshotEvidence.capture("foodplan-after-purchase.png")
         rule.onNodeWithTag(purchaseTag).assertDoesNotExist()
+    }
+
+    @Test fun wholeRicePackageQuoteAndSurplusFlowThroughRealShoppingUi() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(target, "foodplan-whole-pack-surplus")
+        val profile = FoodProfile(
+            age = "30", heightCm = "170", weightKg = "70", budgetRub = "63218",
+            city = "Санкт-Петербург", stores = setOf("Пятёрочка"), household = "1",
+            mealsPerDay = "3", cookingMinutes = "60",
+            cookingEffort = CookingEffort.ALL_OUT,
+            appliances = KitchenEquipment.choices.toSet()
+        )
+        val baseline = RecipeConstructor.constructWeek(profile, emptyMap())
+            as PlanningResult.Success
+        val riceRecipe = OfflineRecipes.recipes.first {
+            it.id == "main_chicken_rice_broccoli_pan"
+        }
+        val selectedDays = baseline.days.map { day ->
+            val mainSlot = day.meals.indexOfFirst { it.recipe.type == riceRecipe.type }
+            assertTrue("Every day must have a main-meal slot", mainSlot >= 0)
+            day.copy(meals = day.meals.mapIndexed { index, meal ->
+                if (index == mainSlot) meal.copy(
+                    recipe = riceRecipe,
+                    servings = 0.75,
+                    nutrition = OfflineRecipes.nutrition(riceRecipe) * 0.75,
+                    isPinned = true
+                ) else meal
+            })
+        }
+        val initialPlan = PlanningResult.Success(
+            selectedDays,
+            ShoppingAggregation.fromDays(selectedDays, household = 1),
+            baseline.calorieTargetEstimate,
+            baseline.warnings
+        )
+        val originalWeekSelection = SavedWeekPlanner.capture(
+            initialPlan, profile, emptyMap(), emptyMap()
+        )
+        val riceNeed = initialPlan.shopping.single { it.ingredient.id == "rice" }
+        val purchasedPackGrams = 900
+        assertTrue("The fixed week must need less than one 900 g rice package",
+            riceNeed.grams in 1 until purchasedPackGrams)
+        val expectedSurplus = purchasedPackGrams - riceNeed.grams
+        runBlocking {
+            store.save(profile)
+            store.saveWeekSelection(originalWeekSelection)
+        }
+
+        rule.setContent { MaterialTheme {
+            FoodPlanApp(store, automaticCatalogReadingEnabled = false)
+        } }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        val observation = FoodPlanFlowTestSupport.observeSnapshots(store)
+        try {
+            assertTrue("The production DataStore observer must start before edits",
+                observation.awaitInitial())
+            rule.onNodeWithTag("home-toggle-manual-price-rice")
+                .performScrollTo().performClick()
+            rule.onNodeWithTag("home-manual-price-rice")
+                .performScrollTo().performTextReplacement("89.90")
+            rule.onNodeWithTag("home-manual-pack-rice")
+                .performScrollTo().performTextReplacement(purchasedPackGrams.toString())
+            rule.onNodeWithTag("home-save-manual-price-rice")
+                .performScrollTo().assertIsEnabled().performClick()
+            FoodPlanFlowTestSupport.awaitText(
+                rule, "Сохранили вашу цену и фасовку", substring = true
+            )
+
+            val priceKey = "${profile.city}|Пятёрочка|rice"
+            val pricedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
+                rule, observation, "the synthetic 900 g rice package estimate"
+            ) { snapshot ->
+                snapshot.manualPrices[priceKey] == 8_990L &&
+                    snapshot.manualPricePackGrams[priceKey] == purchasedPackGrams &&
+                    snapshot.savedWeekSelection == originalWeekSelection
+            }
+            assertEquals("The fixed selected week must survive price entry",
+                originalWeekSelection, pricedSnapshot.savedWeekSelection)
+            rule.onNodeWithTag("home-manual-quote-rice")
+                .performScrollTo().assertTextContains("1 уп. по 900 г", substring = true)
+                .assertTextContains("~89.90 ₽", substring = true)
+            rule.onNodeWithText(
+                "Введённые фасовка и цена не подтверждены магазином.", substring = true
+            ).assertExists()
+            rule.onNodeWithText(
+                "Остаток после недели: ~$expectedSurplus г.", substring = true
+            ).performScrollTo().assertExists()
+
+            val purchaseTag = "home-confirm-purchase-rice"
+            rule.onNodeWithTag(purchaseTag).performScrollTo().performClick()
+            rule.onNodeWithTag("home-purchase-grams").assertTextEquals("900")
+            rule.onNodeWithTag("home-purchase-confirm").assertIsEnabled().performClick()
+            val saved = FoodPlanFlowTestSupport.awaitSnapshot(
+                rule, observation, "the confirmed full rice package"
+            ) { snapshot ->
+                snapshot.pantryGrams["rice"] == purchasedPackGrams &&
+                    snapshot.savedWeekSelection == originalWeekSelection
+            }
+
+            assertEquals("The full package quantity must be persisted in home stock",
+                purchasedPackGrams, saved.pantryGrams["rice"])
+            assertEquals("The receipt lot must retain the package amount",
+                purchasedPackGrams, saved.pantryItems.single {
+                    it.ingredientId == "rice" && it.lotId != null
+                }.grams)
+            assertEquals("Purchasing must not replace the selected week",
+                originalWeekSelection, saved.savedWeekSelection)
+            val recomputed = SavedWeekPlanner.restore(
+                saved.profile, saved.tasteVotes, saved.pantryGrams,
+                RecipeConstructor.constructWeek(saved.profile, saved.tasteVotes,
+                    saved.pantryGrams, favoriteRecipeIds = saved.favoriteRecipeIds,
+                    feedback = saved.recipeFeedback),
+                saved.savedWeekSelection
+            ) as PlanningResult.Success
+            val remainingRice = recomputed.shopping.single { it.ingredient.id == "rice" }
+            assertEquals("The stored package must cover the fixed week's rice demand",
+                0, remainingRice.grams)
+            assertEquals(riceNeed.grams, remainingRice.pantryUsed)
+            assertEquals("Unused rice should remain in pantry after the week's demand",
+                expectedSurplus, saved.pantryGrams.getValue("rice") - remainingRice.pantryUsed)
+            assertEquals("The exact recipe sequence must remain selected",
+                originalWeekSelection.mealsByDay.flatten().map { it.recipeId },
+                recomputed.days.flatMap { day -> day.meals.map { it.recipe.id } })
+
+            rule.onNodeWithTag("home-purchase-saved").performScrollTo()
+                .assertTextContains("Добавили", substring = true)
+            rule.onNodeWithTag(purchaseTag).assertDoesNotExist()
+            ScreenshotEvidence.capture("foodplan-whole-rice-package-surplus.png")
+        } finally {
+            observation.cancel()
+        }
     }
 
 }
