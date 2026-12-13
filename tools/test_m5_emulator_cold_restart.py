@@ -91,6 +91,17 @@ class ColdRestartHostTests(unittest.TestCase):
         self.assertTrue(cold.visible_row_has_label(rows, "Сыр Гауда"))
         self.assertFalse(cold.visible_row_has_label(rows, "Рис"))
 
+    def test_expiry_warning_does_not_replace_ingredient_label_in_purchase_row(self):
+        rows = cold.visible_shopping_rows(cold.xml_nodes("""<hierarchy>
+<node text="Рис" bounds="[0,0][200,30]"/>
+<node text="Дома: 447 г, срок годности истёк — в запас не засчитано."
+      bounds="[0,30][300,70]"/>
+<node text="Купить 447 г" bounds="[0,70][200,100]"/>
+<node text="Фасовка уточняется · Цена магазина неизвестна"
+      bounds="[0,100][300,130]"/>
+</hierarchy>"""))
+        self.assertTrue(cold.visible_row_has_label(rows, "Рис"))
+
     def test_kitchen_relaunch_requires_safe_replanned_meal_and_kept_pin(self):
         nodes = cold.xml_nodes("""<hierarchy>
 <node text="Меню и рецепты"/>

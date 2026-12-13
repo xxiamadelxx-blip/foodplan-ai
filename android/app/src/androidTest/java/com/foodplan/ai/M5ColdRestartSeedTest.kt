@@ -6,6 +6,7 @@ import com.foodplan.domain.CookingEffort
 import com.foodplan.domain.FeedbackReason
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.KitchenEquipment
+import com.foodplan.domain.PantryInventory
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeFeedbackScoring
 import com.foodplan.domain.RecipeBatchPlanner
@@ -67,14 +68,28 @@ class M5ColdRestartSeedTest {
             // demand for the stock row the UI probe is checking.
             .filterNot { it.ingredient.id in firstBreakfastIngredients }
             .minBy { ShoppingDisplayNames.forIngredient(it.ingredient.id) }
+        val expiredNeed = emptyPantryBaseline.shopping.firstOrNull { need ->
+            need.grams > 0 && need.ingredient.id != coveredNeed.ingredient.id &&
+                need.ingredient.id !in firstBreakfastIngredients
+        }
+        assertNotNull("The weekly plan must provide a second non-breakfast pantry need",
+            expiredNeed)
         store.savePantryItem(coveredNeed.ingredient.id, coveredNeed.grams, null)
+        val expiredNeedValue = requireNotNull(expiredNeed)
+        val expiredDate = java.time.LocalDate.now().minusDays(1).toString()
+        store.savePantryItem(
+            expiredNeedValue.ingredient.id, expiredNeedValue.grams, expiredDate
+        )
         val stocked = ProfileStore(targetContext).snapshot.first()
         assertEquals(coveredNeed.grams, stocked.pantryGrams[coveredNeed.ingredient.id])
         assertTrue("The cold-relaunch fixture must contain expired pantry stock",
             stocked.pantryItems.any { entry ->
-                entry.bestBeforeIsoDate?.let { java.time.LocalDate.parse(it) }
-                    ?.isBefore(java.time.LocalDate.now()) == true
+                entry.ingredientId == expiredNeedValue.ingredient.id &&
+                    entry.grams == expiredNeedValue.grams &&
+                    entry.bestBeforeIsoDate == expiredDate
             })
+        assertTrue("Expired stock must remain excluded from usable pantry totals",
+            expiredNeedValue.ingredient.id !in stocked.pantryGrams)
         val currentBaseline = SevenDayPlanner.plan(stocked.profile, stocked.tasteVotes,
             stocked.pantryGrams) as PlanningResult.Success
         val restoredBaseline = SavedWeekPlanner.restore(
@@ -161,6 +176,16 @@ class M5ColdRestartSeedTest {
             output.write(ShoppingDisplayNames.forIngredient(coveredNeed.ingredient.id)
                 .toByteArray(Charsets.UTF_8))
         }
+        targetContext.openFileOutput("m5-expired-pantry-label.txt",
+            android.content.Context.MODE_PRIVATE).use { output ->
+            output.write(ShoppingDisplayNames.forIngredient(expiredNeedValue.ingredient.id)
+                .toByteArray(Charsets.UTF_8))
+        }
+        targetContext.openFileOutput("m5-expired-pantry-warning.txt",
+            android.content.Context.MODE_PRIVATE).use { output ->
+            output.write("Дома: ${expiredNeedValue.grams} г, срок годности истёк — в запас не засчитано."
+                .toByteArray(Charsets.UTF_8))
+        }
 
         val second = ProfileStore(targetContext).snapshot.first()
         assertEquals("63 218", second.profile.budgetRub)
@@ -168,6 +193,8 @@ class M5ColdRestartSeedTest {
         assertTrue(second.previouslySaved)
         assertEquals(selection, second.savedWeekSelection)
         assertEquals(coveredNeed.grams, second.pantryGrams[coveredNeed.ingredient.id])
+        assertEquals(expiredNeedValue.grams,
+            PantryInventory.expiredGrams(second.pantryItems)[expiredNeedValue.ingredient.id])
         val restored = SavedWeekPlanner.restore(second.profile, second.tasteVotes,
             second.pantryGrams,
             SevenDayPlanner.plan(second.profile, second.tasteVotes, second.pantryGrams),

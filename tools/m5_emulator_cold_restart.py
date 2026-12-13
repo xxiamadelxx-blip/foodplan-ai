@@ -74,6 +74,7 @@ def visible_shopping_rows(nodes):
             "FoodPlan AI", "Покупки на неделю", "Покупки на 7 дней",
             "Продукты на 7 дней", "На неделю:", "На ", "Купить ",
             "Нужно купить:", "По рецептам:", "Фасовка уточняется",
+            "Дома:",
             "Ваша цена за упаковку", "Вес упаковки по этикетке",
             "Сохранить мою цену", "Оценка по вашей цене:",
             "Оценка учитывается", "Введённые фасовка", "Для этого продукта",
@@ -291,6 +292,14 @@ def run_probe(output_dir: Path):
         if not pantry_covered_label:
             raise RuntimeError("PANTRY_COVERED_PRODUCT_LABEL_MISSING_FROM_SEED")
         evidence["pantry_covered_product_label"] = pantry_covered_label
+        expired_pantry_label = adb("exec-out", "run-as", PACKAGE, "cat",
+                                   "files/m5-expired-pantry-label.txt").strip()
+        expired_pantry_warning = adb("exec-out", "run-as", PACKAGE, "cat",
+                                     "files/m5-expired-pantry-warning.txt").strip()
+        if not expired_pantry_label or not expired_pantry_warning:
+            raise RuntimeError("EXPIRED_PANTRY_WARNING_MARKERS_MISSING_FROM_SEED")
+        evidence["expired_pantry_product_label"] = expired_pantry_label
+        evidence["expired_pantry_warning"] = expired_pantry_warning
         feedback_explanation = adb(
             "exec-out", "run-as", PACKAGE, "cat",
             "files/m5-feedback-explanation.txt"
@@ -362,10 +371,17 @@ def run_probe(output_dir: Path):
         # Grocery list is below budget/store controls; Android UIAutomator
         # reports only visible nodes. Scroll the user-facing list to inspect it.
         visible_rows = set()
+        visible_expired_warning = False
         previous_screen = None
         unchanged_screens = 0
         for _ in range(40):
             visible_rows.update(visible_shopping_rows(nodes))
+            warning_is_visible = any(
+                matches_text(node, expired_pantry_warning) for node in nodes
+            )
+            if warning_is_visible and not visible_expired_warning:
+                screenshot(output_dir / "06-expired-stock-warning-after-cold-relaunch.png")
+            visible_expired_warning = visible_expired_warning or warning_is_visible
             current_screen = tuple(
                 (node.get("text", ""), node.get("content-desc", ""),
                  node.get("bounds", "")) for node in nodes
@@ -399,6 +415,19 @@ def run_probe(output_dir: Path):
             )
         evidence["steps"].append(
             "persisted_pantry_stock_removes_covered_product_from_real_shopping_ui"
+        )
+        if not visible_expired_warning:
+            raise RuntimeError(
+                "EXPIRED_PANTRY_WARNING_NOT_RESTORED_AFTER_COLD_RELAUNCH: "
+                + expired_pantry_warning
+            )
+        if not visible_row_has_label(visible_rows, expired_pantry_label):
+            raise RuntimeError(
+                "EXPIRED_STOCK_WRONGLY_REDUCED_SHOPPING_AFTER_COLD_RELAUNCH: "
+                + expired_pantry_label
+            )
+        evidence["steps"].append(
+            "expired_pantry_warning_and_purchase_need_survive_force_stop_cold_relaunch"
         )
         evidence["steps"].append("weekly_shopping_list_remains_visible_after_restart")
         screenshot(output_dir / "05-restored-weekly-shopping.png")
@@ -462,7 +491,7 @@ def run_probe(output_dir: Path):
         last_xml, nodes = await_ui_scrolling(retained_recipe_name)
         assert_kitchen_plan_reconciled(nodes, stale_recipe_name, retained_recipe_name)
         evidence["steps"].append("safe_meal_and_compatible_pin_visible_after_cold_relaunch")
-        screenshot(output_dir / "06-kitchen-edit-cold-relaunch-menu.png")
+        screenshot(output_dir / "07-kitchen-edit-cold-relaunch-menu.png")
 
         tap_label(nodes, "Продукты")
         last_xml, nodes = await_ui_scrolling("Продукты на 7 дней", direction="backward")
@@ -471,7 +500,7 @@ def run_probe(output_dir: Path):
         )
         assert_shopping_product_count(nodes, shopping_product_count)
         evidence["steps"].append("recomputed_weekly_shopping_count_visible_after_cold_relaunch")
-        screenshot(output_dir / "07-kitchen-edit-cold-relaunch-shopping.png")
+        screenshot(output_dir / "08-kitchen-edit-cold-relaunch-shopping.png")
 
         evidence["status"] = "PASS_EMULATOR_OS_FORCE_STOP_COLD_RELAUNCH"
         evidence["release_gate"] = "BLOCKED_EXTERNAL_PHYSICAL_ANDROID_AND_M2_M4"
