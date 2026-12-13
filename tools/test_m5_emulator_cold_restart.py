@@ -23,6 +23,28 @@ class ColdRestartHostTests(unittest.TestCase):
         self.assertTrue(any(cold.matches_text(n, "День 2") for n in nodes))
         self.assertEqual((260, 745), cold.center(nodes[1]["bounds"]))
 
+    @patch("m5_emulator_cold_restart.time.sleep")
+    @patch("m5_emulator_cold_restart.tap_label")
+    @patch("m5_emulator_cold_restart.read_ui")
+    def test_waits_through_emulator_launcher_anr_dialog(self, read_ui, tap_label, _sleep):
+        dialog = '''<hierarchy>
+<node text="Pixel Launcher isn't responding" bounds="[40,246][280,292]"/>
+<node text="Close app" bounds="[16,307][304,355]"/>
+<node text="Wait" bounds="[16,355][304,403]"/>
+</hierarchy>'''
+        home = '''<hierarchy>
+<node text="FoodPlan AI" bounds="[16,10][180,50]"/>
+<node text="Покупки на неделю" bounds="[16,52][240,76]"/>
+</hierarchy>'''
+        read_ui.side_effect = [
+            (dialog, cold.xml_nodes(dialog)), (home, cold.xml_nodes(home))
+        ]
+
+        result = cold.await_ui("Покупки на неделю", seconds=2)
+
+        tap_label.assert_called_once_with(cold.xml_nodes(dialog), "Wait")
+        self.assertIn("Покупки на неделю", result[0])
+
     def test_scrolled_shopping_rows_count_even_when_heading_is_offscreen(self):
         rows = """<hierarchy>
 <node text="Сыр Гауда" bounds="[0,0][100,30]"/>

@@ -159,6 +159,8 @@ def await_ui(needle, seconds=35):
     while time.monotonic() < end:
         try:
             last_xml, nodes = read_ui()
+            if dismiss_emulator_launcher_anr(nodes):
+                continue
             if any(matches_text(n, needle) for n in nodes):
                 return last_xml, nodes
         except (RuntimeError, ET.ParseError):
@@ -184,6 +186,8 @@ def await_ui_scrolling(needle, direction="forward", max_swipes=12):
     last_xml = ""
     for attempt in range(max_swipes + 1):
         last_xml, nodes = read_ui()
+        if dismiss_emulator_launcher_anr(nodes):
+            continue
         if any(matches_text(node, needle) for node in nodes):
             return last_xml, nodes
         if attempt == max_swipes:
@@ -207,6 +211,15 @@ def tap_label(nodes, label):
     # Android's gesture dispatch targets the clickable parent at that point.
     x, y = center(candidates[-1].get("bounds", ""))
     adb("shell", "input", "tap", str(x), str(y))
+
+
+def dismiss_emulator_launcher_anr(nodes):
+    """Wait out Android Emulator's launcher ANR without closing the tested app."""
+    if not any(matches_text(node, "Pixel Launcher isn't responding") for node in nodes):
+        return False
+    tap_label(nodes, "Wait")
+    time.sleep(2)
+    return True
 
 
 def pid():
