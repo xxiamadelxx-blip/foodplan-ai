@@ -6,50 +6,51 @@
 ## Verified implementation snapshot · 13 Dec 2026
 
 Working branch m4/integrated-retail-20261022, draft PR #3. Latest verified
-code/test SHA [0fb0c50eff9c2028de59e80eced951b473c03001](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/0fb0c50eff9c2028de59e80eced951b473c03001).
-Android CI [#49047269276](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276) passed JVM/domain checks,
-debug APK build, **129/129 Android UI tests**, and **16/16 M5 emulator
-force-stop / cold relaunch checks**. A production shopping UI → DataStore →
-BudgetWeekRefiner E2E enters a fresh user price scoped to Magnit, changes at
-least one unlocked meal, preserves a pinned breakfast, rebuilds shopping, and
-reduces the known basket subtotal. The test prices are explicitly synthetic
-user estimates; they are not current retailer prices. See
-[price refinement Gauntlet](docs/qa/GAUNTLET_20261213_STORE_PRICE_0FB0C50.md).
+code/test SHA [4e83e75b2207a23152900012510ff945b586549f](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4e83e75b2207a23152900012510ff945b586549f).
+Android CI [#49051465290](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465290) passed JVM/domain checks,
+debug APK build, **130/130 Android UI tests**, and **16/16 M5 emulator OS
+force-stop / cold relaunch checks**.
 
-M5 evidence [artifact #16648087367](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648087367),
-ZIP SHA-256 bde7c2e7660328f6484fcff4748ec0bed440d7423d5ae7238c1213f37232321b;
-UI screenshots [#16648341595](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648341595).
-The M5 scenario is emulator ADB evidence, not physical-phone testing. The
-production food-portrait E2E remains in the exact 129-test suite: user taste,
-cuisine, cooking method and macro target change the saved visible week, while
-a strict salmon exclusion beats a conflicting favorite.
+The production shopping UI → DataStore → BudgetWeekRefiner counterfactual
+enters a Magnit-scoped user estimate, changes an unlocked meal, preserves a
+pinned breakfast, rebuilds shopping, and lowers the known subtotal. A second
+production UI counterfactual starts with Magnit selected, adds Пятёрочка, and
+proves the basket assignment and chicken quote use Пятёрочка's lower scoped
+estimate while the entire pinned week remains unchanged. Both tests use
+synthetic user estimates; they are not current retailer prices. See the
+[store-selection Gauntlet](docs/qa/GAUNTLET_20261213_STORE_SELECTION_4E83E75.md).
 
-M6 [#49047269147](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269147) passed installed emulator update and
-profile restore with a disposable CI signer. Its unsigned, non-installable
-artifact is [#16647797735](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269147/artifacts/16647797735),
-ZIP SHA-256 fe73feba94c3681a07ae7949342c68eb22723f76d6d4077e7de4b117d4cd8b74;
-the unsigned APK SHA-256 is a7b703087a6680c9efc0aed1aa678815b8df89b9d7dcb5281abb704e0fae889c.
-Production signing, physical-device update, and distributable release remain
-unverified.
+M5 evidence [artifact #16649599495](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465290/artifacts/16649599495),
+ZIP SHA-256 84ad2fe3af312c7ea55e7ab5b549e54b93af5baa002b114efd6a1b1d5d4fdb00;
+UI screenshots [#16649858486](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465290/artifacts/16649858486),
+ZIP SHA-256 f4910067e4f876149072b21dd27bff14848399613dae2bd0df54b318bb53d194.
+These are emulator results, not physical-device testing. The production food
+portrait Settings → DataStore → planner E2E remains in the same suite.
+
+M6 [#49051465333](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465333) passed installed emulator update and
+profile restore with disposable CI signing. Its unsigned, non-installable
+artifact is [#16649374193](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465333/artifacts/16649374193),
+ZIP SHA-256 88007e86d0eeb4d85583bf917b74adab0bba02e7dc68826d9b7f7b4cb52cc546;
+APK SHA-256 a7b703087a6680c9efc0aed1aa678815b8df89b9d7dcb5281abb704e0fae889c.
+Production signing, physical-device update, and a user-installable release
+remain unverified.
 
 The exact CI exported the deterministic production planner week: 7 days, 21
 meals, and 31 shopping needs. This verifies generation and aggregation only.
-M4 PR gate [#49047269163](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269163) passed its offline checks;
-public price reads were skipped by the PR guard. Latest separate live evidence
-remains [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 official pages, 28/31
-exact full-pack conversions, known subtotal 7,786.98 ₽; banana, egg, oil, and
-the complete basket total are UNKNOWN. The new E2E uses synthetic estimates and
-does not close these live-price gaps.
+M4 PR gate [#49051465302](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465302) passed offline checks; public
+price-page reads and live basket comparison were skipped by the PR guard.
+Latest separate live evidence remains [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912):
+35/35 official pages, 28/31 exact full-pack conversions, known subtotal
+7,786.98 ₽; banana, egg, oil, and complete basket total are UNKNOWN.
 
 The unchanged domain suite last ran **531/531 PASS** at source/test SHA 8f24150.
 M2 documentary methods and raw K/P/F/C are 150/150 each; cooked-component audit
 has 9 records. Whole-dish yield/retention, nutritional adequacy, and exact-SKU
-allergen labels/traces remain OPEN. Physical Android, production signing, and
-the complete affordable basket remain OPEN. Functional MVP is not complete.
+allergen labels/traces remain OPEN. The full affordable basket, physical
+Android, production signing, and functional MVP remain OPEN.
 
-Next: add a production UI counterfactual proving that changing the selected
-store changes the scoped quote and visible unknowns, while never presenting a
-user estimate as a retailer-observed price.
+Next: switch from a price-supported chain to an unsupported store and verify
+that Magnit estimates are not reused and the unavailable price remains UNKNOWN.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 
