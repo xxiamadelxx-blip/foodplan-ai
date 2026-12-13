@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -242,27 +243,78 @@ class FoodPlanScenarioFlowTest {
         runBlocking {
             store.save(profile)
             store.saveWeekSelection(selection)
-            stockNeeds.forEach { store.savePantryItem(it.ingredient.id, it.grams, null) }
         }
-        val saved = runBlocking { store.snapshot.first() }
-        assertEquals(setOf("Пятёрочка"), saved.profile.stores)
+        val initialSnapshot = runBlocking { store.snapshot.first() }
+        assertEquals("Profile E must start with an empty pantry", emptyMap<String, Int>(),
+            initialSnapshot.pantryGrams)
+        assertEquals(setOf("Пятёрочка"), initialSnapshot.profile.stores)
+
+        rule.setContent { MaterialTheme { FoodPlanApp(store,
+            automaticCatalogReadingEnabled = false) } }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+
+        val observation = FoodPlanFlowTestSupport.observeSnapshots(store)
+        assertTrue("The production profile store must emit before pantry edits",
+            observation.awaitInitial())
+        try {
+            rule.onNodeWithText("Настройки").performClick()
+            stockNeeds.forEachIndexed { index, need ->
+                val ingredientId = need.ingredient.id
+                rule.onNodeWithTag("home-pantry-add").performScrollTo().performClick()
+                rule.onNodeWithTag("pantry-choice-$ingredientId")
+                    .performScrollTo().performClick()
+                rule.onNodeWithTag("home-pantry-amount")
+                    .performTextReplacement(need.grams.toString())
+                rule.onNodeWithTag("home-pantry-save")
+                    .performScrollTo().assertIsEnabled().performClick()
+
+                val afterEdit = FoodPlanFlowTestSupport.awaitSnapshot(
+                    rule, observation, "profile E pantry ingredient ${index + 1}"
+                ) { snapshot ->
+                    snapshot.pantryGrams[ingredientId] == need.grams &&
+                        snapshot.savedWeekSelection == selection &&
+                        stockNeeds.take(index).all { stocked ->
+                            snapshot.pantryGrams[stocked.ingredient.id] == stocked.grams
+                        }
+                }
+                assertEquals("Only the user-entered stock should be persisted",
+                    need.grams, afterEdit.pantryGrams[ingredientId])
+                rule.onNodeWithTag("home-pantry-line-$ingredientId")
+                    .performScrollTo().assertExists()
+            }
+        } finally {
+            observation.cancel()
+        }
+
+        val stockedSnapshot = runBlocking { store.snapshot.first() }
+        assertEquals("Settings edits must preserve the selected store",
+            setOf("Пятёрочка"), stockedSnapshot.profile.stores)
+        assertEquals("The complete saved week must not change when pantry stock is added",
+            selection, stockedSnapshot.savedWeekSelection)
+        stockNeeds.forEach { need ->
+            assertEquals(need.grams, stockedSnapshot.pantryGrams[need.ingredient.id])
+        }
         val recalculated = SavedWeekPlanner.restore(
-            saved.profile, saved.tasteVotes, saved.pantryGrams,
-            RecipeConstructor.constructWeek(saved.profile, saved.tasteVotes,
-                saved.pantryGrams), saved.savedWeekSelection
+            stockedSnapshot.profile, stockedSnapshot.tasteVotes,
+            stockedSnapshot.pantryGrams,
+            RecipeConstructor.constructWeek(stockedSnapshot.profile,
+                stockedSnapshot.tasteVotes, stockedSnapshot.pantryGrams),
+            stockedSnapshot.savedWeekSelection
         ) as PlanningResult.Success
         assertEquals(selection.mealsByDay.flatten().map { it.recipeId },
             recalculated.days.flatMap { it.meals }.map { it.recipe.id })
         stockNeeds.forEach { stocked ->
             assertEquals("Available home stock should fully cover this ingredient",
-                0, recalculated.shopping.first { it.ingredient.id == stocked.ingredient.id }.grams)
+                0, recalculated.shopping.first {
+                    it.ingredient.id == stocked.ingredient.id
+                }.grams)
         }
         assertEquals(ShoppingAggregation.fromDays(
-            recalculated.days, saved.profile.household.toInt(), saved.pantryGrams
+            recalculated.days, stockedSnapshot.profile.household.toInt(),
+            stockedSnapshot.pantryGrams
         ), recalculated.shopping)
 
-        rule.setContent { MaterialTheme { FoodPlanApp(store,
-            automaticCatalogReadingEnabled = false) } }
+        rule.onNodeWithText("Продукты").performClick()
         FoodPlanFlowTestSupport.awaitPlanSettled(rule)
         FoodPlanFlowTestSupport.awaitTag(rule, "home-unknown-purchase-needs")
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
