@@ -11,12 +11,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -1013,7 +1013,10 @@ class FoodPlanAppFlowTest {
 
             val purchaseTag = "home-confirm-purchase-rice"
             rule.onNodeWithTag(purchaseTag).performScrollTo().performClick()
-            rule.onNodeWithTag("home-purchase-grams").assertTextEquals("900")
+            val purchaseAmount = rule.onNodeWithTag("home-purchase-grams")
+                .fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+            assertEquals("The whole package should be prefilled in the editable field",
+                "900", purchaseAmount)
             rule.onNodeWithTag("home-purchase-confirm").assertIsEnabled().performClick()
             val saved = FoodPlanFlowTestSupport.awaitSnapshot(
                 rule, observation, "the confirmed full rice package"
