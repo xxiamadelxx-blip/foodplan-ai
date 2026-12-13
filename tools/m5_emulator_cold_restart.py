@@ -148,10 +148,11 @@ def assert_recipe_name_visible(nodes, day_index, recipe_name):
 
 
 def assert_restored_day_meals(day_index, recipe_names):
-    """Scan each day from its first meal so a retained bottom scroll cannot hide it."""
-    for meal_index, recipe_name in enumerate(recipe_names):
-        direction = "backward" if meal_index == 0 else "forward"
-        _xml, nodes = await_ui_scrolling(recipe_name, direction=direction)
+    """Reset to the week summary, then scan downward without fling-sized swipes."""
+    await_ui_scrolling("За неделю по использованным количествам:",
+                       direction="backward")
+    for recipe_name in recipe_names:
+        _xml, nodes = await_ui_scrolling(recipe_name, direction="forward")
         assert_recipe_name_visible(nodes, day_index, recipe_name)
 
 
@@ -231,14 +232,51 @@ def open_tab(nodes, label, screen_title):
     return await_ui(screen_title)
 
 
+def _rect_area(bounds):
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+    if match is None:
+        return 2**31
+    left, top, right, bottom = map(int, match.groups())
+    return max(0, right - left) * max(0, bottom - top)
+
+
+def vertical_scroll_gesture(nodes, direction):
+    """Return a short, slow swipe contained by the visible vertical scroll view."""
+    if direction not in {"forward", "backward"}:
+        raise ValueError("INVALID_SCROLL_DIRECTION")
+    viewports = [node for node in nodes
+                 if node.get("scrollable") == "true" and
+                 "ScrollView" in node.get("class", "") and
+                 "Horizontal" not in node.get("class", "")]
+    if not viewports:
+        raise RuntimeError("VERTICAL_SCROLL_VIEWPORT_MISSING")
+    viewport = min(viewports, key=lambda node: _rect_area(node.get("bounds", "")))
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
+                         viewport.get("bounds", ""))
+    if match is None:
+        raise RuntimeError("VERTICAL_SCROLL_VIEWPORT_HAS_INVALID_BOUNDS")
+    left, top, right, bottom = map(int, match.groups())
+    viewport_height = bottom - top
+    if right <= left or viewport_height < 180:
+        raise RuntimeError("VERTICAL_SCROLL_VIEWPORT_HAS_EMPTY_BOUNDS")
+    inset = min(40, viewport_height // 4)
+    distance = min(120, viewport_height // 3)
+    x = (left + right) // 2
+    if direction == "forward":
+        start_y = bottom - inset
+        end_y = max(top + inset, start_y - distance)
+    else:
+        start_y = top + inset
+        end_y = min(bottom - inset, start_y + distance)
+    if start_y == end_y:
+        raise RuntimeError("VERTICAL_SCROLL_GESTURE_HAS_EMPTY_DISTANCE")
+    return x, start_y, x, end_y, 900
+
+
 def await_ui_scrolling(needle, direction="forward", max_swipes=12):
     """Scroll the actual Android viewport until a real accessibility label appears."""
     if direction not in {"forward", "backward"}:
         raise ValueError("INVALID_SCROLL_DIRECTION")
-    display = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
-    if display is None:
-        raise RuntimeError("CANNOT_DETERMINE_EMULATOR_SCREEN_SIZE")
-    width, height = map(int, display.groups())
     last_xml = ""
     for attempt in range(max_swipes + 1):
         last_xml, nodes = read_ui()
@@ -248,12 +286,9 @@ def await_ui_scrolling(needle, direction="forward", max_swipes=12):
             return last_xml, nodes
         if attempt == max_swipes:
             break
-        if direction == "forward":
-            start_y, end_y = height * 78 // 100, height * 25 // 100
-        else:
-            start_y, end_y = height * 25 // 100, height * 78 // 100
-        adb("shell", "input", "swipe", str(width // 2), str(start_y),
-            str(width // 2), str(end_y), "320")
+        x1, y1, x2, y2, duration = vertical_scroll_gesture(nodes, direction)
+        adb("shell", "input", "swipe", str(x1), str(y1), str(x2), str(y2),
+            str(duration))
         time.sleep(0.5)
     raise RuntimeError("UI_NOT_FOUND_AFTER_SCROLL: " + needle + "; XML: " + last_xml[-1000:])
 

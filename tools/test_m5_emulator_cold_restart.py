@@ -52,7 +52,7 @@ class ColdRestartHostTests(unittest.TestCase):
 
     @patch("m5_emulator_cold_restart.await_ui_scrolling")
     @patch("m5_emulator_cold_restart.assert_recipe_name_visible")
-    def test_first_week_meal_scan_rewinds_for_breakfast_then_moves_down(
+    def test_first_week_meal_scan_returns_to_week_header_then_moves_down(
             self, assert_visible, await_scrolling):
         await_scrolling.return_value = ("<hierarchy />", [])
         cold.assert_restored_day_meals(
@@ -60,11 +60,27 @@ class ColdRestartHostTests(unittest.TestCase):
         )
 
         self.assertEqual([
-            call("Завтрак", direction="backward"),
+            call("За неделю по использованным количествам:", direction="backward"),
+            call("Завтрак", direction="forward"),
             call("Обед", direction="forward"),
             call("Ужин", direction="forward"),
         ], await_scrolling.call_args_list)
         self.assertEqual(3, assert_visible.call_count)
+
+    def test_vertical_recipe_scan_uses_short_slow_swipes_inside_the_scroll_view(self):
+        nodes = cold.xml_nodes("""<hierarchy>
+<node class="android.widget.HorizontalScrollView" scrollable="true"
+ bounds="[16,68][304,116]"/>
+<node class="android.widget.ScrollView" scrollable="true"
+ bounds="[16,152][304,536]"/>
+</hierarchy>""")
+
+        self.assertEqual(
+            (160, 496, 160, 376, 900),
+            cold.vertical_scroll_gesture(nodes, "forward"))
+        self.assertEqual(
+            (160, 192, 160, 312, 900),
+            cold.vertical_scroll_gesture(nodes, "backward"))
 
     @patch("m5_emulator_cold_restart.time.sleep")
     @patch("m5_emulator_cold_restart.adb")
@@ -236,14 +252,20 @@ class ColdRestartHostTests(unittest.TestCase):
     @patch("m5_emulator_cold_restart.adb")
     def test_scrolls_recipes_to_find_restored_batch_label(self, fake_adb,
                                                          fake_read_ui, _sleep):
-        not_visible = '<hierarchy><node text="День 1"/></hierarchy>'
+        not_visible = '''<hierarchy>
+<node class="android.widget.ScrollView" scrollable="true"
+ bounds="[16,152][304,536]"/>
+<node text="День 1"/>
+</hierarchy>'''
+        visible = '''<hierarchy>
+<node class="android.widget.ScrollView" scrollable="true"
+ bounds="[16,152][304,536]"/>
+<node text="Приготовить сразу на 3 дня"/>
+</hierarchy>'''
         fake_read_ui.side_effect = [
             (not_visible, cold.xml_nodes(not_visible)),
-            (UI, cold.xml_nodes(UI)),
+            (visible, cold.xml_nodes(visible)),
         ]
-        fake_adb.side_effect = lambda *args, **kwargs: (
-            "Physical size: 320x640" if args[:2] == ("shell", "wm") else ""
-        )
 
         xml, nodes = cold.await_ui_scrolling("Приготовить сразу на 3 дня")
 
@@ -251,7 +273,7 @@ class ColdRestartHostTests(unittest.TestCase):
         self.assertTrue(any(cold.matches_text(n, "Приготовить сразу на 3 дня")
                             for n in nodes))
         fake_adb.assert_any_call(
-            "shell", "input", "swipe", "160", "499", "160", "160", "320")
+            "shell", "input", "swipe", "160", "496", "160", "376", "900")
 
     def test_bad_ui_geometry_and_missing_label_fail(self):
         with self.assertRaisesRegex(ValueError, "INVALID_UI_BOUNDS"):
