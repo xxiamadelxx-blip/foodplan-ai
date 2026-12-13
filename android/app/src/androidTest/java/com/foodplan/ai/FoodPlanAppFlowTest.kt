@@ -1133,6 +1133,11 @@ class FoodPlanAppFlowTest {
             FoodPlanFlowTestSupport.awaitPlanSettled(rule)
             rule.onNodeWithTag("home-unknown-quote-rice")
                 .performScrollTo().assertExists()
+            rule.onNodeWithTag("home-expired-stock-warning-rice")
+                .performScrollTo()
+                .assertTextContains("${riceNeed.grams} г", substring = true)
+                .assertTextContains("срок годности истёк", substring = true)
+            ScreenshotEvidence.capture("foodplan-expired-rice-shopping.png")
 
             rule.onNodeWithText("Настройки").performClick()
             rule.onNodeWithTag("home-pantry-line-rice")
@@ -1162,6 +1167,9 @@ class FoodPlanAppFlowTest {
             FoodPlanFlowTestSupport.awaitPlanSettled(rule)
             assertTrue("Unexpired rice must cover this week's purchase need",
                 rule.onAllNodesWithTag("home-unknown-quote-rice")
+                    .fetchSemanticsNodes().isEmpty())
+            assertTrue("The expired-stock warning must disappear after date correction",
+                rule.onAllNodesWithTag("home-expired-stock-warning-rice")
                     .fetchSemanticsNodes().isEmpty())
             val restored = SavedWeekPlanner.restore(
                 corrected.profile, corrected.tasteVotes, corrected.pantryGrams,
