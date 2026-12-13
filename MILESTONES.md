@@ -62,7 +62,7 @@ and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md).
 
 Для code/test SHA `14181ec` инструкция остатков больше не требует разогревать каждое блюдо: цель 74 °C указана только для подачи горячим. Тест сначала воспроизвёл старую ошибку, затем прошёл с обновлённым текстом. Хранение ограничено профилем: до 1 дня без холодильника, до 4 дней с холодильником, до 7 дней при наличии холодильника и морозильника. Это общая safety guidance, а не проверка заморозки конкретного рецепта.
 
-Exact current workflow links, artifacts and blockers: [Gauntlet d6f0369](docs/qa/GAUNTLET_20261212_D6F03696.md). Historical M0–M6 records below are unchanged.
+Exact current workflow links, artifacts and blockers: [price refinement Gauntlet](docs/qa/GAUNTLET_20261213_STORE_PRICE_0FB0C50.md). Historical M0–M6 records below are unchanged.
 
 ## Историческая последовательность M0 → M6 — статус на предыдущем SHA
 
