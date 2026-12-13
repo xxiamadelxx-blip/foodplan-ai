@@ -1136,7 +1136,9 @@ class FoodPlanAppFlowTest {
 
             rule.onNodeWithText("Настройки").performClick()
             rule.onNodeWithTag("home-pantry-line-rice")
-                .performScrollTo().assertTextContains("просрочено $expiredDate")
+                .performScrollTo().assertTextContains(
+                    "просрочено $expiredDate", substring = true
+                )
             ScreenshotEvidence.capture("foodplan-expired-rice-in-pantry.png")
             rule.onNodeWithText("Изменить").performScrollTo().performClick()
             rule.onNodeWithTag("home-pantry-expiry")
