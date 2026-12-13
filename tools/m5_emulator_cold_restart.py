@@ -162,8 +162,36 @@ def assert_shopping_labels_present(rows, expected_labels):
     if missing:
         raise RuntimeError(
             "INITIAL_WEEK_PURCHASES_MISSING_AFTER_COLD_RELAUNCH: " +
-            ", ".join(missing[:12])
+            ", ".join(missing[:12]) +
+            "; visible rows: " + ", ".join(sorted(observed)[:24])
         )
+
+
+def scan_shopping_rows(expected_labels, max_swipes=80):
+    """Collect every expected purchase row using overlapping viewport swipes."""
+    expected = set(expected_labels)
+    observed_rows = set()
+    if not expected:
+        return observed_rows
+
+    for attempt in range(max_swipes + 1):
+        _xml, nodes = read_ui()
+        if dismiss_emulator_launcher_anr(nodes):
+            continue
+        observed_rows.update(visible_shopping_rows(nodes))
+        observed_labels = {name for name, _amount in observed_rows}
+        if expected <= observed_labels:
+            return observed_rows
+        if attempt == max_swipes:
+            break
+
+        x1, y1, x2, y2, duration = vertical_scroll_gesture(nodes, "forward")
+        adb("shell", "input", "swipe", str(x1), str(y1), str(x2), str(y2),
+            str(duration))
+        time.sleep(0.5)
+
+    assert_shopping_labels_present(observed_rows, expected)
+    return observed_rows
 
 
 def assert_kitchen_plan_reconciled(nodes, stale_recipe_name, retained_recipe_name):
@@ -498,30 +526,10 @@ def run_probe(output_dir: Path):
 
         last_xml, nodes = open_tab(nodes, "Продукты", "Покупки на неделю")
         assert_shopping_product_count(nodes, expected_shopping_count)
-        visible_initial_rows = set()
-        prior_initial_screen = None
-        stable_initial_screens = 0
-        display = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
-        if display is None:
-            raise RuntimeError("CANNOT_DETERMINE_SCREEN_SIZE_FOR_INITIAL_SHOPPING")
-        width, height = map(int, display.groups())
-        for _ in range(40):
-            visible_initial_rows.update(visible_shopping_rows(nodes))
-            current_initial_screen = tuple(
-                (node.get("text", ""), node.get("content-desc", ""),
-                 node.get("bounds", "")) for node in nodes
-            )
-            stable_initial_screens = stable_initial_screens + 1 \
-                if current_initial_screen == prior_initial_screen else 0
-            if stable_initial_screens >= 2:
-                break
-            prior_initial_screen = current_initial_screen
-            adb("shell", "input", "swipe", str(width // 2), str(height * 78 // 100),
-                str(width // 2), str(height * 25 // 100), "320")
-            time.sleep(0.5)
-            last_xml, nodes = read_ui()
-        else:
-            raise RuntimeError("INITIAL_WEEK_SHOPPING_LIST_DID_NOT_STABILIZE_AFTER_RELAUNCH")
+        visible_initial_rows = scan_shopping_rows(expected_initial_shopping)
+        evidence["initial_week_shopping_visible_labels"] = sorted(
+            {name for name, _amount in visible_initial_rows}
+        )
         assert_shopping_labels_present(visible_initial_rows, expected_initial_shopping)
         evidence["steps"].append("initial_week_shopping_lines_match_after_cold_relaunch")
         screenshot(output_dir / "17-first-week-shopping-after-restart.png")

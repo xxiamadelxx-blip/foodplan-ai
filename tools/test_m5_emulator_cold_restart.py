@@ -85,6 +85,58 @@ class ColdRestartHostTests(unittest.TestCase):
     @patch("m5_emulator_cold_restart.time.sleep")
     @patch("m5_emulator_cold_restart.adb")
     @patch("m5_emulator_cold_restart.read_ui")
+    def test_initial_week_shopping_scan_uses_short_slow_viewport_swipes(
+            self, read_ui, adb, sleep):
+        first = """<hierarchy>
+<node class="android.widget.ScrollView" scrollable="true"
+ bounds="[0,68][320,536]"/>
+<node text="Рис"/><node text="Купить 200 г"/>
+<node text="Фасовка уточняется · Цена магазина неизвестна"/>
+</hierarchy>"""
+        second = """<hierarchy>
+<node class="android.widget.ScrollView" scrollable="true"
+ bounds="[0,68][320,536]"/>
+<node text="Картофель"/><node text="Купить 500 г"/>
+<node text="Фасовка уточняется · Цена магазина неизвестна"/>
+</hierarchy>"""
+        read_ui.side_effect = [
+            (first, cold.xml_nodes(first)),
+            (second, cold.xml_nodes(second)),
+        ]
+
+        rows = cold.scan_shopping_rows(["Рис", "Картофель"])
+
+        self.assertEqual({"Рис", "Картофель"}, {name for name, _ in rows})
+        adb.assert_called_once_with(
+            "shell", "input", "swipe", "160", "496", "160", "376", "900"
+        )
+        sleep.assert_called_once_with(0.5)
+
+    @patch("m5_emulator_cold_restart.time.sleep")
+    @patch("m5_emulator_cold_restart.adb")
+    @patch("m5_emulator_cold_restart.read_ui")
+    def test_initial_week_shopping_scan_fails_if_a_need_never_becomes_visible(
+            self, read_ui, adb, _sleep):
+        screen = """<hierarchy>
+<node class="android.widget.ScrollView" scrollable="true"
+ bounds="[0,68][320,536]"/>
+<node text="Рис"/><node text="Купить 200 г"/>
+<node text="Фасовка уточняется · Цена магазина неизвестна"/>
+</hierarchy>"""
+        read_ui.side_effect = [
+            (screen, cold.xml_nodes(screen)),
+            (screen, cold.xml_nodes(screen)),
+        ]
+
+        with self.assertRaisesRegex(
+                RuntimeError, "INITIAL_WEEK_PURCHASES_MISSING_AFTER_COLD_RELAUNCH"):
+            cold.scan_shopping_rows(["Рис", "Морковь"], max_swipes=1)
+
+        adb.assert_called_once()
+
+    @patch("m5_emulator_cold_restart.time.sleep")
+    @patch("m5_emulator_cold_restart.adb")
+    @patch("m5_emulator_cold_restart.read_ui")
     def test_offscreen_week_day_is_revealed_by_horizontal_tab_scroll(
             self, read_ui, adb, _sleep):
         before = """<hierarchy>
