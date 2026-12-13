@@ -2,6 +2,16 @@
 
 **Решение пользователя от 24.10.2026.** Не отдельный четвёртый экран и не генеративный ИИ. Алгоритм скрыт за экранами «Продукты» и «Рецепты». Опирается на уже созданные воспроизводимые домашние технологии и их ингредиентные связи, не сочиняет новые недостоверные способы готовки.
 
+## Актуальный статус M2 · 13.12.2026
+
+Документарные источники способов приготовления и независимый пересчёт сырого
+КБЖУ пройдены для **150/150** авторских рецептов; последняя точная CI-проверка
+также пересчитала 9 отдельных приготовленных компонентов. Это не закрывает
+M2: полные выход и КБЖУ готовых блюд, применимые удержания нутриентов и
+маркировка/следы конкретных розничных упаковок остаются открытыми.
+Физически готовить все 150 блюд не требуется. Не обозначать уже пройденные
+документарные проверки рецептов как незавершённый «0/150» этап.
+
 ## Режим A: собрать неделю из профиля
 
 `FoodProfile` (цель/порции/число приёмов/семья, диета, аллергены, нелюбимые продукты, оборудование, время/усилие), оценки `TasteSurvey`, бюджет 100–100000 ₽, магазин, домашние остатки → **сначала жёсткая фильтрация**, затем вкус/частота повторов/КБЖУ/наличие уже нужных ингредиентов → 7 дней → единая агрегированная корзина с вычетом запасов **один раз**, а не для каждого блюда.
@@ -28,7 +38,7 @@
 ## Важные ограничения
 
 - На экране пользователя только продукты, рецепты и настройки. Никаких новых технических разделов графа/парсера/этапов.
-- Существующая сеть «продукт → рецепт» остаётся индексом поддержки; алгоритм может пользоваться 150 авторскими рецептами и 200 прототипами, но **не** выдаёт прототип за подтверждённое внешними источниками блюдо. Статус M2 остаётся OPEN до документарной проверки источников 150 рецептов.
+- Существующая сеть «продукт → рецепт» остаётся индексом поддержки; алгоритм может пользоваться 150 авторскими рецептами и 200 прототипами, но **не** выдаёт прототип за подтверждённое внешними источниками блюдо. Документарный методический и сырой нутриентный gates для 150/150 уже пройдены. M2 остаётся OPEN до завершения применимых проверок выхода/КБЖУ готовых блюд и точных упаковок/следов.
 - Никаких ключей LLM и внешнего API для составления рациона; StubEngine пригоден только для отдельного мокирования сетевого адаптера и в данном офлайновом алгоритме **не используется**.
 - Модуль не обещает медицинскую полноценность питания по приблизительным нутриентам и не подтверждает аллергенную безопасность самой магазинной упаковки.
 
@@ -46,4 +56,4 @@ A saved 7-day week is not automatically safe under later edits to the user's die
 
 Two-mode deterministic constructor and product-first Android UX meet the *engineering integration contract* on [FoodPlan Android CI #40106843985](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/40106843985), exact SHA `0db7a2aad48e35a2f7215d3f8cebc7db524a0eae`. **77/77 Android instrumentation PASS** (0 failed/skipped), JVM + debug APK PASS, emulator OS cold restart 8/8 PASS. E2E coverage includes product-first substitution modifying exact weekly groceries, Compose subtree recreation, and a separate fresh-instance Android DataStore snapshot restoring a three-day meal with all 21 meals/whole-week groceries. Missing retailer prices remain UNKNOWN. The former dialog viewport failure is historical and resolved.
 
-**Boundary:** This is not M2 independent recipe method acceptance (0/150), not nutritional sufficiency, not verified SKU allergy clearance or complete chain pricing, not proof on a physical phone, and not a public signed APK release.
+**Boundary:** This constructor contract does not establish M2 whole-dish cooked yield/retention, nutritional sufficiency, verified SKU allergy clearance or complete chain pricing; it is not proof on a physical phone or a public signed APK release.

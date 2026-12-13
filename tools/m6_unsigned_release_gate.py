@@ -4,7 +4,8 @@
 This is a BUILD gate only, NOT an assertion that FoodPlan is ready to ship.
 Signing is deliberately forbidden in untrusted PR runners and secrets are
 never checked into this repository. A reusable release signing key and
-external M2/M4/M5 acceptance are necessary before actual distribution.
+external cooked-yield/package-label, budget, and device acceptance are
+necessary before actual distribution.
 """
 import argparse
 from datetime import datetime, timezone
@@ -62,7 +63,7 @@ def inspect_apk(apk: Path, aapt: Path, apksigner: Path):
         "technical_packaging_gate": "PASS_NON_DEBUGGABLE_UNSIGNED_BUILD",
         "release_gate": "BLOCKED",
         "outstanding_external_acceptance": [
-            "M2_150_INDEPENDENT_RECIPE_REVIEWS",
+            "M2_WHOLE_DISH_YIELD_RETENTION_AND_EXACT_SKU_LABEL_EVIDENCE",
             "M3_PROVEN_NUTRITIONAL_ADEQUACY",
             "M4_COMPLETE_REAL_WEEK_PRICE_COVERAGE",
             "M5_PHYSICAL_ANDROID_FORCE_STOP_REOPEN",

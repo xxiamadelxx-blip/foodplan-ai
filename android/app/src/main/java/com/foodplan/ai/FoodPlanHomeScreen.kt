@@ -625,10 +625,8 @@ fun FoodPlanHomeScreen(
                                             modifier = Modifier.testTag("home-day-chip-$idx"))
                                     }
                                 }
-                                Text("На ${profile.household} чел. · ${profile.mealsPerDay} приёма пищи в день",
-                                    style = MaterialTheme.typography.bodySmall)
                                 Text(
-                                    "КБЖУ указано на человека; список покупок рассчитан на ${profile.household} чел.",
+                                    "На ${profile.household} чел. · ${profile.mealsPerDay} приёма/день · КБЖУ на 1 чел.",
                                     modifier = Modifier.testTag("home-household-nutrition-basis"),
                                     style = MaterialTheme.typography.bodySmall
                                 )
