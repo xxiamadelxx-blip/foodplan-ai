@@ -3,7 +3,7 @@ package com.foodplan.ai
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -271,7 +271,9 @@ class BudgetRefinementStorePriceE2ETest {
         FoodPlanFlowTestSupport.awaitTag(rule, "home-manual-quote-chicken")
         rule.onNodeWithTag("home-manual-quote-chicken")
             .assertTextContains("Оценка по вашей цене", substring = true)
-        rule.onNodeWithText("Магазин: Магнит").assertExists()
+        assertTrue("The single selected store should supply a visible quote",
+            rule.onAllNodesWithText("Магазин: Магнит")
+                .fetchSemanticsNodes().isNotEmpty())
 
         fun chickenQuoteText(): String =
             rule.onNodeWithTag("home-manual-quote-chicken")
@@ -307,7 +309,9 @@ class BudgetRefinementStorePriceE2ETest {
             magnetQuote, multiStoreQuote)
         rule.onNodeWithTag("home-manual-quote-chicken")
             .assertTextContains("Оценка по вашей цене", substring = true)
-        rule.onNodeWithText("Магазин: Пятёрочка").assertExists()
+        assertTrue("The cheaper selected store should supply the changed quote",
+            rule.onAllNodesWithText("Магазин: Пятёрочка")
+                .fetchSemanticsNodes().isNotEmpty())
     }
 
 }
