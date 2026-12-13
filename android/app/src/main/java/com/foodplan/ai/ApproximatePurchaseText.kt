@@ -27,6 +27,21 @@ internal fun approximatePurchaseQuantityText(
     return "≈$noun"
 }
 
+/** A user-priced chickpea pack is counted by declared drained mass, not gross can mass. */
+internal fun manualPackageQuantityText(
+    ingredientId: String,
+    count: Long,
+    gramsPerPack: Int
+): String {
+    require(count > 0)
+    require(gramsPerPack > 0)
+    if (ingredientId == "chickpeas") {
+        val noun = russianCountNoun(count, "банка", "банки", "банок")
+        return "$count $noun по $gramsPerPack г слитого нута"
+    }
+    return "$count уп. по $gramsPerPack г"
+}
+
 private fun russianCountNoun(value: Long, one: String, few: String, many: String): String {
     val lastTwo = value % 100
     val last = value % 10

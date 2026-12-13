@@ -15,6 +15,20 @@ import org.junit.Test
 class ApproximatePurchaseTextTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun manualChickpeaPurchaseShowsCanCountAndDeclaredDrainedMass() {
+        assertEquals("1 банка по 240 г слитого нута",
+            manualPackageQuantityText("chickpeas", 1, 240))
+        assertEquals("2 банки по 240 г слитого нута",
+            manualPackageQuantityText("chickpeas", 2, 240))
+        assertEquals("5 банок по 240 г слитого нута",
+            manualPackageQuantityText("chickpeas", 5, 240))
+        assertEquals("11 банок по 240 г слитого нута",
+            manualPackageQuantityText("chickpeas", 11, 240))
+        assertEquals("21 банка по 240 г слитого нута",
+            manualPackageQuantityText("chickpeas", 21, 240))
+        assertEquals("2 уп. по 500 г", manualPackageQuantityText("rice", 2, 500))
+    }
+
     @Test fun modeledPurchaseQuantitiesUseFamiliarPackageUnits() {
         val eggsPack = PurchasePack(PurchaseUnit.PIECE, 10)
         val eggs = requireNotNull(ApproximatePurchaseConversions.estimate(

@@ -1897,14 +1897,19 @@ private fun GroceriesHome(
                                 java.time.Instant.ofEpochMilli(it)
                                     .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
                             }
-                            Text("Оценка по вашей цене: ${verifiedPackCount} уп. по " +
-                                "${verifiedPackGrams} г · ~" +
+                            val manualPackageQuantity = manualPackageQuantityText(
+                                need.ingredient.id, verifiedPackCount, verifiedPackGrams
+                            )
+                            Text("Оценка по вашей цене: $manualPackageQuantity · ~" +
                                 "${ManualBasketPrices.formatKopeks(pricedLine)} ₽",
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.testTag("home-manual-quote-${need.ingredient.id}"))
+                            val remainderLabel = if (need.ingredient.id == "chickpeas")
+                                "Остаток слитого нута после недели"
+                            else "Остаток после недели"
                             Text("Введённые фасовка и цена не подтверждены магазином. " +
                                 "Обновлено: ${priceDate ?: "дата неизвестна"}. " +
-                                "Остаток после недели: ~${line.remainderGrams ?: 0} г.",
+                                "$remainderLabel: ~${line.remainderGrams ?: 0} г.",
                                 style = MaterialTheme.typography.bodySmall)
                         } else {
                             Text("${verifiedPackCount} уп. по ${verifiedPackGrams} г · " +
