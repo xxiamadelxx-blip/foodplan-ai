@@ -5,7 +5,7 @@
 - M6 [#49051465333](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465333) passed emulator installed-update/profile restore with a disposable signer. Artifact [#16649374193](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465333/artifacts/16649374193) is unsigned and non-installable; ZIP SHA-256 88007e86d0eeb4d85583bf917b74adab0bba02e7dc68826d9b7f7b4cb52cc546, APK SHA-256 a7b703087a6680c9efc0aed1aa678815b8df89b9d7dcb5281abb704e0fae889c.
 - M4 PR gate [#49051465302](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49051465302) passed offline checks; public price reads and basket comparison were skipped by the PR guard. Live coverage is still 28/31 exact full-pack conversions with complete cost UNKNOWN. Full M2, functional MVP and user-installable release remain OPEN.
 - The first store UI attempt failed because the test expected a unique store-label node while the same label appears in multiple grocery lines. The assertion now checks all matching nodes and the exact 4e83e75 emulator suite passes.
-- Next: prove that switching to an unsupported chain does not reuse prices scoped to the prior store and leaves those lines UNKNOWN. See [Gauntlet](docs/qa/GAUNTLET_20261213_STORE_SELECTION_4E83E75.md).
+- Next: run profile E's substantial pantry inventory through production Settings for three products and verify shopping decreases while the pinned week stays unchanged. See the [latest unsupported-store Gauntlet](docs/qa/GAUNTLET_20261213_STORE_SELECTION_CB0E833.md) for the completed store-scope proof.
 
 ## 2026-12-13 · store-scoped user price changes the saved week
 
@@ -25,6 +25,14 @@
 - Full M2, M4, functional MVP and user-installable release remain OPEN. Next: test through the production shopping UI that a fresh store-scoped price changes the automatically refined unlocked menu and basket estimate. See [Gauntlet d6f0369](docs/qa/GAUNTLET_20261212_D6F03696.md).
 
 # Changelog
+
+## 2026-12-13 · unsupported store keeps previous user price unknown
+
+- Exact code/test SHA [cb0e8333b60fd63463942a28ce143a9220dbf14e](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cb0e8333b60fd63463942a28ce143a9220dbf14e) adds a production shopping UI → DataStore → MultiStoreBasketOptimizer E2E. The user removes Магнит and selects unsupported-price chain Лента. The old estimate stays scoped to Магнит, Lenta chicken price and total remain UNKNOWN, and the pinned week stays unchanged. The test also adds a stable per-ingredient tag to the existing visible unknown-price line; no quote behavior or copy changes. The estimate is synthetic, not a retailer observation.
+- Android CI [#49055146532](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532) passed JVM/domain and debug APK, **131/131 Android UI tests**, and **16/16 M5 emulator OS force-stop/cold-relaunch steps**. M5 evidence [#16651457374](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532/artifacts/16651457374), ZIP SHA-256 `e25511127cb592f06be8fc464aae7e977337d7bbf3f7e91520cf399f11a62c76`; screenshots [#16651267755](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532/artifacts/16651267755), ZIP SHA-256 `45bc227d278aceec960003f69e20532b5411140bd8d5e225f2912daa11a45c84`.
+- The test first failed to compile on `4aa04a65` because of one missing UI test import; after fixing that, `2b6cfff4` reproduced the missing semantic tag at runtime while 130 existing tests passed. The production tag fix passed the exact suite. See [the unsupported-store Gauntlet](docs/qa/GAUNTLET_20261213_STORE_SELECTION_CB0E833.md).
+- M4 [#49055146525](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146525) passed offline tests; public page reads and basket comparisons were skipped by PR guard. M6 [#49055146572](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146572) passed installed emulator update/profile restore using disposable signing; artifact [#16651685692](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146572/artifacts/16651685692) is unsigned/non-installable. Functional MVP remains OPEN.
+- Next: exercise profile E's three-product home inventory through production Settings UI and prove shopping decreases without changing the saved week.
 
 ## 2026-12-12 · real week planner responds to food-portrait signals
 

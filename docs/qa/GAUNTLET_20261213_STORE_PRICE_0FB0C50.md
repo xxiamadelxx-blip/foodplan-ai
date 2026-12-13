@@ -66,7 +66,9 @@ test was creating its baseline profile, before the update. Retrying the failed
 job passed, and the exact 0fb0c50 M6 run also passed. This transient run is not
 evidence of a physical-device failure.
 
-**Next concrete task:** use the production shopping UI to switch stores and
-verify the store-scoped quote and visible unknowns change while price provenance
-remains clear. Do not present user estimates as retailer observations.
+**Next concrete task completed:** the production UI store-switch counterfactual
+at [cb0e8333](GAUNTLET_20261213_STORE_SELECTION_CB0E833.md) proves a Магнит
+estimate stays out of the unsupported Лента quote and the price remains
+UNKNOWN. Next, exercise profile E's three-product pantry entry through Settings
+and verify the saved menu remains unchanged while shopping decreases.
 

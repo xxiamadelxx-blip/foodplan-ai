@@ -17,39 +17,44 @@ milestone записи ниже — исторические результат�
 ## Последняя проверка
 
 Последний завершённый exact code/test SHA:
-[0fb0c50eff9c2028de59e80eced951b473c03001](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/0fb0c50eff9c2028de59e80eced951b473c03001), ветка
+[cb0e8333b60fd63463942a28ce143a9220dbf14e](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/cb0e8333b60fd63463942a28ce143a9220dbf14e), ветка
 m4/integrated-retail-20261022, draft PR #3. Android CI
-[#49047269276](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276) прошёл сборку debug APK, **129/129 Android
-UI tests** и **16/16 M5 emulator OS force-stop/cold-relaunch checks**. Новый
-production UI → DataStore → BudgetWeekRefiner E2E вводит магазинную цену,
-меняет хотя бы одно незакреплённое блюдо, сохраняет pin, пересчитывает
-покупки и уменьшает известную сумму корзины. Тестовые цены синтетические и
-не являются данными магазина.
+[#49055146532](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532)
+прошёл JVM/domain и debug APK gates, **131/131 Android UI tests** и **16/16
+M5 emulator OS force-stop/cold-relaunch steps**. Новый сквозной сценарий
+переключает закупку с «Магнита» на неподдерживаемую по ценам «Ленту»: прежняя
+оценка остаётся сохранённой только под ключом Магнита, цена курицы и полная
+стоимость для Ленты остаются неизвестными, меню закреплено. Цена теста —
+синтетическая пользовательская оценка, не данные магазина.
 
-[M5 force-stop evidence](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648087367),
-[emulator screenshots artifact #16648341595](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648341595),
-[M5 evidence artifact #16648087367](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269276/artifacts/16648087367).
-Это проверки эмулятора; физический телефон не проверялся.
+[M5 force-stop evidence #16651457374](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532/artifacts/16651457374),
+SHA-256 ZIP `e25511127cb592f06be8fc464aae7e977337d7bbf3f7e91520cf399f11a62c76`;
+[emulator screenshots #16651267755](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146532/artifacts/16651267755),
+SHA-256 ZIP `45bc227d278aceec960003f69e20532b5411140bd8d5e225f2912daa11a45c84`.
+Это результаты эмулятора; физический телефон не проверялся.
 
-M6 [#49047269147](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269147) прошёл обновление установленной версии
-и восстановление профиля на эмуляторе с одноразовой CI-подписью. APK
-неподписанный и непригоден для установки/распространения:
-[artifact #16647797735](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269147/artifacts/16647797735),
-SHA-256 архива fe73feba94c3681a07ae7949342c68eb22723f76d6d4077e7de4b117d4cd8b74.
-Производственная подпись и публичный APK не подтверждены.
+M6 [#49055146572](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146572)
+прошёл обновление установленной версии и восстановление профиля на эмуляторе
+с одноразовой CI-подписью. Артефакт
+[#16651685692](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146572/artifacts/16651685692)
+— явно unsigned и non-installable, SHA-256 ZIP
+`4aa86242ec5410755ef76dfaca887966c192627aa69914ad2a3a482c14ab9321`.
+Производственная подпись и пригодный пользователю APK не подтверждены.
 
-M4 PR gate [#49047269163](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49047269163) прошёл offline checks;
-новые публичные цены пропущены защитой PR. Полная цена недели UNKNOWN:
-актуальный отдельный live evidence остаётся 28/31 точных упаковок,
-7,786.98 ₽ известного subtotal, banana/egg/oil и полный итог UNKNOWN.
+M4 PR gate [#49055146525](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49055146525)
+прошёл offline checks; публичные страницы и сравнение корзины пропущены PR
+guard. Актуальное отдельное live evidence остаётся 28/31 точных упаковок,
+7 786,98 ₽ известного subtotal; банан, яйцо, масло и полный итог UNKNOWN
+([#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912)).
 M2 whole-dish yield/retention, nutritional adequacy и exact-SKU allergen
-labels/traces также открыты. Functional MVP и выпускаемый APK остаются OPEN.
-[Полный Gauntlet](docs/qa/GAUNTLET_20261213_STORE_PRICE_0FB0C50.md),
+labels/traces остаются открыты. Functional MVP и выпускаемый APK — OPEN.
+[Полный Gauntlet](docs/qa/GAUNTLET_20261213_STORE_SELECTION_CB0E833.md),
+[аудит модулей](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md) и
 [карта milestone](MILESTONES.md).
 
-Следующий проверяемый шаг: production UI counterfactual, где смена выбранного
-магазина меняет scoped quote и видимые неизвестные значения без выдачи
-пользовательской оценки за цену магазина.
+Следующий проверяемый шаг: провести профиль E (ограниченный список магазинов,
+существенные запасы) через ввод трёх продуктов в production Settings UI и
+проверить, что покупки сокращаются без изменения выбранной недели.
 
 ## Previous development checkpoint · 9 December 2026 · verified app/test SHA a696c15
 
