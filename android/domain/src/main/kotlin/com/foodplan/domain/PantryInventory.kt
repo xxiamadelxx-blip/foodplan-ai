@@ -52,6 +52,26 @@ object PantryInventory {
         return result
     }
 
+    /** Quantities the user has declared but that are past their known date. */
+    fun expiredGrams(
+        entries: List<PantryEntry>,
+        today: LocalDate = LocalDate.now()
+    ): Map<String, Int> {
+        require(entries.all(::isValid)) { "Invalid pantry entry" }
+        val result = linkedMapOf<String, Int>()
+        entries.asSequence()
+            .filter { it.grams > 0 }
+            .filter { entry ->
+                entry.bestBeforeIsoDate?.let(::parseDate)?.isBefore(today) == true
+            }
+            .forEach { entry ->
+                result[entry.ingredientId] = Math.addExact(
+                    result[entry.ingredientId] ?: 0, entry.grams
+                )
+            }
+        return result
+    }
+
     /**
      * Deduct only user-recorded, unexpired stock. Expiring lots are used first;
      * expired and unavailable quantities are reported as untracked, never made

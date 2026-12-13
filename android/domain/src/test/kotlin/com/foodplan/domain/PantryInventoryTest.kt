@@ -30,6 +30,19 @@ class PantryInventoryTest {
             entries, LocalDate.parse("2026-12-08")))
     }
 
+    @Test fun expiredGramsAggregatesOnlyPositiveLotsPastTheirInclusiveDate() {
+        val today = LocalDate.parse("2026-12-08")
+        val entries = listOf(
+            PantryEntry("rice", 300, "2026-12-07"),
+            PantryEntry("rice", 200, "2026-12-08"),
+            PantryEntry("rice", 250),
+            PantryEntry("chicken", 0, "2026-12-01"),
+            PantryEntry("buckwheat", 125, "2026-12-09")
+        )
+
+        assertEquals(mapOf("rice" to 300), PantryInventory.expiredGrams(entries, today))
+    }
+
     @Test fun rejectsUnknownIngredientsInvalidAmountsAndImpossibleDates() {
         assertFalse(PantryInventory.isValid(PantryEntry("unknown", 20)))
         assertFalse(PantryInventory.isValid(PantryEntry("rice", -1)))

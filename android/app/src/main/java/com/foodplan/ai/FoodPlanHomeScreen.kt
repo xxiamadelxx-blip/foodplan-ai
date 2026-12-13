@@ -102,6 +102,7 @@ fun FoodPlanHomeScreen(
         { needs, selectedCity -> MagnitAutomaticPriceAdapter().scan(needs, selectedCity) }
 ) {
     var page by remember { mutableIntStateOf(0) }
+    val expiredPantryGrams = PantryInventory.expiredGrams(pantryItems)
     val planningFingerprint = profile.copy(
         budgetRub = "", city = "", stores = emptySet(), maxStoreVisits = 1)
     val readyForPlanning = WeeklyBudget.parse(profile.budgetRub) != null
@@ -557,7 +558,8 @@ fun FoodPlanHomeScreen(
                     autoFinished = autoFinished,
                     autoStatus = autoStatus,
                     onOpenRecipes = { page = 1 },
-                    planIsLoading = planningInProgress
+                    planIsLoading = planningInProgress,
+                    expiredPantryGrams = expiredPantryGrams
                 )
                 1 -> {
                     if (planningInProgress) {
@@ -1440,7 +1442,8 @@ private fun GroceriesHome(
     autoFinished: Boolean = false,
     autoStatus: String = "",
     onOpenRecipes: () -> Unit = {},
-    planIsLoading: Boolean = false
+    planIsLoading: Boolean = false,
+    expiredPantryGrams: Map<String, Int> = emptyMap()
 ) {
     val saveScope = rememberCoroutineScope()
     var savingShoppingChoices by remember { mutableStateOf(false) }
@@ -1836,6 +1839,13 @@ private fun GroceriesHome(
                     val line = quotes.lines.firstOrNull { it.ingredientId == need.ingredient.id }
                     Text(ShoppingDisplayNames.forIngredient(need.ingredient.id),
                         style = MaterialTheme.typography.titleSmall)
+                    expiredPantryGrams[need.ingredient.id]?.takeIf { it > 0 }?.let {
+                        Text("Дома: $it г, срок годности истёк — в запас не засчитано.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag(
+                                "home-expired-stock-warning-${need.ingredient.id}"))
+                    }
                     line?.storeName?.let { assignedStore ->
                         Text("Магазин: $assignedStore", style = MaterialTheme.typography.bodySmall)
                     }
