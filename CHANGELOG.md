@@ -26,6 +26,14 @@
 
 # Changelog
 
+## 2026-12-13 · expired pantry stock and shopping integration
+
+- Exact app/test SHA [518291200d5c19c9380598b3f5b67da9b204bb2b](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/518291200d5c19c9380598b3f5b67da9b204bb2b) adds a production UI counterfactual for expiry: yesterday-dated rice stays visible in Settings, is excluded from usable pantry and still needed on the shopping list; updating the date in Settings makes it usable, removes the covered purchase, and preserves the chosen seven-day week.
+- The Android UI suite passed **133/133** and M5 cold-relaunch passed **16/16** on an emulator: [CI #49067045317](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045317). Screenshot artifact [#16657266426](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045317/artifacts/16657266426), SHA-256 `5e8d9061539294680cc14c341f1c42c890a803ad859bf1dad394f651f4d92623`.
+- The first run failed only because a Compose text assertion used whole-string matching; the actual expired label was correct. The assertion was made an explicit substring check, and the exact-SHA rerun passed.
+- M6 [#49067045334](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49067045334) passed emulator update/profile restore 8→9 with an ephemeral signer. APK remains unsigned/non-installable. Full M2, full price coverage, physical Android and production signing remain open.
+- Next: explain excluded expired stock beside shopping needs and continue end-to-end counterfactual coverage.
+
 ## 2026-12-13 · pantry profile E and verified live price snapshot
 
 - Exact app/test SHA `2f3a3e7be85cb8f195f15125bccf84cad23013d5`: production Settings UI adds three pantry items; DataStore persists them, the selected week is unchanged, and covered needs leave shopping. Exact Android CI [#49058564901](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49058564901) passed 131/131 Android UI tests and 16/16 emulator OS force-stop/cold-relaunch checks.
