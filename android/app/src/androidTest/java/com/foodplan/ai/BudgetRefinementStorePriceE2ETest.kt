@@ -314,4 +314,93 @@ class BudgetRefinementStorePriceE2ETest {
                 .fetchSemanticsNodes().isNotEmpty())
     }
 
+    @Test fun switchingToUnsupportedStoreKeepsMagnetEstimateUnknown() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = FoodPlanFlowTestSupport.isolatedStore(
+            target, "foodplan-unsupported-store-price-scope"
+        )
+        val profile = FoodProfile(
+            age = "34", heightCm = "170", weightKg = "70", budgetRub = "2500",
+            city = "Санкт-Петербург", stores = setOf("Магнит"),
+            maxStoreVisits = 1, household = "1", mealsPerDay = "2",
+            cookingMinutes = "240", cookingEffort = CookingEffort.ALL_OUT,
+            appliances = com.foodplan.domain.KitchenEquipment.choices.toSet()
+        )
+        val recipes = OfflineRecipes
+        val breakfast = recipes.recipes.first { it.id == "breakfast_oats_apple_water" }
+        val chicken = recipes.recipes.first { it.id == "main_chicken_rice_broccoli_pan" }
+        val days = (0..6).map { day ->
+            PlannedDay(day, listOf(
+                PlannedMeal(breakfast, 1.0, recipes.nutrition(breakfast)),
+                PlannedMeal(chicken, 1.0, recipes.nutrition(chicken))
+            ))
+        }
+        val plan = PlanningResult.Success(
+            days, ShoppingAggregation.fromDays(days, 1), null, emptyList()
+        )
+        val captured = SavedWeekPlanner.capture(plan, profile, emptyMap(), emptyMap())
+        val pinnedWeek = captured.copy(mealsByDay = captured.mealsByDay.map { day ->
+            day.map { it.copy(isPinned = true) }
+        })
+        val chickenPackGrams = requireNotNull(recipes.ingredients["chicken"]?.packGrams)
+        val magnetPriceKey = "${profile.city}|Магнит|chicken"
+        val estimateKopeks = 32_000L
+        runBlocking {
+            store.save(profile)
+            store.saveManualPrice(
+                profile.city, "Магнит", "chicken", estimateKopeks, chickenPackGrams
+            )
+            store.saveWeekSelection(pinnedWeek)
+        }
+
+        rule.setContent {
+            MaterialTheme { FoodPlanApp(store, automaticCatalogReadingEnabled = false) }
+        }
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        FoodPlanFlowTestSupport.awaitSnapshot(
+            rule, store, "the Magnet estimate before changing stores"
+        ) {
+            it.profile.stores == setOf("Магнит") &&
+                it.savedWeekSelection == pinnedWeek &&
+                it.manualPrices[magnetPriceKey] == estimateKopeks &&
+                it.manualPricePackGrams[magnetPriceKey] == chickenPackGrams
+        }
+        rule.onNodeWithTag("home-manual-quote-chicken")
+            .performScrollTo().assertTextContains("Оценка по вашей цене", substring = true)
+
+        // Remove the supported chain, then choose a chain with no price reader.
+        rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-choice-2").performScrollTo().performClick()
+        rule.onNodeWithTag("home-save-shopping-choices")
+            .performScrollTo().performClick()
+        FoodPlanFlowTestSupport.awaitText(rule, "Настройки покупок сохранены")
+
+        val changedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
+            rule, store, "the unsupported-store week with the old Magnet quote retained"
+        ) {
+            it.profile.stores == setOf("Лента") &&
+                it.savedWeekSelection == pinnedWeek &&
+                it.manualPrices[magnetPriceKey] == estimateKopeks &&
+                it.manualPricePackGrams[magnetPriceKey] == chickenPackGrams
+        }
+        assertEquals("Changing the store must not rewrite the pinned week",
+            pinnedWeek, changedSnapshot.savedWeekSelection)
+
+        FoodPlanFlowTestSupport.awaitPlanSettled(rule)
+        FoodPlanFlowTestSupport.awaitTag(rule, "home-retailer-price-not-supported")
+        rule.onNodeWithTag("home-retailer-price-not-supported")
+            .assertTextContains("Лента", substring = true)
+        // The previously stored estimate remains attached to Magnit but must
+        // not become a Lenta quote or make the complete basket look priced.
+        rule.onNodeWithTag("home-unknown-quote-chicken")
+            .performScrollTo().assertTextContains("Цена магазина неизвестна", substring = true)
+        rule.onNodeWithTag("home-manual-quote-chicken").assertDoesNotExist()
+        assertTrue("The unsupported selected chain must have no priced chicken assignment",
+            rule.onAllNodesWithText("Магазин: Магнит")
+                .fetchSemanticsNodes().isEmpty())
+        rule.onNodeWithText("Стоимость всей корзины неизвестна", substring = true)
+            .assertExists()
+    }
+
 }
