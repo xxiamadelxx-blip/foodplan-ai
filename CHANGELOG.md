@@ -1,3 +1,11 @@
+## 2026-12-13 · food-portrait edits change the saved visible week
+
+- Exact code/test SHA [d6f03696e64d83af51b60f69e2ae1135934bf5b2](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d6f03696e64d83af51b60f69e2ae1135934bf5b2) adds a production Settings → DataStore → planner counterfactual. Cuisine, taste and cooking-method selections plus a personal protein target are saved and change the visible week and shopping. Salmon is marked liked and strictly excluded; the safety rule wins. The E2E verifies 7 days / 21 meals and the target-gap warning.
+- Android CI [#49041001377](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377) passed JVM/domain and debug APK build, **128/128 Android UI tests**, and **16/16 M5 emulator force-stop/cold-relaunch checks**. Domain code was unchanged from the prior **531/531** local suite at source/test SHA 8f24150.
+- M5 evidence [#16645910714](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645910714), ZIP SHA-256 5cf342e42cafbe4b4397e87b5d3ff9f5d719d551137b72cb621c297a81b1b418; UI screenshots [#16645566410](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645566410).
+- M6 [#49041001331](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331) passed emulator installed-update/profile restore with a disposable signer. Artifact [#16645765787](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331/artifacts/16645765787) is unsigned/non-installable, ZIP SHA-256 b09b6291c2468dd977a7cb8c92427066e2e859bceaac898c35ad7f5338f0c6f0. M4 [#49041001338](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001338) passed offline checks only; public reads skipped by the PR guard. Live pricing stays 28/31 exact packs with full basket UNKNOWN.
+- Full M2, M4, functional MVP and user-installable release remain OPEN. Next: test through the production shopping UI that a fresh store-scoped price changes the automatically refined unlocked menu and basket estimate. See [Gauntlet d6f0369](docs/qa/GAUNTLET_20261212_D6F03696.md).
+
 # Changelog
 
 ## 2026-12-12 · real week planner responds to food-portrait signals

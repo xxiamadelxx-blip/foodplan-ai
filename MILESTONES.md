@@ -1,33 +1,33 @@
 # FoodPlan AI · MILESTONES
 
-Последняя ревизия: 12.12.2026. Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Проверенный code/test SHA [`8f24150d68fd28cbb42eca4adfa66b14fce01eae`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f24150d68fd28cbb42eca4adfa66b14fce01eae).
+Последняя ревизия: 13.12.2026. Рабочая ветка m4/integrated-retail-20261022, draft PR #3. Проверенный code/test SHA [d6f03696e64d83af51b60f69e2ae1135934bf5b2](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d6f03696e64d83af51b60f69e2ae1135934bf5b2).
 
-Android CI [#49038358766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358766): JVM/domain and debug APK build PASS; **127/127 Android UI tests** PASS. The domain suite also passed **531/531** locally on this exact source/test tree. Two new real-planner tests verify that cuisine/taste/method preferences and a personal macro target change the seven-day output and shopping. M5 cold restart passed **16/16 emulator checks**, including a real Settings kitchen edit, host ADB force-stop, cold launch of `MainActivity`, and checks that the oven recipe stays absent, the compatible pinned meal returns, and saved shopping matches. M6 [#49038358793](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358793) passed emulator update/profile restore with disposable signing; released artifact is unsigned/non-installable. M4 PR gate [#49038358776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358776) passed offline checks; live reads were skipped by the PR guard.
+Android CI [#49041001377](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377): JVM/domain and debug APK build PASS; **128/128 Android UI tests** PASS; **16/16 M5 emulator OS force-stop/cold-relaunch checks** PASS. A production Settings → DataStore → planner E2E changes cuisine/taste/method choices and a personal protein target, persists a changed week, verifies the visible meal and shopping, and proves a strict salmon exclusion beats a conflicting favorite. Local domain suite remains **531/531 PASS** at source/test SHA 8f24150 (domain code unchanged). M5 host ADB scenario persists an oven removal across process death and verifies safe saved meals and shopping.
 
-Production UI counterfactual now follows the edited kitchen profile through actual OS process death: after the user removes the oven, the saved compatible pin returns, the incompatible oven card does not, and shopping matches the restored plan. Latest screenshots [artifact #16644087784](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358766/artifacts/16644087784), M5 evidence [artifact #16644511991](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358766/artifacts/16644511991), ZIP SHA-256 `d02114a0d7e6f0ba4bc2146ff6a5e9a68e86bf26596f6bc739562322b225c2a7`.
+M5 evidence [artifact #16645910714](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645910714), ZIP SHA-256 5cf342e42cafbe4b4397e87b5d3ff9f5d719d551137b72cb621c297a81b1b418; screenshots [#16645566410](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645566410). M6 [#49041001331](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331) passed emulator update/profile restore; APK artifact [#16645765787](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331/artifacts/16645765787) is unsigned/non-installable, ZIP SHA-256 b09b6291c2468dd977a7cb8c92427066e2e859bceaac898c35ad7f5338f0c6f0. M4 [#49041001338](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001338) passed offline checks only; public reads skipped by PR guard.
 
-M2 recipe-data subgates: documentary methods 150/150, raw K/P/F/C 150/150, cooked-component audit 9; whole-dish yield/retention, adequacy и exact-SKU allergen/traces остаются OPEN. Production week export: 7 days / 21 meals / 31 needs, aggregation-only. Последний отдельный live M4 run [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 public pages, 28/31 exact pack conversions, known subtotal 7,786.98 ₽; banana/egg/oil and full-week total UNKNOWN. Функциональный MVP и distributable release остаются OPEN.
+M2 still lacks whole-dish yield/retention, adequacy and exact-SKU allergen/traces. M3/M4 live evidence remains 28/31 full-pack conversions, known partial subtotal 7,786.98 ₽; banana/egg/oil and full basket are UNKNOWN. Physical Android, production signing and public release are unverified. Functional MVP remains OPEN.
 
-Подробные evidence: [Gauntlet 8f24150](docs/qa/GAUNTLET_20261212_8F24150.md), [functional audit 12 Dec](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md).
+Подробные evidence: [Gauntlet d6f0369](docs/qa/GAUNTLET_20261212_D6F03696.md), [functional audit 12 Dec](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md).
 
 ## Активный приоритет разработки — функциональный MVP
 
-Массовое наполнение каталога рецептов приостановлено. Приоритет — сквозная бизнес-логика и интеграция существующего приложения по M1–M8, без вымышленных цен, фасовок, запасов, аллергенных доказательств или готовой питательной ценности.
+Массовое наполнение каталога приостановлено. Ниже зафиксировано фактическое состояние M1–M8 на проверенном SHA d6f0369.
 
-| Новый этап | Фактический статус на exact code/test SHA `8f24150` | Следующая проверяемая работа |
+| Этап | Фактический статус | Следующая проверяемая работа |
 |---|---|---|
-| M1 — аудит архитектуры и функций | Основной Compose UI → DataStore → deterministic planner → shopping path связан; production kitchen edit переживает host ADB force-stop/cold relaunch; Android UI 127/127 PASS. | Поддерживать аудит актуальным по мере закрытия интеграционных контрфактов. |
-| M2 — единая модель пищевого портрета | Domain-level counterfactuals confirm flexible cuisine/taste/method choices and a personal macro target change the production seven-day result; strict filtering tests remain green. Settings UI → DataStore → new visible week still needs one exact end-to-end counterfactual. Exact SKU allergens/traces remain UNKNOWN. | Add that production Settings/DataStore/visible-week counterfactual, checking strict exclusions still win over a conflicting favorite. |
-| M3 — кухня, магазины, продукты, запасы и финансы | Кухонный профиль, бюджет, цены пользователя/retailer, pantry и потребности соединены с planner; недостающие данные fail closed. | Улучшать выбранные retailer source/package conversions; полный budget fit UNKNOWN. |
-| M4 — единый движок персонального планирования | Production planner генерирует 7 days / 21 meals / 31 needs; safety gates и deterministic ranking участвуют в выборе. | Whole-week package total and nutritional adequacy remain UNKNOWN; последняя live цена: 28/31 exact packs, 7,786.98 ₽ known subset. |
-| M5 — недельное меню и список покупок | Production UI suite 127/127; production export 7/21/31; M5 host ADB kitchen-edit force-stop/cold relaunch 16/16 on emulator. | Физический телефон, полный basket price и adequacy не подтверждены. |
-| M6 — изменение плана и адаптация | Replace, portions, batch-cook and feedback paths integrated; saved user state restored after OS cold launch and emulator update. | Production signing and физическое обновление не проверены; релизный APK отсутствует. |
-| M7 — интеграция пользовательского интерфейса | Profile, kitchen/storage, budget/store, plan, recipes, feedback, pantry and shopping связаны в существующих 3 tabs; exact CI suite зелёная. | Углублять реальные store/price ошибки и улучшить проверки на полном выборе пользовательских профилей. |
-| M8 — сквозная проверка и MVP | Emulator gates PASS, но MVP/release OPEN из-за ценовой полноты, пищевых доказательств, физического Android и production signing. | Продолжить source-backed выбранные store/pack gaps и profile/store/budget counterfactuals; не объявлять MVP готовым. |
+| M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; UI suite 128/128, M5 process-death flow 16/16 на emulator. | Поддерживать аудит в актуальном состоянии. |
+| M2 — единая модель пищевого портрета | Production Settings → DataStore → новая видимая неделя подтверждено exact E2E; строгий запрет побеждает конфликтующее предпочтение. | Whole-dish yield/retention, nutritional adequacy и exact-SKU allergen labels/traces остаются UNKNOWN. |
+| M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазин, произвольный бюджет, пользовательские цены, pantry и потребности подключены к planner/shopping; неподтверждённые входы fail closed. | Production UI контрфакт: свежая scoped цена меняет стоимость и выбор незакреплённых блюд. |
+| M4 — единый движок персонального планирования | Production planner генерирует 7 days / 21 meals / 31 needs; безопасность, ранжирование, порции, остатки и budget refiner участвуют. | Полный недельный package total UNKNOWN; текущий PR gate offline-only. |
+| M5 — недельное меню и список покупок | UI E2E проверяет новое меню и покупки после изменения портрета; M5 host ADB cold relaunch 16/16. | Физический телефон, полная стоимость и adequacy не подтверждены. |
+| M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback и safe profile restore интегрированы; emulator installed-update/profile restore PASS. | Production signing и физическое обновление не проверены; distributable APK отсутствует. |
+| M7 — интеграция пользовательского интерфейса | Профиль, кухня, магазин/бюджет, меню, обратная связь, pantry и shopping связаны в существующих tabs. | Продолжать UI counterfactuals по стоимости, ассортименту и разным профилям. |
+| M8 — сквозная проверка и MVP | Emulator gates PASS, но функциональный MVP/release OPEN из-за пищевых/ценовых данных, физического Android и production signing. | Продолжать до сквозной приёмки; не заявлять готовый MVP. |
 
-## Проверенное изменение · кухня после изменения и холодного запуска
+## Проверенное изменение · пищевая анкета меняет сохранённую неделю
 
-На SHA `fb6c0555` изменение профиля с устаревшей saved-week fingerprint пересохраняет восстановленный, безопасный `SavedWeekSelection`. На exact test SHA `900a476` production Settings UI снимает духовку, затем host ADB останавливает процесс, холодно запускает `MainActivity` и подтверждает: духовочная карточка не возвращается, совместимый pin сохраняется, покупки соответствуют восстановленной неделе (16/16 шагов эмулятора). Это Android emulator evidence, не проверка физического телефона.
+На SHA d6f0369 production Settings UI → DataStore → planner E2E изменяет недельный результат по гибким предпочтениям и личной белковой цели, при этом строго исключённый лосось не попадает в меню, даже если пользователь отметил его любимым. Exact Android CI прошёл 128/128 UI tests.
 
 ## Предыдущее завершённое изменение · явный срок холодильного хранения
 
@@ -37,7 +37,7 @@ M2 recipe-data subgates: documentary methods 150/150, raw K/P/F/C 150/150, cooke
 
 Для code/test SHA `14181ec` инструкция остатков больше не требует разогревать каждое блюдо: цель 74 °C указана только для подачи горячим. Тест сначала воспроизвёл старую ошибку, затем прошёл с обновлённым текстом. Хранение ограничено профилем: до 1 дня без холодильника, до 4 дней с холодильником, до 7 дней при наличии холодильника и морозильника. Это общая safety guidance, а не проверка заморозки конкретного рецепта.
 
-Exact workflow links, screenshot, M5 and M6 artifacts, blockers: [Gauntlet 8f24150](docs/qa/GAUNTLET_20261212_8F24150.md). Historical M0–M6 records below are unchanged.
+Exact current workflow links, artifacts and blockers: [Gauntlet d6f0369](docs/qa/GAUNTLET_20261212_D6F03696.md). Historical M0–M6 records below are unchanged.
 
 ## Историческая последовательность M0 → M6 — статус на предыдущем SHA
 

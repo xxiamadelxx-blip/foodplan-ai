@@ -6,26 +6,47 @@
 Перед изменениями нужно читать его вместе с **[MILESTONES.md](MILESTONES.md)**.
 [Пострелизные задачи](docs/POST_RELEASE_BACKLOG.md) и
 [пользовательский сценарий](docs/USER_JOURNEY_CONTRACT.md)
-содержат конкретные критерии приёмки. Правила автономной работы:
-[AGENTS.md](AGENTS.md).
+содержат критерии приёмки. Правила разработки: [AGENTS.md](AGENTS.md).
 
-**Уточнение от 22.10.2026:** вкусовой опрос использует визуальные примеры 25 блюд, преимущественно знакомой домашней еды. В покупках приложение показывает обычные названия продуктов и предпочитает подтверждённые упаковки, штуки и знакомые единицы; неподтверждённая фасовка остаётся UNKNOWN. На ранее проверенном SHA `d10fd51` экран меню явно сообщал, что пищевая ценность рассчитана по продуктам до приготовления и полноценность недели не подтверждена. Текущий exact-SHA статус приведён ниже; физический телефон не тестировался.
-
-**Статусы рабочей ветки и релиза различаются:** [PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3)
-содержит код и инженерные проверки, которые могут отсутствовать в `main`.
 Приоритет пользователя от 07.12.2026 — завершить бизнес-логику и сквозную
-интеграцию по этапам M1–M8; массовое наполнение рецептов приостановлено.
-Старые M0–M6 записи остаются историческими QA-результатами. Текущая карта:
-[MILESTONES.md](MILESTONES.md), аудит реализации:
+интеграцию по M1–M8; массовое наполнение рецептов приостановлено. Старые
+milestone записи ниже — исторические результаты; актуальная карта:
+[MILESTONES.md](MILESTONES.md), аудит:
 [PRODUCT_FUNCTIONAL_AUDIT_20261212.md](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261212.md).
 
 ## Последняя проверка
 
-Последний завершённый exact code/test SHA: [`8f24150d68fd28cbb42eca4adfa66b14fce01eae`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f24150d68fd28cbb42eca4adfa66b14fce01eae), branch `m4/integrated-retail-20261022`, draft PR #3. Android CI [#49038358766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358766) passed debug APK build, **127/127 Android UI tests**, and **16/16 M5 emulator OS force-stop/cold-relaunch checks**; the real planner also passed 531/531 domain tests locally. Two new planner tests confirm cuisine/taste/cooking-method preferences and a personal macro target change seven-day output and shopping. Settings UI → DataStore → changed visible week is still the next end-to-end check. M5 edits kitchen equipment in production Settings UI, kills the emulator app process with host ADB, cold-launches MainActivity, and verifies the incompatible oven meal stays absent, the compatible pin is restored, and shopping matches the saved week. Exact [Gauntlet](docs/qa/GAUNTLET_20261212_8F24150.md), [Android screenshots](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358766/artifacts/16644087784), [M5 evidence](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358766/artifacts/16644511991).
+Последний завершённый exact code/test SHA: [d6f03696e64d83af51b60f69e2ae1135934bf5b2](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d6f03696e64d83af51b60f69e2ae1135934bf5b2), ветка m4/integrated-retail-20261022,
+draft PR #3. Android CI [#49041001377](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377) прошёл сборку debug APK,
+**128/128 Android UI tests**, и **16/16 M5 emulator OS force-stop/cold-relaunch
+checks**. Настройки пищевого профиля проходят через production Settings →
+DataStore → planner: изменение кухни, вкуса и метода приготовления вместе с
+личной белковой целью меняет сохранённую неделю и видимые блюда/покупки;
+строгое исключение лосося соблюдается даже при его отметке как любимого.
+Это тест эмулятора, не физического телефона.
+[Gauntlet](docs/qa/GAUNTLET_20261212_D6F03696.md),
+[screenshots](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645566410),
+[M5 evidence](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645910714).
 
-M2 subgates: documentary methods 150/150, raw K/P/F/C 150/150, cooked-component recalculations 9; whole-dish yield/retention, weekly adequacy and exact-SKU allergens/traces remain OPEN. Production planner export: 7 days / 21 meals / 31 needs, aggregation-only. Current M4 PR gate [#49038358776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358776) passed offline checks but skipped fresh public reads by PR guard. Latest separate live evidence [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 public pages, exact full-week pack conversions 28/31, known subtotal 7,786.98 ₽; banana, egg, oil and full total remain UNKNOWN.
+M2 subgates: documentary methods 150/150, raw K/P/F/C 150/150, cooked-component
+recalculations 9; whole-dish yield/retention, adequacy and exact-SKU allergens/
+traces remain OPEN. Production planner export: 7 days / 21 meals / 31 needs,
+aggregation-only. Current M4 PR gate [#49041001338](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001338) passed
+offline checks but skipped new public reads by PR guard. Latest separate live
+evidence remains [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912): 35/35 pages, exact full-week
+pack conversions 28/31, known subtotal 7,786.98 ₽; banana, egg, oil and full
+total remain UNKNOWN.
 
-M6 emulator update/profile restore [#49038358793](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358793) passed with a disposable CI signer; artifact [#16644531818](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358793/artifacts/16644531818) is unsigned and non-installable (ZIP SHA-256 `8ca9fa61bbdcf48cf0cbd09d85999cb660a5b715f5a3154c21197f6ef0590113`). M4 offline checks [#49038358776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358776) passed; live public reads were skipped by the PR guard. Previous live price evidence remains [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912), with 28/31 full-pack conversions. No physical-device test or production signature is claimed. Functional MVP and distributable release remain OPEN.
+M6 emulator update/profile restore [#49041001331](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331) passed with a
+disposable signer. Artifact [#16645765787](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331/artifacts/16645765787)
+is unsigned/non-installable, ZIP SHA-256
+b09b6291c2468dd977a7cb8c92427066e2e859bceaac898c35ad7f5338f0c6f0.
+No physical-device update, production signature or public APK is confirmed.
+Functional MVP and distributable release remain OPEN.
+
+Next: add a production shopping UI counterfactual proving fresh store-scoped
+user prices drive the unlocked weekly plan toward a lower-cost recipe set,
+while pinned meals remain stable.
 
 ## Previous development checkpoint · 9 December 2026 · verified app/test SHA a696c15
 

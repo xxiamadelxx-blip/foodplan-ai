@@ -1,56 +1,48 @@
 # CONTEXT.md · FoodPlan AI: постоянные требования и продуктовые решения
 
-**Дата последнего уточнения: 2026-12-12. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
+**Дата последнего уточнения: 2026-12-13. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
 
-## Проверенный снимок реализации · 12.12.2026
+## Verified implementation snapshot · 13 Dec 2026
 
-Рабочая ветка `m4/integrated-retail-20261022`, draft PR #3. Последний
-проверенный code/test SHA
-[`8f24150d68fd28cbb42eca4adfa66b14fce01eae`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8f24150d68fd28cbb42eca4adfa66b14fce01eae).
-Android CI [#49038358766](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358766):
-JVM/domain and debug APK build PASS, **127/127 Android UI tests**, **16/16 M5
-OS force-stop/cold-relaunch checks** on an emulator. The two added domain tests
-show that flexible cuisine/taste/method signals and a personal macro target
-change the real 7-day planner result; each plan still contains 7 days / 21
-meals with recomputed shopping. The production Settings → DataStore → changed
-visible plan path is the next pending check. M5 edits the kitchen through
-production Settings, host-stops the process with ADB, cold-launches `MainActivity`,
-then confirms that an oven recipe stays absent, a compatible pinned meal returns
-and shopping matches the saved week. Physical Android was not tested. See
-[Gauntlet 8f24150](docs/qa/GAUNTLET_20261212_8F24150.md).
+Working branch m4/integrated-retail-20261022, draft PR #3. Latest verified
+code/test SHA [d6f03696e64d83af51b60f69e2ae1135934bf5b2](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d6f03696e64d83af51b60f69e2ae1135934bf5b2). Android CI [#49041001377](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377) passed JVM/domain checks,
+debug APK build, **128/128 Android UI tests**, and **16/16 M5 emulator
+force-stop / cold relaunch checks**. The production Settings → DataStore →
+planner E2E changed cuisine, taste and cooking method, set a personal protein
+target, and marked salmon both liked and strictly excluded. The saved seven-day
+result changed, the strict exclusion held, and the visible meal and shopping UI
+matched the new planner output. M5 also verifies a kitchen edit through host
+ADB process death and cold MainActivity launch. Emulator evidence only;
+physical Android was not tested. See [Gauntlet d6f0369](docs/qa/GAUNTLET_20261212_D6F03696.md).
 
-Изменение профиля кухни теперь автоматически сохраняет восстановленный
-`SavedWeekSelection`, если fingerprint профиля изменился. Перед записью
-приложение сверяет fingerprint с актуальным DataStore snapshot, чтобы запоздавший
-ответ не записал меню для устаревших ограничений. На UI отображается результат
-сохранения. Это исправляет ранее подтверждённое расхождение, когда в памяти
-показывалась безопасная неделя, а после запуска DataStore всё ещё содержал
-старую духовочную карточку.
+The new portrait E2E passes alongside **531/531 local domain checks** from the
+unchanged domain suite at source/test SHA 8f24150. M5 evidence artifact
+[#16645910714](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645910714), ZIP SHA-256
+5cf342e42cafbe4b4397e87b5d3ff9f5d719d551137b72cb621c297a81b1b418;
+screenshots [#16645566410](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001377/artifacts/16645566410).
 
-M2 documentary methods/raw K/P/F/C — 150/150 каждый, cooked-component audit —
-9 записей. Полный M2 остаётся OPEN: whole-dish yield/retention, nutritional
-adequacy и актуальные аллергенные labels/traces точных SKU не подтверждены. M3
-production export — 7 дней / 21 блюдо / 31 потребность; это aggregation-only.
-Текущий M4 PR gate [#49038358776](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358776)
-прошёл offline checks; чтение новых публичных цен пропущено защитой PR. Последнее
-отдельное live evidence [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912):
-35/35 публичных страниц, 28/31 точная полная фасовка, известная часть 7 786,98 ₽;
-banana/egg/oil и полный итог UNKNOWN.
+M2 documentary methods/raw K/P/F/C are 150/150 each; cooked-component audit
+has 9 records. Full M2 remains OPEN: whole-dish yield/retention, nutritional
+adequacy and exact-SKU allergen labels/traces are unverified. Production menu
+export remains 7 days / 21 meals / 31 shopping needs. M4 PR gate [#49041001338](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001338)
+passed offline checks; public reads were skipped by the PR guard. Latest
+separate live price evidence is still [#49007254912](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49007254912):
+35/35 official pages, 28/31 full-pack conversions, known subtotal 7,786.98 ₽;
+banana/egg/oil and total basket cost UNKNOWN.
 
-M6 [#49038358793](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358793)
-подтвердил installed update/profile restore на эмуляторе с disposable signer.
-Артефакт [#16644531818](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49038358793/artifacts/16644531818)
-содержит unsigned/non-installable APK; digest ZIP
-`sha256:8ca9fa61bbdcf48cf0cbd09d85999cb660a5b715f5a3154c21197f6ef0590113`.
-Физический телефон, production signing и публичный APK не подтверждены.
+M6 [#49041001331](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331) passed installed emulator update and profile
+restore with a disposable signer. Artifact [#16645765787](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49041001331/artifacts/16645765787),
+ZIP SHA-256 b09b6291c2468dd977a7cb8c92427066e2e859bceaac898c35ad7f5338f0c6f0,
+contains an unsigned, non-installable APK. Physical-device update,
+production signing, and public release are not confirmed.
 
-Бизнес-логика и сквозной UX остаются главным приоритетом; массовое наполнение
-рецептов приостановлено. M8 функционального MVP и distributable release остаётся
-OPEN. Следующая работа: проверить через production Settings UI, что изменение
-гибкого пищевого портрета и личной цели сохраняется в DataStore и меняет уже
-показанную пользователю неделю, а строгие исключения остаются выше предпочтений.
-Полный точный SKU аллергенный статус остаётся UNKNOWN.
+Business logic and end-to-end integration remain the priority; mass recipe
+expansion stays paused. Functional MVP and distributable release remain OPEN.
+Next: add a production shopping UI counterfactual proving fresh store-scoped
+user prices drive the unlocked weekly plan toward a lower-cost recipe set,
+while pinned meals remain stable. Keep M2 evidence, full basket price,
+physical-device QA and production signing open.
 
 ## Приоритет разработки, утверждённый 2026-12-07
 
