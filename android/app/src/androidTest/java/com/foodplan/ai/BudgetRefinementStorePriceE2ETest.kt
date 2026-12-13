@@ -2,7 +2,9 @@ package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.fetchSemanticsNode
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -227,10 +229,14 @@ class BudgetRefinementStorePriceE2ETest {
         val initialPlan = PlanningResult.Success(
             initialDays, ShoppingAggregation.fromDays(initialDays, 1), null, emptyList()
         )
-        val fixedWeek = SavedWeekPlanner.capture(initialPlan, profile, emptyMap(), emptyMap())
-            .copy(mealsByDay = SavedWeekPlanner.capture(
-                initialPlan, profile, emptyMap(), emptyMap()
-            ).mealsByDay.map { day -> day.map { it.copy(isPinned = true) } })
+        val capturedWeek = SavedWeekPlanner.capture(
+            initialPlan, profile, emptyMap(), emptyMap()
+        )
+        val fixedWeek = capturedWeek.copy(
+            mealsByDay = capturedWeek.mealsByDay.map { day ->
+                day.map { it.copy(isPinned = true) }
+            }
+        )
         // These are synthetic user-estimate fixtures, not observed market prices.
         // Leave physical-unit items without gram-equivalent prices.
         val notComparableByMass = setOf("banana", "egg", "oil", "chickpeas")
@@ -259,7 +265,7 @@ class BudgetRefinementStorePriceE2ETest {
         val beforeSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the Magnet-only scoped-price week"
         ) {
-            it.profile?.stores == setOf("Магнит") &&
+            it.profile.stores == setOf("Магнит") &&
                 it.savedWeekSelection == fixedWeek
         }
         assertEquals(fixedWeek, beforeSnapshot.savedWeekSelection)
@@ -284,7 +290,7 @@ class BudgetRefinementStorePriceE2ETest {
         val updatedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "both selected stores after saving"
         ) {
-            it.profile?.stores == setOf("Магнит", "Пятёрочка") &&
+            it.profile.stores == setOf("Магнит", "Пятёрочка") &&
                 it.savedWeekSelection == fixedWeek
         }
         assertEquals("Changing the store set must not rewrite pinned meals",
