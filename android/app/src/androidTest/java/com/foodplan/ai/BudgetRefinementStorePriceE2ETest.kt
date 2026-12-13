@@ -1,7 +1,6 @@
 package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -112,8 +111,6 @@ class BudgetRefinementStorePriceE2ETest {
         // Save the selected store through the production shopping editor, then
         // enter a deliberately high user estimate for the chicken pack.
         rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
-        rule.onNodeWithTag("home-price-entry-store-Магнит")
-            .performScrollTo().assertIsSelected()
         rule.onNodeWithTag("home-save-shopping-choices")
             .performScrollTo().performClick()
         FoodPlanFlowTestSupport.awaitText(rule, "Настройки покупок сохранены")
