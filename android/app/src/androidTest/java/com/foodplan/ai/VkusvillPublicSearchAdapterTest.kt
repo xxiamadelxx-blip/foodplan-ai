@@ -212,6 +212,33 @@ class VkusvillPublicSearchAdapterTest {
         assertEquals(emptyList<PublicSearchCandidate>(), result.candidates["chicken"])
     }
 
+    @Test fun visiblePerKilogramPriceStaysAttachedToExactProductCardWithoutInventingPackSize() = runBlocking {
+        val searchCard = """
+            <div class="ProductCard" data-rl="primary">
+              <a class="ProductCard__link js-product-detail-link" title="Филе грудки цыпленка-бройлера"
+                 href="/goods/file-grudki-tsyplenka-broylera-488/">
+                <span>Филе грудки цыпленка-бройлера</span>
+              </a>
+              <div class="ProductCard__priceBlock">
+                <div class="ProductCard__price"><span class="Price Price--label">695 ₽ /кг</span></div>
+                <span class="js-datalayer-catalog-list-price hidden">695</span>
+                <del class="old-price">795 ₽ /кг</del>
+              </div>
+            </div>
+        """.trimIndent().toByteArray()
+        val adapter = VkusvillPublicSearchAdapter(
+            fetch = { url -> if (url.endsWith("robots.txt")) robots else searchCard },
+            waitBeforeRequest = { }
+        )
+        val result = adapter.scan(listOf(chicken))
+        assertTrue(result.complete)
+        val candidate = result.candidates.getValue("chicken").single()
+        assertEquals("488", candidate.publicProductId)
+        assertEquals(69_500L, candidate.pricePerKgKopeks)
+        assertNull(candidate.packageGrams)
+        assertTrue(candidate.sourceSearchUrl?.startsWith("https://vkusvill.ru/search/?q=") == true)
+    }
+
     @Test fun retailerSearchRecoveryIsBoundedAndAutomaticWithoutBackgroundPolling() {
         val key = "Санкт-Петербург|chicken:900"
         val now = 1_000_000L

@@ -2019,10 +2019,15 @@ private fun GroceriesHome(
                         val references = publicSearchResult?.candidates
                             ?.get(need.ingredient.id).orEmpty()
                         if (references.isNotEmpty()) {
-                            Text("Похожие товары в каталоге (только по названию):",
+                            Text("Товары из каталога (цена за кг — справочная):",
                                 style = MaterialTheme.typography.bodySmall)
                             references.take(2).forEach { reference ->
-                                Text("• " + reference.title + " · цена неизвестна",
+                                val unitPrice = reference.pricePerKgKopeks?.let {
+                                    "${ManualBasketPrices.formatKopeks(it)} ₽/кг"
+                                } ?: "цена за кг неизвестна"
+                                val packageText = reference.packageGrams?.let { "$it г" }
+                                    ?: "фасовка неизвестна"
+                                Text("• ${reference.title} · $unitPrice · $packageText",
                                     style = MaterialTheme.typography.bodySmall)
                             }
                         }
