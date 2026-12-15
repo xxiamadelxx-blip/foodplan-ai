@@ -1,3 +1,11 @@
+## 2026-12-15 · точная цена упаковки в поиске ВкусВилла
+
+- Android-адаптер сохраняет видимую текущую цену `₽/шт` как package offer только при явной массе в заголовке той же карточки. SKU #64315 «Хлопья овсяные, 400 г» показал 65 ₽/шт; 650 г потребности дают 2 упаковки за 130 ₽ и 150 г остатка. Наличие неизвестно, checkout не подтверждён. Цена `₽/кг` куриного SKU #488 остаётся справочной; SKU #1248 с неоднозначными поставщиками не предлагается для планирования.
+- Исправлено восстановление VkusVill offers из ProfileStore snapshot: ранее сохранённые предложения отбрасывал decoder, разрешавший только Magnit. UI, exact-price и persistence regressions вошли в прогон.
+- Exact SHA [`11601f59b67bb75b83f84fba745d000aa18ed349`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/11601f59b67bb75b83f84fba745d000aa18ed349): Android CI [#49669712428](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712428) passed **142/142 Android instrumentation tests** and **31/31 emulator cold-relaunch checks**. M4 offline gate [#49669712429](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712429) and M6 update/profile restore [#49669712376](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712376) passed. Full-week store cost and current stock remain UNKNOWN; `/goods/` stays disallowed and unfetched.
+- UI screenshots [artifact #16941783112](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712428/artifacts/16941783112), SHA-256 `a1d44a8849767c5d9667945b6bd31fb6b76a31924a728f4699ea582550952905`; M5 evidence [#16942223652](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712428/artifacts/16942223652), SHA-256 `1f29f5a97fac0ca7ff441182d73d5cb3e07b92d4bc7ffc30ec1e6cb7f00fcfc7`. M6 artifact #16941009309 is unsigned/non-installable. Emulator only.
+
+
 ## 2026-12-15 · visible VkusVill unit-price reference in public search
 
 - The Android VkusVill adapter reads only the robot-permitted public search page and binds a price to its exact product card. It accepts only the visible current `.ProductCard__price .Price--label` per-kilogram text; hidden and struck-through values are ignored. Candidate data retains source-search URL, optional price in kopeks per kg, and package mass only when present in the product title.
