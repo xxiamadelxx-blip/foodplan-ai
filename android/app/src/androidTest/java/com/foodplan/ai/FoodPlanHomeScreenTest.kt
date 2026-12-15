@@ -998,7 +998,7 @@ class FoodPlanHomeScreenTest {
 
         rule.onNodeWithTag("home-retailer-product-name-oats").performScrollTo().assertExists()
         rule.onNodeWithTag("home-retailer-unknown-stock-oats").performScrollTo().assertExists()
-        rule.onNodeWithText("Цена каталога; наличие в магазине неизвестно.", exact = true)
+        rule.onNodeWithText("Цена каталога; наличие в магазине неизвестно.")
             .performScrollTo().assertExists()
         rule.onNodeWithText("уп. по 400 г", substring = true).performScrollTo().assertExists()
     }
