@@ -3,23 +3,25 @@
 Последняя ревизия: 15.12.2026. Cloud checkout `codex/foodplan-store-e2e-4e83`
 отслеживает `origin/m4/integrated-retail-20261022`, draft PR #3. Последний
 полностью проверенный кодовый SHA
-[`58f100a98ec41d3a4c68b5cfa9530e918d562153`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/58f100a98ec41d3a4c68b5cfa9530e918d562153).
+[`d467a25b0cf822a517bb15c3dd500140a84b6773`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/d467a25b0cf822a517bb15c3dd500140a84b6773).
 
-Точный Android CI [#49643057630](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630)
-успешен: static/JVM, debug APK, **138/138 Android instrumentation tests**, **31/31 M5
+Точный Android CI [#49650760564](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49650760564)
+успешен: static/JVM, debug APK, **139/139 Android instrumentation tests**, **31/31 M5
 force-stop/cold-relaunch steps** на эмуляторе. M5 evidence
-[#16931147229](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630/artifacts/16931147229),
-ZIP SHA-256 `584a08931b8530bfbe659ce22d9c40d74f4bac86414979d238c629a824eb1109`;
-UI screenshots [#16930726640](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630/artifacts/16930726640),
-ZIP SHA-256 `e57d8e5af11e7204d4ef96775783c3fcaeb1ea4da9dd253ffe0fdb68b19cf3e2`.
-Это эмулятор, не физический телефон.
+[#16933272726](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49650760564/artifacts/16933272726),
+ZIP SHA-256 `397cb1b68665affc2fe1a4eb7aa06dfc1a5d4c2329e28aee2a0d5a3e375ca64b`;
+UI screenshots [#16931559878](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49650760564/artifacts/16931559878),
+ZIP SHA-256 `43cc9fa74262a624a094ee149b4d987705c4d9b722c01aad77a0c4e418176323`.
+Это эмулятор, не физический телефон. M4 PR gate [#49650760425](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49650760425)
+успешен офлайн; живые страницы магазина PR guard не читал. M6 update/profile restore
+на эмуляторе прошёл в [#49650760384](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49650760384),
+одноразовый signer, APK остаётся unsigned/non-installable; физический update и release signing открыты.
 
-На точном run M2 documentary methods **150/150 PASS**, raw K/P/F/C
-**150/150 PASS**, cooked-component audit **9 records**; whole-dish
-yield/cooked nutrition, adequacy и exact-SKU label/traces остаются OPEN. M3
-actual planner export: 7 days / 21 meals / 31 ingredient needs, price status
-UNKNOWN (aggregation only). M3 audit теперь отличает `NOT_EVALUATED` подэтапы
-M2 от нулевого whole-dish yield coverage; regression tests пройдены в M4
+На текущем exact run M2 documentary methods **150/150 PASS**, raw K/P/F/C **150/150 PASS**,
+cooked-component audit **9 records**. M3 export остаётся 7 days / 21 meals / 31 ingredient needs,
+price status UNKNOWN (aggregation only). M2 yield/cooked nutrition, nutritional adequacy и
+exact-SKU label/traces остаются OPEN. M3 audit schema distinguishes `NOT_EVALUATED`
+M2 subchecks from zero whole-dish yield coverage; this schema regression passed in M4
 [#49511493664](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493664).
 
 TDD RED на test-only SHA `ca0d09b105d2cc3f2546087c66ed16489b7b3672`
@@ -61,9 +63,9 @@ CI-подписью; artifact
 | M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; exact SHA `4f281285`, UI suite 136/136 и M5 process-death flow 31/31 на emulator. | Поддерживать аудит в актуальном состоянии. |
 | M2 — единая модель пищевого портрета | Production Settings → DataStore → planner E2E подтверждено; строгий запрет побеждает конфликтующее предпочтение. Документарные методы и сырой пересчёт К/Б/Ж/У проверены для 150/150 рецептов; отдельно пересчитаны 9 приготовленных компонентов. По выходам готового блюда имеется 28 компонентных факторов для 21/150 рецептов. Карточки Magnit/VkusVill и источники Mistral перепроверены, но это не фактические упаковки; гречка различается 335/351 ккал на 100 г, EAN Magnit отсутствует. | Полные факторы выхода/КБЖУ готового блюда, nutritional adequacy и exact-package allergen/trace labels остаются UNKNOWN. Число `0/150` относится только к полной количественной yield-покрытости блюда; это не количество документарных проверок и не требование физически приготовить 150 блюд. |
 | M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и покупки связаны с planner/shopping; production UI counterfactuals проходят. | 356 ₽ покрыли 7 из 31 покупочных потребностей; стоимость полного меню и dietary adequacy UNKNOWN. |
-| M4 — единый движок персонального планирования | Production planner генерирует 7 дней / 21 блюдо / 31 потребность; safety, ranking, portions, inventory и budget refiner участвуют. Magnit on-device parser reads official known SKU pages; last verified live evidence #49147557408: 35/35 pages, exact mass-pack coverage 28/31, known subtotal ₽7,847.58. VkusVill остаётся name-only; public search разрешён, но live detail-page read вернул HTTP 401, robots запрещает hyphenated `/goods/`. Exact URL robots precedence fix passed Android CI #49643057630 (138 instrumentation tests); M4 PR gate #49643057261 passed with public reads skipped. | Полная цена недели и совместимые количества упаковок UNKNOWN. Не обходить 401 или запрет robots; имена кандидатов ВкусВилла не становятся ценами. M4 remains OPEN. |
-| M5 — недельное меню и список покупок | Run #49511493700: 136/136 Android UI tests; OS force-stop после первой автоматически сохранённой недели прошёл 31/31 шаг; реальные UI screenshots опубликованы. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
-| M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback и safe profile restore интегрированы; run #49511493811 подтвердил installed-update/profile-restore 8→9 на эмуляторе с disposable signer. | Production signing и физическое обновление не проверены; артефакт unsigned/non-installable. |
+| M4 — единый движок персонального планирования | Production planner генерирует 7 дней / 21 блюдо / 31 потребность; safety, ranking, portions, inventory и budget refiner участвуют. Magnit on-device parser reads official known SKU pages; latest retained live evidence #49147557408: 35/35 pages, exact mass-pack coverage 28/31, known subtotal ₽7,847.58. VkusVill search now exposes visible exact-card `₽/кг` reference; chicken SKU #488 appeared at 695 ₽/кг, with package size UNKNOWN. This is deliberately not a pack quote and does not enter basket/budget. Product detail remains robots-disallowed/HTTP 401. Android parser tests and M4 gate passed on exact SHA d467a25b; PR reads no live pages. | Полная цена недели и совместимые количества упаковок UNKNOWN; no new confirmed purchase packages. Не обходить 401 или robots. M4 remains OPEN. |
+| M5 — недельное меню и список покупок | Exact run #49650760564: 139/139 Android UI tests and OS force-stop/cold-relaunch 31/31; real UI screenshots and M5 evidence artifacts published. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
+| M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback and safe profile restore integrated; run #49650760384 confirmed installed update and profile restore on emulator with disposable signer. | Production signing and physical-device update are not verified; artifact unsigned/non-installable. |
 | M7 — интеграция пользовательского интерфейса | Production UI покрывает onboarding, профили A–E, строгие ограничения/исключения и fail-closed аллергию, цены/магазины, замену, batch cooking, pantry и saved-week recovery. | Текущие SKU allergen/trace evidence не позволяют обещать allergy-safe товар; physical-device UI не тестировался. |
 | M8 — сквозная проверка и MVP | Exercised emulator gates pass; functional MVP/release remains OPEN из-за M2 nutrition/safety evidence, UNKNOWN full-week purchase total, physical-device checks и production signing. | Продолжать exact-SKU label evidence; сохранять UNKNOWN и внешние release gates явными. |
 
@@ -87,9 +89,9 @@ CI-подписью; artifact
 
 Для code/test SHA `14181ec` инструкция остатков больше не требует разогревать каждое блюдо: цель 74 °C указана только для подачи горячим. Тест сначала воспроизвёл старую ошибку, затем прошёл с обновлённым текстом. Хранение ограничено профилем: до 1 дня без холодильника, до 4 дней с холодильником, до 7 дней при наличии холодильника и морозильника. Это общая safety guidance, а не проверка заморозки конкретного рецепта.
 
-**Следующая конкретная задача:** искать источники, связывающие конкретную текущую упаковку выбранного магазина с производителем и полной маркировкой состава/следов; если карточка агрегирует поставщиков, оставить allergy-safety UNKNOWN. M4 package counts/полная стоимость остаются отдельными незакрытыми критериями.
+**Следующая конкретная задача:** проверить, какой разрешённый публичный источник российского магазина даёт одновременно точный SKU, подтверждаемую физическую фасовку и цену за фасовку. Сначала рассмотреть поисковые карточки магазинов, которые разрешают автоматический доступ; для каждой сети зафиксировать robots/terms, точность связки карточки и цены, и дату источника. Добавить к корзине только typed package offers. ВкусВилловскую справочную цену ₽/кг не конвертировать в покупку, пока упаковка и её цена не подтверждены. Не ослаблять правила доступа и не подставлять оценку в подтверждённую цену. Аллергенную безопасность конкретной упаковки сохранять UNKNOWN при неполных этикетках.
 
-Exact current workflow links, artifacts and blockers: [profile E Gauntlet](docs/qa/GAUNTLET_20261213_PROFILE_E_PANTRY_2F3A3E7.md), [current M4 public price check](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_72EFF237.md), [M2 yield coverage review](docs/qa/M2_FINISHED_YIELD_FACTOR_COVERAGE_REVIEW_20261213_72EFF237.md), [VkusVill card recheck](docs/qa/M2_CURRENT_RETAIL_CARD_RECHECK_20261213_A08ADB99.md), [Magnit card recheck](docs/qa/M2_MAGNIT_CARD_LABEL_RECHECK_20261213_CA0D09B1.md), and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md). Historical M0–M6 records below are unchanged.
+Exact current workflow links, artifacts and blockers: Android CI [#49650760564](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49650760564), M4 offline gate [#49650760425](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49650760425), M6 installed update [#49650760384](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49650760384), and [VkusVill parser evidence](docs/qa/M4_VKUSVILL_ROBOTS_GATE_20261215.md). Existing source reviews: [profile E Gauntlet](docs/qa/GAUNTLET_20261213_PROFILE_E_PANTRY_2F3A3E7.md), [M4 public price check](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_72EFF237.md), [M2 yield coverage review](docs/qa/M2_FINISHED_YIELD_FACTOR_COVERAGE_REVIEW_20261213_72EFF237.md), [VkusVill card recheck](docs/qa/M2_CURRENT_RETAIL_CARD_RECHECK_20261213_A08ADB99.md), [Magnit card recheck](docs/qa/M2_MAGNIT_CARD_LABEL_RECHECK_20261213_CA0D09B1.md), and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md). Historical M0–M6 records below are unchanged.
 
 ## Историческая последовательность M0 → M6 — статус на предыдущем SHA
 
