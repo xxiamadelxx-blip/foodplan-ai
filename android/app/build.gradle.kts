@@ -47,6 +47,13 @@ android {
             signingConfigs.getByName("foodplanPersistentRelease")
     }
 }
+
+// The live retailer parser audit is opt-in and runs only from its manual
+// workflow_dispatch job. Keep network-dependent tests out of ordinary PR CI.
+if (providers.gradleProperty("includeVkusvillLiveAudit").orNull == "true") {
+    android.sourceSets.getByName("androidTest").java.srcDir("src/androidTestLive/java")
+}
+
 dependencies {
     implementation(project(":domain"))
     testImplementation("junit:junit:4.13.2")

@@ -2,7 +2,44 @@
 
 **Дата последнего уточнения: 2026-12-15. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
-## Current checkpoint · 15 Dec 2026 · verified SHA 11601f59
+## Current checkpoint · 16 Dec 2026 · live parser audit in progress
+
+Current working checkout: `codex/foodplan-store-e2e-4e83`, based on
+`origin/m4/integrated-retail-20261022` at `5f227c26c07825c8b45b989dd149bef35001dadf`.
+The older `/workspace/foodplan-ai` checkout contains uncommitted user changes and
+is preserved untouched. The owner reiterated that work must continue past
+environment blockers: re-read governing documents first, investigate alternate
+authorized methods, and do not bypass retailer access rules or label unknown data
+as verified.
+
+M4 now has a manually dispatched, opt-in Android Emulator audit for the actual
+production VkusVill adapter. It reads only `robots.txt` and permitted search
+pages, observes the adapter's crawl delay, and stores parsed metadata without raw
+HTML. It is not part of ordinary CI. The added instrumentation source and
+workflow have not yet been tested at an exact commit; see the next section after
+the run completes. The earlier live Python scan found 37/37 ingredient searches
+and 897 candidate links, but those are discovery references, not verified prices
+or package offers.
+
+Live Magnit run [#49676884913](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676884913)
+completed at base SHA `5f227c26`. It read 35/35 official product pages and observed
+prices on 35/35, but the actual generated week still has 28/31 exact package-count
+rows. The 28 exact package subtotal is 8,054.58 ₽, already above the 356 ₽ test
+budget; three produce/recipe-unit conversions remain unresolved (banana, egg,
+oil). A sourced-model partial range is 8,402.29 ₽ but is explicitly not a full
+week total, checkout price or budget-verified basket. The separate 356 ₽ optimizer
+result chose 7 products for 345.93 ₽ and left 25 ingredient needs uncovered; it is
+not a nutritionally complete week. Full total, checkout price, local stock,
+allergen labels and nutritional adequacy remain UNKNOWN/unverified. Artifact
+[#16944368233](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676884913/artifacts/16944368233),
+ZIP SHA-256 `a0c6b3618b5070eb3d8ba2adaa50ad45a2421c7404668de69b690a59e31c7ad5`.
+
+Direct Perekrestok, 5ka and Lenta checks returned HTTP 403 from this environment;
+this does not establish their robots/terms. 5ka's published user agreement
+prohibits scripts that alter or accelerate site use, so it is not an approved
+scraper source. No 403 bypass or speculative scraper was added. M4 remains OPEN.
+
+## Previous code checkpoint · 15 Dec 2026 · verified SHA 11601f59
 
 Current exact source/test SHA [`11601f59b67bb75b83f84fba745d000aa18ed349`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/11601f59b67bb75b83f84fba745d000aa18ed349), branch `m4/integrated-retail-20261022`, draft PR #3. Android CI [#49669712428](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712428) passed JVM/debug build, **142/142 Android instrumentation tests**, and **31/31 M5 emulator OS force-stop/cold-relaunch steps**. UI screenshots [#16941783112](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712428/artifacts/16941783112), ZIP SHA-256 `a1d44a8849767c5d9667945b6bd31fb6b76a31924a728f4699ea582550952905`; M5 evidence [#16942223652](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712428/artifacts/16942223652), ZIP SHA-256 `1f29f5a97fac0ca7ff441182d73d5cb3e07b92d4bc7ffc30ec1e6cb7f00fcfc7`. Emulator only; physical-device QA remains open.
 

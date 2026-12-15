@@ -1,5 +1,41 @@
 # FoodPlan AI · MILESTONES
 
+## 2026-12-16 · continue M4 through live Android parser evidence
+
+Current checkout `codex/foodplan-store-e2e-4e83` is based on
+`origin/m4/integrated-retail-20261022` at `5f227c26c07825c8b45b989dd149bef35001dadf`;
+the older dirty checkout is preserved. Per owner direction, environment failures
+must trigger another authorized route, not a stop or a policy bypass.
+
+New work in progress adds a manual-only Android Emulator workflow that invokes
+the production `VkusvillPublicSearchAdapter` against real public pages. It reads
+only robots-permitted `/search/?q=...` and `robots.txt`, uses the adapter's
+minimum crawl delay, asserts a typed exact-mass/visible per-item quote, records
+candidate metadata without HTML, and is excluded from normal CI. Exact-SHA build
+and live result are pending.
+
+The live Magnit workflow [#49676884913](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676884913)
+passed on base SHA `5f227c26`: 35/35 official pages yielded public price
+observations. Production week coverage remains 28/31 exact mass-pack rows with
+28-line known subtotal **8,054.58 ₽**, already over the 356 ₽ fixture budget;
+banana, egg, and oil unit conversions remain unknown. A research-model partial
+range is **8,402.29 ₽**, explicitly not a full total. `full_week_total_kopeks`
+remains null. The 356 ₽ optimizer chose seven items for 345.93 ₽ and left 25/31
+needs uncovered, so this is not a complete or nutritionally adequate week. It
+does not verify checkout price, local stock, labels, or allergy clearance.
+Artifact [#16944368233](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676884913/artifacts/16944368233),
+digest `a0c6b3618b5070eb3d8ba2adaa50ad45a2421c7404668de69b690a59e31c7ad5`.
+
+The 37-category public VkusVill candidate scan found 897 links, but it does not
+prove package identity or price. Perekrestok/5ka/Lenta direct checks returned
+403 in this environment. 5ka's public user agreement prohibits automated
+scripts that alter/accelerate site use. These sources are not treated as
+approved, and no access controls are bypassed. Next: verify the opt-in Android
+adapter against VkusVill; then independently close eligible exact package and
+unit-conversion gaps. M4 remains OPEN; do not resume recipe catalog expansion.
+
+## 2026-12-15 · previous fully verified checkpoint
+
 Последняя ревизия: 15.12.2026. Cloud checkout `codex/foodplan-store-e2e-4e83`
 отслеживает `origin/m4/integrated-retail-20261022`, draft PR #3. Последний
 полностью проверенный кодовый SHA

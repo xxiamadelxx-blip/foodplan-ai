@@ -732,3 +732,13 @@ The latest fully verified code/test SHA is 45395dea61947326b0b466bae8649aa9d425f
 - M4 [run #47603987538](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47603987538) observed public prices on 35/35 product pages. Exact price/package coverage is 28/31 and the known subtotal is 7,802.96 ₽; banana, egg and oil purchase counts remain UNKNOWN. The current 700g salmon listing was observed at 2,099.99 ₽.
 - M6 [run #47603987454](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47603987454) passed unsigned packaging and disposable signing smoke; the release artifact remains `installable=false`. Debug APK [artifact #15968204663](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47603987415/artifacts/15968204663) is available for development testing only.
 - Local checks: Python **141/141**, M0 audit PASS, no-runtime-AI audit PASS (195 Android source/config files), and `git diff --check` PASS. Current open gates and artifact digests are listed in [the exact-SHA QA report](docs/qa/GAUNTLET_20261206_879C4E9.md).
+# Unreleased · 2026-12-16
+
+- Added an opt-in, manually dispatched Android Emulator audit for the production
+  VkusVill public-search adapter. It checks permitted live search behavior and
+  exact per-item price plus named pack mass without retaining raw HTML. Build
+  and live execution are pending.
+- Recorded current Magnit evidence: 35/35 public pages observed; the production
+  week has 28/31 exact package-count rows and 8,054.58 ₽ known subtotal, already
+  above the 356 ₽ test budget. Banana, egg and oil conversions remain unknown;
+  there is no verified full-week total. This is a gate update, not an MVP claim.
