@@ -33,6 +33,91 @@ internal data class PublicSearchDiscovery(
     val message: String?
 )
 
+/** Fail-closed reader for the retailer's explicit public-search robots rule. */
+internal class VkusvillRobotsPolicy private constructor(
+    private val rules: List<Pair<Boolean, String>>,
+    val delayMs: Long
+) {
+    fun allows(requestTarget: String): Boolean {
+        if (!requestTarget.startsWith("/search/?q=") ||
+            requestTarget.contains('#') || requestTarget.contains('\\')) return false
+        var bestSpecificity = -1
+        var allowed = false
+        for ((allow, rawPattern) in rules) {
+            if (rawPattern.isEmpty()) continue
+            val anchored = rawPattern.endsWith("$")
+            val pattern = if (anchored) rawPattern.dropLast(1) else rawPattern
+            val regex = buildString {
+                append('^')
+                for (character in pattern) {
+                    if (character == '*') append(".*")
+                    else append(Regex.escape(character.toString()))
+                }
+                if (anchored) append('$')
+            }
+            if (Regex(regex).containsMatchIn(requestTarget)) {
+                val specificity = pattern.replace("*", "").length
+                if (specificity > bestSpecificity ||
+                    specificity == bestSpecificity && allow) {
+                    bestSpecificity = specificity
+                    allowed = allow
+                }
+            }
+        }
+        // This product discovery endpoint is used only when robots explicitly
+        // permits this exact query path; a default allow is not sufficient.
+        return bestSpecificity >= 0 && allowed
+    }
+
+    companion object {
+        fun parse(data: ByteArray): VkusvillRobotsPolicy? {
+            if (data.isEmpty() || data.size > 100_000) return null
+            val text = data.toString(Charsets.UTF_8)
+            if ('\uFFFD' in text) return null
+            data class Group(
+                val agents: MutableList<String> = mutableListOf(),
+                val rules: MutableList<Pair<Boolean, String>> = mutableListOf(),
+                var delaySeconds: Double = 2.0,
+                var hasDirectives: Boolean = false
+            )
+            val groups = mutableListOf<Group>()
+            var group = Group()
+            for (line in text.lineSequence()) {
+                val row = line.substringBefore('#').trim()
+                val colon = row.indexOf(':')
+                if (colon < 0) continue
+                val field = row.substring(0, colon).trim().lowercase()
+                val value = row.substring(colon + 1).trim()
+                when (field) {
+                    "user-agent" -> {
+                        if (group.hasDirectives && group.agents.isNotEmpty()) {
+                            groups += group
+                            group = Group()
+                        }
+                        group.agents += value.lowercase()
+                    }
+                    "allow", "disallow" -> if (group.agents.isNotEmpty()) {
+                        if (value.isNotEmpty()) group.rules += (field == "allow") to value
+                        group.hasDirectives = true
+                    }
+                    "crawl-delay" -> if (group.agents.isNotEmpty()) {
+                        val delay = value.toDoubleOrNull() ?: return null
+                        if (!delay.isFinite() || delay !in 0.0..60.0) return null
+                        group.delaySeconds = maxOf(group.delaySeconds, delay)
+                        group.hasDirectives = true
+                    }
+                }
+            }
+            if (group.agents.isNotEmpty()) groups += group
+            val wildcardGroups = groups.filter { "*" in it.agents }
+            if (wildcardGroups.isEmpty()) return null
+            val delay = maxOf(2.0, wildcardGroups.maxOf { it.delaySeconds })
+            return VkusvillRobotsPolicy(wildcardGroups.flatMap { it.rules },
+                (delay * 1000).toLong())
+        }
+    }
+}
+
 /** Injectable HTTP and delay are for independent Android tests; real scanner respects robots. */
 internal class VkusvillPublicSearchAdapter(
     private val fetch: suspend (String) -> ByteArray = ::fetchAllowedPublicPage,
@@ -59,13 +144,17 @@ internal class VkusvillPublicSearchAdapter(
             return PublicSearchDiscovery(output, 0, ordered.size, false,
                 "Магазин сейчас не предоставил доступ к своему поиску.")
         }
-        val pauseMs = safeRobotsDelay(policyBytes)
+        val policy = VkusvillRobotsPolicy.parse(policyBytes)
             ?: return PublicSearchDiscovery(output, 0, ordered.size, false,
                 "Автоматический поиск ограничен правилами магазина.")
         var attempted = 0
         for (need in ordered) {
-            waitBeforeRequest(pauseMs)
             val url = "$base/search/?q=" + URLEncoder.encode(need.searchTerms.first(), "UTF-8")
+            val target = URI(url).rawPath + "?" + URI(url).rawQuery
+            if (!policy.allows(target)) return PublicSearchDiscovery(
+                output, attempted, ordered.size, false,
+                "Правила магазина не разрешают этот поисковый запрос.")
+            waitBeforeRequest(policy.delayMs)
             val raw = try { fetch(url) } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -136,33 +225,6 @@ internal class VkusvillPublicSearchAdapter(
         return uri
     }
 
-    /** Require explicit star-group permission; respect 2s minimum delay. */
-    internal fun safeRobotsDelay(data: ByteArray): Long? {
-        if (data.size > 100_000) return null
-        val content = data.toString(Charsets.UTF_8)
-        var active = false
-        var allowed = false
-        var delaySeconds = 2.0
-        for (line in content.lineSequence()) {
-            val cleaned = line.substringBefore('#').trim()
-            val index = cleaned.indexOf(':')
-            if (index == -1) continue
-            val key = cleaned.substring(0, index).trim().lowercase()
-            val value = cleaned.substring(index + 1).trim()
-            when (key) {
-                "user-agent" -> active = value == "*"
-                "allow" -> if (active && value == "/search/?q=*") allowed = true
-                "disallow" -> if (active && (value == "/search/" ||
-                    value == "/search/?q=*" || value == "/search/?q=")) return null
-                "crawl-delay" -> if (active) {
-                    val candidate = value.toDoubleOrNull() ?: return null
-                    if (!candidate.isFinite() || candidate !in 0.0..60.0) return null
-                    delaySeconds = maxOf(2.0, candidate)
-                }
-            }
-        }
-        return if (allowed) (delaySeconds * 1000).toLong() else null
-    }
 }
 
 private suspend fun fetchAllowedPublicPage(url: String): ByteArray = withContext(Dispatchers.IO) {

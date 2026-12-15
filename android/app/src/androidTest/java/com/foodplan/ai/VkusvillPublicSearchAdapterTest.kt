@@ -71,7 +71,6 @@ class VkusvillPublicSearchAdapterTest {
 
     @Test fun explicitSearchDisallowOrMissingRobotsAllowStopsBeforeAnySearch() = runBlocking {
         for (bad in listOf(
-            "User-agent: *\nDisallow: /search/\nAllow: /search/?q=*\n",
             "User-agent: *\nDisallow: /ajax/\n",
             "User-agent: *\nAllow: /search/?q=*\nCrawl-delay: 90\n"
         )) {
@@ -86,6 +85,38 @@ class VkusvillPublicSearchAdapterTest {
             assertEquals(1, urls.size)
             assertTrue(result.candidates.isEmpty())
         }
+    }
+
+    @Test fun robotsSearchPermissionUsesMostSpecificRuleAndTieAllows() {
+        // The live VkusVill policy broadly disallows query URLs, then explicitly
+        // allows its public search query. The more specific rule must win.
+        val broadDisallow = "User-agent: *\nDisallow: */?*\n" +
+            "Allow: /search/?q=*\nCrawl-delay: 2\n"
+        val broad = requireNotNull(VkusvillRobotsPolicy.parse(broadDisallow.toByteArray()))
+        assertEquals(2000L, broad.delayMs)
+        assertTrue(broad.allows("/search/?q=rice"))
+
+        val narrowerAllow = "User-agent: *\nDisallow: /search/\n" +
+            "Allow: /search/?q=*\n"
+        val narrow = requireNotNull(VkusvillRobotsPolicy.parse(narrowerAllow.toByteArray()))
+        assertTrue(narrow.allows("/search/?q=rice"))
+
+        val equalLengthAllow = "User-agent: *\nDisallow: /search/?q=*\n" +
+            "Allow: /search/?q=*\n"
+        val tie = requireNotNull(VkusvillRobotsPolicy.parse(equalLengthAllow.toByteArray()))
+        assertTrue(tie.allows("/search/?q=rice"))
+    }
+
+    @Test fun robotsSpecificDisallowAndUnrelatedAgentNeverAuthorizeSearch() {
+        val specificDeny = "User-agent: *\nAllow: /search/?q=*\n" +
+            "Disallow: /search/?q=chicken\n"
+        val specific = requireNotNull(VkusvillRobotsPolicy.parse(specificDeny.toByteArray()))
+        assertFalse(specific.allows("/search/?q=chicken"))
+        assertTrue(specific.allows("/search/?q=rice"))
+
+        val wrongAgent = "User-agent: some-other-bot\n" +
+            "Allow: /search/?q=*\nCrawl-delay: 2\n"
+        assertNull(VkusvillRobotsPolicy.parse(wrongAgent.toByteArray()))
     }
 
     @Test fun captchaWithVisibleProductLinksNeverGetsApprovedOrContinuesToSecondCategory() = runBlocking {
