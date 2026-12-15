@@ -1,3 +1,10 @@
+## 2026-12-15 · VkusVill robots precedence in the Android parser
+
+- The VkusVill public-search adapter now checks robots policy against each exact encoded query URL, applies wildcard and longest-rule precedence (Allow wins equal specificity), and enforces the published crawl delay with a two-second floor. If a query is denied or robots parsing fails, the adapter stops before sending it.
+- Added Android instrumentation regression coverage for broad query disallow with a more specific allow, per-query disallow, equal specificity, unrelated user-agent groups, and the existing denied/placeholder/captcha paths.
+- Direct read-only source check confirmed that current robots permits `/search/?q=*` but disallows hyphenated `/goods/` pages; the oats product detail endpoint returned HTTP 401. VkusVill stays name-only and cannot provide a confirmed basket price or package size.
+- Exact code/test SHA [`58f100a98ec41d3a4c68b5cfa9530e918d562153`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/58f100a98ec41d3a4c68b5cfa9530e918d562153): Android CI [#49643057630](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630) passed JVM/debug build, **138/138 instrumentation tests**, **31/31 emulator force-stop/cold-relaunch steps**; M4 offline gate [#49643057261](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057261) passed. This does not certify live VkusVill price parsing. Evidence and limits: [M4 VkusVill robots gate](docs/qa/M4_VKUSVILL_ROBOTS_GATE_20261215.md).
+
 ## 2026-12-15 · clarify M2/M3 evidence and revalidate compact UI
 
 - M3 independent audit output now distinguishes M2 checks it does not evaluate from whole-dish yield coverage. Regression tests assert the new explicit fields and reject the former ambiguous `M2_independently_verified_recipes` key.

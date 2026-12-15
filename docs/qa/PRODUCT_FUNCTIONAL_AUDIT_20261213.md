@@ -1,6 +1,10 @@
 # FoodPlan AI · functional audit · 13 December 2026
 
-## Current exact-snapshot supplement · 15 Dec 2026 · verified SHA 4f281285
+## Parser update · 15 Dec 2026 · verified code/test SHA 58f100a9
+
+VkusVill public search robots evaluation now checks the specific encoded query URL, applies wildcard and longest-rule precedence (Allow wins equal specificity), and enforces a minimum two-second delay. Android CI [#49643057630](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630) passed **138/138 instrumentation tests** and **31/31 emulator force-stop/cold-relaunch steps**. M4 PR gate [#49643057261](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057261) passed the offline parser/planner checks; live reads are skipped on PR. Latest direct source observation: VkusVill `robots.txt` allows `/search/?q=*`, while `/goods/` with hyphenated product slugs is disallowed and the exact product page returned HTTP 401. Thus VkusVill remains name-only candidate discovery and supplies no confirmed basket price or package size. The Magnit on-device parser and its latest separate observed price coverage remain as documented below. See [M4 VkusVill robots gate](M4_VKUSVILL_ROBOTS_GATE_20261215.md).
+
+## Previous exact-snapshot supplement · 15 Dec 2026 · SHA 4f281285
 
 Latest code/test SHA [`4f2812852b79fbb21d703bcafb5dd90d5312619f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4f2812852b79fbb21d703bcafb5dd90d5312619f). Android CI [#49511493700](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700) passed static/JVM, debug APK, **136/136 Android UI tests**, and **31/31 M5 emulator OS force-stop/cold-relaunch steps**. Screenshot artifact [#16866927308](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700/artifacts/16866927308), ZIP SHA-256 `7c199a38248eb9bf2ede9a1f35db22dba576b1f66163fa5e1e28618d1550d886`; M5 evidence [#16866622670](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700/artifacts/16866622670), ZIP SHA-256 `3df95b7a15ee18ad62f61f3e6df58347cecc7bd59bc9db136feb9fb92b97d725`. Emulator only.
 

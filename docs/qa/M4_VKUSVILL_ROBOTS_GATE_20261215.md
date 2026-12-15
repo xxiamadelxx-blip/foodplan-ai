@@ -17,4 +17,6 @@ Android instrumentation регрессии покрывают широкое з�
 
 ## Статус проверки
 
-На момент подготовки отчёта Kotlin/Android instrumentation не были запущены локально: в облачном checkout нет Gradle wrapper, установленного Gradle и Android SDK. Точный результат будет зафиксирован после Android GitHub Actions на code/test SHA. M4 live price gate PR guard пропускает реальные чтения; его PASS не будет выдаваться за live-проверку ВкусВилла или ценовую интеграцию.
+Локальный cloud checkout не содержит Gradle wrapper, установленного Gradle или Android SDK, поэтому Kotlin проверялся в GitHub Actions. Code/test SHA [`58f100a98ec41d3a4c68b5cfa9530e918d562153`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/58f100a98ec41d3a4c68b5cfa9530e918d562153) прошёл Android CI [#49643057630](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630): JVM/debug APK, **138/138 Android instrumentation tests**, **31/31 emulator force-stop/cold-relaunch steps**. M5 evidence artifact [#16931147229](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630/artifacts/16931147229), SHA-256 `584a08931b8530bfbe659ce22d9c40d74f4bac86414979d238c629a824eb1109`. Это эмулятор, не физический телефон.
+
+M4 PR gate [#49643057261](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057261) прошёл offline checks; живые price reads были пропущены PR guard. Gate PASS подтверждает тесты политики/планировщика, а не работающие цены ВкусВилла. Цена сети для этого магазина остаётся UNKNOWN.

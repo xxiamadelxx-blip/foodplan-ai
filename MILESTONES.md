@@ -3,15 +3,15 @@
 Последняя ревизия: 15.12.2026. Cloud checkout `codex/foodplan-store-e2e-4e83`
 отслеживает `origin/m4/integrated-retail-20261022`, draft PR #3. Последний
 полностью проверенный кодовый SHA
-[`4f2812852b79fbb21d703bcafb5dd90d5312619f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4f2812852b79fbb21d703bcafb5dd90d5312619f).
+[`58f100a98ec41d3a4c68b5cfa9530e918d562153`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/58f100a98ec41d3a4c68b5cfa9530e918d562153).
 
-Точный Android CI [#49511493700](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700)
-успешен: static/JVM, debug APK, **136/136 Android UI tests**, **31/31 M5
+Точный Android CI [#49643057630](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630)
+успешен: static/JVM, debug APK, **138/138 Android instrumentation tests**, **31/31 M5
 force-stop/cold-relaunch steps** на эмуляторе. M5 evidence
-[#16866622670](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700/artifacts/16866622670),
-ZIP SHA-256 `3df95b7a15ee18ad62f61f3e6df58347cecc7bd59bc9db136feb9fb92b97d725`;
-UI screenshots [#16866927308](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700/artifacts/16866927308),
-ZIP SHA-256 `7c199a38248eb9bf2ede9a1f35db22dba576b1f66163fa5e1e28618d1550d886`.
+[#16931147229](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630/artifacts/16931147229),
+ZIP SHA-256 `584a08931b8530bfbe659ce22d9c40d74f4bac86414979d238c629a824eb1109`;
+UI screenshots [#16930726640](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49643057630/artifacts/16930726640),
+ZIP SHA-256 `e57d8e5af11e7204d4ef96775783c3fcaeb1ea4da9dd253ffe0fdb68b19cf3e2`.
 Это эмулятор, не физический телефон.
 
 На точном run M2 documentary methods **150/150 PASS**, raw K/P/F/C
@@ -61,7 +61,7 @@ CI-подписью; artifact
 | M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; exact SHA `4f281285`, UI suite 136/136 и M5 process-death flow 31/31 на emulator. | Поддерживать аудит в актуальном состоянии. |
 | M2 — единая модель пищевого портрета | Production Settings → DataStore → planner E2E подтверждено; строгий запрет побеждает конфликтующее предпочтение. Документарные методы и сырой пересчёт К/Б/Ж/У проверены для 150/150 рецептов; отдельно пересчитаны 9 приготовленных компонентов. По выходам готового блюда имеется 28 компонентных факторов для 21/150 рецептов. Карточки Magnit/VkusVill и источники Mistral перепроверены, но это не фактические упаковки; гречка различается 335/351 ккал на 100 г, EAN Magnit отсутствует. | Полные факторы выхода/КБЖУ готового блюда, nutritional adequacy и exact-package allergen/trace labels остаются UNKNOWN. Число `0/150` относится только к полной количественной yield-покрытости блюда; это не количество документарных проверок и не требование физически приготовить 150 блюд. |
 | M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и покупки связаны с planner/shopping; production UI counterfactuals проходят. | 356 ₽ покрыли 7 из 31 покупочных потребностей; стоимость полного меню и dietary adequacy UNKNOWN. |
-| M4 — единый движок персонального планирования | Production planner генерирует 7 дней / 21 блюдо / 31 потребность; safety, ranking, portions, inventory и budget refiner участвуют. Magnit on-device parser reads official known SKU pages; last verified live evidence #49147557408: 35/35 pages, exact mass-pack coverage 28/31, known subtotal ₽7,847.58. VkusVill Android path is name-only discovery; live detail page currently returns HTTP 401 and robots disallows the hyphenated `/goods/` path. | Полные упаковки/цена недели остаются UNKNOWN. Не обходить 401 и запрет robots. Parser work proceeds on allowed public-search robots precedence; VkusVill candidate names never become prices. |
+| M4 — единый движок персонального планирования | Production planner генерирует 7 дней / 21 блюдо / 31 потребность; safety, ranking, portions, inventory и budget refiner участвуют. Magnit on-device parser reads official known SKU pages; last verified live evidence #49147557408: 35/35 pages, exact mass-pack coverage 28/31, known subtotal ₽7,847.58. VkusVill остаётся name-only; public search разрешён, но live detail-page read вернул HTTP 401, robots запрещает hyphenated `/goods/`. Exact URL robots precedence fix passed Android CI #49643057630 (138 instrumentation tests); M4 PR gate #49643057261 passed with public reads skipped. | Полная цена недели и совместимые количества упаковок UNKNOWN. Не обходить 401 или запрет robots; имена кандидатов ВкусВилла не становятся ценами. M4 remains OPEN. |
 | M5 — недельное меню и список покупок | Run #49511493700: 136/136 Android UI tests; OS force-stop после первой автоматически сохранённой недели прошёл 31/31 шаг; реальные UI screenshots опубликованы. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
 | M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback и safe profile restore интегрированы; run #49511493811 подтвердил installed-update/profile-restore 8→9 на эмуляторе с disposable signer. | Production signing и физическое обновление не проверены; артефакт unsigned/non-installable. |
 | M7 — интеграция пользовательского интерфейса | Production UI покрывает onboarding, профили A–E, строгие ограничения/исключения и fail-closed аллергию, цены/магазины, замену, batch cooking, pantry и saved-week recovery. | Текущие SKU allergen/trace evidence не позволяют обещать allergy-safe товар; physical-device UI не тестировался. |
