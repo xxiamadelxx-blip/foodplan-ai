@@ -6,7 +6,7 @@ object RetailerProductMatcher {
         "rice" to listOf("рис"), "buckwheat" to listOf("гречка","гречневая крупа"),
         "pasta" to listOf("макароны","спагетти","паста"),
         "potato" to listOf("картофель","картошка"),
-        "oats" to listOf("овсяные хлопья","геркулес"),
+        "oats" to listOf("овсяные хлопья","хлопья овсяные","геркулес"),
         "millet" to listOf("пшено"), "milk" to listOf("молоко"),
         "apple" to listOf("яблоки","яблоко"),"banana" to listOf("банан","бананы"),
         "pear" to listOf("груша","груши"),
