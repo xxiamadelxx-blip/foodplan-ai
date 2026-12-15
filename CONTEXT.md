@@ -1,8 +1,16 @@
 # CONTEXT.md · FoodPlan AI: постоянные требования и продуктовые решения
 
-**Дата последнего уточнения: 2026-12-13. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
+**Дата последнего уточнения: 2026-12-15. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
-## Current checkpoint · 13 Dec 2026 · verified SHA 10c90e57
+## Current checkpoint · 15 Dec 2026 · verified SHA 4f281285
+
+Текущий fully verified SHA [`4f2812852b79fbb21d703bcafb5dd90d5312619f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/4f2812852b79fbb21d703bcafb5dd90d5312619f), branch `m4/integrated-retail-20261022`, draft PR #3. Android CI [#49511493700](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700) завершился success: static/JVM + debug APK, **136/136 Android UI tests**, **31/31 M5 emulator OS force-stop/cold-relaunch steps**. UI screenshot artifact [#16866927308](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700/artifacts/16866927308), ZIP SHA-256 `7c199a38248eb9bf2ede9a1f35db22dba576b1f66163fa5e1e28618d1550d886`; M5 evidence [#16866622670](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493700/artifacts/16866622670), ZIP SHA-256 `3df95b7a15ee18ad62f61f3e6df58347cecc7bd59bc9db136feb9fb92b97d725`. These are emulator results, not physical-device evidence.
+
+The exact run reports M2 documentary methods **150/150 PASS**, raw K/P/F/C **150/150 PASS**, and independently recalculated cooked components **9**; M2 remains OPEN for whole-dish yield/cooked nutrition, exact current package allergen/trace labels, and nutritional adequacy. Production planner export was **7 days / 21 meals / 31 ingredient needs** with `price status UNKNOWN` (aggregation evidence only). The M3 audit schema now labels M2 gates `NOT_EVALUATED_BY_THIS_AUDIT` and separately reports whole-dish yield coverage; M4 tests confirm the renamed schema and reject the former ambiguous field. Full-week retail cost remains UNKNOWN. M4 PR gate [#49511493664](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493664) passed; public live reads are skipped by the PR guard. Separate live run [#49147557408](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49147557408) remains the latest observed source evidence: 35/35 Magnit pages, 28/31 exact mass-pack coverage, known subtotal ₽7,847.58 and unknown full total.
+
+M6 [#49511493811](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493811) passed unsigned release packaging and emulator installed-update/profile restore (`PASS_EMULATOR_INSTALLED_VERSION_UPDATE_AND_PROFILE_RESTORE`). APK SHA-256 `f9b7b706c48c40ae0bd4c1cf3243c75e145a663abce08ca83cf163e753589d53`; package `com.foodplan.ai`, versionCode 9. Artifact [#16864748940](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49511493811/artifacts/16864748940), ZIP SHA-256 `cb2f5dafac944bb0b54d0aa577c8c62c83e3b43978abba1e8ceee5f8d2619c34`, is explicitly unsigned/non-installable for distribution. Disposable CI signing is test-only. Production signing and physical-device update remain unverified; release remains BLOCKED.
+
+The immediately preceding code/UI checkpoint is [9c1904ee](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/9c1904eea8a2d46a9eb2fc527105aa531e0b84ff); its screen-fit fix was revalidated in the new exact-SHA Android run above.
 
 ### Новая проверка exact SHA 9c1904ee · 13 Dec 2026
 
