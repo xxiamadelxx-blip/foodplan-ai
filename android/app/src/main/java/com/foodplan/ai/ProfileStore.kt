@@ -219,9 +219,17 @@ class ProfileStore(
                         item.optDouble("stars",Double.NaN).takeIf { it.isFinite() && it in 0.0..5.0 },
                         item.optInt("reviewCount",-1).takeIf { it >= 0 }
                     )
+                    val allowedProductUrl = when (offer.storeName) {
+                        "Магнит" -> Regex(
+                            """^https://magnit\.ru/product/[A-Za-z0-9_-]+/?$"""
+                        ).matches(offer.productUrl)
+                        "ВкусВилл" -> Regex(
+                            """^https://vkusvill\.ru/goods/[a-z0-9-]+-[0-9]+/?$"""
+                        ).matches(offer.productUrl)
+                        else -> false
+                    }
                     if (offer.ingredientId in OfflineRecipes.ingredients &&
-                        offer.storeName == "Магнит" &&
-                        offer.productUrl.startsWith("https://magnit.ru/product/") &&
+                        allowedProductUrl &&
                         offer.packGrams in 1..50000 &&
                         offer.priceKopeks>0 &&
                         RetailerProductMatcher.matchesIngredient(offer.ingredientId,offer.productName)) offer else null
