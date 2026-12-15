@@ -1,6 +1,7 @@
 package com.foodplan.ai
 
 import com.foodplan.domain.NeutralRetailQueries
+import com.foodplan.domain.CatalogValueParser
 import com.foodplan.domain.RetailerProductMatcher
 import com.foodplan.domain.ShoppingNeed
 import java.io.ByteArrayOutputStream
