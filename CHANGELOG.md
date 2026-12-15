@@ -41,6 +41,12 @@
 
 # Changelog
 
+## 2026-12-13 · restore compact menu actions and clarify per-person macros
+
+- Code/test SHA [`9c1904eea8a2d46a9eb2fc527105aa531e0b84ff`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/9c1904eea8a2d46a9eb2fc527105aa531e0b84ff) replaces a separate nutrition-basis row with a concise household/menu/macro line. This fixes compact-screen clipping; the recipe card remains accessible. Android CI [#49152078967](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078967): **136/136 UI tests**, **31/31 M5 emulator cold-relaunch steps**, static/JVM and debug APK passed. Screenshots [#16693017907](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078967/artifacts/16693017907), SHA-256 `b2bf86349a8324bfec125612eba16183b1fef4eec6d877ceb34c641372084c6d`.
+- M4 offline gate [#49152078956](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078956) passed with public reads skipped. M6 [#49152078985](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078985) passed emulator update 8→9 and synthetic profile restore; artifact unsigned/non-installable. Full price coverage, whole-dish cooked nutrition, physical-device testing and production signing remain open.
+- The M3 evidence exporter field `M2_independently_verified_recipes=0` was ambiguous: that audit did not measure documentary recipe reviews. The follow-up renames it to an explicit whole-dish yield/cooked-nutrition count and marks documentary/raw-macro gates as not evaluated by that audit.
+
 ## 2026-12-13 · verify manual pack quote and refresh exact E2E evidence
 
 - Exact test SHA [72eff237b01f2ad38f51a243f0d3e01c2e12cc9d](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/72eff237b01f2ad38f51a243f0d3e01c2e12cc9d) fixes a false-negative assertion for the manually priced chickpea can. The production string already displayed 3 packs × 240 g at about 179.97 ₽; the test now asserts the intended substring. No app behavior changed.

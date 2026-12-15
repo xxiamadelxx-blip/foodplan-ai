@@ -3,16 +3,15 @@
 Последняя ревизия: 13.12.2026. Cloud checkout `codex/foodplan-store-e2e-4e83`
 отслеживает `origin/m4/integrated-retail-20261022`, draft PR #3. Последний
 полностью проверенный кодовый SHA
-[`10c90e57596f6806b275ef9220a70a199f1c240f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/10c90e57596f6806b275ef9220a70a199f1c240f).
+[`9c1904eea8a2d46a9eb2fc527105aa531e0b84ff`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/9c1904eea8a2d46a9eb2fc527105aa531e0b84ff).
 
-Точный Android CI [#49143951736](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736)
+Точный Android CI [#49152078967](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078967)
 успешен: static/JVM, debug APK, **136/136 Android UI tests**, **31/31 M5
 force-stop/cold-relaunch steps** на эмуляторе. M5 evidence
-[#16690121282](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736/artifacts/16690121282),
-ZIP SHA-256 `f380e032b8dc8b9a5891ac4bdfe16238c32b0ee2ba5f269531190efa74c4d918`;
-UI screenshots [#16689623551](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736/artifacts/16689623551),
-ZIP SHA-256 `3683a6476e31df04a0e529ddf0e459c9d84b22f9ff8ad9155d7034c0867737a8`;
-debug APK [#16688658269](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49143951736/artifacts/16688658269).
+[#16693475420](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078967/artifacts/16693475420),
+ZIP SHA-256 `305ed81f2ab8ab7e7366e660ea3d9cdd126f21e32a097d4137a27ec62ec77124`;
+UI screenshots [#16693017907](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078967/artifacts/16693017907),
+ZIP SHA-256 `b2bf86349a8324bfec125612eba16183b1fef4eec6d877ceb34c641372084c6d`.
 Это эмулятор, не физический телефон.
 
 TDD RED на test-only SHA `ca0d09b105d2cc3f2546087c66ed16489b7b3672`
@@ -47,16 +46,16 @@ CI-подписью; artifact
 
 Массовое наполнение каталога приостановлено. Ниже зафиксировано фактическое
 состояние M1–M8 на проверенном SHA
-10c90e57596f6806b275ef9220a70a199f1c240f.
+9c1904eea8a2d46a9eb2fc527105aa531e0b84ff.
 
 | Этап | Фактический статус | Следующая проверяемая работа |
 |---|---|---|
-| M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; exact SHA `10c90e57`, UI suite 136/136 и M5 process-death flow 31/31 на emulator. | Поддерживать аудит в актуальном состоянии. |
-| M2 — единая модель пищевого портрета | Production Settings → DataStore → planner E2E подтверждено; строгий запрет побеждает конфликтующее предпочтение. Карточки Magnit/VkusVill и источники Mistral перепроверены, но это не фактические упаковки. В данных гречки Mistral/Magnit различаются 335 и 351 ккал/100 г; Magnit EAN не публикует. | 0/150 полных наборов факторов выхода; nutritional adequacy и exact-package allergen/trace labels остаются UNKNOWN. Использовать только точные текущие упаковки/этикетки; если их нельзя идентифицировать, оставить блокер открытым. |
+| M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; exact SHA `9c1904ee`, UI suite 136/136 и M5 process-death flow 31/31 на emulator. | Поддерживать аудит в актуальном состоянии. |
+| M2 — единая модель пищевого портрета | Production Settings → DataStore → planner E2E подтверждено; строгий запрет побеждает конфликтующее предпочтение. Документарные методы и сырой пересчёт К/Б/Ж/У проверены для 150/150 рецептов; отдельно пересчитаны 9 приготовленных компонентов. По выходам готового блюда имеется 28 компонентных факторов для 21/150 рецептов. Карточки Magnit/VkusVill и источники Mistral перепроверены, но это не фактические упаковки; гречка различается 335/351 ккал на 100 г, EAN Magnit отсутствует. | Полные факторы выхода/КБЖУ готового блюда, nutritional adequacy и exact-package allergen/trace labels остаются UNKNOWN. Число `0/150` относится только к полной количественной yield-покрытости блюда; это не количество документарных проверок и не требование физически приготовить 150 блюд. |
 | M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и покупки связаны с planner/shopping; production UI counterfactuals проходят. | 356 ₽ покрыли 7 из 31 покупочных потребностей; стоимость полного меню и dietary adequacy UNKNOWN. |
 | M4 — единый движок персонального планирования | Production planner генерирует 7 дней / 21 блюдо / 31 потребность; safety, ranking, portions, inventory и budget refiner участвуют. Run #49100302403 прочитал 35/35 страниц; exact mass-pack coverage 28/31, known subtotal 7 847,58 ₽. Справочные модели для банана, яиц и масла дают ориентир, а не подтверждённое количество конкретных SKU. | Точное количество/стоимость покупок для несовместимых единиц и полная стоимость недели остаются UNKNOWN. |
-| M5 — недельное меню и список покупок | Run #49143951736: 136/136 Android UI tests; OS force-stop после первой автоматически сохранённой недели прошёл 31/31 шаг; реальные UI screenshots опубликованы. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
-| M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback и safe profile restore интегрированы; run #49143951637 подтвердил installed-update/profile-restore на эмуляторе с disposable signer. | Production signing и физическое обновление не проверены; артефакт unsigned/non-installable. |
+| M5 — недельное меню и список покупок | Run #49152078967: 136/136 Android UI tests; OS force-stop после первой автоматически сохранённой недели прошёл 31/31 шаг; реальные UI screenshots опубликованы. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
+| M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback и safe profile restore интегрированы; run #49152078985 подтвердил installed-update/profile-restore 8→9 на эмуляторе с disposable signer. | Production signing и физическое обновление не проверены; артефакт unsigned/non-installable. |
 | M7 — интеграция пользовательского интерфейса | Production UI покрывает onboarding, профили A–E, строгие ограничения/исключения и fail-closed аллергию, цены/магазины, замену, batch cooking, pantry и saved-week recovery. | Текущие SKU allergen/trace evidence не позволяют обещать allergy-safe товар; physical-device UI не тестировался. |
 | M8 — сквозная проверка и MVP | Exercised emulator gates pass; functional MVP/release remains OPEN из-за M2 nutrition/safety evidence, UNKNOWN full-week purchase total, physical-device checks и production signing. | Продолжать exact-SKU label evidence; сохранять UNKNOWN и внешние release gates явными. |
 

@@ -46,6 +46,13 @@ class ActualWeekEvidenceTest(unittest.TestCase):
         self.assertEqual("PASS_AGGREGATION_ONLY", report["status"])
         self.assertEqual(2, report["distinct_ingredient_count"])
         self.assertFalse(report["whole_week_chain_price_proven"])
+        self.assertEqual(0,
+            report["whole_dish_yield_and_cooked_nutrition_verified_recipe_count"])
+        self.assertEqual("NOT_EVALUATED_BY_THIS_AUDIT",
+            report["m2_documentary_method_gate"])
+        self.assertEqual("NOT_EVALUATED_BY_THIS_AUDIT",
+            report["m2_raw_macro_recalculation"])
+        self.assertNotIn("M2_independently_verified_recipes", report)
 
     def test_seven_day_raw_macro_export_is_explicitly_not_certified(self):
         self.write()

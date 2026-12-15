@@ -4,6 +4,12 @@
 
 ## Current checkpoint · 13 Dec 2026 · verified SHA 10c90e57
 
+### Новая проверка exact SHA 9c1904ee · 13 Dec 2026
+
+Код и UI исправление в [draft PR #3](https://github.com/xxiamadelxx-blip/foodplan-ai/pull/3): короткая строка «На N чел. · … · КБЖУ на 1 чел.» объединена с существующей строкой меню. Ранее отдельная дополнительная строка сдвигала карточку блюда под нижнюю панель на маленьком экране; на новом фактическом скриншоте карточка снова видна. Android CI [#49152078967](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078967) прошёл **136/136 UI tests** и **31/31 M5 force-stop/cold-relaunch**. Скриншоты [artifact #16693017907](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078967/artifacts/16693017907), ZIP SHA-256 `b2bf86349a8324bfec125612eba16183b1fef4eec6d877ceb34c641372084c6d`; M5 [artifact #16693475420](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078967/artifacts/16693475420), SHA-256 `305ed81f2ab8ab7e7366e660ea3d9cdd126f21e32a097d4137a27ec62ec77124`. Эмулятор, не физическое устройство.
+
+M2 exact CI gates в том же run: документарные методы **150/150 PASS**, raw K/P/F/C **150/150 PASS**, 9 cooked-component calculations. Это не закрывает whole-dish yield/cooked nutrition и SKU-specific аллергенные следы. M4 PR gate [#49152078956](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078956) прошёл офлайн, public reads skipped; manual live evidence остаётся 35/35 страниц, exact mass-pack coverage 28/31 и полный итог UNKNOWN. M6 [#49152078985](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49152078985) прошёл update/profile restore 8→9 на эмуляторе ephemeral signer; APK unsigned/non-installable. Release остаётся BLOCKED.
+
 Cloud checkout `codex/foodplan-store-e2e-4e83` отслеживает
 `origin/m4/integrated-retail-20261022`, draft PR #3. Точный кодовый SHA
 [`10c90e57596f6806b275ef9220a70a199f1c240f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/10c90e57596f6806b275ef9220a70a199f1c240f).

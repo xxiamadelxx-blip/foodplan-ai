@@ -5,6 +5,7 @@ on:
     paths:
       - 'android/**'
       - 'tools/m6_unsigned_release_gate.py'
+      - 'tools/test_m6_unsigned_release_gate.py'
       - 'tools/m6_ephemeral_sign_smoke.sh'
       - 'tools/m6_prepare_update_baseline.py'
       - 'tools/m6_installed_update_smoke.py'
@@ -30,6 +31,8 @@ jobs:
         run: python -m unittest discover -s tools -p "test_m6_signed_internal_gate.py" -v
       - name: Test baseline version and installed-update fail-closed rules
         run: python -m unittest discover -s tools -p "test_m6_update_smoke.py" -v
+      - name: Test unsigned release APK metadata and acceptance blockers
+        run: python -m unittest discover -s tools -p "test_m6_unsigned_release_gate.py" -v
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
