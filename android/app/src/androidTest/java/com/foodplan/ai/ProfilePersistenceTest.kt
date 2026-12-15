@@ -402,7 +402,13 @@ class ProfilePersistenceTest {
         }
 
     @Test fun vkusvillVisiblePackagePricePersistsWithUnknownAvailability() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "vkusvill-offer-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val context = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
         val offer = com.foodplan.domain.RetailerOffer(
             "oats", "ВкусВилл", "Санкт-Петербург", "Хлопья овсяные 400 г",
             "https://vkusvill.ru/goods/khlopya-ovsyanye-64315/",
