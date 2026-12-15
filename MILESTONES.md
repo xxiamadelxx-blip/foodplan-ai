@@ -7,12 +7,14 @@ Current checkout `codex/foodplan-store-e2e-4e83` is based on
 the older dirty checkout is preserved. Per owner direction, environment failures
 must trigger another authorized route, not a stop or a policy bypass.
 
-New work in progress adds a manual-only Android Emulator workflow that invokes
-the production `VkusvillPublicSearchAdapter` against real public pages. It reads
-only robots-permitted `/search/?q=...` and `robots.txt`, uses the adapter's
-minimum crawl delay, asserts a typed exact-mass/visible per-item quote, records
-candidate metadata without HTML, and is excluded from normal CI. Exact-SHA build
-and live result are pending.
+New work in progress adds an opt-in Android Emulator job to the existing
+registered M4 manual workflow. It invokes production `VkusvillPublicSearchAdapter`
+against real public pages and reads only robots-permitted `/search/?q=...` and
+`robots.txt`, uses the adapter's minimum crawl delay, asserts a typed
+exact-mass/visible per-item quote, records candidate metadata without HTML, and
+is excluded from ordinary CI. A standalone new workflow could not be dispatched
+because GitHub had not registered it from the default branch (API 404); reusing
+the existing workflow avoids touching `main`. Exact-SHA build/live result pending.
 
 The live Magnit workflow [#49676884913](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676884913)
 passed on base SHA `5f227c26`: 35/35 official pages yielded public price

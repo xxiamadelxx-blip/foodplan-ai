@@ -7,6 +7,11 @@ on:
         description: "Try all 37 anonymous ingredient queries after the chicken pilot"
         required: false
         default: false
+      android_adapter_live:
+        type: boolean
+        description: "Run the production Android VkusVill adapter on an emulator (public search only)"
+        required: false
+        default: false
   pull_request:
     paths:
       - 'tools/m4_public_search_scan.py'
@@ -50,4 +55,53 @@ jobs:
         with:
           name: m4-public-search-candidates-not-address-offers
           path: m4-public-search-review/*.json
+          if-no-files-found: warn
+  live-android-adapter:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.android_adapter_live == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Provision Android SDK for the existing app
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;35.0.0"
+      - name: Allow emulator hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run production adapter on Android Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            cd android
+            gradle --no-daemon -PincludeVkusvillLiveAudit=true :app:assembleDebug :app:assembleDebugAndroidTest
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            set +e
+            adb shell am instrument -w -r -e class com.foodplan.ai.VkusvillPublicSearchLiveAuditTest com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$GITHUB_WORKSPACE/vkusvill-live-instrumentation.log"
+            test_status=${PIPESTATUS[0]}
+            adb logcat -d -v brief -s VkusvillLive:I > "$GITHUB_WORKSPACE/vkusvill-live-parser-observations.log"
+            cat "$GITHUB_WORKSPACE/vkusvill-live-parser-observations.log"
+            exit "$test_status"
+      - name: Preserve parsed observations without raw HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vkusvill-live-android-parser-observations
+          path: |
+            vkusvill-live-instrumentation.log
+            vkusvill-live-parser-observations.log
           if-no-files-found: warn

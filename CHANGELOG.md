@@ -734,10 +734,11 @@ The latest fully verified code/test SHA is 45395dea61947326b0b466bae8649aa9d425f
 - Local checks: Python **141/141**, M0 audit PASS, no-runtime-AI audit PASS (195 Android source/config files), and `git diff --check` PASS. Current open gates and artifact digests are listed in [the exact-SHA QA report](docs/qa/GAUNTLET_20261206_879C4E9.md).
 # Unreleased · 2026-12-16
 
-- Added an opt-in, manually dispatched Android Emulator audit for the production
+- Added an opt-in Android Emulator audit to the existing manual M4 workflow for the production
   VkusVill public-search adapter. It checks permitted live search behavior and
   exact per-item price plus named pack mass without retaining raw HTML. Build
-  and live execution are pending.
+  and live execution are pending. A standalone workflow was not dispatchable
+  before default-branch registration, so the existing registered workflow is reused.
 - Recorded current Magnit evidence: 35/35 public pages observed; the production
   week has 28/31 exact package-count rows and 8,054.58 ₽ known subtotal, already
   above the 356 ₽ test budget. Banana, egg and oil conversions remain unknown;

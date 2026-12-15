@@ -13,11 +13,15 @@ authorized methods, and do not bypass retailer access rules or label unknown dat
 as verified.
 
 M4 now has a manually dispatched, opt-in Android Emulator audit for the actual
-production VkusVill adapter. It reads only `robots.txt` and permitted search
+production VkusVill adapter, added as a conditional job on the existing
+registered M4 search workflow. It reads only `robots.txt` and permitted search
 pages, observes the adapter's crawl delay, and stores parsed metadata without raw
 HTML. It is not part of ordinary CI. The added instrumentation source and
 workflow have not yet been tested at an exact commit; see the next section after
-the run completes. The earlier live Python scan found 37/37 ingredient searches
+the run completes. A separate new workflow was rejected by the Actions API with
+404 because GitHub had not registered it from the default branch; reusing the
+existing manual workflow avoids changing `main` or bypassing that rule. The
+earlier live Python scan found 37/37 ingredient searches
 and 897 candidate links, but those are discovery references, not verified prices
 or package offers.
 
