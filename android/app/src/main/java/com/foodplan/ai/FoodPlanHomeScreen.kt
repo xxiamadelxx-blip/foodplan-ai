@@ -368,6 +368,11 @@ fun FoodPlanHomeScreen(
                 .joinToString(";") { it.ingredient.id + ":" + it.grams }
         } else null
         if (page != 0) return@LaunchedEffect
+        if (!automaticCatalogReadingEnabled) {
+            publicSearchResult = null
+            publicSearchLoading = false
+            return@LaunchedEffect
+        }
         if (key == null || currentShopping.none { it.grams > 0 }) {
             publicSearchResult = null
             completedSearchKey = null
@@ -390,6 +395,9 @@ fun FoodPlanHomeScreen(
                 VkusvillPublicSearchAdapter().scan(currentShopping)
             }
             withContext(Dispatchers.Main.immediate) {
+                val observedAt = System.currentTimeMillis()
+                result.toPackageOffers(profile.city, observedAt)
+                    .forEach(onSaveRetailerOffer)
                 publicSearchResult = result
                 // Avoid repeated requests on every tab switch within a session.
                 completedSearchKey = key
@@ -1889,6 +1897,16 @@ private fun GroceriesHome(
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.testTag(
                                 "home-retailer-product-name-${need.ingredient.id}"))
+                    }
+                    if (line?.priceSource == BasketPriceSource.RETAILER_OBSERVATION &&
+                        retailerOffers.firstOrNull { offer ->
+                            offer.productUrl == line.productUrl &&
+                                offer.storeName == line.storeName
+                        }?.availability == ListingAvailability.UNKNOWN) {
+                        Text("Цена каталога; наличие в магазине неизвестно.",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag(
+                                "home-retailer-unknown-stock-${need.ingredient.id}"))
                     }
                     val verifiedPackGrams = line?.chosenPackGrams
                     val verifiedPackCount = line?.packages

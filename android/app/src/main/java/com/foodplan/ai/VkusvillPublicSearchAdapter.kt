@@ -2,6 +2,8 @@ package com.foodplan.ai
 
 import com.foodplan.domain.NeutralRetailQueries
 import com.foodplan.domain.CatalogValueParser
+import com.foodplan.domain.ListingAvailability
+import com.foodplan.domain.RetailerOffer
 import com.foodplan.domain.RetailerProductMatcher
 import com.foodplan.domain.ShoppingNeed
 import java.io.ByteArrayOutputStream
@@ -18,8 +20,9 @@ import org.jsoup.Jsoup
 /**
  * Automated on-device read-only public search. No AI, credentials or private APIs.
  * Does NOT follow product detail /goods/ pages (the retailer can disallow those).
- * Results are candidate references with optional visible price-per-kg text; never
- * package, checkout price, allergy or stock proof.
+ * Results are candidate references with visible per-kg references or exact
+ * per-item package quotes when mass is printed on the card; never checkout,
+ * allergy or stock proof.
  */
 internal data class PublicSearchCandidate(
     val ingredientId: String,
@@ -29,6 +32,8 @@ internal data class PublicSearchCandidate(
     /** Visible catalogue unit price only; never used as a pack or weekly quote. */
     val pricePerKgKopeks: Long? = null,
     val packageGrams: Int? = null,
+    /** Exact visible per-item price only when the card title also gives pack mass. */
+    val packagePriceKopeks: Long? = null,
     /** Search-result URL that visibly contained this card and its unit price. */
     val sourceSearchUrl: String? = null
 )
@@ -39,6 +44,48 @@ internal data class PublicSearchDiscovery(
     val complete: Boolean,
     val message: String?
 )
+
+/** Convert only exact visible per-item + named-mass search cards into pack offers. */
+internal fun PublicSearchDiscovery.toPackageOffers(
+    city: String,
+    observedAtEpochMs: Long
+): List<RetailerOffer> {
+    if (city.isBlank() || observedAtEpochMs < 0) return emptyList()
+    return candidates.values.flatten()
+        .distinctBy { it.ingredientId to it.publicProductId }
+        .mapNotNull { candidate ->
+            val grams = candidate.packageGrams ?: return@mapNotNull null
+            val price = candidate.packagePriceKopeks ?: return@mapNotNull null
+            val source = runCatching { URI(candidate.sourceSearchUrl.orEmpty()) }
+                .getOrNull() ?: return@mapNotNull null
+            val productUrl = runCatching { URI(candidate.publicUrl) }
+                .getOrNull() ?: return@mapNotNull null
+            if (source.scheme != "https" || source.host != "vkusvill.ru" ||
+                source.port != -1 || source.userInfo != null ||
+                source.path != "/search/" || source.rawQuery?.startsWith("q=") != true ||
+                source.rawFragment != null || productUrl.scheme != "https" ||
+                productUrl.host != "vkusvill.ru" || productUrl.port != -1 ||
+                productUrl.userInfo != null || productUrl.rawQuery != null ||
+                productUrl.rawFragment != null ||
+                !Regex("""^/goods/[a-z0-9-]+-[0-9]+/$""").matches(productUrl.path) ||
+                grams !in 1..50_000 || price !in 1L..10_000_000L ||
+                CatalogValueParser.packageGrams(candidate.title) != grams ||
+                !RetailerProductMatcher.matchesIngredient(candidate.ingredientId, candidate.title)
+            ) return@mapNotNull null
+            RetailerOffer(
+                ingredientId = candidate.ingredientId,
+                storeName = "ВкусВилл",
+                city = city.trim(),
+                productName = candidate.title,
+                productUrl = candidate.publicUrl,
+                packGrams = grams,
+                priceKopeks = price,
+                observedAtEpochMs = observedAtEpochMs,
+                addressSelectedByUser = false,
+                availability = ListingAvailability.UNKNOWN
+            )
+        }
+}
 
 /** Fail-closed reader for the retailer's explicit public-search robots rule. */
 internal class VkusvillRobotsPolicy private constructor(
@@ -137,6 +184,10 @@ internal class VkusvillPublicSearchAdapter(
         """^([0-9]{1,3}(?:[\s\u00a0\u2009\u202f][0-9]{3})*|[0-9]{1,7})(?:[.,][0-9]{1,2})?\s*₽\s*/\s*кг$""",
         RegexOption.IGNORE_CASE
     )
+    private val pricePerItem = Regex(
+        """^([0-9]{1,3}(?:[\s\u00a0\u2009\u202f][0-9]{3})*|[0-9]{1,7})(?:[.,][0-9]{1,2})?\s*₽\s*/\s*шт\.?$""",
+        RegexOption.IGNORE_CASE
+    )
     private val maxHtmlSize = 3_000_000
 
     private fun isVisible(element: org.jsoup.nodes.Element): Boolean {
@@ -145,6 +196,9 @@ internal class VkusvillPublicSearchAdapter(
             if (node.hasAttr("hidden") || node.attr("aria-hidden") == "true") return false
             if (node.tagName() in setOf("script", "style", "template", "del", "s", "strike"))
                 return false
+            if (node.className().split(Regex("\\s+")).any {
+                    it.lowercase() in setOf("hidden", "d-none", "is-hidden", "visually-hidden", "sr-only")
+                }) return false
             val style = node.attr("style").replace(" ", "").lowercase()
             if ("display:none" in style || "visibility:hidden" in style) return false
             if (node.className().split(Regex("\\s+")).any {
@@ -166,13 +220,26 @@ internal class VkusvillPublicSearchAdapter(
     }
 
     private fun visiblePricePerKg(card: org.jsoup.nodes.Element): Long? {
-        val label = card.select(".ProductCard__price .Price--label")
-            .firstOrNull { isVisible(it) } ?: return null
-        val text = label.text().replace(Regex("\\s+"), " ").trim()
+        val text = visiblePriceText(card) ?: return null
         if (!pricePerKg.matches(text)) return null
-        return CatalogValueParser.parseDisplayedRubles(text.substringBefore("₽").trim())
-            ?.takeIf { it in 1L..10_000_000L }
+        return parseVisiblePrice(text)
     }
+
+    private fun visiblePackagePrice(card: org.jsoup.nodes.Element, packGrams: Int?): Long? {
+        if (packGrams == null) return null
+        val text = visiblePriceText(card) ?: return null
+        if (!pricePerItem.matches(text)) return null
+        return parseVisiblePrice(text)
+    }
+
+    private fun visiblePriceText(card: org.jsoup.nodes.Element): String? = card
+        .select(".ProductCard__price .Price--label")
+        .firstOrNull { isVisible(it) }
+        ?.text()?.replace(Regex("\\s+"), " ")?.trim()
+
+    private fun parseVisiblePrice(text: String): Long? =
+        CatalogValueParser.parseDisplayedRubles(text.substringBefore("₽").trim())
+            ?.takeIf { it in 1L..10_000_000L }
 
     suspend fun scan(shopping: List<ShoppingNeed>): PublicSearchDiscovery {
         val ordered = NeutralRetailQueries.fromShopping(shopping)
@@ -236,10 +303,12 @@ internal class VkusvillPublicSearchAdapter(
                 if (id in ambiguousIds) continue
                 if (!RetailerProductMatcher.matchesIngredient(need.ingredientId, name))
                     continue
+                val card = productCard(anchor)
+                val packageGrams = CatalogValueParser.packageGrams(name)
                 val candidate = PublicSearchCandidate(
                     need.ingredientId, id, name, base + target.path,
-                    productCard(anchor)?.let(::visiblePricePerKg),
-                    CatalogValueParser.packageGrams(name), url
+                    card?.let(::visiblePricePerKg), packageGrams,
+                    card?.let { visiblePackagePrice(it, packageGrams) }, url
                 )
                 if (id in distinct && distinct[id]?.title != name) {
                     distinct.remove(id)

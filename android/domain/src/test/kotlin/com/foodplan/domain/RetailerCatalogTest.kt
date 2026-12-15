@@ -119,6 +119,31 @@ class RetailerCatalogTest {
             quote.lines.single().priceSource)
     }
 
+    @Test fun visibleVkusvillPackageQuoteCanPriceWholePacksWithoutClaimingStock() {
+        val now = 900_000L
+        val need = ShoppingNeed(OfflineRecipes.ingredients.getValue("oats"), 650, 1)
+        val offer = RetailerOffer(
+            "oats", "ВкусВилл", "Санкт-Петербург",
+            "Хлопья овсяные 400 г",
+            "https://vkusvill.ru/goods/khlopya-ovsyanye-64315/",
+            400, 6_500L, now, false, ListingAvailability.UNKNOWN
+        )
+
+        assertTrue(RetailerOfferChecks.isUsable(
+            offer, "oats", "Санкт-Петербург", "ВкусВилл", now
+        ))
+        val quote = RetailerBasketPricing.estimate(
+            listOf(need), listOf(offer), "Санкт-Петербург", "ВкусВилл", "1000", now
+        )
+
+        assertEquals(2L, quote.lines.single().packages)
+        assertEquals(400, quote.lines.single().chosenPackGrams)
+        assertEquals(13_000L, quote.lines.single().costKopeks)
+        assertEquals(150L, quote.lines.single().remainderGrams)
+        assertEquals(ListingAvailability.UNKNOWN, offer.availability)
+        assertFalse(quote.verifiedForCheckout)
+    }
+
     @Test fun currentObservedStoreQuoteTakesPrecedenceOverPersonalEstimate() {
         val quote = RetailerBasketPricing.estimate(
             shopping, listOf(offer(grams = 800, price = 5_000L)),

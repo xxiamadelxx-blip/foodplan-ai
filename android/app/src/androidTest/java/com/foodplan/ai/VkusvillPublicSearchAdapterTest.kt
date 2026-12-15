@@ -1,6 +1,7 @@
 package com.foodplan.ai
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.foodplan.domain.ListingAvailability
 import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.ShoppingNeed
 import kotlinx.coroutines.runBlocking
@@ -20,6 +21,7 @@ class VkusvillPublicSearchAdapterTest {
     ).toByteArray()
     private val chicken = ShoppingNeed(OfflineRecipes.ingredients.getValue("chicken"), 900, 2)
     private val rice = ShoppingNeed(OfflineRecipes.ingredients.getValue("rice"), 500, 1)
+    private val oats = ShoppingNeed(OfflineRecipes.ingredients.getValue("oats"), 400, 1)
 
     private val html = """
         <html><script><a href="/goods/fake-breast-9999/">Филе грудки цыпленка</a></script>
@@ -236,7 +238,45 @@ class VkusvillPublicSearchAdapterTest {
         assertEquals("488", candidate.publicProductId)
         assertEquals(69_500L, candidate.pricePerKgKopeks)
         assertNull(candidate.packageGrams)
+        assertTrue(result.toPackageOffers("Санкт-Петербург", 123L).isEmpty())
         assertTrue(candidate.sourceSearchUrl?.startsWith("https://vkusvill.ru/search/?q=") == true)
+    }
+
+    @Test fun visiblePerItemPriceAndNamedMassBecomeExactPackageQuote() = runBlocking {
+        val searchCard = """
+            <div class="ProductCard" data-rl="primary">
+              <a class="ProductCard__link" title="Хлопья овсяные, 400 г"
+                 href="/goods/khlopya-ovsyanye-64315/">
+                <span>Хлопья овсяные, 400 г</span>
+              </a>
+              <div class="ProductCard__priceBlock">
+                <div class="ProductCard__price">
+                  <span class="Price Price--label hidden">59 ₽ /шт</span>
+                  <span class="Price Price--label">65 ₽ /шт</span>
+                </div>
+                <del class="old-price">75 ₽ /шт</del>
+              </div>
+            </div>
+        """.trimIndent().toByteArray()
+        val adapter = VkusvillPublicSearchAdapter(
+            fetch = { url -> if (url.endsWith("robots.txt")) robots else searchCard },
+            waitBeforeRequest = { }
+        )
+        val result = adapter.scan(listOf(oats))
+        assertTrue(result.complete)
+        val candidate = result.candidates.getValue("oats").single()
+        assertEquals("64315", candidate.publicProductId)
+        assertEquals(6_500L, candidate.packagePriceKopeks)
+        assertEquals(400, candidate.packageGrams)
+        assertNull(candidate.pricePerKgKopeks)
+        val offer = result.toPackageOffers(" Санкт-Петербург ", 123L).single()
+        assertEquals("oats", offer.ingredientId)
+        assertEquals("ВкусВилл", offer.storeName)
+        assertEquals("Санкт-Петербург", offer.city)
+        assertEquals(400, offer.packGrams)
+        assertEquals(6_500L, offer.priceKopeks)
+        assertEquals(123L, offer.observedAtEpochMs)
+        assertEquals(ListingAvailability.UNKNOWN, offer.availability)
     }
 
     @Test fun retailerSearchRecoveryIsBoundedAndAutomaticWithoutBackgroundPolling() {

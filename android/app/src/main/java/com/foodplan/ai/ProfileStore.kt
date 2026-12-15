@@ -302,9 +302,14 @@ class ProfileStore(
 
     suspend fun saveRetailerOffer(offer: RetailerOffer) {
         require(offer.ingredientId in OfflineRecipes.ingredients)
-        require(offer.storeName == "Магнит")
+        require(offer.storeName in setOf("Магнит", "ВкусВилл"))
         require(offer.city.isNotBlank())
-        require(offer.productUrl.startsWith("https://magnit.ru/product/"))
+        val allowedProductUrl = when (offer.storeName) {
+            "Магнит" -> Regex("""^https://magnit\.ru/product/[A-Za-z0-9_-]+/?$""")
+            "ВкусВилл" -> Regex("""^https://vkusvill\.ru/goods/[a-z0-9-]+-[0-9]+/?$""")
+            else -> error("Unsupported retailer")
+        }
+        require(allowedProductUrl.matches(offer.productUrl))
         require(RetailerProductMatcher.matchesIngredient(offer.ingredientId,offer.productName))
         require(offer.packGrams in 1..50000 && offer.priceKopeks > 0)
         val entry = JSONObject()

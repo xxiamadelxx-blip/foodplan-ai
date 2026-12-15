@@ -401,6 +401,23 @@ class ProfilePersistenceTest {
             assertEquals(com.foodplan.domain.ListingAvailability.UNKNOWN,stored.availability)
         }
 
+    @Test fun vkusvillVisiblePackagePricePersistsWithUnknownAvailability() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val offer = com.foodplan.domain.RetailerOffer(
+            "oats", "ВкусВилл", "Санкт-Петербург", "Хлопья овсяные 400 г",
+            "https://vkusvill.ru/goods/khlopya-ovsyanye-64315/",
+            400, 6_500L, System.currentTimeMillis(), false,
+            com.foodplan.domain.ListingAvailability.UNKNOWN
+        )
+
+        ProfileStore(context).saveRetailerOffer(offer)
+
+        val restored = ProfileStore(context).snapshot.first().retailerOffers
+            .single { it.productUrl == offer.productUrl }
+        assertEquals(offer, restored)
+        assertEquals(com.foodplan.domain.ListingAvailability.UNKNOWN, restored.availability)
+    }
+
     @Test fun clearingNewWeekDeletesNoPersonalDataOrStoreEvidence() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val store = ProfileStore(context)

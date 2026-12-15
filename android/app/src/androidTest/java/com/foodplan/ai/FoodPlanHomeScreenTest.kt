@@ -958,6 +958,51 @@ class FoodPlanHomeScreenTest {
     }
 
 
+    @Test fun productsScreenShowsVkusvillPackPriceAndUnknownAvailability() {
+        val options = profile.copy(
+            budgetRub = "25000", stores = setOf("ВкусВилл"), household = "1", mealsPerDay = "2",
+            cookingMinutes = "240", cookingEffort = CookingEffort.ALL_OUT,
+            appliances = com.foodplan.domain.KitchenEquipment.choices.toSet()
+        )
+        val recipes = com.foodplan.domain.OfflineRecipes
+        val breakfast = recipes.recipes.first { it.id == "breakfast_oats_apple_water" }
+        val chicken = recipes.recipes.first { it.id == "main_chicken_rice_broccoli_pan" }
+        val days = (0..6).map { index ->
+            com.foodplan.domain.PlannedDay(index, listOf(
+                com.foodplan.domain.PlannedMeal(breakfast, 1.0, recipes.nutrition(breakfast)),
+                com.foodplan.domain.PlannedMeal(chicken, 1.0, recipes.nutrition(chicken))
+            ))
+        }
+        val week = com.foodplan.domain.PlanningResult.Success(
+            days, com.foodplan.domain.ShoppingAggregation.fromDays(days, 1), null, emptyList()
+        )
+        val saved = com.foodplan.domain.SavedWeekPlanner.capture(
+            week, options, emptyMap(), emptyMap()
+        )
+        val offer = com.foodplan.domain.RetailerOffer(
+            "oats", "ВкусВилл", "Санкт-Петербург", "Хлопья овсяные 400 г",
+            "https://vkusvill.ru/goods/khlopya-ovsyanye-64315/",
+            400, 6_500L, System.currentTimeMillis(), false,
+            com.foodplan.domain.ListingAvailability.UNKNOWN
+        )
+        rule.setContent {
+            MaterialTheme {
+                FoodPlanHomeScreen(
+                    options, emptyMap(), retailerOffers = listOf(offer),
+                    savedWeekSelection = saved,
+                    automaticCatalogReadingEnabled = false
+                )
+            }
+        }
+        awaitPlanSettled()
+
+        rule.onNodeWithTag("home-retailer-product-name-oats").performScrollTo().assertExists()
+        rule.onNodeWithTag("home-retailer-unknown-stock-oats").performScrollTo().assertExists()
+        rule.onNodeWithText("Цена каталога; наличие в магазине неизвестно.", exact = true)
+            .performScrollTo().assertExists()
+        rule.onNodeWithText("уп. по 400 г", substring = true).performScrollTo().assertExists()
+    }
+
     @Test fun actualProductsScreenAutomaticallyReadsPriceAndShowsPackCount() {
         // A full UI integration test: no tap-to-scan, no special catalog tab,
         // no AI and no live retailer dependency. The adapter parsing and
