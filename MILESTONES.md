@@ -1360,3 +1360,13 @@ This earlier checkpoint is retained as history. It is superseded by the current 
 M2 remains first unfinished: documentary method source gate 150/150 is closed, but the fresh queue has no finished-yield fields populated and the M3 audit reports zero fully independently accepted recipes. Continue with applicable published yield/retention estimates for a distinct recipe subset; record only source-supported values and preserve UNKNOWN otherwise. Do not require physical preparation of all 150 meals.
 
 M4 run [#47603987538](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47603987538) read public prices on 35/35 pages and confirmed salmon 700g at 2,099.99 ₽. Exact weekly coverage is 28/31 ingredients, known subtotal 7,802.96 ₽, full total UNKNOWN because of banana/egg/oil conversions. M3 adequacy and full-week affordability, physical M5, persistent signing and final acceptance remain open. Full artifact digests and limits: [QA report](docs/qa/GAUNTLET_20261206_879C4E9.md).
+# 2026-12-16 exact-SHA Android follow-up
+
+On `8b059a990031fbfe40d7a3014d38c25d7ba5da15`, M4 Lenta official MCP live
+adapter audit, M4 production-week eligibility gate, M6 update/package job, and
+static/JVM Android CI passed. Full Android API 35 smoke reported 5 failures in
+152 instrumented tests; the separate emulator OS force-stop/cold-relaunch probe
+passed 31 steps. A JSON-null branch-ID decoder defect and two test reliability
+issues were corrected locally. The next required step is exact-SHA full Android
+CI. M4 and MVP remain OPEN; Lenta live validation is one oats query and does
+not represent full basket coverage or a complete weekly price.

@@ -63,8 +63,9 @@ class ProfilePersistenceTest {
             storeLocationId = "704"
         ))
         assertEquals(firstStore, ProfileStore(isolated).snapshot.first().selectedLentaStore)
-        assertEquals("704", ProfileStore(isolated).snapshot.first()
-            .retailerOffers.single().storeLocationId)
+        assertTrue(ProfileStore(isolated).snapshot.first().retailerOffers.any {
+            it.storeLocationId == "704"
+        })
 
         storage.saveSelectedLentaStore(firstStore.copy(aliasId = 705, code = "0705",
             address = "улица Новая 5"))

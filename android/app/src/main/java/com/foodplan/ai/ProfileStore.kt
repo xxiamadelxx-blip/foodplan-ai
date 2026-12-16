@@ -222,7 +222,10 @@ class ProfileStore(
                             it.name == item.optString("availability") } ?: ListingAvailability.UNKNOWN,
                         item.optDouble("stars",Double.NaN).takeIf { it.isFinite() && it in 0.0..5.0 },
                         item.optInt("reviewCount",-1).takeIf { it >= 0 },
-                        item.optString("locationId").takeIf { it.isNotBlank() }
+                        // JSONObject.NULL stringifies to the literal "null".
+                        // Preserve a genuinely absent branch ID as Kotlin null.
+                        item.opt("locationId")?.takeUnless { it == JSONObject.NULL }
+                            ?.toString()?.takeIf { it.isNotBlank() }
                     )
                     val allowedProductUrl = when (offer.storeName) {
                         "Магнит" -> Regex(

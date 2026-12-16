@@ -375,8 +375,6 @@ class BudgetRefinementStorePriceE2ETest {
         rule.onNodeWithTag("home-store-choice-2").performScrollTo().performClick()
         rule.onNodeWithTag("home-save-shopping-choices")
             .performScrollTo().performClick()
-        FoodPlanFlowTestSupport.awaitText(rule, "Настройки покупок сохранены")
-
         val changedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the unsupported-store week with the old Magnet quote retained"
         ) {

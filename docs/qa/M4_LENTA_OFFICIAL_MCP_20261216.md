@@ -88,6 +88,21 @@ adapter, and archives only parsed candidates/instrumentation, never source HTML.
 
 ## Remaining M4 limits
 
+## Android emulator follow-up
+
+Full CI run [#49692740619](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692740619)
+on exact SHA `8b059a990031fbfe40d7a3014d38c25d7ba5da15` passed static/JVM and
+debug APK build, but Android API 35 instrumentation reported **5 failures out
+of 152**. The separate Android OS force-stop/cold-relaunch probe passed **31
+steps**. Failures found a real DataStore decoder defect (`JSONObject.NULL`
+became the literal branch ID `"null"`), brittle assertions against shared
+persistence state, and a Compose test that waited on transient snackbar copy
+after the stored shopping choices had already changed. The decoder now keeps
+JSON null as Kotlin null; the tests assert durable state and tolerate valid
+additional same-branch offers. Exact-SHA full CI rerun is pending. Local Gradle
+is unavailable, so CI is the executable verification path. Until that rerun is
+green, the full Android smoke gate remains open.
+
 - The MCP is a new source for Lenta only; it does not resolve Magnit's three
   remaining package-unit gaps or the previous incomplete basket.
 - A successful single-ingredient live audit will not prove 37/37 ingredient
