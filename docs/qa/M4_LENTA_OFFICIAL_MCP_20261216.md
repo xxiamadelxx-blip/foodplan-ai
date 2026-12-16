@@ -71,10 +71,15 @@ expected code 0; Android's successful `RESULT_OK` is -1. The source response
 also exposed a matcher false positive: “БЫСТРОВ Клубника с молоком, 6х40г” was
 accepted as plain oats. Matcher rules now reject flavored/milk/ready-to-eat oat
 products, with a regression for that exact observed title. The workflow gate
-now requires code -1 and `OK (1 test)`; both fixes await exact-SHA CI and live
-rerun. Parsed-only artifact
-[#16951019043](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49691218689/artifacts/16951019043),
-SHA-256 `c57bfe49bea0807e565d3060e7cc4ac3b5ba02ad8d9884fb3d247bc55b7aa565`.
+requires code -1 and `OK (1 test)`. These changes were verified on SHA
+[`8b059a990031fbfe40d7a3014d38c25d7ba5da15`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8b059a990031fbfe40d7a3014d38c25d7ba5da15):
+live Android run [#49692744360](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692744360)
+passed, queried alias 704 and yielded **6 appropriate named-mass/price offers**.
+Parsed-only artifact [#16952535007](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692744360/artifacts/16952535007),
+SHA-256 `92e430eb12502a4ecd23e720c16183461e2ac0d5a02b041afb11c5d87840422e`.
+The M4 production-week gate #49692740595 passed and generated 7 days, 21 meals,
+31 shopping needs; whole-week prices remain UNKNOWN. Exact Android CI
+#49692740619 passed static/JVM and debug build; emulator UI smoke is running.
 Local Gradle is unavailable, so the cloud runner is the supported verification
 path.
 The registered workflow has an opt-in `lenta_mcp_live=true` input. Its live test

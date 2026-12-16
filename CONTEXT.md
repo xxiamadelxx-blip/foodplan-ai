@@ -28,16 +28,22 @@ actually returned `OK (1 test)` and the app queried Lenta's public alias 704,
 parsing 7 oats cards into 7 named-mass/price offers. Actions reported failure
 because its guard expected code 0; successful Android `RESULT_OK` is `-1`.
 The real catalog response also contained “БЫСТРОВ Клубника с молоком, 6х40г”
-misclassified as plain oats. The matcher now rejects flavors, milk and porridge
-variants, with JVM, Android fixture, and live assertions for that observed
-title. The workflow now requires code -1 and `OK (1 test)`. Fixes await a new
-exact-SHA CI and live run. Parsed-only artifact #16951019043 SHA-256
-`c57bfe49bea0807e565d3060e7cc4ac3b5ba02ad8d9884fb3d247bc55b7aa565`.
+misclassified as plain oats. The matcher now rejects flavored/milk/porridge
+variants, with JVM, Android fixture and live assertions for that observed
+title. The workflow requires code -1 and `OK (1 test)`.
 
-The next concrete action is to push the matcher and instrumentation gate fix only to
-`m4/integrated-retail-20261022`, rerun Android CI and the official Lenta live
-emulator audit, and record their exact results before proceeding with the
-full-week store/budget integration. M4 and MVP remain OPEN.
+Exact follow-up SHA `8b059a99` passed the gated production Lenta API 35 audit
+[#49692744360](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692744360):
+alias 704, one oats query, 6 candidate cards and 6 package offers after the
+flavored product was excluded. Parsed-only artifact [#16952535007](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692744360/artifacts/16952535007),
+SHA-256 `92e430eb12502a4ecd23e720c16183461e2ac0d5a02b041afb11c5d87840422e`.
+The exact M4 eligibility/production-week gate #49692740595 passed and generated
+7 days / 21 meals / 31 needs with unknown prices and cooked-yield safety; this
+does not prove complete retail pricing. M6 update/package check #49692740746
+passed. Android CI #49692740619 has passed static/JVM + debug build; UI smoke
+is still in progress. Remaining concrete task: finish that UI smoke, then widen
+Lenta live checks from one query to a safe subset of the production week's
+needs and continue full-week retail/budget integration. M4 and MVP stay OPEN.
 
 ## Current checkpoint · 16 Dec 2026 · live Android parser PASS
 
