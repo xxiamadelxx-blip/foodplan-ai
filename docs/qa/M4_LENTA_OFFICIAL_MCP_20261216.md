@@ -105,6 +105,35 @@ and the M4 price gate passed in [#49696718837](https://github.com/xxiamadelxx-bl
 Exact-SHA full CI rerun with the corrected scenario is pending. Local Gradle is
 unavailable, so CI is the executable verification path.
 
+## Production-week subset audit and category-matcher correction
+
+On exact SHA `7f931b206d76333365c9116b37073e11ab09e07e`, the opt-in live Android
+test [#49700368597](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49700368597)
+passed `OK (1 test)` / `INSTRUMENTATION_CODE: -1` on API 35. It sent eight
+generic ingredient searches from the production planner's real week to public
+Lenta alias `704` in Saint Petersburg: oats, apple, banana, beef, bell pepper,
+broccoli, buckwheat, and cabbage. The adapter parsed 35 candidate cards and
+returned 20 title-mass-price package offers. The real response revealed that
+banana search candidates included banana-flavoured biolact, cottage-cheese
+dessert, and ice cream; the broad keyword matcher was incorrectly treating
+those three packaged foods as raw bananas. Code/test SHA
+[`9ecd08e17bb70425ed3b3b3b5c985d6fa48e4209`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/9ecd08e17bb70425ed3b3b3b5c985d6fa48e4209)
+limits both ingredient and price matching to fresh-banana listings and adds the
+observed names as negative JVM cases; live result logging is grouped per
+ingredient so the next run can confirm the offers are gone. Do not use the prior 20-offer count as
+current matcher coverage. Whole-week cost remains UNKNOWN: eight queries are
+only a subset, not the basket's complete priced coverage. The public search
+workflow job also passed its no-AI policy checks.
+
+The full Android CI on that same SHA passed static/JVM but reported 151/152
+instrumentation tests. Its one unsupported-store test was still selecting
+Pyaterochka through a transient empty selection after starting with only
+Magnit. Code/test SHA `9ecd08e1` initializes both supported Magnit and unsupported
+Pyaterochka, removes only Magnit, and asserts chip selection and save readiness.
+The M5 OS-level probe passed 31/31 cold-relaunch steps and M6 update/profile
+restoration passed. Exact-SHA rerun with this UI-test adjustment and the
+banana matcher change remains pending.
+
 - The MCP is a new source for Lenta only; it does not resolve Magnit's three
   remaining package-unit gaps or the previous incomplete basket.
 - A successful single-ingredient live audit will not prove 37/37 ingredient

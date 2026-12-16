@@ -2,69 +2,36 @@
 
 **Дата последнего уточнения: 2026-12-16. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
-## Current blocker · Android emulator suite exposed persistence and UI-test defects
+## Current blocker · retailer matcher edge case + Android UI test reliability
 
-Official Lenta connector code at SHA
-[`5dcb328f12c0088835521bcb2ce3523576322f49`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5dcb328f12c0088835521bcb2ce3523576322f49)
-failed Android compilation in CI #49687383504, packaging #49687383581, and
-opt-in live run #49687458794. Kotlin reported public APIs exposing internal
-Lenta data classes plus a mismatched offer-converter call. Those code issues
-were fixed in the follow-up; Android CI #49688333032 then confirmed the
-production APK compiled but failed compiling the new instrumented test fixture
-(one extra closing brace). Live run #49688378541 stopped before querying the MCP
-at the same step. The fixture syntax is corrected locally, awaiting a new
-pushed exact-SHA rerun. The production adapter has not yet queried Lenta from
-the Android emulator.
-The Android execution is a release blocker for accepting the connector.
-Meanwhile, the exact M4 offline gate #49687383518 passed, and the full VkusVill
-public scan #49687383410 failed closed with `PUBLIC_SEARCH_UNAVAILABLE` after
-15/15 no-AI policy/parser tests passed. No 403/robots restriction was bypassed.
+Current code/test commit is
+[`9ecd08e17bb70425ed3b3b3b5c985d6fa48e4209`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/9ecd08e17bb70425ed3b3b3b5c985d6fa48e4209)
+on `codex/foodplan-store-e2e-4e83`, targeting draft PR #3, branch
+`m4/integrated-retail-20261022`. `/workspace/foodplan-ai` remains untouched.
 
-Actions run #49689439963 was reported success but its instrumentation log had
-`initializationError`: the live test method returned `Log.i`'s Int, so the
-production MCP adapter was never invoked. This was a false-positive workflow
-status. The test was fixed to return `Unit`. On the next SHA `83dfe90d`, JUnit
-actually returned `OK (1 test)` and the app queried Lenta's public alias 704,
-parsing 7 oats cards into 7 named-mass/price offers. Actions reported failure
-because its guard expected code 0; successful Android `RESULT_OK` is `-1`.
-The real catalog response also contained “БЫСТРОВ Клубника с молоком, 6х40г”
-misclassified as plain oats. The matcher now rejects flavored/milk/porridge
-variants, with JVM, Android fixture and live assertions for that observed
-title. The workflow requires code -1 and `OK (1 test)`.
+Live official Lenta MCP audit [#49700368597](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49700368597)
+passed on API 35 with **8 queries** from a real 7-day planner week, selected
+public alias `704` in Saint Petersburg, 35 matching candidates and 20 exact
+named-mass/price offers. The observed banana search included three packaged
+banana-flavoured dairy/dessert items that could be mispriced as raw bananas.
+On code/test SHA `9ecd08e1`, the matcher accepts only fresh-banana listings and
+tests the four observed non-fruit names. The next exact-SHA live run must
+confirm those SKUs are gone.
 
-Exact follow-up SHA `8b059a99` passed the gated production Lenta API 35 audit
-[#49692744360](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692744360):
-alias 704, one oats query, 6 candidate cards and 6 package offers after the
-flavored product was excluded. Parsed-only artifact [#16952535007](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692744360/artifacts/16952535007),
-SHA-256 `92e430eb12502a4ecd23e720c16183461e2ac0d5a02b041afb11c5d87840422e`.
-The exact M4 eligibility/production-week gate #49692740595 passed and generated
-7 days / 21 meals / 31 needs with unknown prices and cooked-yield safety; this
-does not prove complete retail pricing. M6 update/package check #49692740746
-passed. CI #49696718833 on SHA `1a2f85f8` passed static/JVM + debug build and
-reported 1 failure in 152 Android instrumentation tests. The independent
-OS-level force-stop/cold-relaunch probe passed all 31 steps. The remaining
-unsupported-store UI test selected Lenta without selecting a public branch,
-so the UI correctly kept Save disabled. The test now chooses Pyaterochka, which
-has no price reader, for its UNKNOWN-price assertion. M6 update and profile
-restoration passed in [#49696718951](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49696718951);
-the unsigned APK is not for distribution. The exact M4 chain price gate
-[#49696718837](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49696718837)
-also passed. Exact-SHA full-suite rerun is pending. Local Gradle is unavailable
-in this workspace, so use Android CI. Next: widen Lenta live checks from one
-query to a safe subset of the production week's needs. M4 and MVP stay OPEN.
+Android CI [#49700365267](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49700365267)
+passed static/JVM and debug build, but had **151/152** instrumentation tests
+pass. The one failure is a stale UI test that tries to transition from only
+Magnit to only Pyaterochka through an empty-store intermediate state. The local
+fix initializes both, removes Magnit in one UI action, and asserts the resulting
+selected chips and enabled save button. The independent Android OS
+force-stop/cold-relaunch probe passed **31 steps**. M6 update/profile-restoration
+passed in [#49700365185](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49700365185).
+The M4 price gate passed; whole-week prices and affordability remain UNKNOWN.
+Local Gradle is unavailable, so exact-SHA GitHub Android CI is the verification
+path. Full CI and live matcher reruns are pending on `9ecd08e1`. M4 and MVP
+remain OPEN; no physical-device or signed-distribution claim.
 
-## Current checkpoint · 16 Dec 2026 · live Android parser PASS
-
-Current working checkout: `codex/foodplan-store-e2e-4e83`, based on
-`origin/m4/integrated-retail-20261022` at
-[`add74f5187d3d7a4efe6d4ef7838b60b58bc708c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/add74f5187d3d7a4efe6d4ef7838b60b58bc708c).
-The older `/workspace/foodplan-ai` checkout contains uncommitted user changes and
-is preserved untouched. The owner reiterated that work must continue past
-environment blockers: re-read governing documents first, investigate alternate
-authorized methods, and do not bypass retailer access rules or label unknown data
-as verified.
-
-## New M4 source · Lenta Tech official MCP · app integration pending exact CI
+## New M4 source · Lenta Tech official MCP · multi-ingredient app integration
 
 The official Lenta Tech endpoint `https://mcp.lenta.com/mcp` and its own public
 tool description were reachable without credentials. It advertises city store
@@ -86,8 +53,11 @@ Only offers
 whose product title and catalog `package` agree on mass become whole-package
 quotes. The client never invokes profile, cart-link or checkout tools, never
 uses credentials, and never saves raw MCP responses; missing, loyalty-only or
-ambiguous values stay unknown. Exact-code JVM/Android/UI CI and the opt-in live
-Android emulator audit are pending for this implementation.
+ambiguous values stay unknown. The opt-in production Android adapter audit
+passed against the public Saint Petersburg alias `704` with 8 real planner
+needs and 35 candidates. It also exposed processed banana-flavoured goods in
+the raw-banana price path; the exact observed titles are now regression cases,
+and the matcher change awaits exact-SHA CI and live rerun.
 
 M4 now has a manually dispatched, opt-in Android Emulator audit for the actual
 production VkusVill adapter, added as a conditional job on the existing

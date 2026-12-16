@@ -1366,9 +1366,20 @@ On `8b059a990031fbfe40d7a3014d38c25d7ba5da15`, M4 Lenta official MCP live
 adapter audit, M4 production-week eligibility gate, M6 update/package job, and
 static/JVM Android CI passed. The follow-up `1a2f85f8268c1509b25b917c717b01cdfa90bba9`
 passed static/JVM; 151/152 API 35 instrumentation tests passed and the
-separate emulator OS force-stop/cold-relaunch probe passed 31 steps. The one
-failure was a stale test selecting Lenta without the now-required public branch;
-it is corrected to use unsupported-reader store Pyaterochka. M6 update/profile
-restoration passed on the same SHA. The full exact-SHA Android CI rerun is next.
-M4 and MVP remain OPEN; Lenta live validation is one oats query and does not
-represent full basket coverage or a complete weekly price.
+separate emulator OS force-stop/cold-relaunch probe passed 31 steps. The
+unsupported-store UI test correction on `7f931b206d76333365c9116b37073e11ab09e07e`
+still left one failing instrumentation test; its cold-relaunch probe passed
+31/31 and M6 update/profile restoration passed.
+
+The same SHA passed a live production Android Lenta audit: eight ingredient
+queries from a real weekly planner input, 35 product candidates and 20 exact
+mass/price offers. The live response exposed three banana-flavoured packaged
+foods incorrectly priced as raw bananas. The price and ingredient matchers
+now require a fresh-banana listing, with regressions for the observed product
+names. Latest local Android UI test starts with both Magnit and Pyaterochka and
+removes Magnit directly, avoiding the invalid empty-store intermediate state.
+Exact source/test SHA `9ecd08e17bb70425ed3b3b3b5c985d6fa48e4209` is pushed with
+the banana filter and UI test stabilization; exact CI and live rerun are the
+next gate. M4 and MVP
+remain OPEN; eight queries do not confirm complete basket coverage or weekly
+affordability.
