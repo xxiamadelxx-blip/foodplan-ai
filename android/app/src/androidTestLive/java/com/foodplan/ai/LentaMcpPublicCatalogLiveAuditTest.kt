@@ -45,6 +45,12 @@ class LentaMcpPublicCatalogLiveAuditTest {
                 listOf("клубник", "молок", "со вкусом", "каша")
                     .any { marker -> marker in it.productName.lowercase() }
             })
+        assertTrue("Banana-flavoured goods were offered as raw bananas",
+            offers.filter { it.ingredientId == "banana" }.all {
+                com.foodplan.domain.RetailerProductMatcher.matchesPriceIngredient(
+                    "banana", it.productName
+                )
+            })
         val parsedOnly = JSONArray()
         products.take(20).forEach { product ->
             parsedOnly.put(JSONObject()
@@ -64,6 +70,21 @@ class LentaMcpPublicCatalogLiveAuditTest {
             .put("candidate_count", products.size)
             .put("exact_price_offer_count", offers.size)
             .put("parsed_candidates", parsedOnly).toString())
+        sampleNeeds.forEach { need ->
+            val ingredientOffers = offers.filter { it.ingredientId == need.ingredient.id }
+            val offerFacts = JSONArray()
+            ingredientOffers.forEach { offer ->
+                offerFacts.put(JSONObject()
+                    .put("name", offer.productName)
+                    .put("pack_grams", offer.packGrams)
+                    .put("price_kopeks", offer.priceKopeks))
+            }
+            Log.i("LentaLive", JSONObject()
+                .put("ingredient_id", need.ingredient.id)
+                .put("candidate_count", result.productsByIngredient[need.ingredient.id].orEmpty().size)
+                .put("exact_price_offer_count", ingredientOffers.size)
+                .put("offers", offerFacts).toString())
+        }
         Unit
     }
 }

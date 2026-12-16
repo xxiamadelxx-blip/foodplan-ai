@@ -62,4 +62,21 @@ class RetailerPriceMatcherTest {
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "oats", "Геркулес с бананом и молоком, 250 г"))
     }
+
+    @Test fun bananaPricesMustBeFreshBananaSkusNotBananaFlavouredFoods() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("banana", "Бананы, весовые"))
+        assertTrue(RetailerProductMatcher.matchesIngredient("banana", "Бананы, весовые"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "banana", "Конфеты ESSEN банан-клубника, весовые"))
+        assertFalse(RetailerProductMatcher.matchesIngredient(
+            "banana", "Конфеты ESSEN банан-клубника, весовые"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "banana", "Биолакт детский ТЕМА Клубника, банан 3%, без змж, 206г"))
+        assertFalse(RetailerProductMatcher.matchesIngredient(
+            "banana", "Биолакт детский ТЕМА Клубника, банан 3%, без змж, 206г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "banana", "Творожок САВУШКИН Груша, банан 3,5%, без змж, 120г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "banana", "Мороженое SUNREME Малина-банан 8,5%, без змж, 78г"))
+    }
 }

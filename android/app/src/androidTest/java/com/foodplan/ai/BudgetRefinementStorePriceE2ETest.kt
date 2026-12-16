@@ -1,6 +1,9 @@
 package com.foodplan.ai
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -265,7 +268,7 @@ class BudgetRefinementStorePriceE2ETest {
         val beforeSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the Magnet-only scoped-price week"
         ) {
-            it.profile.stores == setOf("Магнит") &&
+            it.profile.stores == setOf("Магнит", "Пятёрочка") &&
                 it.savedWeekSelection == fixedWeek
         }
         assertEquals(fixedWeek, beforeSnapshot.savedWeekSelection)
@@ -322,7 +325,7 @@ class BudgetRefinementStorePriceE2ETest {
         )
         val profile = FoodProfile(
             age = "34", heightCm = "170", weightKg = "70", budgetRub = "2500",
-            city = "Санкт-Петербург", stores = setOf("Магнит"),
+            city = "Санкт-Петербург", stores = setOf("Магнит", "Пятёрочка"),
             maxStoreVisits = 1, household = "1", mealsPerDay = "2",
             cookingMinutes = "240", cookingEffort = CookingEffort.ALL_OUT,
             appliances = com.foodplan.domain.KitchenEquipment.choices.toSet()
@@ -361,7 +364,7 @@ class BudgetRefinementStorePriceE2ETest {
         FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the Magnet estimate before changing stores"
         ) {
-            it.profile.stores == setOf("Магнит") &&
+            it.profile.stores == setOf("Магнит", "Пятёрочка") &&
                 it.savedWeekSelection == pinnedWeek &&
                 it.manualPrices[magnetPriceKey] == estimateKopeks &&
                 it.manualPricePackGrams[magnetPriceKey] == chickenPackGrams
@@ -369,12 +372,14 @@ class BudgetRefinementStorePriceE2ETest {
         rule.onNodeWithTag("home-manual-quote-chicken")
             .performScrollTo().assertTextContains("Оценка по вашей цене", substring = true)
 
-        // Remove the supported chain, then choose a chain with no price reader.
-        // Lenta requires a selected public branch now, so use Pyaterochka for
-        // this unsupported-reader assertion rather than leaving the form invalid.
+        // Keep both choices while editing, then remove only the supported chain.
+        // This avoids an empty-store intermediate state and verifies that the
+        // unsupported chain is the sole persisted choice.
         rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
-        rule.onNodeWithTag("home-store-choice-0").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-choice-0").assertIsSelected()
+        rule.onNodeWithTag("home-store-choice-1").assertIsNotSelected()
+        rule.onNodeWithTag("home-save-shopping-choices").assertIsEnabled()
         rule.onNodeWithTag("home-save-shopping-choices")
             .performScrollTo().performClick()
         val changedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(

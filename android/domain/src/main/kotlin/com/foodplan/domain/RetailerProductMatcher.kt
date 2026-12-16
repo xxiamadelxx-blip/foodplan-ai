@@ -2,6 +2,20 @@ package com.foodplan.domain
 
 /** Prevents applying a price of an unrelated SKU to a grocery ingredient. */
 object RetailerProductMatcher {
+    private fun isFreshBananaListing(productName: String): Boolean {
+        val title = productName.trim().lowercase().replace('ё', 'е')
+        // Search results can contain banana-flavoured dairy, confectionery,
+        // and ice cream. A substring match cannot price or identify raw fruit.
+        val isFreshBananaTitle = Regex("""^банан(?:ы|а)?(?:\s|,|$)""")
+            .containsMatchIn(title)
+        val isProcessedVariant = listOf(
+            "конфет", "биолакт", "творож", "морожен", "йогурт",
+            "десерт", "пюре", "сушен", "в шоколаде", "глазир",
+            "сироп", "напиток", "сок", "чипс"
+        ).any { it in title }
+        return isFreshBananaTitle && !isProcessedVariant
+    }
+
     private val aliases = mapOf(
         "rice" to listOf("рис"), "buckwheat" to listOf("гречка","гречневая крупа"),
         "pasta" to listOf("макароны","спагетти","паста"),
@@ -48,6 +62,7 @@ object RetailerProductMatcher {
      * eligibility: it never establishes allergen safety or nutrient equivalence.
      */
     fun matchesPriceIngredient(ingredientId: String, productName: String): Boolean {
+        if (ingredientId == "banana") return isFreshBananaListing(productName)
         if (ingredientId == "oats") {
             val title = productName.lowercase().replace('ё', 'е')
             val isOats = matchesIngredient(ingredientId, productName)
@@ -111,6 +126,7 @@ object RetailerProductMatcher {
     fun supportedIngredientIds(): Set<String> = aliases.keys
 
     fun matchesIngredient(ingredientId: String, productName: String): Boolean {
+        if (ingredientId == "banana") return isFreshBananaListing(productName)
         val fragments=aliases[ingredientId] ?: return false
         val title=productName.lowercase().replace('ё','е')
         // The food-composition record is for a specific physical state, not for
