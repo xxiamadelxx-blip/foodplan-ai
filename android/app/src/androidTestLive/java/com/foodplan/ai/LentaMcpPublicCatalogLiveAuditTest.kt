@@ -41,6 +41,12 @@ class LentaMcpPublicCatalogLiveAuditTest {
         val weighedOffers = offers.filter {
             it.massEvidence == RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS
         }
+        val boundedWeighedOffers = weighedOffers.all { offer ->
+            val minimumPacks = offer.minPurchasablePacks
+            val maximumPacks = offer.maxPurchasablePacks
+            offer.storeLocationId == "704" && minimumPacks != null && maximumPacks != null &&
+                maximumPacks >= minimumPacks
+        }
         assertTrue("No named-mass, visibly priced offers parsed", offers.isNotEmpty())
         assertTrue(offers.all { it.productUrl.startsWith("https://lenta.com/product/") })
         assertTrue(offers.all { it.packGrams > 0 && it.priceKopeks > 0 })
@@ -66,11 +72,7 @@ class LentaMcpPublicCatalogLiveAuditTest {
                     .any { marker -> marker in it.productName.lowercase() }
             })
         assertTrue("A weighed offer must retain the selected branch and bounded sale quantity",
-            weighedOffers.all {
-                it.storeLocationId == "704" && it.minPurchasablePacks != null &&
-                    it.maxPurchasablePacks != null &&
-                    it.maxPurchasablePacks >= it.minPurchasablePacks
-            })
+            boundedWeighedOffers)
         val parsedOnly = JSONArray()
         products.take(20).forEach { product ->
             parsedOnly.put(JSONObject()
