@@ -23,6 +23,11 @@ min/max, regular-price fallback, branch identity, remainders, persistence,
 adapter rejection and the actual Products screen. No test ran on the failed
 SHA. Local Gradle/Android SDK are unavailable; use GitHub Actions.
 
+The official `tools/list` description now confirms `stock` and
+`saleLimit.min/max/step` are cart quantity quanta for weighed goods. The
+adapter clamps max to `min(stock, saleLimit.max)` before applying `step`; no
+gram interpretation is made.
+
 M4 public price gate [#49714532101](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714532101)
 passed on the implementation tree at `80ac69ff`: production Kotlin export
 remains 7 days / 21 meals / 31 shopping needs. It does not compile the Android

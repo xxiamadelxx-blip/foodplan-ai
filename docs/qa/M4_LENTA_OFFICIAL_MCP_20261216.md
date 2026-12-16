@@ -88,6 +88,15 @@ Emulator only; a physical-device update test remains unperformed.
   Lenta URL. The connector does not use `storefront_user_profile` or
   `storefront_cart_link_create`.
 
+The public `tools/list` schema for `storefront_product_details` explicitly says
+that, for `isWeight=true`, `saleLimit.min/max/step` and `stock` are **basket
+quantity quanta**, not grams. `storefront_cart_link_create` repeats that a
+requested quantity is a whole number of quanta divisible by `step`. The app
+therefore clamps purchasable quanta to `min(saleLimit.max, stock)`, rounds down
+to the step, and multiplies base `weightGrams` and base `price` by that step to
+derive a whole sale increment. It does not use legacy `stepGrams` or infer that
+one increment is 1 kg.
+
 ## Direct source observation (not app/CI evidence)
 
 On 2026-12-16, a read-only request for Saint Petersburg stores returned public

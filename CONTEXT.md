@@ -36,6 +36,14 @@ and Android SDK are unavailable, so GitHub Actions is the required verification
 path. The live query only reads official public detail/search tools; no profile,
 cart, checkout, login or raw source response is used.
 
+The current official `tools/list` description confirms `storefront_product_details`
+returns `saleLimit.min/max/step` and `stock` in cart quantity quanta for weighed
+products. The cart schema confirms requested quantities are multiples of
+`step`; these values are not grams. The adapter derives whole sale mass/cost by
+multiplying `weightGrams` and the displayed base-quantum price by `step`, and
+limits the offer to `min(saleLimit.max, stock)` rounded down by that step.
+`stepGrams` and `quantityUnit` are legacy fields.
+
 **Next action:** rerun Android CI plus the opt-in live Lenta
 Android audit on API 35 and the M4 public-chain gate, inspect all outcomes, fix
 and rerun failures. Until then this implementation is unverified. M4/MVP remain

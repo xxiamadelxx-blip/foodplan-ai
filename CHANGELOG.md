@@ -23,6 +23,9 @@
 - Live Lenta run `#49715960894` built the production app but stopped during live
   instrumentation compilation on nullable-bound smart-casts. Fixed the live
   assertion in `f6802127`; rerun before claiming a weighted-offer result.
+- Rechecked the official MCP schema: both `stock` and `saleLimit.min/max/step`
+  are basket quantity quanta for weighed goods. The parser's stock clamp and
+  step math match the first-party description; `stepGrams` is explicitly legacy.
 
 - Hardened retailer price matching after a real eight-ingredient Lenta query
   returned broccoli puree/mix and pepper bruschetta alongside loose produce.
