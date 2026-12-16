@@ -4,7 +4,7 @@
 
 Run [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398)
 passed the read-only policy/parser job and the production Android adapter test
-on API 35, SHA `92ea78deebc6e0f8b824f6ed97b9e2d13d496b27`. Against the selected
+on API 35, SHA `bfabd2b77392e412cd80a949439a55af295e18db`. Against the selected
 public alias `704` in Saint Petersburg, the actual planner supplied eight
 ingredient needs. The adapter parsed 27 candidates and returned 18 exact-price
 offers, including four first-party weighed sale offers:

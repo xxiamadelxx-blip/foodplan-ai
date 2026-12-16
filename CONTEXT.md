@@ -7,7 +7,7 @@
 The weighted Lenta parser passed its first production Android live audit on
 API 35 at public alias `704` in Saint Petersburg, run
 [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398),
-on source/test SHA `92ea78deebc6e0f8b824f6ed97b9e2d13d496b27`. The production
+on source/test SHA `bfabd2b77392e412cd80a949439a55af295e18db`. The production
 week supplied eight ingredient queries; the adapter parsed 27 candidates,
 returned 18 exact-price offers, including four verified weighed offers
 (apple, banana, broccoli and cabbage). The logged weighed sale quanta ranged

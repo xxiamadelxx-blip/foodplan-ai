@@ -4,7 +4,7 @@
 
 Production adapter run [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398)
 passed its API 35 Android live test on SHA
-`92ea78deebc6e0f8b824f6ed97b9e2d13d496b27` against official public alias 704.
+`bfabd2b77392e412cd80a949439a55af295e18db` against official public alias 704.
 It issued eight searches from the production weekly planner, parsed 27
 candidates and returned 18 exact-price offers. Four are first-party weighed
 offers: Gala apples (700 g / 83.99 ₽ quantum), bananas (1,000 g / 149.99 ₽),

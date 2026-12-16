@@ -1,7 +1,7 @@
 # Unreleased · 2026-12-16
 
 - The production Lenta weighted-sale adapter passed a live API 35 Android run
-  (`#49716854398`, SHA `92ea78de`). It queried eight needs from the real weekly
+  (`#49716854398`, SHA `bfabd2b7`). It queried eight needs from the real weekly
   planner, parsed 27 candidates and returned 18 exact-price offers, including
   four weighed quanta with limits for branch 704. Full-week price coverage is
   still UNKNOWN. Added a separate instrumentation regression for stock=6,
