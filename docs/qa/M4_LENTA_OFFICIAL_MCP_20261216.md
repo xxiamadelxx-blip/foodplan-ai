@@ -4,6 +4,13 @@
 
 Implementation code/test SHA
 [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a)
+has compile correction [`c78dab3b8dc0f86a040a839ffee08bb8a4eb851e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c78dab3b8dc0f86a040a839ffee08bb8a4eb851e)
+on branch `codex/lenta-weight-quanta-20261216`. Android CI
+[#49714526795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714526795)
+failed at `:app:compileDebugKotlin`: nullable data-class properties from the
+domain module cannot be smart-cast in the app module. The fix captures local
+values, but has not run yet.
+
 adds a bounded first-party detail lookup for up to three package-less candidate
 SKUs per ingredient. It accepts only the exact product ID/name/URL and selected
 branch, a positive gram quantum, sale limits, and a regular/current price whose
@@ -15,8 +22,8 @@ model; the user-facing quantity is shown as `× N г`.
 Tests now cover the 700 g / 83.99 ₽ Gala quantum, a step of two yielding 1,400 g
 per purchase increment, min/max limits, card-price fallback, branch collisions,
 rejected mismatched detail records, DataStore round-trip, and Products UI. These
-are authored evidence only: this SHA is not yet pushed or executed. Local Gradle
-and Android SDK are absent. **Required next:** Android CI, API-35 live adapter
+are authored evidence only. The corrected SHA is pushed but not yet executed.
+Local Gradle and Android SDK are absent. **Required next:** Android CI, API-35 live adapter
 audit with parsed quantum evidence, and M4 chain price gate on the pushed exact
 SHA. Do not promote the slice to PASS until their results are inspected. The
 weekly basket remains incomplete and its total remains UNKNOWN.

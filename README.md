@@ -16,11 +16,10 @@ milestone записи ниже — исторические результат�
 
 ## Последняя проверка · 16 декабря 2026
 
-Локальный implementation SHA `972372bd1b696a1b304164a540660a7958c00e6a`
-расширяет парсер Ленты точными квантами продажи весовых продуктов и обновляет
-расчёт корзины, сохранение и экран покупок. Этот коммит ещё не прошёл CI или
-живую проверку; не считайте его подтверждённым. Сначала см. [актуальный
-milestone](MILESTONES.md).
+Implementation `972372bd` расширяет парсер Ленты точными квантами продажи
+весовых продуктов; compile correction `c78dab3b` устраняет ошибку CI
+`#49714526795`. Исправление ожидает повторной проверки, поэтому этот срез ещё
+не подтверждён. Сначала см. [актуальный milestone](MILESTONES.md).
 
 Точный code/test SHA [`a1adfec9436ec3fbe8c22249b0895ad7082253b0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a1adfec9436ec3fbe8c22249b0895ad7082253b0), branch `m4/integrated-retail-20261022`, draft PR #3. Android CI [#49707897500](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500) прошёл static/JVM, debug APK, **152/152 Android instrumentation tests** и **31/31 M5 emulator force-stop/cold-relaunch steps**. UI screenshots [artifact #16960200290](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960200290), SHA-256 `dcaffdd705b4a279dc0abc2daf6b86b36341f18ad1e61dec2b9203543428f8b5`; M5 evidence [#16960565122](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960565122), SHA-256 `87899e7e8e9e845b69973ba184e78672b5dd7f2fa136d27f3daab35e9328718b`. Это только эмулятор, не физическое устройство. M6 [#49707897641](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897641) прошёл обновление APK поверх предыдущей версии и восстановление профиля.
 

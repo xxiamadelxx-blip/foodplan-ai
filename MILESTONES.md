@@ -2,20 +2,24 @@
 
 ## 2026-12-16 · M4 weighted Lenta sale quantum integration · verification pending
 
-Implementation SHA [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a)
-on local branch `codex/foodplan-store-e2e-4e83`; code is committed locally and
-has not yet been pushed or run through CI. It extends the production Lenta
+Implementation SHA [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a),
+with compile correction [`c78dab3b8dc0f86a040a839ffee08bb8a4eb851e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c78dab3b8dc0f86a040a839ffee08bb8a4eb851e)
+on remote branch `codex/lenta-weight-quanta-20261216`. Exact CI
+[#49714526795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714526795)
+failed to compile: Kotlin cannot smart-cast nullable public properties declared
+in another module. The correction captures their values locally; the fixed SHA
+has not yet been rerun. It extends the production Lenta
 read-only adapter from fixed packs to verified weighted sale quanta: detail
 records must match the exact searched SKU and selected branch; `weightGrams`,
 `saleLimit.min/max/step`, stock and per-kg price are reconciled with the
 visible price; card-only prices use regular price. The model carries sale
 bounds through persistence, basket math, quote optimizers and the app screen.
-The UI calls these `× N г`, not packages. Added tests cover step-as-quanta,
+The UI calls these `× N г`, not packages. Authored tests cover step-as-quanta,
 min/max, regular-price fallback, branch identity, remainders, persistence,
-adapter rejection and the actual Products screen. No test has run for this
-SHA yet. Local Gradle/Android SDK are unavailable; use GitHub Actions.
+adapter rejection and the actual Products screen. No test ran on the failed
+SHA. Local Gradle/Android SDK are unavailable; use GitHub Actions.
 
-**Next:** push exact source and run Android CI, M4 price gate and opt-in live
+**Next:** rerun Android CI, M4 price gate and opt-in live
 Lenta Android audit. Inspect emulator UI/test artifacts and live weighted offers;
 fix failures before marking this slice PASS. M4/MVP remain OPEN and incomplete
 whole-week cost stays UNKNOWN.

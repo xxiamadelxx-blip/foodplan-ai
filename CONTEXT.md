@@ -6,6 +6,13 @@
 
 Committed implementation SHA
 [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a)
+is on remote branch `codex/lenta-weight-quanta-20261216`; compile correction
+[`c78dab3b8dc0f86a040a839ffee08bb8a4eb851e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c78dab3b8dc0f86a040a839ffee08bb8a4eb851e)
+is pushed to the same branch. First Android CI
+[#49714526795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714526795)
+failed at `:app:compileDebugKotlin` because Kotlin would not smart-cast
+nullable properties from the domain module; the fix binds them to local values.
+The corrected SHA is not verified yet.
 adds exact first-party Lenta weight-sale details to the production parser and
 carries purchase quantum count, limits, cost and surplus through the shared
 retailer offer model, basket optimization, DataStore and Products UI. The UI
@@ -16,7 +23,7 @@ and Android SDK are unavailable, so GitHub Actions is the required verification
 path. The live query only reads official public detail/search tools; no profile,
 cart, checkout, login or raw source response is used.
 
-**Next action:** push the exact commit, run Android CI plus the opt-in live Lenta
+**Next action:** rerun Android CI plus the opt-in live Lenta
 Android audit on API 35 and the M4 public-chain gate, inspect all outcomes, fix
 and rerun failures. Until then this implementation is unverified. M4/MVP remain
 OPEN, and whole-week price coverage remains UNKNOWN.

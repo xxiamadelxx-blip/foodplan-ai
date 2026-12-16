@@ -11,6 +11,9 @@
 - Added unit, adapter, DataStore and Products UI regressions for quantum step,
   minimum/maximum quantity, branch scoping, regular price, surplus, and weighed
   item labeling. Verification has not run yet.
+- The first exact Android CI `#49714526795` failed at Kotlin compilation because
+  the app module smart-cast nullable domain properties. Commit `c78dab3b` binds
+  them to local values; a full CI rerun is pending. No feature PASS is claimed.
 
 - Hardened retailer price matching after a real eight-ingredient Lenta query
   returned broccoli puree/mix and pepper bruschetta alongside loose produce.
