@@ -26,9 +26,14 @@ debug APK and M2/M3 exports. Screenshots artifact
 digest `1fc4ccc919ab5ded81773030d52f94e7ecea7f64abdd698d11e9be94e954ce0b`;
 M5 artifact [#16962504958](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16962504958),
 digest `f28044ce5985fb0c052944fc0396f628b683328d408acdab8acbc94e5d489066`.
-The stock test was added after this run. M6 update/profile restore is running
-as #49718920283 on current SHA `bb35e7b5`. Do not mark the weighted parser or
-M4 complete from the live query alone.
+The stock test was added after this run. Serial M6 update/profile restore
+[#49718920283](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49718920283)
+passed on SHA `bb35e7b5`: previous-version install, in-place update and profile
+restore passed on the emulator. Its artifact uses a disposable CI signer and
+is not a distributable release; permanent signing remains BLOCKED. The earlier
+M6 attempt that overlapped emulator workflows showed an Android ANR dialog;
+the serial retry passed. Exact-SHA Android CI with the stock-bound test is next.
+Do not mark the weighted parser or M4 complete from the live query alone.
 
 ## Current implementation in progress · Lenta weighed sales · 2026-12-16
 

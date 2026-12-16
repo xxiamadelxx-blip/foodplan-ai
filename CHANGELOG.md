@@ -13,6 +13,10 @@
   stock-limit instrumentation test. M6 update/profile restore is being rerun
   alone as `#49718920283` after the previous concurrent-emulator attempt showed
   Android's app-not-responding dialog.
+- M6 run `#49718920283` passed serially on `bb35e7b5`: previous-version APK
+  installed, updated in place and restored the profile on API 35. Its artifact
+  uses an ephemeral signer and is not a public release; durable signing remains
+  BLOCKED.
 
 - Implemented a Lenta weighed-sale path pending verification: the Android adapter checks first-party
   product details against the exact search item and selected branch, reconciles

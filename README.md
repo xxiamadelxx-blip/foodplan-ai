@@ -26,7 +26,8 @@ SHA `bfabd2b77392e412cd80a949439a55af295e18db`. На восьми потребн
 общая стоимость недели остаётся UNKNOWN. Базовый Android CI #49715957902
 прошёл: 156/156 instrumentation tests, 31/31 emulator cold relaunch,
 static/JVM/debug APK и M2/M3 exports. Он предшествует stock-тесту. M6
-update/profile restore #49718920283 сейчас проверяется отдельно.
+update/profile restore на эмуляторе прошёл в [run #49718920283](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49718920283);
+артефакт использует временную CI-подпись, публичный релиз остаётся заблокирован.
 
 Тест границы остатка магазина уже добавлен; ожидается точный Android
 прогон. Затем проверю UI/cold launch и повторное обновление M6. См.

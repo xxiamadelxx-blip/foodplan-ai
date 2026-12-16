@@ -42,6 +42,15 @@ It predates the stock-bound regression. M6 update/profile restore is being
 repeated serially in run #49718920283 after the prior run hit an Android
 app-not-responding dialog while emulator workflows overlapped.
 
+Serial M6 rerun [#49718920283](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49718920283)
+passed on exact head `bb35e7b5a961a6078dcd30d5c52995a3108b2337`:
+`PASS_EMULATOR_INSTALLED_VERSION_UPDATE_AND_PROFILE_RESTORE`, profile restored
+`True`. This is emulator update evidence using a disposable CI signer. It does
+not verify durable signing or distribution. The previous attempt overlapped
+other emulator jobs and showed an app-not-responding dialog; the serial pass
+narrows the issue to a transient emulator-load condition without establishing
+its precise root cause.
+
 ## Weighted sale quantum implementation · verification pending
 
 Implementation code/test SHA

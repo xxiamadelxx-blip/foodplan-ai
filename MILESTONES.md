@@ -22,9 +22,14 @@ SHA-256 `f28044ce5985fb0c052944fc0396f628b683328d408acdab8acbc94e5d489066`.
 The stock-bound regression is now added in `448a549e`: six available quanta,
 max 40 and step 2 must cap the offer at three sale increments. It was added
 after that CI, so exact-SHA Android verification remains required. M6
-update/profile restore is running alone as #49718920283 on `bb35e7b5`. Then
-update the existing PR branch and run CI on the exact updated SHA. M4/MVP stay
-OPEN; full basket price is UNKNOWN.
+update/profile restore passed serially on `bb35e7b5` in
+[#49718920283](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49718920283):
+previous-version install, in-place update and profile restore passed on the
+emulator. Its disposable-signer artifact is not a distributable APK; permanent
+release signing remains BLOCKED. The earlier concurrent-emulator attempt showed
+ANR; serial retry passed. Next update the existing PR branch and run Android CI
+on the exact SHA containing the stock-bound test. M4/MVP remain OPEN; full-week
+price is UNKNOWN.
 
 ## 2026-12-16 · M4 weighted Lenta sale quantum integration · verification pending
 
