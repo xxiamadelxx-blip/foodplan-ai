@@ -20,7 +20,14 @@ Meanwhile, the exact M4 offline gate #49687383518 passed, and the full VkusVill
 public scan #49687383410 failed closed with `PUBLIC_SEARCH_UNAVAILABLE` after
 15/15 no-AI policy/parser tests passed. No 403/robots restriction was bypassed.
 
-The next concrete action is to commit the test compile fix, push only to
+Actions run #49689439963 was reported success but its instrumentation log had
+`initializationError`: the live test method returned `Log.i`'s Int, so the
+production MCP adapter was never invoked. This was a false-positive workflow
+status, not a pass or a retailer observation. The test now explicitly returns
+Unit and the live workflow checks both instrumentation exit code 0 and `OK (1
+test)` before passing. A new manual run must verify this correction.
+
+The next concrete action is to commit the instrumentation gate fix, push only to
 `m4/integrated-retail-20261022`, rerun Android CI and the official Lenta live
 emulator audit, and record their exact results before proceeding with the
 full-week store/budget integration. M4 and MVP remain OPEN.

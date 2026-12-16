@@ -59,8 +59,13 @@ stopped there before querying the MCP. Follow-up CI #49688333032 confirmed the
 production APK compiled but failed on one extra closing brace in the new
 instrumented JSON fixture; live run #49688378541 stopped at the same test
 compile step. The fixture syntax is corrected locally, pending a new exact-SHA
-Android CI and live emulator run. Local Gradle is unavailable, so the cloud
-runner is the supported compile and Android verification path.
+Android CI and live emulator run. Run #49689439963 was marked success by GitHub
+Actions, but its JUnit output showed `initializationError` because the live test
+method returned the integer from `Log.i`; it did not call the official MCP.
+That result is explicitly a false positive, not a passed live audit. The test
+now returns `Unit`, and the workflow gate requires instrumentation code 0 plus
+`OK (1 test)`. Local Gradle is unavailable, so the cloud runner is the supported
+compile and Android verification path.
 The registered workflow has an opt-in `lenta_mcp_live=true` input. Its live test
 uses the public alias `704`, reads one oats query through the production Android
 adapter, and archives only parsed candidates/instrumentation, never source HTML.

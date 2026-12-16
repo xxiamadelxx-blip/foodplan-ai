@@ -17,14 +17,18 @@ confirmed the production APK compiled, then failed compiling the new
 instrumented test fixture because its fake MCP JSON helper had one extra
 closing brace. Opt-in live run [#49688378541](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49688378541)
 stopped at that same test compilation step before querying the MCP. The brace is
-corrected locally; CI and live audit must be rerun on a new SHA. No Lenta live
-app observation has yet been made.
+corrected locally. The next live run [#49689439963](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49689439963)
+was marked success by Actions but its log showed JUnit `initializationError`:
+the test method returned `Log.i`'s integer instead of `Unit`, so the MCP request
+never ran. This is a false positive, not source evidence; the live test now
+returns `Unit`, and both retailer audit scripts require `INSTRUMENTATION_CODE: 0`
+plus `OK (1 test)`. Rerun before accepting any live observation.
 
 The exact M4 offline price gate [#49687383518](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687383518)
 passed; it does not compile or exercise the Android connector. The independent
 public VkusVill full scan [#49687383410](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687383410)
 failed closed at `PUBLIC_SEARCH_UNAVAILABLE`; the successful policy/parser tests
-were 15/15 and no direct-site block was bypassed. Next: commit the test compile fix,
+were 15/15 and no direct-site block was bypassed. Next: commit the runner-result guard,
 push to the same feature branch, rerun Android CI + official Lenta live audit,
 then update exact evidence and continue M4's full-week path. M4/MVP remain OPEN.
 

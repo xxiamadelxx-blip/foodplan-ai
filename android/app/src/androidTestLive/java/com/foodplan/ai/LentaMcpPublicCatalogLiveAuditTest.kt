@@ -49,5 +49,6 @@ class LentaMcpPublicCatalogLiveAuditTest {
             .put("candidate_count", products.size)
             .put("exact_price_offer_count", offers.size)
             .put("parsed_candidates", parsedOnly).toString())
+        Unit
     }
 }
