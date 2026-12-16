@@ -5,6 +5,8 @@ import com.foodplan.domain.ListingAvailability
 import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.ShoppingNeed
 import com.foodplan.domain.RetailerOfferChecks
+import com.foodplan.domain.RetailerOfferMassEvidence
+import com.foodplan.domain.RetailerBasketPricing
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -95,6 +97,104 @@ class LentaMcpPublicCatalogAdapterTest {
         val adapter = LentaMcpPublicCatalogAdapter(postJson = { response(JSONArray().put(loyalty)) })
         val result = adapter.scan(listOf(oats), "Санкт-Петербург", 704)
         assertTrue(adapter.toPackageOffers(result, "Санкт-Петербург", 1_000L).isEmpty())
+    }
+
+    @Test fun firstPartyWeightDetailsUseRegularPriceWithoutCardAndCreateExactQuantum() = runBlocking {
+        val appleNeed = ShoppingNeed(OfflineRecipes.ingredients.getValue("apple"), 650, 1)
+        val apple = JSONObject().put("id", 305270L).put("name", "Яблоки Гала, весовые")
+            .put("url", "https://lenta.com/product/yabloki-gala-ves-305270/")
+            .put("price", 83.99).put("priceRegular", 83.99).put("priceType", "promo")
+            .put("package", "Весовой товар").put("stock", 80)
+        val detail = JSONObject().put("ok", true).put("data", JSONObject()
+            .put("storeId", 704).put("item", JSONObject()
+                .put("id", 305270L).put("name", "Яблоки Гала, весовые")
+                .put("url", "https://lenta.com/product/yabloki-gala-ves-305270/")
+                .put("isWeight", true).put("quantityUnit", "g").put("weightGrams", 700)
+                .put("price", 70.00).put("priceRegular", 83.99).put("priceType", "card")
+                .put("pricePerKg", 100.00).put("pricePerKgRegular", 119.99).put("stock", 80)
+                .put("saleLimit", JSONObject().put("min", 1).put("max", 80).put("step", 1))))
+        val adapter = LentaMcpPublicCatalogAdapter(postJson = { request ->
+            when (request.getJSONObject("params").getString("name")) {
+                "storefront_products_search" -> response(JSONArray().put(apple))
+                "storefront_product_details" -> rpcText(detail)
+                else -> error("unexpected MCP tool")
+            }
+        }, waitBetweenCalls = { })
+
+        val result = adapter.scan(listOf(appleNeed), "Санкт-Петербург", 704)
+        assertTrue(result.complete)
+        val weighted = result.weighedProducts.single()
+        assertEquals(700, weighted.packGrams)
+        assertEquals(8_399L, weighted.priceKopeks)
+        assertEquals(1L, weighted.minimumPacks)
+        assertEquals(80L, weighted.maximumPacks)
+        val offer = adapter.toPackageOffers(result, "Санкт-Петербург", 100_000).single()
+        assertEquals(RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS, offer.massEvidence)
+
+        val basket = RetailerBasketPricing.estimate(listOf(appleNeed), listOf(offer),
+            "Санкт-Петербург", "Лента", "1000", 101_000)
+        assertEquals(1L, basket.lines.single().packages)
+        assertEquals(50L, basket.lines.single().remainderGrams)
+        assertEquals(8_399L, basket.lines.single().costKopeks)
+    }
+
+    @Test fun saleLimitStepIsAQuantityQuantumAndNotAWeightInGrams() = runBlocking {
+        val appleNeed = ShoppingNeed(OfflineRecipes.ingredients.getValue("apple"), 650, 1)
+        val apple = JSONObject().put("id", 305270L).put("name", "Яблоки Гала, весовые")
+            .put("url", "https://lenta.com/product/yabloki-gala-ves-305270/")
+            .put("price", 83.99).put("priceRegular", 83.99).put("priceType", "promo")
+            .put("package", "Весовой товар").put("stock", 40)
+        val detail = JSONObject().put("ok", true).put("data", JSONObject()
+            .put("storeId", 704).put("item", JSONObject()
+                .put("id", 305270L).put("name", "Яблоки Гала, весовые")
+                .put("url", "https://lenta.com/product/yabloki-gala-ves-305270/")
+                .put("isWeight", true).put("quantityUnit", "g").put("weightGrams", 700)
+                .put("price", 83.99).put("priceRegular", 83.99).put("priceType", "promo")
+                .put("pricePerKg", 119.99).put("pricePerKgRegular", 119.99).put("stock", 40)
+                .put("saleLimit", JSONObject().put("min", 2).put("max", 40).put("step", 2))))
+        val adapter = LentaMcpPublicCatalogAdapter(postJson = { request ->
+            if (request.getJSONObject("params").getString("name") == "storefront_products_search")
+                response(JSONArray().put(apple)) else rpcText(detail)
+        }, waitBetweenCalls = { })
+        val result = adapter.scan(listOf(appleNeed), "Санкт-Петербург", 704)
+        val offer = adapter.toPackageOffers(result, "Санкт-Петербург", 100_000).single()
+        assertEquals(1_400, offer.packGrams)
+        assertEquals(16_798L, offer.priceKopeks)
+        assertEquals(1L, offer.minPurchasablePacks)
+        assertEquals(20L, offer.maxPurchasablePacks)
+        val quote = RetailerBasketPricing.estimate(listOf(appleNeed), listOf(offer),
+            "Санкт-Петербург", "Лента", "1000", 101_000).lines.single()
+        assertEquals(1_400, quote.chosenPackGrams)
+        assertEquals(750L, quote.remainderGrams)
+    }
+
+    @Test fun incompleteFirstWeightDetailsDoNotHideNextValidCandidate() = runBlocking {
+        val appleNeed = ShoppingNeed(OfflineRecipes.ingredients.getValue("apple"), 650, 1)
+        fun searchItem(id: Long) = JSONObject().put("id", id).put("name", "Яблоки Гала, весовые")
+            .put("url", "https://lenta.com/product/yabloki-gala-ves-$id/")
+            .put("price", 83.99).put("priceRegular", 83.99).put("priceType", "promo")
+            .put("package", "Весовой товар").put("stock", 80)
+        fun detail(id: Long) = JSONObject().put("ok", true).put("data", JSONObject()
+            .put("storeId", 704).put("item", JSONObject()
+                .put("id", id).put("name", "Яблоки Гала, весовые")
+                .put("url", "https://lenta.com/product/yabloki-gala-ves-$id/")
+                .put("isWeight", true).put("quantityUnit", "g").put("weightGrams", 700)
+                .put("price", 83.99).put("priceRegular", 83.99).put("priceType", "promo")
+                .put("pricePerKg", 119.99).put("pricePerKgRegular", 119.99).put("stock", 80)
+                .put("saleLimit", JSONObject().put("min", 1).put("max", 80).put("step", 1))))
+        var details = 0
+        val adapter = LentaMcpPublicCatalogAdapter(postJson = { request ->
+            when (request.getJSONObject("params").getString("name")) {
+                "storefront_products_search" -> response(JSONArray()
+                    .put(searchItem(305270)).put(searchItem(305271)))
+                "storefront_product_details" -> rpcText(detail(if (details++ == 0) 999 else 305271))
+                else -> error("unexpected MCP tool")
+            }
+        }, waitBetweenCalls = { })
+
+        val result = adapter.scan(listOf(appleNeed), "Санкт-Петербург", 704)
+        assertEquals(2, details)
+        assertEquals(305271L, result.weighedProducts.single().id)
     }
 
     @Test fun incompleteSearchCannotBeConvertedIntoACompleteBasketOfferSet() = runBlocking {

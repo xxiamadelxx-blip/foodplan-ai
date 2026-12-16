@@ -79,8 +79,9 @@ object BudgetBasketOptimizer {
         val all = required.map { need ->
             val observed = validOffers.asSequence().filter { item ->
                 item.ingredientId == need.ingredient.id
-            }.map { item ->
-                val packs = ceil(need.grams.toDouble() / item.packGrams).toLong()
+            }.mapNotNull { item ->
+                val packs = RetailerOfferPackMath.packsForNeed(need.grams, item)
+                    ?: return@mapNotNull null
                 Option(item.ingredientId,item.productName,item.productUrl,item.packGrams,
                     packs,Math.multiplyExact(packs,item.priceKopeks),item.ratingStars,
                     item.reviewCount,item.availability,BasketPriceSource.RETAILER_OBSERVATION,

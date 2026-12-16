@@ -3,6 +3,7 @@ package com.foodplan.domain
 import kotlin.math.ceil
 
 enum class ListingAvailability { IN_STOCK, OUT_OF_STOCK, UNKNOWN }
+enum class RetailerOfferMassEvidence { TITLE_AND_CATALOG_PACKAGE, FIRST_PARTY_PRODUCT_DETAILS }
 
 /**
  * Prices captured from a visible retailer catalogue page in an Android WebView.
@@ -25,7 +26,14 @@ data class RetailerOffer(
     val ratingStars: Double? = null,
     val reviewCount: Int? = null,
     /** Public store alias used by retailer APIs; null for chain-wide observations. */
-    val storeLocationId: String? = null
+    val storeLocationId: String? = null,
+    /** Product-detail mass is accepted only for the first-party Lenta adapter. */
+    val massEvidence: RetailerOfferMassEvidence =
+        RetailerOfferMassEvidence.TITLE_AND_CATALOG_PACKAGE,
+    /** Minimum whole sale increments implied by the first-party saleLimit. */
+    val minPurchasablePacks: Long? = null,
+    /** Maximum whole sale increments implied by saleLimit and branch stock. */
+    val maxPurchasablePacks: Long? = null
 )
 
 data class ObservedProduct(
@@ -147,7 +155,11 @@ object RetailerOfferChecks {
                             .replace(Regex("\\s+")," "),
                         o.packGrams.toString(),
                         o.priceKopeks.toString(),
-                        o.availability.name
+                        o.availability.name,
+                        o.massEvidence.name,
+                        o.storeLocationId.orEmpty(),
+                        o.minPurchasablePacks?.toString().orEmpty(),
+                        o.maxPurchasablePacks?.toString().orEmpty()
                     )
                 }
                 if (observations.any { signature(it) != signature(first) }) null
@@ -173,6 +185,14 @@ object RetailerOfferChecks {
             "Лента" -> Regex("""^https://lenta\.com/product/[a-z0-9-]+-[0-9]+/?$""")
             else -> return false // Only reviewed adapters; no arbitrary domains.
         }
+        val massMatches = when (offer.massEvidence) {
+            RetailerOfferMassEvidence.TITLE_AND_CATALOG_PACKAGE ->
+                CatalogValueParser.packageGrams(offer.productName) == offer.packGrams
+            RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS ->
+                store == "Лента" && offer.storeLocationId?.toLongOrNull()?.let { it > 0L } == true &&
+                    CatalogValueParser.packageGrams(offer.productName) == null &&
+                    offer.minPurchasablePacks != null && offer.maxPurchasablePacks != null
+        }
         return offer.ingredientId == ingredientId &&
             offer.storeName == store &&
             // Local availability is irrelevant for price-only benchmarking,
@@ -182,7 +202,11 @@ object RetailerOfferChecks {
             offer.packGrams in 1..50000 &&
             // A quoted full-pack price must never be used with a different mass.
             // Unclear or unit-count-only titles require explicit mass evidence.
-            CatalogValueParser.packageGrams(offer.productName) == offer.packGrams &&
+            massMatches &&
+            offer.minPurchasablePacks?.let { it > 0L } != false &&
+            offer.maxPurchasablePacks?.let { it > 0L } != false &&
+            (offer.minPurchasablePacks == null || offer.maxPurchasablePacks == null ||
+                offer.minPurchasablePacks <= offer.maxPurchasablePacks) &&
             // Recipe chickpea needs are drained edible grams. A can's gross
             // mass includes liquid unless the title explicitly names drained mass.
             (ingredientId != "chickpeas" || Regex(
@@ -229,8 +253,9 @@ object RetailerBasketPricing {
                 val offers = validOffers.filter {
                     it.ingredientId == needed.ingredient.id
                 }
-                val best = offers.map { offer ->
-                    val count = ceil(needed.grams.toDouble()/offer.packGrams).toLong()
+                val best = offers.mapNotNull { offer ->
+                    val count = RetailerOfferPackMath.packsForNeed(needed.grams, offer)
+                        ?: return@mapNotNull null
                     Triple(offer,count,Math.multiplyExact(count,offer.priceKopeks))
                 }.minWithOrNull(compareBy<Triple<RetailerOffer,Long,Long>> { it.third }
                     .thenBy { it.first.productUrl })
@@ -243,6 +268,7 @@ object RetailerBasketPricing {
                         best.first.packGrams,best.second,best.third,
                         BasketPriceSource.RETAILER_OBSERVATION,
                         best.second * best.first.packGrams - needed.grams,
+                        storeName = best.first.storeName,
                         observedAtEpochMs = best.first.observedAtEpochMs)
             }
         }
@@ -277,5 +303,21 @@ object RetailerBasketPricing {
             Math.multiplyExact(packages, price), BasketPriceSource.USER_ENTERED,
             packages * packGrams - needed.grams
         )
+    }
+}
+
+/** Converts recipe grams to valid retailer sale increments without guessing units. */
+object RetailerOfferPackMath {
+    fun packsForNeed(requiredGrams: Int, offer: RetailerOffer): Long? =
+        packsForNeed(requiredGrams.toLong(), offer)
+
+    fun packsForNeed(requiredGrams: Long, offer: RetailerOffer): Long? {
+        if (requiredGrams <= 0L || offer.packGrams <= 0) return null
+        val packGrams = offer.packGrams.toLong()
+        val rounded = requiredGrams / packGrams +
+            if (requiredGrams % packGrams == 0L) 0L else 1L
+        val packs = maxOf(rounded, offer.minPurchasablePacks ?: 1L)
+        if (offer.maxPurchasablePacks?.let { packs > it } == true) return null
+        return packs
     }
 }

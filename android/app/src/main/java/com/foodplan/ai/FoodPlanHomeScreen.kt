@@ -2037,9 +2037,16 @@ private fun GroceriesHome(
                                 "$remainderLabel: ~${line.remainderGrams ?: 0} г.",
                                 style = MaterialTheme.typography.bodySmall)
                         } else {
-                            Text("${verifiedPackCount} уп. по ${verifiedPackGrams} г · " +
-                                "~${ManualBasketPrices.formatKopeks(pricedLine)} ₽",
-                                style = MaterialTheme.typography.titleMedium)
+                            val isMeasuredSaleQuantum = retailerOffers.any { offer ->
+                                offer.productUrl == line?.productUrl &&
+                                    offer.massEvidence == RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS
+                            }
+                            val quantityLabel = if (isMeasuredSaleQuantum)
+                                "$verifiedPackCount × $verifiedPackGrams г"
+                            else "$verifiedPackCount уп. по $verifiedPackGrams г"
+                            Text("$quantityLabel · ~${ManualBasketPrices.formatKopeks(pricedLine)} ₽",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.testTag("home-retailer-quantity-${need.ingredient.id}"))
                             line?.remainderGrams?.takeIf { it > 0 }?.let { remainder ->
                                 Text("После недели останется примерно $remainder г.",
                                     style = MaterialTheme.typography.bodySmall)

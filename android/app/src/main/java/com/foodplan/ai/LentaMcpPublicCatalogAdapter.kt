@@ -4,6 +4,7 @@ import com.foodplan.domain.CatalogValueParser
 import com.foodplan.domain.ListingAvailability
 import com.foodplan.domain.NeutralRetailQueries
 import com.foodplan.domain.RetailerOffer
+import com.foodplan.domain.RetailerOfferMassEvidence
 import com.foodplan.domain.RetailerProductMatcher
 import com.foodplan.domain.ShoppingNeed
 import java.io.ByteArrayOutputStream
@@ -28,13 +29,27 @@ data class LentaPublicProduct(
     val stock: Int?
 )
 
+/** First-party detail proving the sale weight and quantity quanta for a weighed SKU. */
+data class LentaWeightedProduct(
+    val ingredientId: String,
+    val id: Long,
+    val name: String,
+    val url: String,
+    val packGrams: Int,
+    val priceKopeks: Long,
+    val minimumPacks: Long,
+    val maximumPacks: Long,
+    val stock: Int?
+)
+
 data class LentaPublicSearchResult(
     val productsByIngredient: Map<String, List<LentaPublicProduct>>,
     val queriedIngredients: Int,
     val totalIngredients: Int,
     val complete: Boolean,
     val message: String?,
-    val selectedStoreAliasId: Long? = null
+    val selectedStoreAliasId: Long? = null,
+    val weighedProducts: List<LentaWeightedProduct> = emptyList()
 )
 
 data class LentaStoreDirectoryEntry(
@@ -63,6 +78,9 @@ internal class LentaMcpPublicCatalogAdapter(
 ) {
     private val productUrlPattern = Regex("""^https://lenta\.com/product/[a-z0-9-]+-([0-9]+)/?$""")
     private val maxToolTextChars = 1_000_000
+    private companion object {
+        const val MAX_WEIGHT_DETAIL_CANDIDATES = 3
+    }
 
     /** List public city stores; query can narrow the official address search. */
     suspend fun listStores(city: String, query: String = "", page: Int = 1): List<LentaStoreDirectoryEntry> {
@@ -222,7 +240,35 @@ internal class LentaMcpPublicCatalogAdapter(
             }
             output[need.ingredientId] = parsed.distinctBy { it.id }.take(50)
         }
-        return LentaPublicSearchResult(output, ordered.size, ordered.size, true, null, storeAliasId)
+        val weighed = mutableListOf<LentaWeightedProduct>()
+        var detailIndex = 0
+        for (need in ordered) {
+            // Search order does not guarantee that the first loose item has
+            // complete sale metadata. Probe a small bounded set and accept
+            // only a detail record that validates the exact search result.
+            val candidates = output[need.ingredientId].orEmpty()
+                .filter {
+                    it.packageGrams == null && CatalogValueParser.packageGrams(it.name) == null
+                }.take(MAX_WEIGHT_DETAIL_CANDIDATES)
+            for (candidate in candidates) {
+                waitBetweenCalls(500L)
+                val payload = try {
+                    callTool(1_000 + detailIndex++, "storefront_product_details",
+                        JSONObject().put("id", candidate.id).put("storeId", storeAliasId)
+                            .put("channel", "lo"))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    continue
+                }
+                val parsed = parseWeighedProductDetail(payload, need.ingredientId,
+                    candidate, storeAliasId) ?: continue
+                weighed += parsed
+                break
+            }
+        }
+        return LentaPublicSearchResult(output, ordered.size, ordered.size, true, null,
+            storeAliasId, weighed)
     }
 
     fun toPackageOffers(
@@ -232,7 +278,7 @@ internal class LentaMcpPublicCatalogAdapter(
     ): List<RetailerOffer> {
         if (city.isBlank() || observedAtEpochMs < 0L || !result.complete ||
             result.selectedStoreAliasId == null) return emptyList()
-        return result.productsByIngredient.values.flatten()
+        val packageOffers = result.productsByIngredient.values.flatten()
             .distinctBy { it.ingredientId to it.id }
             .mapNotNull { product ->
                 val grams = product.packageGrams ?: return@mapNotNull null
@@ -259,6 +305,91 @@ internal class LentaMcpPublicCatalogAdapter(
                     storeLocationId = result.selectedStoreAliasId?.toString()
                 )
             }
+        val weighedOffers = result.weighedProducts.mapNotNull { product ->
+            if (product.packGrams !in 1..50_000 || product.priceKopeks !in 1L..10_000_000L ||
+                product.minimumPacks < 1L || product.maximumPacks < product.minimumPacks ||
+                CatalogValueParser.packageGrams(product.name) != null ||
+                !RetailerProductMatcher.matchesPriceIngredient(product.ingredientId, product.name))
+                return@mapNotNull null
+            RetailerOffer(
+                ingredientId = product.ingredientId,
+                storeName = "Лента",
+                city = city.trim(),
+                productName = product.name,
+                productUrl = product.url,
+                packGrams = product.packGrams,
+                priceKopeks = product.priceKopeks,
+                observedAtEpochMs = observedAtEpochMs,
+                addressSelectedByUser = false,
+                availability = when (product.stock) {
+                    null -> ListingAvailability.UNKNOWN
+                    0 -> ListingAvailability.OUT_OF_STOCK
+                    else -> ListingAvailability.IN_STOCK
+                },
+                storeLocationId = result.selectedStoreAliasId?.toString(),
+                massEvidence = RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS,
+                minPurchasablePacks = product.minimumPacks,
+                maxPurchasablePacks = product.maximumPacks
+            )
+        }
+        return (packageOffers + weighedOffers).distinctBy { it.ingredientId to it.productUrl }
+    }
+
+    private fun parseWeighedProductDetail(
+        payload: JSONObject,
+        ingredientId: String,
+        searchProduct: LentaPublicProduct,
+        storeAliasId: Long
+    ): LentaWeightedProduct? {
+        if (!payload.optBoolean("ok")) return null
+        val data = payload.optJSONObject("data") ?: return null
+        if (data.optLong("storeId", -1L) != storeAliasId) return null
+        val item = data.optJSONObject("item") ?: return null
+        if (item.optLong("id", -1L) != searchProduct.id ||
+            item.optString("name").trim() != searchProduct.name ||
+            item.optString("url") != searchProduct.url ||
+            !item.optBoolean("isWeight") || item.optString("quantityUnit") != "g") return null
+        if (CatalogValueParser.packageGrams(searchProduct.name) != null) return null
+        if (!RetailerProductMatcher.matchesPriceIngredient(ingredientId, searchProduct.name)) return null
+
+        val weightGrams = item.optInt("weightGrams", -1)
+            .takeIf { it in 1..50_000 } ?: return null
+        val saleLimit = item.optJSONObject("saleLimit") ?: return null
+        val minQuanta = saleLimit.optInt("min", -1).takeIf { it > 0 } ?: return null
+        val maxQuanta = saleLimit.optInt("max", -1).takeIf { it >= minQuanta } ?: return null
+        val stepQuanta = saleLimit.optInt("step", -1).takeIf { it > 0 } ?: return null
+        val minimumPacks = (minQuanta.toLong() + stepQuanta - 1L) / stepQuanta
+        val totalStockQuanta = item.optInt("stock", -1).takeIf { it >= 0 }
+        val availableQuanta = minOf(maxQuanta, totalStockQuanta ?: maxQuanta)
+        val maximumPacks = availableQuanta.toLong() / stepQuanta
+        if (maximumPacks < minimumPacks) return null
+        val packGrams = weightGrams.toLong() * stepQuanta
+        if (packGrams !in 1L..50_000L) return null
+
+        val priceType = item.optString("priceType")
+        val perQuantumPrice = parseRublesKopeks(
+            if (priceType == "card") item.opt("priceRegular") else item.opt("price")
+        ) ?: return null
+        val perKgPrice = parseRublesKopeks(
+            if (priceType == "card") item.opt("pricePerKgRegular") else item.opt("pricePerKg")
+        ) ?: return null
+        val perKgQuantumPrice = BigDecimal(perKgPrice).multiply(BigDecimal(weightGrams))
+            .divide(BigDecimal(1_000), 0, RoundingMode.HALF_UP).longValueExact()
+        if (kotlin.math.abs(perKgQuantumPrice - perQuantumPrice) > 1L) return null
+        val packPrice = Math.multiplyExact(perQuantumPrice, stepQuanta.toLong())
+        if (packPrice !in 1L..10_000_000L) return null
+
+        return LentaWeightedProduct(
+            ingredientId = ingredientId,
+            id = searchProduct.id,
+            name = searchProduct.name,
+            url = searchProduct.url,
+            packGrams = packGrams.toInt(),
+            priceKopeks = packPrice,
+            minimumPacks = minimumPacks,
+            maximumPacks = maximumPacks,
+            stock = totalStockQuanta?.let { availableQuanta / stepQuanta }
+        )
     }
 
     private fun parseRublesKopeks(raw: Any?): Long? {

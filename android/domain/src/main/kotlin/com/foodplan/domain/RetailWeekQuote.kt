@@ -124,9 +124,9 @@ object RetailWeekQuoter {
         val quoted = requests.map { need ->
             val best = usable.asSequence().filter {
                 it.ingredientId == need.ingredientId
-            }.map { offer ->
-                val count = (need.requiredGrams.toLong() + offer.packGrams - 1L) /
-                    offer.packGrams
+            }.mapNotNull { offer ->
+                val count = RetailerOfferPackMath.packsForNeed(need.requiredGrams, offer)
+                    ?: return@mapNotNull null
                 val price = Math.multiplyExact(count, offer.priceKopeks)
                 Triple(offer, count, price)
             }.minWithOrNull(compareBy<Triple<RetailerOffer, Long, Long>> { it.third }

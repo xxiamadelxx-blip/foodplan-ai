@@ -1134,6 +1134,59 @@ class FoodPlanHomeScreenTest {
         }
     }
 
+    @Test fun selectedLentaBranchShowsWeightSaleQuantumWithoutCallingItAPack() {
+        val lentaProfile = profile.copy(stores = setOf("Лента"))
+        val branch = SelectedLentaStore(704, "0704", "Санкт-Петербург", "ТК704")
+        val saved = mutableStateOf(emptyList<com.foodplan.domain.RetailerOffer>())
+        val live = LentaPublicSearchResult(
+            productsByIngredient = mapOf("apple" to listOf(LentaPublicProduct(
+                ingredientId = "apple", id = 305270,
+                name = "Яблоки Гала, весовые",
+                url = "https://lenta.com/product/yabloki-gala-ves-305270/",
+                packageGrams = null, priceKopeks = 8_399, stock = 80
+            ))),
+            queriedIngredients = 1,
+            totalIngredients = 1,
+            complete = true,
+            message = null,
+            selectedStoreAliasId = 704,
+            weighedProducts = listOf(LentaWeightedProduct(
+                ingredientId = "apple", id = 305270,
+                name = "Яблоки Гала, весовые",
+                url = "https://lenta.com/product/yabloki-gala-ves-305270/",
+                packGrams = 700, priceKopeks = 8_399,
+                minimumPacks = 1, maximumPacks = 80, stock = 80
+            ))
+        )
+        rule.setContent {
+            MaterialTheme {
+                FoodPlanHomeScreen(
+                    lentaProfile,
+                    emptyMap(),
+                    retailerOffers = saved.value,
+                    selectedLentaStore = branch,
+                    onSaveRetailerOffer = { offer ->
+                        saved.value = saved.value.filterNot { it.productUrl == offer.productUrl } + offer
+                    },
+                    automaticCatalogReadingEnabled = true,
+                    lentaSearchSource = { _, _, aliasId ->
+                        assertEquals(704L, aliasId)
+                        live
+                    }
+                )
+            }
+        }
+        awaitPlanSettled()
+        rule.waitUntil(timeoutMillis = 45_000) {
+            saved.value.any { it.massEvidence == RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS }
+        }
+        rule.onNodeWithTag("home-retailer-product-name-apple").performScrollTo()
+            .assertTextContains("Яблоки Гала", substring = true)
+        rule.onNodeWithTag("home-retailer-quantity-apple").performScrollTo()
+            .assertTextContains("× 700 г", substring = true)
+        rule.onAllNodesWithText("уп. по 700 г", substring = true).assertCountEquals(0)
+    }
+
     @Test fun replacementShowsExistingGroceriesAndRecalculatedNewItems() {
         rule.setContent {
             MaterialTheme {

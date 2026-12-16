@@ -18,6 +18,8 @@ import com.foodplan.domain.RetailerOffer
 import com.foodplan.domain.SavedWeekSelection
 import com.foodplan.domain.ListingAvailability
 import com.foodplan.domain.RetailerProductMatcher
+import com.foodplan.domain.RetailerOfferMassEvidence
+import com.foodplan.domain.CatalogValueParser
 import com.foodplan.domain.FoodPortrait
 import com.foodplan.domain.FoodPreferences
 import com.foodplan.domain.StrictFoodRestrictions
@@ -225,7 +227,12 @@ class ProfileStore(
                         // JSONObject.NULL stringifies to the literal "null".
                         // Preserve a genuinely absent branch ID as Kotlin null.
                         item.opt("locationId")?.takeUnless { it == JSONObject.NULL }
-                            ?.toString()?.takeIf { it.isNotBlank() }
+                            ?.toString()?.takeIf { it.isNotBlank() },
+                        RetailerOfferMassEvidence.entries.firstOrNull {
+                            it.name == item.optString("massEvidence")
+                        } ?: RetailerOfferMassEvidence.TITLE_AND_CATALOG_PACKAGE,
+                        item.optLong("minPacks", -1L).takeIf { it >= 0L },
+                        item.optLong("maxPacks", -1L).takeIf { it >= 0L }
                     )
                     val allowedProductUrl = when (offer.storeName) {
                         "Магнит" -> Regex(
@@ -242,10 +249,23 @@ class ProfileStore(
                     val ingredientMatches = if (offer.storeName == "Лента")
                         RetailerProductMatcher.matchesPriceIngredient(offer.ingredientId, offer.productName)
                     else RetailerProductMatcher.matchesIngredient(offer.ingredientId, offer.productName)
+                    val massMatches = when (offer.massEvidence) {
+                        RetailerOfferMassEvidence.TITLE_AND_CATALOG_PACKAGE ->
+                            CatalogValueParser.packageGrams(offer.productName) == offer.packGrams
+                        RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS ->
+                            offer.storeName == "Лента" &&
+                                CatalogValueParser.packageGrams(offer.productName) == null &&
+                                offer.minPurchasablePacks != null &&
+                                offer.maxPurchasablePacks != null
+                    }
                     if (offer.ingredientId in OfflineRecipes.ingredients &&
                         allowedProductUrl &&
                         offer.packGrams in 1..50000 &&
                         offer.priceKopeks>0 &&
+                        massMatches && offer.minPurchasablePacks?.let { it > 0L } != false &&
+                        offer.maxPurchasablePacks?.let { it > 0L } != false &&
+                        (offer.minPurchasablePacks == null || offer.maxPurchasablePacks == null ||
+                            offer.minPurchasablePacks <= offer.maxPurchasablePacks) &&
                         ingredientMatches && (offer.storeName != "Лента" ||
                             offer.storeLocationId?.toLongOrNull() ==
                                 decodeSelectedLentaStore(pref[Key.selectedLentaStore])?.aliasId)) offer else null
@@ -340,6 +360,18 @@ class ProfileStore(
         else RetailerProductMatcher.matchesIngredient(offer.ingredientId,offer.productName))
         if (offer.storeName == "Лента") require(offer.storeLocationId?.toLongOrNull() != null)
         require(offer.packGrams in 1..50000 && offer.priceKopeks > 0)
+        require(offer.maxPurchasablePacks?.let { it > 0L } != false)
+        require(offer.minPurchasablePacks?.let { it > 0L } != false)
+        require(offer.minPurchasablePacks == null || offer.maxPurchasablePacks == null ||
+            offer.minPurchasablePacks <= offer.maxPurchasablePacks)
+        require(when (offer.massEvidence) {
+            RetailerOfferMassEvidence.TITLE_AND_CATALOG_PACKAGE ->
+                CatalogValueParser.packageGrams(offer.productName) == offer.packGrams
+            RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS ->
+                offer.storeName == "Лента" &&
+                    CatalogValueParser.packageGrams(offer.productName) == null &&
+                    offer.minPurchasablePacks != null && offer.maxPurchasablePacks != null
+        })
         val entry = JSONObject()
             .put("ingredient",offer.ingredientId).put("store",offer.storeName)
             .put("city",offer.city).put("name",offer.productName)
@@ -348,6 +380,9 @@ class ProfileStore(
             .put("addressConfirmed",offer.addressSelectedByUser)
             .put("availability",offer.availability.name)
             .put("locationId", offer.storeLocationId ?: JSONObject.NULL)
+            .put("massEvidence", offer.massEvidence.name)
+            .put("minPacks", offer.minPurchasablePacks ?: JSONObject.NULL)
+            .put("maxPacks", offer.maxPurchasablePacks ?: JSONObject.NULL)
             .put("stars",offer.ratingStars ?: JSONObject.NULL)
             .put("reviewCount",offer.reviewCount ?: JSONObject.NULL).toString()
         dataStore.edit { prefs ->

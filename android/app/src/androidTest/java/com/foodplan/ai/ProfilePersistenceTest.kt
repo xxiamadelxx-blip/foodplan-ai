@@ -62,10 +62,23 @@ class ProfilePersistenceTest {
             addressSelectedByUser = false, availability = ListingAvailability.IN_STOCK,
             storeLocationId = "704"
         ))
+        val weighedApple = RetailerOffer(
+            ingredientId = "apple", storeName = "Лента", city = "Санкт-Петербург",
+            productName = "Яблоки Гала, весовые",
+            productUrl = "https://lenta.com/product/yabloki-gala-ves-305270/",
+            packGrams = 700, priceKopeks = 8_399, observedAtEpochMs = 1_000,
+            addressSelectedByUser = false, availability = ListingAvailability.IN_STOCK,
+            storeLocationId = "704",
+            massEvidence = com.foodplan.domain.RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS,
+            minPurchasablePacks = 1, maxPurchasablePacks = 80
+        )
+        storage.saveRetailerOffer(weighedApple)
         assertEquals(firstStore, ProfileStore(isolated).snapshot.first().selectedLentaStore)
-        assertTrue(ProfileStore(isolated).snapshot.first().retailerOffers.any {
+        val savedOffers = ProfileStore(isolated).snapshot.first().retailerOffers
+        assertTrue(savedOffers.any {
             it.storeLocationId == "704"
         })
+        assertEquals(weighedApple, savedOffers.single { it.productUrl == weighedApple.productUrl })
 
         storage.saveSelectedLentaStore(firstStore.copy(aliasId = 705, code = "0705",
             address = "улица Новая 5"))

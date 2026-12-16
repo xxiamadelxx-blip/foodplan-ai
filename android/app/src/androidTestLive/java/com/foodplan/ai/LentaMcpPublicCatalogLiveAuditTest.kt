@@ -5,6 +5,7 @@ import android.util.Log
 import com.foodplan.domain.M3ActualWeekExport
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.SevenDayPlanner
+import com.foodplan.domain.RetailerOfferMassEvidence
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -37,6 +38,9 @@ class LentaMcpPublicCatalogLiveAuditTest {
         val offers = LentaMcpPublicCatalogAdapter().toPackageOffers(
             result, "Санкт-Петербург", System.currentTimeMillis()
         )
+        val weighedOffers = offers.filter {
+            it.massEvidence == RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS
+        }
         assertTrue("No named-mass, visibly priced offers parsed", offers.isNotEmpty())
         assertTrue(offers.all { it.productUrl.startsWith("https://lenta.com/product/") })
         assertTrue(offers.all { it.packGrams > 0 && it.priceKopeks > 0 })
@@ -61,6 +65,12 @@ class LentaMcpPublicCatalogLiveAuditTest {
                 listOf("брускетт", "закуск", "соус", "паст", "маринад", "фарширован", "консерв")
                     .any { marker -> marker in it.productName.lowercase() }
             })
+        assertTrue("A weighed offer must retain the selected branch and bounded sale quantity",
+            weighedOffers.all {
+                it.storeLocationId == "704" && it.minPurchasablePacks != null &&
+                    it.maxPurchasablePacks != null &&
+                    it.maxPurchasablePacks >= it.minPurchasablePacks
+            })
         val parsedOnly = JSONArray()
         products.take(20).forEach { product ->
             parsedOnly.put(JSONObject()
@@ -79,6 +89,16 @@ class LentaMcpPublicCatalogLiveAuditTest {
             .put("production_need_ids", JSONArray(sampleNeeds.map { it.ingredient.id }))
             .put("candidate_count", products.size)
             .put("exact_price_offer_count", offers.size)
+            .put("weighed_quantum_offer_count", weighedOffers.size)
+            .put("weighed_quantum_offers", JSONArray(weighedOffers.map { offer ->
+                JSONObject().put("ingredient_id", offer.ingredientId)
+                    .put("product_name", offer.productName)
+                    .put("quantum_grams", offer.packGrams)
+                    .put("quantum_price_kopeks", offer.priceKopeks)
+                    .put("minimum_quanta", offer.minPurchasablePacks)
+                    .put("maximum_quanta", offer.maxPurchasablePacks)
+                    .put("store_alias_id", offer.storeLocationId)
+            }))
             .put("parsed_candidates", parsedOnly).toString())
         sampleNeeds.forEach { need ->
             val ingredientOffers = offers.filter { it.ingredientId == need.ingredient.id }
