@@ -51,6 +51,16 @@ class LentaMcpPublicCatalogLiveAuditTest {
                     "banana", it.productName
                 )
             })
+        assertTrue("Prepared broccoli goods were offered as raw/frozen broccoli",
+            offers.filter { it.ingredientId == "broccoli" }.none {
+                listOf("пюре", "детск", "микс", "смесь")
+                    .any { marker -> marker in it.productName.lowercase() }
+            })
+        assertTrue("Prepared pepper goods were offered as fresh sweet pepper",
+            offers.filter { it.ingredientId == "bell_pepper" }.none {
+                listOf("брускетт", "закуск", "соус", "паст", "маринад", "фарширован", "консерв")
+                    .any { marker -> marker in it.productName.lowercase() }
+            })
         val parsedOnly = JSONArray()
         products.take(20).forEach { product ->
             parsedOnly.put(JSONObject()

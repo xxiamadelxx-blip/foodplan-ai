@@ -80,9 +80,22 @@ object RetailerProductMatcher {
             val isBroccoli = Regex("""(?<![\p{L}])брокколи(?![\p{L}])""")
                 .containsMatchIn(title)
             val isMixedProduct = listOf(
-                "смесь", "с овощами", "в соусе", "паниров", "сыром"
+                "смесь", "микс", "с овощами", "в соусе", "паниров", "сыром",
+                "пюре", "детск", "с 4 месяцев", "с 6 месяцев", "для малышей"
             ).any { it in title }
             return isBroccoli && !isMixedProduct
+        }
+        if (ingredientId == "bell_pepper") {
+            val title = productName.lowercase().replace('ё', 'е')
+            val isPepper = aliases.getValue("bell_pepper").any { term ->
+                Regex("(?<![\\p{L}])${Regex.escape(term)}(?![\\p{L}])")
+                    .containsMatchIn(title)
+            }
+            val isPreparedProduct = listOf(
+                "брускетт", "закуск", "соус", "паст", "маринад", "маринован",
+                "фарширован", "консерв", "лечо", "икра"
+            ).any { it in title }
+            return isPepper && !isPreparedProduct
         }
         if (ingredientId == "chicken") {
             val title = productName.lowercase().replace('ё', 'е')

@@ -268,7 +268,7 @@ class BudgetRefinementStorePriceE2ETest {
         val beforeSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the Magnet-only scoped-price week"
         ) {
-            it.profile.stores == setOf("Магнит", "Пятёрочка") &&
+            it.profile.stores == setOf("Магнит") &&
                 it.savedWeekSelection == fixedWeek
         }
         assertEquals(fixedWeek, beforeSnapshot.savedWeekSelection)

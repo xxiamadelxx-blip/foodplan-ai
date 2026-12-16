@@ -26,6 +26,19 @@ class RetailerPriceMatcherTest {
         assertFalse(RetailerProductMatcher.matchesPriceIngredient("cabbage", title))
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "broccoli", "Смесь брокколи с цветной капустой 400г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "broccoli", "Пюре овощное ФРУТОНЯНЯ Брокколи, с 4 месяцев, 80г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "broccoli", "Капуста Микс, брокколи и цветная капуста, 500г"))
+    }
+
+    @Test fun bellPepperPricesExcludePreparedFoodsContainingPepper() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient(
+            "bell_pepper", "Перец сладкий красный 500г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "bell_pepper", "Брускетта БОНДЮЭЛЬ Сладкий перец, 250мл"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "bell_pepper", "Перец сладкий фаршированный, готовое блюдо 400г"))
     }
 
     @Test fun chickenFilletCanBePricedWithoutPassingTheNutritionIdentityGate() {
