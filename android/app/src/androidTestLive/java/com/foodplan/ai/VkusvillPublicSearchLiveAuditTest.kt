@@ -48,6 +48,9 @@ class VkusvillPublicSearchLiveAuditTest {
         assertFalse("No readable public product cards were returned", candidates.isEmpty())
         assertTrue("No oat product candidates were found", oatCandidates.isNotEmpty())
         assertFalse("The app parser found no exact visible per-item + named-mass offer", oatOffers.isEmpty())
+        assertTrue("A sweetened/crunchy oat cereal was misclassified as plain recipe oats",
+            oatOffers.none { "с медом" in it.productName.lowercase() ||
+                "хрустящ" in it.productName.lowercase() })
         oatOffers.forEach { offer ->
             assertNotNull(offer.productUrl)
             assertTrue(offer.packGrams in 1..50_000)

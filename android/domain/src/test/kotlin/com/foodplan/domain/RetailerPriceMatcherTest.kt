@@ -49,4 +49,13 @@ class RetailerPriceMatcherTest {
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "buckwheat", "Хлопья гречневые 400г"))
     }
+
+    @Test fun sweetenedCrunchyOatsAreNotQuotedAsPlainOatIngredient() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient(
+            "oats", "Хлопья овсяные, 400 г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "oats", "Хлопья овсяные хрустящие с медом, 250 г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "oats", "Геркулес с шоколадом и орехами 300 г"))
+    }
 }

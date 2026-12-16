@@ -279,6 +279,30 @@ class VkusvillPublicSearchAdapterTest {
         assertEquals(ListingAvailability.UNKNOWN, offer.availability)
     }
 
+    @Test fun sweetenedCrunchyOatsRemainSearchCandidatesButAreNotPlainOatsPriceOffers() = runBlocking {
+        val searchCards = """
+            <div class="ProductCard">
+              <a href="/goods/khlopya-ovsyanye-64315/">Хлопья овсяные, 400 г</a>
+              <span class="ProductCard__price"><span class="Price--label">65 ₽ /шт</span></span>
+            </div>
+            <div class="ProductCard">
+              <a href="/goods/ovsyanye-s-medom-106948/">Хлопья овсяные хрустящие с медом, 250 г</a>
+              <span class="ProductCard__price"><span class="Price--label">200 ₽ /шт</span></span>
+            </div>
+        """.trimIndent().toByteArray()
+        val adapter = VkusvillPublicSearchAdapter(
+            fetch = { url -> if (url.endsWith("robots.txt")) robots else searchCards },
+            waitBeforeRequest = { }
+        )
+
+        val result = adapter.scan(listOf(oats))
+
+        assertTrue(result.complete)
+        assertEquals(2, result.candidates.getValue("oats").size)
+        assertEquals(listOf("64315"), result.toPackageOffers("Санкт-Петербург", 123L)
+            .map { it.productUrl.substringAfterLast('-').removeSuffix("/") })
+    }
+
     @Test fun retailerSearchRecoveryIsBoundedAndAutomaticWithoutBackgroundPolling() {
         val key = "Санкт-Петербург|chicken:900"
         val now = 1_000_000L

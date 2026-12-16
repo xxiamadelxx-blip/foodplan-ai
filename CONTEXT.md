@@ -1,11 +1,12 @@
 # CONTEXT.md · FoodPlan AI: постоянные требования и продуктовые решения
 
-**Дата последнего уточнения: 2026-12-15. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
+**Дата последнего уточнения: 2026-12-16. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
-## Current checkpoint · 16 Dec 2026 · live parser audit in progress
+## Current checkpoint · 16 Dec 2026 · live Android parser PASS
 
 Current working checkout: `codex/foodplan-store-e2e-4e83`, based on
-`origin/m4/integrated-retail-20261022` at `5f227c26c07825c8b45b989dd149bef35001dadf`.
+`origin/m4/integrated-retail-20261022` at
+[`89b4d1c8cbc4a35fe8e65c77f1ff4a03935956e2`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/89b4d1c8cbc4a35fe8e65c77f1ff4a03935956e2).
 The older `/workspace/foodplan-ai` checkout contains uncommitted user changes and
 is preserved untouched. The owner reiterated that work must continue past
 environment blockers: re-read governing documents first, investigate alternate
@@ -16,12 +17,16 @@ M4 now has a manually dispatched, opt-in Android Emulator audit for the actual
 production VkusVill adapter, added as a conditional job on the existing
 registered M4 search workflow. It reads only `robots.txt` and permitted search
 pages, observes the adapter's crawl delay, and stores parsed metadata without raw
-HTML. It is not part of ordinary CI. The added instrumentation source and
-workflow have not yet been tested at an exact commit; see the next section after
-the run completes. A separate new workflow was rejected by the Actions API with
+HTML. It is not part of ordinary CI. Exact source/test SHA
+`89b4d1c8` passed the live app adapter audit [#49679436849](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49679436849): API 35 emulator, 1/1 instrumentation test, two searches complete, 13 cards, 11 mass+visible per-item price offers. Availability remains UNKNOWN; SKU/allergen identity, checkout and local stock are not verified. Parsed evidence artifact
+[#16945706017](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49679436849/artifacts/16945706017), SHA-256 `5f1cf4f5e593d8e7eb02b8e62159e8ef949a91cac6937a56c83e4f5a6cc694ff`. Full source table and test limits: [live adapter QA](docs/qa/M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md).
+
+A separate new workflow was rejected by the Actions API with
 404 because GitHub had not registered it from the default branch; reusing the
-existing manual workflow avoids changing `main` or bypassing that rule. The
-earlier live Python scan found 37/37 ingredient searches
+existing manual workflow avoided changing `main` or bypassing that rule. The
+first adapter harness run then exposed relative working-directory loss between
+emulator script lines; absolute paths fixed it and the exact-SHA live rerun passed.
+The earlier live Python scan found 37/37 ingredient searches
 and 897 candidate links, but those are discovery references, not verified prices
 or package offers.
 
@@ -42,6 +47,14 @@ Direct Perekrestok, 5ka and Lenta checks returned HTTP 403 from this environment
 this does not establish their robots/terms. 5ka's published user agreement
 prohibits scripts that alter or accelerate site use, so it is not an approved
 scraper source. No 403 bypass or speculative scraper was added. M4 remains OPEN.
+
+Follow-up quality issue from the real VkusVill cards: the name matcher also
+classified sweetened/crunchy oat cereal as a price offer for plain recipe oats.
+A strict price-only matcher now excludes honey/sugar/chocolate/nut/fruit and
+crunchy prepared variants while keeping them as visible search candidates. New
+domain + Android fixture tests and a live-emulator assertion cover this. This
+follow-up is uncommitted pending exact-SHA Android CI; the preceding 89b4d1c8 run
+truthfully records 11 offers before the filter.
 
 ## Previous code checkpoint · 15 Dec 2026 · verified SHA 11601f59
 

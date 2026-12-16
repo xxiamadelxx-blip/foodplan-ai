@@ -48,6 +48,16 @@ object RetailerProductMatcher {
      * eligibility: it never establishes allergen safety or nutrient equivalence.
      */
     fun matchesPriceIngredient(ingredientId: String, productName: String): Boolean {
+        if (ingredientId == "oats") {
+            val title = productName.lowercase().replace('ё', 'е')
+            val isOats = matchesIngredient(ingredientId, productName)
+            val isFlavouredOrPrepared = listOf(
+                "с медом", "медовые", "с сахаром", "с шоколадом", "с какао",
+                "с орехами", "с изюмом", "с фруктами", "с ягодами", "с яблоком",
+                "мюсли", "гранола", "хрустящие"
+            ).any { it in title }
+            return isOats && !isFlavouredOrPrepared
+        }
         if (ingredientId == "broccoli") {
             val title = productName.lowercase().replace('ё', 'е')
             val isBroccoli = Regex("""(?<![\p{L}])брокколи(?![\p{L}])""")

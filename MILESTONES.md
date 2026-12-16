@@ -1,9 +1,10 @@
 # FoodPlan AI · MILESTONES
 
-## 2026-12-16 · continue M4 through live Android parser evidence
+## 2026-12-16 · live Android parser evidence on exact SHA `89b4d1c8`
 
 Current checkout `codex/foodplan-store-e2e-4e83` is based on
-`origin/m4/integrated-retail-20261022` at `5f227c26c07825c8b45b989dd149bef35001dadf`;
+`origin/m4/integrated-retail-20261022` at
+[`89b4d1c8cbc4a35fe8e65c77f1ff4a03935956e2`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/89b4d1c8cbc4a35fe8e65c77f1ff4a03935956e2);
 the older dirty checkout is preserved. Per owner direction, environment failures
 must trigger another authorized route, not a stop or a policy bypass.
 
@@ -20,7 +21,14 @@ passed the regular M4 search checks but the Android harness stopped before
 compilation: the emulator action executes script lines in separate shells, so
 the relative `cd android` did not persist. The job now uses absolute Gradle/APK
 paths and captures instrumentation plus logcat status in one shell command.
-Exact-SHA rerun pending.
+Exact SHA `89b4d1c8` live adapter run [#49679436849](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49679436849)
+passed: Android API 35 emulator; **1/1 instrumentation test**; 2/2 chicken/oat
+searches complete, **13 cards / 11 exact per-item-price + named-mass offers**.
+The test asserts availability is UNKNOWN. Artifact
+[#16945706017](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49679436849/artifacts/16945706017),
+digest `5f1cf4f5e593d8e7eb02b8e62159e8ef949a91cac6937a56c83e4f5a6cc694ff`.
+Current standard Android CI static/JVM passed; its emulator UI smoke is still
+running. Detailed boundaries: [`M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md`](docs/qa/M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md).
 
 The live Magnit workflow [#49676884913](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676884913)
 passed on base SHA `5f227c26`: 35/35 official pages yielded public price
@@ -38,9 +46,18 @@ The 37-category public VkusVill candidate scan found 897 links, but it does not
 prove package identity or price. Perekrestok/5ka/Lenta direct checks returned
 403 in this environment. 5ka's public user agreement prohibits automated
 scripts that alter/accelerate site use. These sources are not treated as
-approved, and no access controls are bypassed. Next: verify the opt-in Android
-adapter against VkusVill; then independently close eligible exact package and
-unit-conversion gaps. M4 remains OPEN; do not resume recipe catalog expansion.
+approved, and no access controls are bypassed. Next: advance the production
+parser's verified candidate-to-basket path while independently closing eligible
+exact package and unit-conversion gaps. M4 remains OPEN; do not resume recipe
+catalog expansion.
+
+**Immediate parser hardening:** live VkusVill output exposed that the generic
+oats alias accepts crunchy honey cereal as an indicative plain-oats price.
+Fail closed for sweetened/flavored/crunchy oat products in price matching while
+keeping them visible as search candidates. Added JVM, Android fixture, and
+live-emulator negative assertions. This follow-up is pending exact-SHA CI; do not
+use the prior 11-offer output as proof that every candidate is a valid plain
+oats equivalent.
 
 ## 2026-12-15 · previous fully verified checkpoint
 

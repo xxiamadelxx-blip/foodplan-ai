@@ -70,7 +70,7 @@ internal fun PublicSearchDiscovery.toPackageOffers(
                 !Regex("""^/goods/[a-z0-9-]+-[0-9]+/$""").matches(productUrl.path) ||
                 grams !in 1..50_000 || price !in 1L..10_000_000L ||
                 CatalogValueParser.packageGrams(candidate.title) != grams ||
-                !RetailerProductMatcher.matchesIngredient(candidate.ingredientId, candidate.title)
+                !RetailerProductMatcher.matchesPriceIngredient(candidate.ingredientId, candidate.title)
             ) return@mapNotNull null
             RetailerOffer(
                 ingredientId = candidate.ingredientId,

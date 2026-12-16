@@ -736,12 +736,17 @@ The latest fully verified code/test SHA is 45395dea61947326b0b466bae8649aa9d425f
 
 - Added an opt-in Android Emulator audit to the existing manual M4 workflow for the production
   VkusVill public-search adapter. It checks permitted live search behavior and
-  exact per-item price plus named pack mass without retaining raw HTML. Build
-  and live execution are pending. A standalone workflow was not dispatchable
-  before default-branch registration, so the existing registered workflow is reused.
+  exact per-item price plus named pack mass without retaining raw HTML. The
+  production adapter passed on API 35 Emulator: 2/2 searches, 13 cards, 11
+  exact package offers; availability remains UNKNOWN. A standalone workflow was
+  not dispatchable before default-branch registration, so the existing
+  registered workflow is reused.
 - Corrected the emulator runner script to use absolute Gradle/APK paths after
   its first attempt revealed that working-directory changes did not persist
   between script lines.
+- After inspecting real cards, added price matching that excludes sweetened or
+  crunchy oat cereal from plain-oats offers, with JVM/Android/live regression
+  assertions. Exact-SHA validation is pending.
 - Recorded current Magnit evidence: 35/35 public pages observed; the production
   week has 28/31 exact package-count rows and 8,054.58 ₽ known subtotal, already
   above the 356 ₽ test budget. Banana, egg and oil conversions remain unknown;
