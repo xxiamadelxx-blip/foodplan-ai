@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal data class LentaPublicProduct(
+data class LentaPublicProduct(
     val ingredientId: String,
     val id: Long,
     val name: String,
@@ -28,7 +28,7 @@ internal data class LentaPublicProduct(
     val stock: Int?
 )
 
-internal data class LentaPublicSearchResult(
+data class LentaPublicSearchResult(
     val productsByIngredient: Map<String, List<LentaPublicProduct>>,
     val queriedIngredients: Int,
     val totalIngredients: Int,
@@ -37,14 +37,14 @@ internal data class LentaPublicSearchResult(
     val selectedStoreAliasId: Long? = null
 )
 
-internal data class LentaStoreDirectoryEntry(
+data class LentaStoreDirectoryEntry(
     val code: String,
     val city: String,
     val address: String,
     val type: String
 )
 
-internal data class SelectedLentaStore(
+data class SelectedLentaStore(
     val aliasId: Long,
     val code: String,
     val city: String,

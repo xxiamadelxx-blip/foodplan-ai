@@ -459,7 +459,9 @@ fun FoodPlanHomeScreen(
             }
             withContext(Dispatchers.Main.immediate) {
                 val observedAt = System.currentTimeMillis()
-                result.toPackageOffers(profile.city, observedAt).forEach(onSaveRetailerOffer)
+                LentaMcpPublicCatalogAdapter()
+                    .toPackageOffers(result, profile.city, observedAt)
+                    .forEach(onSaveRetailerOffer)
                 lentaSearchResult = result
                 completedLentaSearchKey = shoppingKey
                 lastLentaSearchFinishedAtMs = System.currentTimeMillis()

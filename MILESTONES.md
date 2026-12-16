@@ -1,5 +1,27 @@
 # FoodPlan AI · MILESTONES
 
+## 2026-12-16 · exact-SHA CI blocker and correction in progress
+
+Official Lenta MCP integration commit [`5dcb328f12c0088835521bcb2ce3523576322f49`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5dcb328f12c0088835521bcb2ce3523576322f49)
+was pushed to `m4/integrated-retail-20261022`. Exact Android CI
+[#49687383504](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687383504)
+and unsigned packaging [#49687383581](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687383581)
+both FAILED at Kotlin compilation: public composables/store APIs exposed internal
+Lenta DTOs, and the Lenta offer conversion was invoked as the VkusVill extension.
+The first opt-in live Android run [#49687458794](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687458794)
+failed at the same compile step before reaching the retailer request. The source
+visibility and converter call have now been corrected locally; they are not
+accepted until a new exact-code CI and live emulator run pass. No Lenta live app
+observation has yet been made.
+
+The exact M4 offline price gate [#49687383518](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687383518)
+passed; it does not compile or exercise the Android connector. The independent
+public VkusVill full scan [#49687383410](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687383410)
+failed closed at `PUBLIC_SEARCH_UNAVAILABLE`; the successful policy/parser tests
+were 15/15 and no direct-site block was bypassed. Next: commit the compile fix,
+push to the same feature branch, rerun Android CI + official Lenta live audit,
+then update exact evidence and continue M4's full-week path. M4/MVP remain OPEN.
+
 ## 2026-12-16 · parser hardening on exact SHA `add74f51`
 
 Current checkout `codex/foodplan-store-e2e-4e83` is based on

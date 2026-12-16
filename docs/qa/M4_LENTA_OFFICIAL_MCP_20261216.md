@@ -53,8 +53,12 @@ The production Android adapter now:
 
 Automated coverage was added for package filtering, loyalty-card pricing,
 selected branch identity, directory resolution, partial failure, DataStore
-branch scoping, and the production Products flow. Local Gradle is unavailable;
-exact Android CI plus the live emulator audit are pending for the code commit.
+branch scoping, and the production Products flow. Exact run #49687383504 found
+Kotlin visibility and converter-call compile errors; the live run
+#49687458794 stopped at that same compile step and did not query the MCP. Those
+errors are corrected locally, pending a new exact-SHA Android CI and live
+emulator run. Local Gradle is unavailable, so the cloud runner is the supported
+compile and Android verification path.
 The registered workflow has an opt-in `lenta_mcp_live=true` input. Its live test
 uses the public alias `704`, reads one oats query through the production Android
 adapter, and archives only parsed candidates/instrumentation, never source HTML.
