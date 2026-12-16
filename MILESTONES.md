@@ -7,8 +7,12 @@ with compile correction [`c78dab3b8dc0f86a040a839ffee08bb8a4eb851e`](https://git
 on remote branch `codex/lenta-weight-quanta-20261216`. Exact CI
 [#49714526795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714526795)
 failed to compile: Kotlin cannot smart-cast nullable public properties declared
-in another module. The correction captures their values locally; the fixed SHA
-has not yet been rerun. It extends the production Lenta
+in another module. The correction captures their values locally. The next CI
+[#49715267905](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715267905)
+compiled production app and domain tests, then failed compiling the new UI test
+because it lacked the import for `RetailerOfferMassEvidence`. That import is
+fixed in [`641901f6af40e433cf4f12787424a1424c4b4131`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/641901f6af40e433cf4f12787424a1424c4b4131);
+this third SHA still needs exact CI and emulator verification. It extends the production Lenta
 read-only adapter from fixed packs to verified weighted sale quanta: detail
 records must match the exact searched SKU and selected branch; `weightGrams`,
 `saleLimit.min/max/step`, stock and per-kg price are reconciled with the
@@ -24,9 +28,9 @@ passed on the implementation tree at `80ac69ff`: production Kotlin export
 remains 7 days / 21 meals / 31 shopping needs. It does not compile the Android
 app or use Lenta details; whole-week cost and affordability remain UNKNOWN.
 
-**Next:** finish the rerun of Android CI and opt-in live Lenta Android audit
-on the compile correction. Inspect emulator UI/test artifacts and live weighted
-offers; fix failures before marking this slice PASS. M4/MVP remain OPEN.
+**Next:** rerun Android CI and opt-in live Lenta Android audit on `641901f6`.
+Inspect emulator UI/test artifacts and live weighted offers; fix failures
+before marking this slice PASS. M4/MVP remain OPEN.
 
 ## 2026-12-16 · exact-SHA Lenta matcher + Android E2E PASS
 

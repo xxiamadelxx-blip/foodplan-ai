@@ -11,6 +11,11 @@ failed at `:app:compileDebugKotlin`: nullable data-class properties from the
 domain module cannot be smart-cast in the app module. The fix captures local
 values, but has not run yet.
 
+The following Android CI [#49715267905](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715267905)
+compiled production app and domain code, then failed during instrumentation
+test compilation due to a missing `RetailerOfferMassEvidence` import in the
+new UI test. Commit `641901f6` adds that import; exact rerun is pending.
+
 M4 public chain gate [#49714532101](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714532101)
 passed on tree `80ac69ff` and exported 7 days / 21 meals / 31 needs. It does not
 build the Android app or query weighted offers; total cost remains UNKNOWN.

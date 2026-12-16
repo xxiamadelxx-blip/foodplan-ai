@@ -12,7 +12,11 @@ is pushed to the same branch. First Android CI
 [#49714526795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714526795)
 failed at `:app:compileDebugKotlin` because Kotlin would not smart-cast
 nullable properties from the domain module; the fix binds them to local values.
-The corrected SHA is not verified yet.
+The next CI [#49715267905](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715267905)
+compiled production app and domain tests, then failed compiling the new UI test
+because it missed an enum import. This was fixed in
+[`641901f6af40e433cf4f12787424a1424c4b4131`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/641901f6af40e433cf4f12787424a1424c4b4131);
+that SHA still awaits exact CI/emulator verification.
 The M4 public chain price gate [#49714532101](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714532101)
 passed on implementation tree `80ac69ff`, exported 7 days / 21 meals / 31
 needs, and still reports full-week cost/affordability as UNKNOWN. It does not
