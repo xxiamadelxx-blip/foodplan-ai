@@ -1,5 +1,25 @@
 # FoodPlan AI · MILESTONES
 
+## 2026-12-16 · M4 weighted Lenta sale quantum integration · verification pending
+
+Implementation SHA [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a)
+on local branch `codex/foodplan-store-e2e-4e83`; code is committed locally and
+has not yet been pushed or run through CI. It extends the production Lenta
+read-only adapter from fixed packs to verified weighted sale quanta: detail
+records must match the exact searched SKU and selected branch; `weightGrams`,
+`saleLimit.min/max/step`, stock and per-kg price are reconciled with the
+visible price; card-only prices use regular price. The model carries sale
+bounds through persistence, basket math, quote optimizers and the app screen.
+The UI calls these `× N г`, not packages. Added tests cover step-as-quanta,
+min/max, regular-price fallback, branch identity, remainders, persistence,
+adapter rejection and the actual Products screen. No test has run for this
+SHA yet. Local Gradle/Android SDK are unavailable; use GitHub Actions.
+
+**Next:** push exact source and run Android CI, M4 price gate and opt-in live
+Lenta Android audit. Inspect emulator UI/test artifacts and live weighted offers;
+fix failures before marking this slice PASS. M4/MVP remain OPEN and incomplete
+whole-week cost stays UNKNOWN.
+
 ## 2026-12-16 · exact-SHA Lenta matcher + Android E2E PASS
 
 Code/test SHA [`a1adfec9436ec3fbe8c22249b0895ad7082253b0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a1adfec9436ec3fbe8c22249b0895ad7082253b0)
@@ -24,7 +44,7 @@ passed and produced 7 days / 21 meals / 31 needs. Whole-week price and budget
 affordability remain UNKNOWN because only a subset of needs have current exact
 package offers.
 
-Next parser task: use the official `storefront_product_details` fields
+Previous next parser task (implemented locally above; verification pending): use the official `storefront_product_details` fields
 (`isWeight`, `weightGrams`, `pricePerKgRegular`, `saleLimit`) for weighed fruit
 and vegetables. Alias-704 Gala apples are 700 g per base quantity quantum at
 119.99 ₽/kg regular; `saleLimit` min/max/step are quantity quanta, not grams,

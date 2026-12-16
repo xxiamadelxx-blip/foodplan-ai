@@ -1,5 +1,17 @@
 # Unreleased · 2026-12-16
 
+- Added a verified Lenta weighed-sale path: the Android adapter checks first-party
+  product details against the exact search item and selected branch, reconciles
+  sale quanta with weight, limits, stock, and unit price, and uses the regular
+  price when the shown price is loyalty-card-only. Purchase quantity, bounds,
+  price, and leftover grams now flow through persistence, basket optimizers and
+  the Products screen. UI labels a sale quantum as `× N г` instead of a sealed
+  pack. This is committed at `972372bd` but CI and live Android verification are
+  pending; it is not yet a passed feature.
+- Added unit, adapter, DataStore and Products UI regressions for quantum step,
+  minimum/maximum quantity, branch scoping, regular price, surplus, and weighed
+  item labeling. Verification has not run yet.
+
 - Hardened retailer price matching after a real eight-ingredient Lenta query
   returned broccoli puree/mix and pepper bruschetta alongside loose produce.
   Exact observed prepared products now fail closed; the live audit on exact
