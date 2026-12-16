@@ -24,13 +24,15 @@ passed and produced 7 days / 21 meals / 31 needs. Whole-week price and budget
 affordability remain UNKNOWN because only a subset of needs have current exact
 package offers.
 
-Next parser task: use the official `storefront_product_details` weight fields
-(`isWeight`, `pricePerKgRegular`, `quantityUnit`, `saleLimit`) for weighed fruit
-and vegetables, with explicit price-per-kg display and sale-step math across
-the basket model/UI. A live alias-704 Gala apple response returned 119.99 ₽/kg
-and a 1 g step; it is not yet used by the application. Do not turn it into a
-fictional fixed pack. M4/MVP remain OPEN; no public signed release or physical
-device test is claimed.
+Next parser task: use the official `storefront_product_details` fields
+(`isWeight`, `weightGrams`, `pricePerKgRegular`, `saleLimit`) for weighed fruit
+and vegetables. Alias-704 Gala apples are 700 g per base quantity quantum at
+119.99 ₽/kg regular; `saleLimit` min/max/step are quantity quanta, not grams,
+and the public cart schema says price is per `weightGrams` quantum. One 700 g
+quantum is 83.99 ₽. These fields are not used by the app yet. Add quantity
+quantum rounding, min/max stock bounds and leftover grams to the basket model
+and UI, then confirm through live emulator and E2E tests. M4/MVP remain OPEN;
+no public signed release or physical-device test is claimed.
 
 ## 2026-12-16 · exact-SHA CI blocker and correction in progress
 

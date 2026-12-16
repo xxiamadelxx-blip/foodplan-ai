@@ -15,10 +15,12 @@
   M5 evidence [#16960565122](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960565122),
   ZIP SHA-256 `87899e7e8e9e845b69973ba184e78672b5dd7f2fa136d27f3daab35e9328718b`.
 - The official Lenta MCP product details expose a supported weighed-goods
-  path: `isWeight`, `quantityUnit`, `pricePerKgRegular`, and `saleLimit`.
-  A first-party Gala apple detail showed 119.99 ₽/kg and a 1 g step. This is
-  verified source capability, not app functionality yet; basket/UI support for
-  non-packaged weighed offers is the next parser task.
+  path: `isWeight`, `weightGrams`, `pricePerKgRegular`, and `saleLimit`. A
+  first-party Gala apple detail showed 700 g per quantity quantum and
+  119.99 ₽/kg regular. The MCP schema says sale steps are quantity quanta, not
+  grams, and the listed price is for one `weightGrams` quantum (83.99 ₽ for
+  this SKU). This is source capability, not app functionality yet; basket/UI
+  support for weighed offers is the next parser task.
 - Added an opt-in Android Emulator audit to the existing manual M4 workflow for the production
   VkusVill public-search adapter. It checks permitted live search behavior and
   exact per-item price plus named pack mass without retaining raw HTML. The

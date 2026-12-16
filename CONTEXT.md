@@ -30,14 +30,19 @@ remain 0 in this selected subset. M4 price gate
 passed, producing 7 days / 21 meals / 31 shopping needs while incomplete
 whole-week cost remains UNKNOWN.
 
-The next parser task is verified loose-weight pricing. Search cards omit the
-sale increment, but official `storefront_product_details` exposes `isWeight`,
-`pricePerKgRegular`, `quantityUnit`, and `saleLimit`. A public alias-704 Gala
-apple detail response identified 700 g display weight, 119.99 ₽/kg regular
-price, and a 1 g sale step. That source can support an exact weight quote after
-the basket model and UI represent weighed quantities; do not fake it as a fixed
-pack. M4 and MVP remain OPEN. Full shop/week coverage, physical-device QA,
-allergen label evidence, and public signed distribution are unverified.
+The next parser task is verified weighed-product pricing. Search cards omit
+the weight-sale fields, but official `storefront_product_details` exposes
+`isWeight`, `weightGrams`, `pricePerKgRegular` and `saleLimit`. A public
+alias-704 Gala apple detail returned 700 g per base quantity quantum,
+119.99 ₽/kg regular price, and `saleLimit` min 1 / max 80 / step 1. The official
+cart schema explicitly says these `step` values are quantity quanta, **not
+grams**; the detail's `price` is for one `weightGrams` quantum. Thus one
+700 g quantum costs 83.99 ₽, not 1 g and not an arbitrary per-gram amount.
+The source can support weighted package-equivalent quotes after the basket
+model handles quantum count, min/max and remainders; don't assume user can buy
+any arbitrary gram amount. M4 and MVP remain OPEN. Full shop/week coverage,
+physical-device QA, allergen label evidence, and public signed distribution
+are unverified.
 
 The previous Android attempt on `fa8a9f11` passed 151/152. Its only failure was
 a test predicate expecting both stores in a week seeded with only Magnit; the

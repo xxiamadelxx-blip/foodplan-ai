@@ -16,11 +16,13 @@ checkout, availability, nutrition or allergen claim.
 An additional read-only call to the official `storefront_product_details` for
 public alias 704 / Gala apple product 305270 returned `isWeight=true`,
 `quantityUnit=g`, `weightGrams=700`, `pricePerKgRegular=119.99` RUB and
-`saleLimit` min 1 / max 80 / step 1 (grams). The MCP schema documents that
-weighed-cart quantity must follow `saleLimit.step`; `stepGrams` is legacy.
-This confirms an exact source path for weighed produce. The Android app has
-not integrated this detail or weighed-basket math yet; do not treat the current
-14 fixed-package quotes as full coverage.
+`saleLimit` min 1 / max 80 / step 1. The official tool description says
+`saleLimit.min/max/step` are **quantity quanta, not grams**, and that `price`
+is for the `weightGrams` quantum. Therefore a purchase quantum is 700 g and
+costs 83.99 ₽ at the current regular price; `step=1` must not be interpreted as
+a one-gram sale step. `stepGrams` and `quantityUnit` are legacy fields. The
+Android app has not integrated this detail/quantum model yet; the current 14
+fixed-package quotes are not full coverage.
 
 The same exact SHA passed Android CI [#49707897500](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500):
 152/152 instrumentation and 31/31 emulator force-stop/cold-relaunch steps;
