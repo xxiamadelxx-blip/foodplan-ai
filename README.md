@@ -25,9 +25,13 @@ SHA `bfabd2b77392e412cd80a949439a55af295e18db`. На восьми потребн
 весовых товара с квантами, ценой и лимитами магазина. Это не полная корзина:
 общая стоимость недели остаётся UNKNOWN. Базовый Android CI #49715957902
 прошёл: 156/156 instrumentation tests, 31/31 emulator cold relaunch,
-static/JVM/debug APK и M2/M3 exports. Он предшествует stock-тесту. M6
-update/profile restore на эмуляторе прошёл в [run #49718920283](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49718920283);
-артефакт использует временную CI-подпись, публичный релиз остаётся заблокирован.
+static/JVM/debug APK и M2/M3 exports. Его первый PR-прогон выявил ошибочное
+обращение теста к несуществующему полю `stock`; убрал его, точный повтор
+ожидается. M4 production-week gate и public search прошли в
+[#49723445795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445795)
+и [#49723445828](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445828).
+M6 update/profile restore прошёл в [#49723445846](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445846);
+это временная CI-подпись, публичного APK нет.
 
 Тест границы остатка магазина уже добавлен; ожидается точный Android
 прогон. Затем проверю UI/cold launch и повторное обновление M6. См.

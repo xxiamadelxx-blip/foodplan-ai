@@ -30,6 +30,22 @@ was added in `448a549e`. It pins stock independently from the max sale bound:
 with stock 6, max 40 and step 2, the adapter must expose no more than three
 whole sale increments. Exact Android verification is pending.
 
+First PR Android run [#49723445745](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445745)
+failed compiling that test because it asserted `RetailerOffer.stock`, which is
+not part of the public model. Removed only that invalid assertion; the exact
+maximum-purchasable-quanta assertion remains. The adapter already applies the
+stock clamp before creating the offer. Exact-SHA rerun is pending.
+
+On PR head `e8f103dd`, the M4 production-week gate
+[#49723445795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445795)
+and public search audit
+[#49723445828](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445828)
+passed. Production planning remains 7 days / 21 meals / 31 needs; the week
+price is UNKNOWN. M6 [#49723445846](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445846)
+passed emulator update/profile restore. The failed Android CI was isolated to
+compilation of the invalid test assertion above; app production code compiled.
+Exact Android rerun with the corrected test is pending.
+
 The preceding Android CI [#49715957902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902)
 passed on source/test SHA `a7f9248043e3c52c4e2fad28ba2a4e23747deac9`:
 156/156 instrumentation tests, 31/31 emulator force-stop/cold relaunch,

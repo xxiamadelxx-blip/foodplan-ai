@@ -191,7 +191,6 @@ class LentaMcpPublicCatalogAdapterTest {
         val offer = adapter.toPackageOffers(result, "Санкт-Петербург", 100_000).single()
         assertEquals(1L, offer.minPurchasablePacks)
         assertEquals(3L, offer.maxPurchasablePacks)
-        assertEquals(3L, offer.stock)
     }
 
     @Test fun incompleteFirstWeightDetailsDoNotHideNextValidCandidate() = runBlocking {

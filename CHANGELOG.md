@@ -13,10 +13,18 @@
   stock-limit instrumentation test. M6 update/profile restore is being rerun
   alone as `#49718920283` after the previous concurrent-emulator attempt showed
   Android's app-not-responding dialog.
+- PR Android CI `#49723445745` caught a test-only compile error in the new stock
+  regression: `RetailerOffer` does not expose `stock`. Removed that assertion;
+  the test still checks the computed maximum of three purchasable quanta. The
+  fixed exact-SHA rerun is pending.
 - M6 run `#49718920283` passed serially on `bb35e7b5`: previous-version APK
   installed, updated in place and restored the profile on API 35. Its artifact
   uses an ephemeral signer and is not a public release; durable signing remains
   BLOCKED.
+- On PR head `e8f103dd`, M4 production-week gate `#49723445795`, public search
+  audit `#49723445828`, and M6 update/profile restore `#49723445846` passed.
+  The Android CI `#49723445745` failed only on the invalid test reference,
+  which was removed; exact rerun is pending.
 
 - Implemented a Lenta weighed-sale path pending verification: the Android adapter checks first-party
   product details against the exact search item and selected branch, reconciles

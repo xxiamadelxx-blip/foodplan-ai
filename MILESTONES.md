@@ -20,8 +20,10 @@ M5 artifact [#16962504958](https://github.com/xxiamadelxx-blip/foodplan-ai/actio
 SHA-256 `f28044ce5985fb0c052944fc0396f628b683328d408acdab8acbc94e5d489066`.
 
 The stock-bound regression is now added in `448a549e`: six available quanta,
-max 40 and step 2 must cap the offer at three sale increments. It was added
-after that CI, so exact-SHA Android verification remains required. M6
+max 40 and step 2 must cap the offer at three sale increments. PR CI
+#49723445745 caught a test-only compile error because `RetailerOffer` has no
+`stock` property. Removed the invalid assertion; the test retains its public
+maximum-purchasable-quanta assertion. Exact verification remains required. M6
 update/profile restore passed serially on `bb35e7b5` in
 [#49718920283](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49718920283):
 previous-version install, in-place update and profile restore passed on the
@@ -30,6 +32,16 @@ release signing remains BLOCKED. The earlier concurrent-emulator attempt showed
 ANR; serial retry passed. Next update the existing PR branch and run Android CI
 on the exact SHA containing the stock-bound test. M4/MVP remain OPEN; full-week
 price is UNKNOWN.
+
+On PR head `e8f103dd`, M4 production-week gate
+[#49723445795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445795)
+and public search audit [#49723445828](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445828)
+passed. The planner output remains 7 days / 21 meals / 31 needs; weekly cost
+is UNKNOWN. M6 [#49723445846](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445846)
+also passed previous-version update and profile restore. Android CI
+[#49723445745](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445745)
+failed only compiling the new test's invalid `RetailerOffer.stock` assertion;
+the assertion has been removed. The corrected exact Android rerun is pending.
 
 ## 2026-12-16 · M4 weighted Lenta sale quantum integration · verification pending
 

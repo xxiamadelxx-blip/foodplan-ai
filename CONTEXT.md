@@ -17,7 +17,10 @@ Total weekly cost remains UNKNOWN.
 
 Regression `branchStockClampsWeightedSaleQuantaBeforeApplyingStep` was added
 in `448a549e`: MCP `stock=6`, `saleLimit.max=40` and `step=2` must yield at most
-three purchasable increments. Prior exact Android CI
+three purchasable increments. Exact PR CI #49723445745 caught an invalid test
+assertion against a nonexistent `RetailerOffer.stock` property; removed it,
+leaving the public `maxPurchasablePacks == 3` assertion. This correction awaits
+exact CI. Prior exact Android CI
 [#49715957902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902)
 passed on SHA `a7f9248043e3c52c4e2fad28ba2a4e23747deac9`: 156/156
 instrumentation tests, 31/31 M5 emulator force-stop/cold relaunch, static/JVM,
@@ -34,6 +37,15 @@ is not a distributable release; permanent signing remains BLOCKED. The earlier
 M6 attempt that overlapped emulator workflows showed an Android ANR dialog;
 the serial retry passed. Exact-SHA Android CI with the stock-bound test is next.
 Do not mark the weighted parser or M4 complete from the live query alone.
+
+PR M4 production-week gate [#49723445795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445795)
+and public search audit [#49723445828](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445828)
+passed on `e8f103dd`. The planner still exports 7 days / 21 meals / 31 needs;
+weekly cost remains UNKNOWN. M6 also passed on that head:
+[#49723445846](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445846),
+including previous-version update and profile restore. Android CI failed only
+compiling the invalid `stock` property in the new test; the corrected exact-SHA
+rerun is pending.
 
 ## Current implementation in progress · Lenta weighed sales · 2026-12-16
 
