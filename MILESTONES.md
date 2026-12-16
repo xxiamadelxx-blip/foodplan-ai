@@ -13,11 +13,12 @@ completed `OK (1 test)`; these results do not cover all 31 weekly needs and do
 not prove full-week affordability. The separate #49715957902 Android CI run
 passed static/JVM/APK/M2/M3, with UI emulator smoke still running.
 
-The next independent regression pins store stock semantics: six available
-quanta, max 40 and step 2 must cap the offer at three sale increments. Then
-run Android CI on the exact updated SHA, inspect actual UI screenshots and
-force-stop evidence, and rerun M6 update/profile restore serially. M4/MVP stay
-OPEN; full basket price is UNKNOWN.
+The stock-bound regression is now added in `448a549e`: six available quanta,
+max 40 and step 2 must cap the offer at three sale increments. Exact-SHA
+Android CI must still run. After the prior emulator smoke exits, inspect its UI
+screenshots and force-stop evidence, run CI on the exact updated SHA, then
+rerun M6 update/profile restore serially. M4/MVP stay OPEN; full basket price
+is UNKNOWN.
 
 ## 2026-12-16 · M4 weighted Lenta sale quantum integration · verification pending
 

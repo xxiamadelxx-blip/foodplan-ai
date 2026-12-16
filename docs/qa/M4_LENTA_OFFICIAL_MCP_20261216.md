@@ -25,7 +25,8 @@ cost remains UNKNOWN. The source archive download returned HTTP 403 from the
 artifact host, so the retained workflow log is the available parsed-only
 evidence for this run.
 
-The follow-up regression pins stock independently from the max sale bound:
+The follow-up regression `branchStockClampsWeightedSaleQuantaBeforeApplyingStep`
+was added in `448a549e`. It pins stock independently from the max sale bound:
 with stock 6, max 40 and step 2, the adapter must expose no more than three
 whole sale increments. Exact Android verification is pending.
 

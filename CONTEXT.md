@@ -15,13 +15,13 @@ from 250 g to 1,000 g, with current per-quantum prices and branch stock/sale
 limits. This is live parser evidence, not a complete weekly basket quote.
 Total weekly cost remains UNKNOWN.
 
-The next verification adds a regression where MCP `stock=6`, `saleLimit.max=40`
-and `step=2` must yield at most three purchasable sale increments. Exact Android
-UI/OS smoke run #49715957902 is still running on the prior code/test tree;
-its static/JVM/APK/M2/M3 job passed. After the stock-bound test, rerun exact-SHA
-Android CI, inspect screenshots and restart proof, then rerun the M6 update
-check without concurrent emulator load. Do not mark the weighted parser or M4
-complete from the live query alone.
+Regression `branchStockClampsWeightedSaleQuantaBeforeApplyingStep` was added
+in `448a549e`: MCP `stock=6`, `saleLimit.max=40` and `step=2` must yield at most
+three purchasable increments. Exact Android UI/OS smoke run #49715957902 is
+still running on its prior code/test tree; its static/JVM/APK/M2/M3 job passed.
+After it exits, run exact-SHA Android CI, inspect screenshots and restart proof,
+then rerun M6 update/profile restore without concurrent emulator load. Do not
+mark the weighted parser or M4 complete from the live query alone.
 
 ## Current implementation in progress · Lenta weighed sales · 2026-12-16
 
