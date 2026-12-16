@@ -1,5 +1,24 @@
 # FoodPlan AI · MILESTONES
 
+## Current continuation · live weighted Lenta parser · 2026-12-16
+
+Production adapter run [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398)
+passed its API 35 Android live test on SHA
+`92ea78deebc6e0f8b824f6ed97b9e2d13d496b27` against official public alias 704.
+It issued eight searches from the production weekly planner, parsed 27
+candidates and returned 18 exact-price offers. Four are first-party weighed
+offers: Gala apples (700 g / 83.99 ₽ quantum), bananas (1,000 g / 149.99 ₽),
+broccoli (300 g / 78 ₽), and cabbage (2,500 g / 89.98 ₽). The live audit
+completed `OK (1 test)`; these results do not cover all 31 weekly needs and do
+not prove full-week affordability. The separate #49715957902 Android CI run
+passed static/JVM/APK/M2/M3, with UI emulator smoke still running.
+
+The next independent regression pins store stock semantics: six available
+quanta, max 40 and step 2 must cap the offer at three sale increments. Then
+run Android CI on the exact updated SHA, inspect actual UI screenshots and
+force-stop evidence, and rerun M6 update/profile restore serially. M4/MVP stay
+OPEN; full basket price is UNKNOWN.
+
 ## 2026-12-16 · M4 weighted Lenta sale quantum integration · verification pending
 
 Implementation SHA [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a),

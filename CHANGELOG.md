@@ -1,5 +1,17 @@
 # Unreleased · 2026-12-16
 
+- The production Lenta weighted-sale adapter passed a live API 35 Android run
+  (`#49716854398`, SHA `92ea78de`). It queried eight needs from the real weekly
+  planner, parsed 27 candidates and returned 18 exact-price offers, including
+  four weighed quanta with limits for branch 704. Full-week price coverage is
+  still UNKNOWN. Added a separate instrumentation regression for stock=6,
+  max=40 and step=2; exact Android CI for that new test is pending.
+- The full Android CI `#49715957902` passed static/JVM/APK and M2/M3 evidence
+  on its exact SHA; emulator UI/cold-restart work is still in progress. An M6
+  update attempt showed Android's app-not-responding dialog while other
+  emulator workflows ran concurrently; repeat it serially before classifying
+  it as an app defect or accepting the update check.
+
 - Implemented a Lenta weighed-sale path pending verification: the Android adapter checks first-party
   product details against the exact search item and selected branch, reconciles
   sale quanta with weight, limits, stock, and unit price, and uses the regular

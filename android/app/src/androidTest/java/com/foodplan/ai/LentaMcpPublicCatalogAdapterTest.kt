@@ -168,6 +168,32 @@ class LentaMcpPublicCatalogAdapterTest {
         assertEquals(750L, quote.remainderGrams)
     }
 
+    @Test fun branchStockClampsWeightedSaleQuantaBeforeApplyingStep() = runBlocking {
+        val appleNeed = ShoppingNeed(OfflineRecipes.ingredients.getValue("apple"), 650, 1)
+        val apple = JSONObject().put("id", 305270L).put("name", "Яблоки Гала, весовые")
+            .put("url", "https://lenta.com/product/yabloki-gala-ves-305270/")
+            .put("price", 83.99).put("priceRegular", 83.99).put("priceType", "promo")
+            .put("package", "Весовой товар").put("stock", 6)
+        val detail = JSONObject().put("ok", true).put("data", JSONObject()
+            .put("storeId", 704).put("item", JSONObject()
+                .put("id", 305270L).put("name", "Яблоки Гала, весовые")
+                .put("url", "https://lenta.com/product/yabloki-gala-ves-305270/")
+                .put("isWeight", true).put("quantityUnit", "g").put("weightGrams", 700)
+                .put("price", 83.99).put("priceRegular", 83.99).put("priceType", "promo")
+                .put("pricePerKg", 119.99).put("pricePerKgRegular", 119.99).put("stock", 6)
+                .put("saleLimit", JSONObject().put("min", 2).put("max", 40).put("step", 2))))
+        val adapter = LentaMcpPublicCatalogAdapter(postJson = { request ->
+            if (request.getJSONObject("params").getString("name") == "storefront_products_search")
+                response(JSONArray().put(apple)) else rpcText(detail)
+        }, waitBetweenCalls = { })
+
+        val result = adapter.scan(listOf(appleNeed), "Санкт-Петербург", 704)
+        val offer = adapter.toPackageOffers(result, "Санкт-Петербург", 100_000).single()
+        assertEquals(1L, offer.minPurchasablePacks)
+        assertEquals(3L, offer.maxPurchasablePacks)
+        assertEquals(3L, offer.stock)
+    }
+
     @Test fun incompleteFirstWeightDetailsDoNotHideNextValidCandidate() = runBlocking {
         val appleNeed = ShoppingNeed(OfflineRecipes.ingredients.getValue("apple"), 650, 1)
         fun searchItem(id: Long) = JSONObject().put("id", id).put("name", "Яблоки Гала, весовые")

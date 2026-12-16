@@ -2,6 +2,27 @@
 
 **Дата последнего уточнения: 2026-12-16. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
+## Latest continuation checkpoint · 2026-12-16
+
+The weighted Lenta parser passed its first production Android live audit on
+API 35 at public alias `704` in Saint Petersburg, run
+[#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398),
+on source/test SHA `92ea78deebc6e0f8b824f6ed97b9e2d13d496b27`. The production
+week supplied eight ingredient queries; the adapter parsed 27 candidates,
+returned 18 exact-price offers, including four verified weighed offers
+(apple, banana, broccoli and cabbage). The logged weighed sale quanta ranged
+from 250 g to 1,000 g, with current per-quantum prices and branch stock/sale
+limits. This is live parser evidence, not a complete weekly basket quote.
+Total weekly cost remains UNKNOWN.
+
+The next verification adds a regression where MCP `stock=6`, `saleLimit.max=40`
+and `step=2` must yield at most three purchasable sale increments. Exact Android
+UI/OS smoke run #49715957902 is still running on the prior code/test tree;
+its static/JVM/APK/M2/M3 job passed. After the stock-bound test, rerun exact-SHA
+Android CI, inspect screenshots and restart proof, then rerun the M6 update
+check without concurrent emulator load. Do not mark the weighted parser or M4
+complete from the live query alone.
+
 ## Current implementation in progress · Lenta weighed sales · 2026-12-16
 
 Committed implementation SHA

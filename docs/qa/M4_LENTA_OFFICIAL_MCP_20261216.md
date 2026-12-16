@@ -1,5 +1,34 @@
 # M4 · Lenta Tech official MCP storefront
 
+## Latest exact-SHA production adapter audit · 2026-12-16
+
+Run [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398)
+passed the read-only policy/parser job and the production Android adapter test
+on API 35, SHA `92ea78deebc6e0f8b824f6ed97b9e2d13d496b27`. Against the selected
+public alias `704` in Saint Petersburg, the actual planner supplied eight
+ingredient needs. The adapter parsed 27 candidates and returned 18 exact-price
+offers, including four first-party weighed sale offers:
+
+| Ingredient | Public item | Sale quantum | Price per quantum | Maximum quanta |
+|---|---|---:|---:|---:|
+| Apple | Яблоки Гала, весовые | 700 g | 83.99 ₽ | 80 |
+| Banana | Бананы, весовые | 1,000 g | 149.99 ₽ | 5 |
+| Broccoli | Капуста брокколи замороженная, весовая | 300 g | 78.00 ₽ | 7 |
+| Cabbage | Капуста белокочанная, весовая | 2,500 g | 89.98 ₽ | 30 |
+
+The Android instrumentation output was `OK (1 test)` with
+`INSTRUMENTATION_CODE: -1`. This is evidence that the production app queried
+official read-only search/details tools and parsed measured quantum/price/limits
+for those results. It does not cover all 31 weekly needs, calculate a complete
+weekly total, establish checkout price, or prove affordability. Full basket
+cost remains UNKNOWN. The source archive download returned HTTP 403 from the
+artifact host, so the retained workflow log is the available parsed-only
+evidence for this run.
+
+The follow-up regression pins stock independently from the max sale bound:
+with stock 6, max 40 and step 2, the adapter must expose no more than three
+whole sale increments. Exact Android verification is pending.
+
 ## Weighted sale quantum implementation · verification pending
 
 Implementation code/test SHA
