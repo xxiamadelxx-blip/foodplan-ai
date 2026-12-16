@@ -1,15 +1,15 @@
 # FoodPlan AI · MILESTONES
 
-## 2026-12-16 · live Android parser evidence on exact SHA `89b4d1c8`
+## 2026-12-16 · parser hardening on exact SHA `add74f51`
 
 Current checkout `codex/foodplan-store-e2e-4e83` is based on
 `origin/m4/integrated-retail-20261022` at
-[`89b4d1c8cbc4a35fe8e65c77f1ff4a03935956e2`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/89b4d1c8cbc4a35fe8e65c77f1ff4a03935956e2);
+[`add74f5187d3d7a4efe6d4ef7838b60b58bc708c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/add74f5187d3d7a4efe6d4ef7838b60b58bc708c);
 the older dirty checkout is preserved. Per owner direction, environment failures
 must trigger another authorized route, not a stop or a policy bypass.
 
-New work in progress adds an opt-in Android Emulator job to the existing
-registered M4 manual workflow. It invokes production `VkusvillPublicSearchAdapter`
+The existing registered M4 manual workflow now has an opt-in Android Emulator
+job. It invokes production `VkusvillPublicSearchAdapter`
 against real public pages and reads only robots-permitted `/search/?q=...` and
 `robots.txt`, uses the adapter's minimum crawl delay, asserts a typed
 exact-mass/visible per-item quote, records candidate metadata without HTML, and
@@ -27,8 +27,18 @@ searches complete, **13 cards / 11 exact per-item-price + named-mass offers**.
 The test asserts availability is UNKNOWN. Artifact
 [#16945706017](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49679436849/artifacts/16945706017),
 digest `5f1cf4f5e593d8e7eb02b8e62159e8ef949a91cac6937a56c83e4f5a6cc694ff`.
-Current standard Android CI static/JVM passed; its emulator UI smoke is still
-running. Detailed boundaries: [`M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md`](docs/qa/M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md).
+The `89b4d1c8` standard Android CI run was canceled during UI smoke when the
+follow-up commit was pushed; its static/JVM + debug APK job had passed. Current
+Android CI [#49681556796](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681556796)
+passed static/JVM + debug APK, **143/143 Android instrumentation tests**, and
+**31/31 emulator force-stop/cold-relaunch steps**. M5 evidence artifact
+[#16948401238](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681556796/artifacts/16948401238),
+ZIP SHA-256 `56cb6a28245110d4c9873be28741936380657465b3cf5242e738286ae7c0953f`;
+actual UI screenshot artifact
+[#16948685008](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681556796/artifacts/16948685008),
+ZIP SHA-256 `4d69d74d7bcbe02adfa6b329346c4cd0bb2cc341efb0f3114409037e1bb16394`.
+Emulator only, no physical-device claim. Detailed parser boundaries:
+[`M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md`](docs/qa/M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md).
 
 The live Magnit workflow [#49676884913](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676884913)
 passed on base SHA `5f227c26`: 35/35 official pages yielded public price
@@ -46,18 +56,58 @@ The 37-category public VkusVill candidate scan found 897 links, but it does not
 prove package identity or price. Perekrestok/5ka/Lenta direct checks returned
 403 in this environment. 5ka's public user agreement prohibits automated
 scripts that alter/accelerate site use. These sources are not treated as
-approved, and no access controls are bypassed. Next: advance the production
+approved for direct website scraping, and no access controls are bypassed.
+Lenta's separately published official MCP storefront is described below. Next: advance the production
 parser's verified candidate-to-basket path while independently closing eligible
 exact package and unit-conversion gaps. M4 remains OPEN; do not resume recipe
 catalog expansion.
 
-**Immediate parser hardening:** live VkusVill output exposed that the generic
-oats alias accepts crunchy honey cereal as an indicative plain-oats price.
-Fail closed for sweetened/flavored/crunchy oat products in price matching while
-keeping them visible as search candidates. Added JVM, Android fixture, and
-live-emulator negative assertions. This follow-up is pending exact-SHA CI; do not
-use the prior 11-offer output as proof that every candidate is a valid plain
-oats equivalent.
+**Parser hardening PASS:** live VkusVill output exposed that the generic oats
+alias accepted crunchy honey cereal as an indicative plain-oats price. The price
+matcher now rejects honey/sugar/chocolate/nut/fruit and crunchy prepared variants
+while keeping them visible as candidates. JVM and Android fixture tests were
+added. Exact SHA `add74f51` live run [#49681572419](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681572419)
+passed **1/1 instrumentation**, two searches, 13 candidates and **10 valid
+package offers** (one less than the prior unsafe output). Artifact
+[#16947046705](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681572419/artifacts/16947046705),
+digest `e2996c135638ed79ddcd71fb5d08f90ced7f1ff2b6d4e07f2c8945c85070f79b`.
+The live workflow's read-only policy tests passed. Standard Android CI
+[#49681556796](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681556796)
+passed **143/143 instrumentation** and **31/31 cold-relaunch steps** on the
+emulator. Detailed QA:
+[`M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md`](docs/qa/M4_VKUSVILL_ANDROID_LIVE_ADAPTER_20261216_89B4D1C8.md).
+
+## 2026-12-16 · add a public Russian-store source through the retailer's MCP
+
+Direct research and live read-only protocol discovery confirmed Lenta Tech's
+official `https://mcp.lenta.com/mcp` exposes a public storefront directory,
+public-address resolution, and product search scoped to the returned `aliasId`.
+Its first-party announcement and tool schemas explicitly describe current price,
+pack, stock, loyalty-card price type, and product details. A sample Saint
+Petersburg public shop code `0704` resolved to `aliasId=704`; product search
+returned exact named packs, visible current/regular prices and stock counts.
+This verifies the source interface only, not the FoodPlan app integration or a
+complete basket.
+
+The app now has a read-only Android connector and a branch picker in Products
+settings. Users choose a public store address from the retailer directory; the
+app resolves the selected store, calls only `storefront_products_search`, and
+stores quotes tied to that branch ID. Changing branch or city clears those
+quotes. It never uses a home address, user profile, cart-link tool, token, or
+raw response archive. Fixed-pack offers require the title's mass to agree with
+the MCP `package` field. A card-only price is conservatively replaced with the
+regular price; exact stock counts become branch-time availability and are not
+checkout guarantees.
+
+**Acceptance pending exact SHA:** deterministic Android adapter fixtures cover
+pricing type, branch identity, package mismatch, processed-food mismatches,
+incomplete requests and store resolution. UI and DataStore tests cover Products
+integration and branch-scoped persistence. The registered manual workflow now
+has `lenta_mcp_live=true` for a production-code Android emulator query. Run
+static/JVM + debug APK + normal UI smoke on the exact pushed commit, then run
+that live emulator check and independently record its parsed-only artifact.
+M4 stays OPEN until these pass; M4/MVP also remain OPEN for complete weekly
+coverage and other documented blockers.
 
 ## 2026-12-15 · previous fully verified checkpoint
 

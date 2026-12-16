@@ -72,6 +72,12 @@ fun FoodPlanApp(
             },
             pantryGrams = loaded.pantryGrams,
             pantryItems = loaded.pantryItems,
+            selectedLentaStore = loaded.selectedLentaStore,
+            onSaveLentaStoreSelection = { selection, completed ->
+                scope.launch {
+                    completed(runCatching { store.saveSelectedLentaStore(selection) }.isSuccess)
+                }
+            },
             onSavePantryGrams = { ingredientId, grams ->
                 scope.launch { store.savePantryGrams(ingredientId, grams) }
             },

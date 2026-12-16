@@ -62,6 +62,8 @@ fun FoodPlanHomeScreen(
     onAddConfirmedPurchaseToPantry: (
         String, String, Int, (Boolean) -> Unit
     ) -> Unit = { _, _, _, completed -> completed(false) },
+    selectedLentaStore: SelectedLentaStore? = null,
+    onSaveLentaStoreSelection: (SelectedLentaStore, (Boolean) -> Unit) -> Unit = { _, done -> done(false) },
     retailerOffers: List<RetailerOffer> = emptyList(),
     manualPrices: Map<String, Long> = emptyMap(),
     manualPricePackGrams: Map<String, Int> = emptyMap(),
@@ -101,7 +103,12 @@ fun FoodPlanHomeScreen(
     /** Injectable only for isolated UI tests; ordinary users always get
      * the real built-in HTTP/robots adapter, no manual catalog action. */
     automaticPriceSource: suspend (List<ShoppingNeed>, String) -> MagnitAutoPriceResult =
-        { needs, selectedCity -> MagnitAutomaticPriceAdapter().scan(needs, selectedCity) }
+        { needs, selectedCity -> MagnitAutomaticPriceAdapter().scan(needs, selectedCity) },
+    /** Isolated UI tests inject parsed data; normal users use the official read-only MCP. */
+    lentaSearchSource: suspend (List<ShoppingNeed>, String, Long) -> LentaPublicSearchResult =
+        { needs, selectedCity, aliasId ->
+            LentaMcpPublicCatalogAdapter().scan(needs, selectedCity, aliasId)
+        }
 ) {
     var page by remember { mutableIntStateOf(0) }
     val expiredPantryGrams = PantryInventory.expiredGrams(pantryItems)
@@ -284,6 +291,11 @@ fun FoodPlanHomeScreen(
     var completedSearchKey by remember { mutableStateOf<String?>(null) }
     var lastSearchFinishedAtMs by remember { mutableLongStateOf(0L) }
     var lastSearchComplete by remember { mutableStateOf(false) }
+    var lentaSearchResult by remember { mutableStateOf<LentaPublicSearchResult?>(null) }
+    var lentaSearchLoading by remember { mutableStateOf(false) }
+    var completedLentaSearchKey by remember { mutableStateOf<String?>(null) }
+    var lastLentaSearchFinishedAtMs by remember { mutableLongStateOf(0L) }
+    var lastLentaSearchComplete by remember { mutableStateOf(false) }
     val currentShopping = (visiblePlan as? PlanningResult.Success)?.shopping.orEmpty()
     val automaticShoppingKey = AutomaticRetailScanPolicy.shoppingKey(
         profile.city, currentShopping
@@ -407,6 +419,55 @@ fun FoodPlanHomeScreen(
         } finally {
             withContext(NonCancellable + Dispatchers.Main.immediate) {
                 publicSearchLoading = false
+            }
+        }
+    }
+
+
+    LaunchedEffect(page, profile.city, profile.stores, currentShopping, selectedLentaStore) {
+        val selected = selectedLentaStore?.takeIf {
+            it.city.equals(profile.city.trim(), ignoreCase = true) && it.aliasId > 0L
+        }
+        val key = selected?.let {
+            "${it.city}|${it.aliasId}|" + currentShopping.filter { need -> need.grams > 0 }
+                .joinToString(";") { need -> "${need.ingredient.id}:${need.grams}" }
+        }
+        if (page != 0 || !automaticCatalogReadingEnabled || "Лента" !in profile.stores ||
+            selected == null || currentShopping.none { it.grams > 0 }) {
+            lentaSearchResult = null
+            lentaSearchLoading = false
+            if (selected == null || "Лента" !in profile.stores) {
+                completedLentaSearchKey = null
+                lastLentaSearchFinishedAtMs = 0L
+                lastLentaSearchComplete = false
+            }
+            return@LaunchedEffect
+        }
+        val shoppingKey = requireNotNull(key)
+        if (!PublicSearchRefreshPolicy.shouldRescan(
+                shoppingKey = shoppingKey,
+                previousKey = completedLentaSearchKey,
+                lastFinishedEpochMs = lastLentaSearchFinishedAtMs,
+                previousComplete = lastLentaSearchComplete,
+                nowEpochMs = System.currentTimeMillis()
+            )) return@LaunchedEffect
+        lentaSearchResult = null
+        lentaSearchLoading = true
+        try {
+            val result = withContext(Dispatchers.IO) {
+                lentaSearchSource(currentShopping, profile.city, selected.aliasId)
+            }
+            withContext(Dispatchers.Main.immediate) {
+                val observedAt = System.currentTimeMillis()
+                result.toPackageOffers(profile.city, observedAt).forEach(onSaveRetailerOffer)
+                lentaSearchResult = result
+                completedLentaSearchKey = shoppingKey
+                lastLentaSearchFinishedAtMs = System.currentTimeMillis()
+                lastLentaSearchComplete = result.complete
+            }
+        } finally {
+            withContext(NonCancellable + Dispatchers.Main.immediate) {
+                lentaSearchLoading = false
             }
         }
     }
@@ -553,6 +614,10 @@ fun FoodPlanHomeScreen(
                     profile, pantryGrams, retailerOffers, visiblePlan,
                     onSaveProfile, automaticMealChanges,
                     publicSearchResult, publicSearchLoading,
+                    selectedLentaStore = selectedLentaStore,
+                    onSaveLentaStoreSelection = onSaveLentaStoreSelection,
+                    lentaSearchResult = lentaSearchResult,
+                    lentaSearchLoading = lentaSearchLoading,
                     manualPrices = manualPrices,
                     manualPricePackGrams = manualPricePackGrams,
                     manualPricePackUnits = manualPricePackUnits,
@@ -1439,6 +1504,10 @@ private fun GroceriesHome(
     automaticMealChanges: Int = 0,
     publicSearchResult: PublicSearchDiscovery? = null,
     publicSearchLoading: Boolean = false,
+    selectedLentaStore: SelectedLentaStore? = null,
+    onSaveLentaStoreSelection: (SelectedLentaStore, (Boolean) -> Unit) -> Unit = { _, done -> done(false) },
+    lentaSearchResult: LentaPublicSearchResult? = null,
+    lentaSearchLoading: Boolean = false,
     manualPrices: Map<String, Long> = emptyMap(),
     manualPricePackGrams: Map<String, Int> = emptyMap(),
     manualPricePackUnits: Map<String, PurchasePack> = emptyMap(),
@@ -1507,7 +1576,8 @@ private fun GroceriesHome(
     }
     val chosenReady = WeeklyBudget.parse(budgetInput) != null &&
         cityInput.trim().length >= 2 && selectedStores.isNotEmpty() &&
-        maxStoreVisits in 1..selectedStores.size && shop in selectedStores
+        maxStoreVisits in 1..selectedStores.size && shop in selectedStores &&
+        ("Лента" !in selectedStores || selectedLentaStore?.city.equals(cityInput.trim(), true))
     val profileMatches = profile.budgetRub == budgetInput &&
         profile.city == cityInput.trim() && profile.stores == selectedStores &&
         profile.maxStoreVisits == maxStoreVisits
@@ -1591,6 +1661,14 @@ private fun GroceriesHome(
             onMaxStoreVisits = { maxStoreVisits = it },
             onPriceEntryStore = { shop = it }
         )
+        if ("Лента" in selectedStores) {
+            Spacer(Modifier.height(8.dp))
+            LentaStorePicker(
+                city = cityInput,
+                selectedStore = selectedLentaStore,
+                onSelected = onSaveLentaStoreSelection
+            )
+        }
         Button(
             enabled = chosenReady && !savingShoppingChoices,
             onClick = {
@@ -1656,10 +1734,16 @@ private fun GroceriesHome(
                     Text("Примерные цены сети. Без адреса и подтверждения наличия.",
                         style = MaterialTheme.typography.bodySmall)
                 } else if (shop == "ВкусВилл") {
-                    Text("Открытый каталог ВкусВилла сейчас даёт только названия " +
-                        "товаров. Автоматическое получение цен для этого магазина " +
-                        "пока не подключено: сумма корзины неизвестна.",
+                    Text("ВкусВилл: цена учитывается только для видимой карточки с " +
+                        "однозначным названием и массой упаковки; наличие и цена на кассе " +
+                        "не подтверждены.",
                         modifier = Modifier.testTag("home-retailer-price-not-supported"),
+                        style = MaterialTheme.typography.bodySmall)
+                } else if (shop == "Лента") {
+                    Text("Цены берутся из каталога выбранного магазина Ленты. " +
+                        "Остаток относится к выбранной точке на момент запроса; " +
+                        "checkout-цена не подтверждена.",
+                        modifier = Modifier.testTag("home-lenta-price-status"),
                         style = MaterialTheme.typography.bodySmall)
                 } else {
                     // Never take another shop's SKU/price just to fill the
@@ -1773,6 +1857,24 @@ private fun GroceriesHome(
                     Text(publicSearchResult?.message.orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error)
+                } else if (shop == "Лента" && selectedLentaStore?.city.equals(profile.city, true) && lentaSearchLoading) {
+                    Text("Проверяем цены и остатки в выбранном магазине Ленты…",
+                        modifier = Modifier.testTag("home-lenta-search-loading"),
+                        style = MaterialTheme.typography.bodySmall)
+                } else if (shop == "Лента" && lentaSearchResult?.message != null) {
+                    Text(lentaSearchResult.message.orEmpty(),
+                        modifier = Modifier.testTag("home-lenta-search-message"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error)
+                } else if (shop == "Лента" && selectedLentaStore?.city.equals(profile.city, true) &&
+                    lentaSearchResult?.complete == true) {
+                    val offerCount = lentaSearchResult.productsByIngredient.values.sumOf { candidates ->
+                        candidates.count { it.packageGrams != null && it.priceKopeks != null }
+                    }
+                    Text("В выбранной точке найдены карточки с точной массой и ценой: " +
+                        "$offerCount. Наличие проверяется по отдельным строкам каталога.",
+                        modifier = Modifier.testTag("home-lenta-search-complete"),
+                        style = MaterialTheme.typography.bodySmall)
                 }
                 Text("Продукты на 7 дней", style = MaterialTheme.typography.titleLarge)
                 if (selectedStores.size > 1) {

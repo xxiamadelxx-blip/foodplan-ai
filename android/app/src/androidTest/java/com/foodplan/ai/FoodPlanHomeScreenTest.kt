@@ -1084,6 +1084,56 @@ class FoodPlanHomeScreenTest {
             substring = true).assertExists()
         rule.onNodeWithText("Продукты на 7 дней").assertExists()
     }
+
+    @Test fun selectedLentaBranchFeedsOnlyItsTypedPackQuoteIntoGroceries() {
+        val lentaProfile = profile.copy(stores = setOf("Лента"))
+        val branch = SelectedLentaStore(704, "0704", "Санкт-Петербург",
+            "пр-т Юрия Гагарина 71 лит.А")
+        val saved = mutableStateOf(emptyList<com.foodplan.domain.RetailerOffer>())
+        val live = LentaPublicSearchResult(
+            productsByIngredient = mapOf("oats" to listOf(LentaPublicProduct(
+                ingredientId = "oats", id = 32248,
+                name = "Хлопья овсяные ЯСНО СОЛНЫШКО, 500г",
+                url = "https://lenta.com/product/hlopya-ovsyanye-500g-32248/",
+                packageGrams = 500, priceKopeks = 4_999, stock = 6
+            ))),
+            queriedIngredients = 1,
+            totalIngredients = 1,
+            complete = true,
+            message = null,
+            selectedStoreAliasId = 704
+        )
+        rule.setContent {
+            MaterialTheme {
+                FoodPlanHomeScreen(
+                    lentaProfile,
+                    emptyMap(),
+                    retailerOffers = saved.value,
+                    selectedLentaStore = branch,
+                    onSaveRetailerOffer = { offer ->
+                        saved.value = saved.value.filterNot { it.productUrl == offer.productUrl } + offer
+                    },
+                    automaticCatalogReadingEnabled = true,
+                    lentaSearchSource = { _, _, aliasId ->
+                        assertEquals(704L, aliasId)
+                        live
+                    }
+                )
+            }
+        }
+        awaitPlanSettled()
+        rule.waitUntil(timeoutMillis = 45_000) {
+            saved.value.any { it.storeName == "Лента" && it.storeLocationId == "704" }
+        }
+        rule.onNodeWithTag("home-lenta-search-complete")
+            .assertTextContains("точной массой и ценой", substring = true)
+        rule.onNodeWithTag("home-lenta-price-status")
+            .assertTextContains("выбранного магазина Ленты", substring = true)
+        rule.runOnIdle {
+            assertEquals(4_999L, saved.value.single { it.storeName == "Лента" }.priceKopeks)
+        }
+    }
+
     @Test fun replacementShowsExistingGroceriesAndRecalculatedNewItems() {
         rule.setContent {
             MaterialTheme {

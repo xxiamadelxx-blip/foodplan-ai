@@ -27,6 +27,8 @@ import com.foodplan.domain.PreparedMealAccounting
 import com.foodplan.domain.KitchenEquipment
 import com.foodplan.domain.PurchasePack
 import com.foodplan.domain.PurchaseUnit
+import com.foodplan.domain.RetailerOffer
+import com.foodplan.domain.ListingAvailability
 import com.foodplan.domain.M3ActualWeekExport
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -40,6 +42,38 @@ import org.junit.runner.RunWith
 /** Runs on a real Android runtime, validating DataStore durability across store instances. */
 @RunWith(AndroidJUnit4::class)
 class ProfilePersistenceTest {
+    @Test fun selectedLentaBranchAndItsPriceOffersAreScopedAcrossStoreChanges() = runBlocking {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "lenta-store-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolated = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        val firstStore = SelectedLentaStore(704, "0704", "Санкт-Петербург",
+            "пр-т Юрия Гагарина 71 лит.А")
+        val storage = ProfileStore(isolated)
+        storage.saveSelectedLentaStore(firstStore)
+        storage.saveRetailerOffer(RetailerOffer(
+            ingredientId = "oats", storeName = "Лента", city = "Санкт-Петербург",
+            productName = "Хлопья овсяные ЯСНО СОЛНЫШКО, 500г",
+            productUrl = "https://lenta.com/product/hlopya-ovsyanye-500g-32248/",
+            packGrams = 500, priceKopeks = 4_999, observedAtEpochMs = 1_000,
+            addressSelectedByUser = false, availability = ListingAvailability.IN_STOCK,
+            storeLocationId = "704"
+        ))
+        assertEquals(firstStore, ProfileStore(isolated).snapshot.first().selectedLentaStore)
+        assertEquals("704", ProfileStore(isolated).snapshot.first()
+            .retailerOffers.single().storeLocationId)
+
+        storage.saveSelectedLentaStore(firstStore.copy(aliasId = 705, code = "0705",
+            address = "улица Новая 5"))
+        val afterChange = ProfileStore(isolated).snapshot.first()
+        assertEquals(705L, afterChange.selectedLentaStore?.aliasId)
+        assertTrue("Quotes from the previous branch must not leak into the new one",
+            afterChange.retailerOffers.none { it.storeName == "Лента" })
+    }
+
     @Test
     fun dataStoreRoundTripWithNewRepositoryInstance() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

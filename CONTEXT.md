@@ -6,12 +6,37 @@
 
 Current working checkout: `codex/foodplan-store-e2e-4e83`, based on
 `origin/m4/integrated-retail-20261022` at
-[`89b4d1c8cbc4a35fe8e65c77f1ff4a03935956e2`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/89b4d1c8cbc4a35fe8e65c77f1ff4a03935956e2).
+[`add74f5187d3d7a4efe6d4ef7838b60b58bc708c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/add74f5187d3d7a4efe6d4ef7838b60b58bc708c).
 The older `/workspace/foodplan-ai` checkout contains uncommitted user changes and
 is preserved untouched. The owner reiterated that work must continue past
 environment blockers: re-read governing documents first, investigate alternate
 authorized methods, and do not bypass retailer access rules or label unknown data
 as verified.
+
+## New M4 source · Lenta Tech official MCP · app integration pending exact CI
+
+The official Lenta Tech endpoint `https://mcp.lenta.com/mcp` and its own public
+tool description were reachable without credentials. It advertises city store
+listing, resolving a public shop address to a storefront `aliasId`, and product
+search by that selected store. The official integration is documented at
+[`lenta.tech`](https://lenta.tech/mediacenter/novosti-lenta-tech/lenta-tech-podklyuchila-mcp-server-dlya-pokupok-cherez-ii-pomoshhnikov)
+and the server's own schema page at [`mcp.lenta.com/mcp`](https://mcp.lenta.com/mcp).
+A direct anonymous read returned the Saint Petersburg store directory, resolved
+public shop code `0704` to alias `704`, and returned oatmeal products with
+visible pack mass, prices, price types and store stock. This is source
+verification, not the app's live emulator evidence.
+
+An Android read-only client is now being integrated into the ordinary Products
+flow. It asks for a public Lenta branch from the city store directory (never a
+home address), resolves that branch, searches the catalog with its alias, and
+stores only offers for the selected branch. A branch/city change clears old
+Lenta offers. `priceType=card` uses `priceRegular`; no card discount is assumed.
+Only offers
+whose product title and catalog `package` agree on mass become whole-package
+quotes. The client never invokes profile, cart-link or checkout tools, never
+uses credentials, and never saves raw MCP responses; missing, loyalty-only or
+ambiguous values stay unknown. Exact-code JVM/Android/UI CI and the opt-in live
+Android emulator audit are pending for this implementation.
 
 M4 now has a manually dispatched, opt-in Android Emulator audit for the actual
 production VkusVill adapter, added as a conditional job on the existing
@@ -46,15 +71,18 @@ ZIP SHA-256 `a0c6b3618b5070eb3d8ba2adaa50ad45a2421c7404668de69b690a59e31c7ad5`.
 Direct Perekrestok, 5ka and Lenta checks returned HTTP 403 from this environment;
 this does not establish their robots/terms. 5ka's published user agreement
 prohibits scripts that alter or accelerate site use, so it is not an approved
-scraper source. No 403 bypass or speculative scraper was added. M4 remains OPEN.
+direct-site scraper source. No 403 bypass or speculative scraper was added.
+Lenta's separately published official MCP storefront was later verified and is
+documented above; this does not convert the direct-site 403 into permission to
+scrape its website. M4 remains OPEN.
 
 Follow-up quality issue from the real VkusVill cards: the name matcher also
 classified sweetened/crunchy oat cereal as a price offer for plain recipe oats.
 A strict price-only matcher now excludes honey/sugar/chocolate/nut/fruit and
 crunchy prepared variants while keeping them as visible search candidates. New
 domain + Android fixture tests and a live-emulator assertion cover this. This
-follow-up is uncommitted pending exact-SHA Android CI; the preceding 89b4d1c8 run
-truthfully records 11 offers before the filter.
+exact follow-up SHA `add74f51` passed the manual live adapter run
+[#49681572419](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681572419): 2/2 searches, 13 candidates, **10** exact mass+per-item-price offers; sweetened/honey crunchy oats remained candidates but failed the price offer filter. Instrumentation passed 1/1; parsed artifact [#16947046705](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681572419/artifacts/16947046705), SHA-256 `e2996c135638ed79ddcd71fb5d08f90ced7f1ff2b6d4e07f2c8945c85070f79b`. Standard Android CI static/JVM + debug APK passed; full emulator UI smoke is still running. Prior SHA `89b4d1c8` truthfully records 11 offers before this filter.
 
 ## Previous code checkpoint · 15 Dec 2026 · verified SHA 11601f59
 

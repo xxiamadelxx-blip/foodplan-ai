@@ -32,3 +32,17 @@ traces, confirm the shipped manufacturer, or prove local stock.
 - The separate read-only public-search and no-AI/policy tests in the same workflow passed. It ran the single-query pilot; the historical full-scan result remains [#49676658639](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676658639) with 37/37 queries and 897 candidate links, none of which alone proves product price or identity.
 - The first Android harness attempt, [#49678856616](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49678856616), stopped before compilation because the emulator action ran each script line in a separate shell and a relative `cd android` did not persist. The corrected exact-SHA rerun uses absolute paths and passed. A standalone new workflow was not dispatchable until default-branch registration (API 404), so the check was added as an opt-in job to the repository's existing registered manual workflow; `main` was not changed.
 - M4 remains OPEN: the parser proves public search-card extraction only. Full-week pricing, exact purchasable inventory, current checkout price, local stock, allergen-label verification, and the complete basket total are not established by this run.
+
+## Follow-up · reject flavored oats for plain-oats price matching
+
+Live card inspection found SKU #106948 (“Хлопья овсяные хрустящие с медом”)
+was being turned into a price offer for the plain oats ingredient. The Android
+adapter now routes package offers through `matchesPriceIngredient`, whose oat
+policy rejects honey/sugar/chocolate/nut/fruit and crunchy prepared cereal while
+leaving the search card available for review. JVM, Android fixture, and live
+emulator negative assertions were added.
+
+- Exact follow-up SHA: [`add74f5187d3d7a4efe6d4ef7838b60b58bc708c`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/add74f5187d3d7a4efe6d4ef7838b60b58bc708c)
+- Live exact-code rerun: [#49681572419](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681572419), 1/1 instrumentation PASS. Both searches completed; candidate count remained 13 and valid named-mass/per-item offers decreased **11 → 10**; the honey cereal stayed a candidate and was not a plain-oats offer.
+- Updated parsed-only artifact [#16947046705](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49681572419/artifacts/16947046705), 1,290 bytes, GitHub artifact SHA-256 `e2996c135638ed79ddcd71fb5d08f90ced7f1ff2b6d4e07f2c8945c85070f79b`. Downloaded ZIP digest independently matched GitHub metadata; the ZIP contains no raw HTML.
+- Standard Android CI on this SHA has passed its static/JVM + debug APK job; emulator UI smoke remains in progress. Do not mark the full Android Gauntlet green until it completes.

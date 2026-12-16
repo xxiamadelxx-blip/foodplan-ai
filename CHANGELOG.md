@@ -1,3 +1,30 @@
+# Unreleased · 2026-12-16
+
+- Added an opt-in Android Emulator audit to the existing manual M4 workflow for the production
+  VkusVill public-search adapter. It checks permitted live search behavior and
+  exact per-item price plus named pack mass without retaining raw HTML. The
+  production adapter passed on API 35 Emulator: 2/2 searches, 13 cards, 10
+  valid package offers; availability remains UNKNOWN. A standalone workflow was
+  not dispatchable before default-branch registration, so the existing
+  registered workflow is reused.
+- Corrected the emulator runner script to use absolute Gradle/APK paths after
+  its first attempt revealed that working-directory changes did not persist
+  between script lines.
+- After inspecting real cards, added price matching that excludes sweetened or
+  crunchy oat cereal from plain-oats offers, with JVM/Android/live regression
+  assertions. Exact SHA `add74f51` passed the live Android audit and standard
+  Android CI: 143/143 instrumentation tests and 31/31 emulator cold-relaunch
+  steps; screenshot and M5 evidence artifacts were uploaded.
+- Recorded current Magnit evidence: 35/35 public pages observed; the production
+  week has 28/31 exact package-count rows and 8,054.58 ₽ known subtotal, already
+  above the 356 ₽ test budget. Banana, egg and oil conversions remain unknown;
+  there is no verified full-week total. This is a gate update, not an MVP claim.
+- Added a read-only Android connector to Lenta Tech's official public MCP
+  storefront. The Products flow requires the user to select a concrete public
+  branch; branch ID, price-card rules, named package mass and catalog stock are
+  validated before a retailer offer is saved. Exact-code Android CI and a live
+  emulator audit are pending; no budget or stock-completeness claim is made.
+
 ## 2026-12-15 · точная цена упаковки в поиске ВкусВилла
 
 - Android-адаптер сохраняет видимую текущую цену `₽/шт` как package offer только при явной массе в заголовке той же карточки. SKU #64315 «Хлопья овсяные, 400 г» показал 65 ₽/шт; 650 г потребности дают 2 упаковки за 130 ₽ и 150 г остатка. Наличие неизвестно, checkout не подтверждён. Цена `₽/кг` куриного SKU #488 остаётся справочной; SKU #1248 с неоднозначными поставщиками не предлагается для планирования.
@@ -732,22 +759,3 @@ The latest fully verified code/test SHA is 45395dea61947326b0b466bae8649aa9d425f
 - M4 [run #47603987538](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47603987538) observed public prices on 35/35 product pages. Exact price/package coverage is 28/31 and the known subtotal is 7,802.96 ₽; banana, egg and oil purchase counts remain UNKNOWN. The current 700g salmon listing was observed at 2,099.99 ₽.
 - M6 [run #47603987454](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47603987454) passed unsigned packaging and disposable signing smoke; the release artifact remains `installable=false`. Debug APK [artifact #15968204663](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47603987415/artifacts/15968204663) is available for development testing only.
 - Local checks: Python **141/141**, M0 audit PASS, no-runtime-AI audit PASS (195 Android source/config files), and `git diff --check` PASS. Current open gates and artifact digests are listed in [the exact-SHA QA report](docs/qa/GAUNTLET_20261206_879C4E9.md).
-# Unreleased · 2026-12-16
-
-- Added an opt-in Android Emulator audit to the existing manual M4 workflow for the production
-  VkusVill public-search adapter. It checks permitted live search behavior and
-  exact per-item price plus named pack mass without retaining raw HTML. The
-  production adapter passed on API 35 Emulator: 2/2 searches, 13 cards, 11
-  exact package offers; availability remains UNKNOWN. A standalone workflow was
-  not dispatchable before default-branch registration, so the existing
-  registered workflow is reused.
-- Corrected the emulator runner script to use absolute Gradle/APK paths after
-  its first attempt revealed that working-directory changes did not persist
-  between script lines.
-- After inspecting real cards, added price matching that excludes sweetened or
-  crunchy oat cereal from plain-oats offers, with JVM/Android/live regression
-  assertions. Exact-SHA validation is pending.
-- Recorded current Magnit evidence: 35/35 public pages observed; the production
-  week has 28/31 exact package-count rows and 8,054.58 ₽ known subtotal, already
-  above the 356 ₽ test budget. Banana, egg and oil conversions remain unknown;
-  there is no verified full-week total. This is a gate update, not an MVP claim.

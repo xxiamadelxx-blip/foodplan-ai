@@ -23,7 +23,9 @@ data class RetailerOffer(
     val addressSelectedByUser: Boolean,
     val availability: ListingAvailability = ListingAvailability.UNKNOWN,
     val ratingStars: Double? = null,
-    val reviewCount: Int? = null
+    val reviewCount: Int? = null,
+    /** Public store alias used by retailer APIs; null for chain-wide observations. */
+    val storeLocationId: String? = null
 )
 
 data class ObservedProduct(
@@ -168,6 +170,7 @@ object RetailerOfferChecks {
         val officialProductUrl = when (store) {
             "Магнит" -> Regex("""^https://magnit\.ru/product/[A-Za-z0-9_-]+/?$""")
             "ВкусВилл" -> Regex("""^https://vkusvill\.ru/goods/[a-z0-9-]+-[0-9]+/?$""")
+            "Лента" -> Regex("""^https://lenta\.com/product/[a-z0-9-]+-[0-9]+/?$""")
             else -> return false // Only reviewed adapters; no arbitrary domains.
         }
         return offer.ingredientId == ingredientId &&

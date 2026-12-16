@@ -64,7 +64,9 @@ data class ProfileSnapshot(
     /** Cooking confirmations are tied to a saved week and prevent duplicate stock deductions. */
     val preparedMealKeys: Set<String> = emptySet(),
     /** Explicit replacement reasons, persisted separately from strict food restrictions. */
-    val recipeFeedback: List<RecipeFeedback> = emptyList()
+    val recipeFeedback: List<RecipeFeedback> = emptyList(),
+    /** User-selected public Lenta branch, separate from a home address. */
+    val selectedLentaStore: SelectedLentaStore? = null
 )
 
 data class MealCookingConfirmation(
@@ -89,6 +91,7 @@ class ProfileStore(
         /** Read-only migration source for the former ingredient|grams format. */
         val pantryGrams = stringSetPreferencesKey("pantry_grams")
         val retailerOffers = stringSetPreferencesKey("retailer_offers")
+        val selectedLentaStore = stringPreferencesKey("selected_lenta_store_v1")
         val savedWeekSelection = stringPreferencesKey("saved_week_selection_v1")
         val favoriteRecipeIds = stringSetPreferencesKey("favorite_recipe_ids_v1")
         val preparedMealKeys = stringSetPreferencesKey("prepared_meal_keys_v1")
@@ -205,6 +208,7 @@ class ProfileStore(
             favoriteRecipeIds = favoriteIds,
             preparedMealKeys = pref[Key.preparedMealKeys] ?: emptySet(),
             recipeFeedback = decodeRecipeFeedback(pref[Key.recipeFeedback]),
+            selectedLentaStore = decodeSelectedLentaStore(pref[Key.selectedLentaStore]),
             retailerOffers = (pref[Key.retailerOffers] ?: emptySet()).mapNotNull { raw ->
                 try {
                     val item=JSONObject(raw)
@@ -217,7 +221,8 @@ class ProfileStore(
                         ListingAvailability.entries.firstOrNull {
                             it.name == item.optString("availability") } ?: ListingAvailability.UNKNOWN,
                         item.optDouble("stars",Double.NaN).takeIf { it.isFinite() && it in 0.0..5.0 },
-                        item.optInt("reviewCount",-1).takeIf { it >= 0 }
+                        item.optInt("reviewCount",-1).takeIf { it >= 0 },
+                        item.optString("locationId").takeIf { it.isNotBlank() }
                     )
                     val allowedProductUrl = when (offer.storeName) {
                         "Магнит" -> Regex(
@@ -226,13 +231,21 @@ class ProfileStore(
                         "ВкусВилл" -> Regex(
                             """^https://vkusvill\.ru/goods/[a-z0-9-]+-[0-9]+/?$"""
                         ).matches(offer.productUrl)
+                        "Лента" -> Regex(
+                            """^https://lenta\.com/product/[a-z0-9-]+-[0-9]+/?$"""
+                        ).matches(offer.productUrl)
                         else -> false
                     }
+                    val ingredientMatches = if (offer.storeName == "Лента")
+                        RetailerProductMatcher.matchesPriceIngredient(offer.ingredientId, offer.productName)
+                    else RetailerProductMatcher.matchesIngredient(offer.ingredientId, offer.productName)
                     if (offer.ingredientId in OfflineRecipes.ingredients &&
                         allowedProductUrl &&
                         offer.packGrams in 1..50000 &&
                         offer.priceKopeks>0 &&
-                        RetailerProductMatcher.matchesIngredient(offer.ingredientId,offer.productName)) offer else null
+                        ingredientMatches && (offer.storeName != "Лента" ||
+                            offer.storeLocationId?.toLongOrNull() ==
+                                decodeSelectedLentaStore(pref[Key.selectedLentaStore])?.aliasId)) offer else null
                 } catch (_: Exception) { null }
             }
         )
@@ -310,15 +323,19 @@ class ProfileStore(
 
     suspend fun saveRetailerOffer(offer: RetailerOffer) {
         require(offer.ingredientId in OfflineRecipes.ingredients)
-        require(offer.storeName in setOf("Магнит", "ВкусВилл"))
+        require(offer.storeName in setOf("Магнит", "ВкусВилл", "Лента"))
         require(offer.city.isNotBlank())
         val allowedProductUrl = when (offer.storeName) {
             "Магнит" -> Regex("""^https://magnit\.ru/product/[A-Za-z0-9_-]+/?$""")
             "ВкусВилл" -> Regex("""^https://vkusvill\.ru/goods/[a-z0-9-]+-[0-9]+/?$""")
+            "Лента" -> Regex("""^https://lenta\.com/product/[a-z0-9-]+-[0-9]+/?$""")
             else -> error("Unsupported retailer")
         }
         require(allowedProductUrl.matches(offer.productUrl))
-        require(RetailerProductMatcher.matchesIngredient(offer.ingredientId,offer.productName))
+        require(if (offer.storeName == "Лента")
+            RetailerProductMatcher.matchesPriceIngredient(offer.ingredientId, offer.productName)
+        else RetailerProductMatcher.matchesIngredient(offer.ingredientId,offer.productName))
+        if (offer.storeName == "Лента") require(offer.storeLocationId?.toLongOrNull() != null)
         require(offer.packGrams in 1..50000 && offer.priceKopeks > 0)
         val entry = JSONObject()
             .put("ingredient",offer.ingredientId).put("store",offer.storeName)
@@ -327,9 +344,14 @@ class ProfileStore(
             .put("price",offer.priceKopeks).put("at",offer.observedAtEpochMs)
             .put("addressConfirmed",offer.addressSelectedByUser)
             .put("availability",offer.availability.name)
+            .put("locationId", offer.storeLocationId ?: JSONObject.NULL)
             .put("stars",offer.ratingStars ?: JSONObject.NULL)
             .put("reviewCount",offer.reviewCount ?: JSONObject.NULL).toString()
         dataStore.edit { prefs ->
+            if (offer.storeName == "Лента") {
+                require(decodeSelectedLentaStore(prefs[Key.selectedLentaStore])?.aliasId?.toString() ==
+                    offer.storeLocationId) { "Lenta quote must match the user's selected store" }
+            }
             val kept=(prefs[Key.retailerOffers] ?: emptySet()).filterNot { old ->
                 try {
                     val j=JSONObject(old)
@@ -340,6 +362,29 @@ class ProfileStore(
                 } catch (_: Exception) { false }
             }.toSet()
             prefs[Key.retailerOffers] = kept + entry
+        }
+    }
+
+    suspend fun saveSelectedLentaStore(selection: SelectedLentaStore?) {
+        require(selection == null || (selection.aliasId > 0L && selection.code.length in 1..16 &&
+            selection.city.length in 2..100 && selection.address.length in 3..200))
+        dataStore.edit { prefs ->
+            val previous = decodeSelectedLentaStore(prefs[Key.selectedLentaStore])
+            if (previous?.aliasId != selection?.aliasId || previous?.city != selection?.city) {
+                prefs[Key.retailerOffers] = (prefs[Key.retailerOffers] ?: emptySet())
+                    .filterNot { runCatching { JSONObject(it).optString("store") == "Лента" }.getOrDefault(false) }
+                    .toSet()
+            }
+            if (selection == null) {
+                prefs.remove(Key.selectedLentaStore)
+            } else {
+                prefs[Key.selectedLentaStore] = JSONObject()
+                    .put("aliasId", selection.aliasId)
+                    .put("code", selection.code)
+                    .put("city", selection.city)
+                    .put("address", selection.address)
+                    .toString()
+            }
         }
     }
     suspend fun savePantryGrams(id: String, grams: Int) {
@@ -571,13 +616,21 @@ class ProfileStore(
 
     suspend fun save(p: FoodProfile) {
         dataStore.edit { prefs ->
+            val priorCity = prefs[Key.city]
+            val nextCity = p.city.trim()
+            if (priorCity != null && priorCity != nextCity) {
+                prefs.remove(Key.selectedLentaStore)
+                prefs[Key.retailerOffers] = (prefs[Key.retailerOffers] ?: emptySet())
+                    .filterNot { runCatching { JSONObject(it).optString("store") == "Лента" }.getOrDefault(false) }
+                    .toSet()
+            }
             prefs[Key.sex] = p.sex
             prefs[Key.age] = p.age
             prefs[Key.height] = p.heightCm
             prefs[Key.weight] = p.weightKg
             prefs[Key.activity] = p.activity
             prefs[Key.goal] = p.goal
-            prefs[Key.city] = p.city.trim()
+            prefs[Key.city] = nextCity
             prefs[Key.budget] = p.budgetRub
             prefs[Key.stores] = p.stores
             prefs[Key.maxStoreVisits] = p.maxStoreVisits.coerceIn(1, 12)
@@ -594,6 +647,22 @@ class ProfileStore(
             prefs[Key.foodPortrait] = FoodPortraitCodec.encode(p.foodPortrait)
             prefs[Key.saved] = true
         }
+    }
+}
+
+private fun decodeSelectedLentaStore(raw: String?): SelectedLentaStore? {
+    val value = raw ?: return null
+    return try {
+        val json = JSONObject(value)
+        val aliasId = json.optLong("aliasId", -1L)
+        val code = json.optString("code")
+        val city = json.optString("city")
+        val address = json.optString("address")
+        if (aliasId <= 0L || code.isBlank() || city.length !in 2..100 || address.length !in 3..200)
+            null
+        else SelectedLentaStore(aliasId, code.take(16), city, address)
+    } catch (_: Exception) {
+        null
     }
 }
 
