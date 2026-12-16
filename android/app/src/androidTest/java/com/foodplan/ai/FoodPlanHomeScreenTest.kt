@@ -26,6 +26,7 @@ import com.foodplan.domain.PantryEntry
 import com.foodplan.domain.ManualApproximateBasketPrices
 import com.foodplan.domain.ManualBasketPrices
 import com.foodplan.domain.PurchasePack
+import com.foodplan.domain.RetailerOfferMassEvidence
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
 import org.junit.Assert.assertEquals
