@@ -2,7 +2,7 @@
 
 **Дата последнего уточнения: 2026-12-16. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
-## Current blocker · exact Lenta connector CI failed before execution
+## Current blocker · live Lenta matcher defect; next exact gate rerun pending
 
 Official Lenta connector code at SHA
 [`5dcb328f12c0088835521bcb2ce3523576322f49`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5dcb328f12c0088835521bcb2ce3523576322f49)
@@ -23,11 +23,18 @@ public scan #49687383410 failed closed with `PUBLIC_SEARCH_UNAVAILABLE` after
 Actions run #49689439963 was reported success but its instrumentation log had
 `initializationError`: the live test method returned `Log.i`'s Int, so the
 production MCP adapter was never invoked. This was a false-positive workflow
-status, not a pass or a retailer observation. The test now explicitly returns
-Unit and the live workflow checks both instrumentation exit code 0 and `OK (1
-test)` before passing. A new manual run must verify this correction.
+status. The test was fixed to return `Unit`. On the next SHA `83dfe90d`, JUnit
+actually returned `OK (1 test)` and the app queried Lenta's public alias 704,
+parsing 7 oats cards into 7 named-mass/price offers. Actions reported failure
+because its guard expected code 0; successful Android `RESULT_OK` is `-1`.
+The real catalog response also contained “БЫСТРОВ Клубника с молоком, 6х40г”
+misclassified as plain oats. The matcher now rejects flavors, milk and porridge
+variants, with JVM, Android fixture, and live assertions for that observed
+title. The workflow now requires code -1 and `OK (1 test)`. Fixes await a new
+exact-SHA CI and live run. Parsed-only artifact #16951019043 SHA-256
+`c57bfe49bea0807e565d3060e7cc4ac3b5ba02ad8d9884fb3d247bc55b7aa565`.
 
-The next concrete action is to commit the instrumentation gate fix, push only to
+The next concrete action is to push the matcher and instrumentation gate fix only to
 `m4/integrated-retail-20261022`, rerun Android CI and the official Lenta live
 emulator audit, and record their exact results before proceeding with the
 full-week store/budget integration. M4 and MVP remain OPEN.

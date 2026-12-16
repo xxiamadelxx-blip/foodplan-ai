@@ -57,5 +57,9 @@ class RetailerPriceMatcherTest {
             "oats", "Хлопья овсяные хрустящие с медом, 250 г"))
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "oats", "Геркулес с шоколадом и орехами 300 г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "oats", "Хлопья овсяные БЫСТРОВ Клубника с молоком, 6х40г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "oats", "Геркулес с бананом и молоком, 250 г"))
     }
 }

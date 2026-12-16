@@ -32,6 +32,9 @@ class LentaMcpPublicCatalogLiveAuditTest {
         assertTrue("No named-mass, visibly priced oats offers parsed", offers.isNotEmpty())
         assertTrue(offers.all { it.productUrl.startsWith("https://lenta.com/product/") })
         assertTrue(offers.all { it.packGrams > 0 && it.priceKopeks > 0 })
+        assertTrue("A flavored ready-to-eat oat product was offered as plain oats",
+            offers.none { listOf("клубник", "молок", "со вкусом", "каша")
+                .any { marker -> marker in it.productName.lowercase() } })
         val parsedOnly = JSONArray()
         products.take(20).forEach { product ->
             parsedOnly.put(JSONObject()

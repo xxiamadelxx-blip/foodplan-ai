@@ -1,5 +1,24 @@
 # FoodPlan AI · MILESTONES
 
+## 2026-12-16 · live Lenta data found an incorrect oat offer
+
+Exact code/test SHA [`83dfe90d4edd875c9e93479defad572f881b8b17`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/83dfe90d4edd875c9e93479defad572f881b8b17)
+executed the Android test on API 35. JUnit emitted `OK (1 test)` and the
+production adapter queried official MCP branch alias `704` for oats; the result
+had 7 candidate cards and 7 named-mass/visible-price offers. This is one query,
+not whole-store or week coverage. The Actions job was marked FAIL because the
+guard incorrectly expected instrumentation code 0; successful Android
+`RESULT_OK` is `-1`.
+
+The real response revealed a product-matching defect: “БЫСТРОВ Клубника с
+молоком, 6х40г” was accepted as plain oats. The matching filter now excludes
+flavored/milk/porridge titles, with regression tests for this exact observed
+item; the workflow now requires code -1 **and** `OK (1 test)`. These fixes are
+local and await exact-SHA CI plus the gated live rerun. Parsed-only artifact
+[#16951019043](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49691218689/artifacts/16951019043),
+SHA-256 `c57bfe49bea0807e565d3060e7cc4ac3b5ba02ad8d9884fb3d247bc55b7aa565`.
+M4 remains OPEN.
+
 ## 2026-12-16 · exact-SHA CI blocker and correction in progress
 
 Official Lenta MCP integration commit [`5dcb328f12c0088835521bcb2ce3523576322f49`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5dcb328f12c0088835521bcb2ce3523576322f49)
@@ -20,15 +39,16 @@ stopped at that same test compilation step before querying the MCP. The brace is
 corrected locally. The next live run [#49689439963](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49689439963)
 was marked success by Actions but its log showed JUnit `initializationError`:
 the test method returned `Log.i`'s integer instead of `Unit`, so the MCP request
-never ran. This is a false positive, not source evidence; the live test now
-returns `Unit`, and both retailer audit scripts require `INSTRUMENTATION_CODE: 0`
-plus `OK (1 test)`. Rerun before accepting any live observation.
+never ran. The subsequent exact SHA `83dfe90d` did run the query and pass JUnit,
+but exposed the incorrect result-code assumption and the real flavored-oats
+matcher defect recorded above. The current fix changes that gate and matcher;
+it remains pending exact-SHA verification.
 
 The exact M4 offline price gate [#49687383518](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687383518)
 passed; it does not compile or exercise the Android connector. The independent
 public VkusVill full scan [#49687383410](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49687383410)
 failed closed at `PUBLIC_SEARCH_UNAVAILABLE`; the successful policy/parser tests
-were 15/15 and no direct-site block was bypassed. Next: commit the runner-result guard,
+were 15/15 and no direct-site block was bypassed. Next: verify the matcher/gate fix,
 push to the same feature branch, rerun Android CI + official Lenta live audit,
 then update exact evidence and continue M4's full-week path. M4/MVP remain OPEN.
 

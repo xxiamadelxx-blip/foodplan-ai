@@ -81,6 +81,8 @@ class LentaMcpPublicCatalogAdapterTest {
             .put(item(2, "Хлопья овсяные, 500г", url = "https://evil.example/product/oats-2/"))
             .put(item(3, "Хлопья овсяные, 500г", price = JSONObject.NULL))
             .put(item(4, "Хлопья овсяные с шоколадом, 500г"))
+            .put(item(5, "Хлопья овсяные БЫСТРОВ Клубника с молоком, 6х40г",
+                packageText = "240г"))
         val adapter = LentaMcpPublicCatalogAdapter(postJson = { response(items) })
         val result = adapter.scan(listOf(oats), "Санкт-Петербург", 704)
         assertTrue(result.complete)

@@ -62,10 +62,21 @@ compile step. The fixture syntax is corrected locally, pending a new exact-SHA
 Android CI and live emulator run. Run #49689439963 was marked success by GitHub
 Actions, but its JUnit output showed `initializationError` because the live test
 method returned the integer from `Log.i`; it did not call the official MCP.
-That result is explicitly a false positive, not a passed live audit. The test
-now returns `Unit`, and the workflow gate requires instrumentation code 0 plus
-`OK (1 test)`. Local Gradle is unavailable, so the cloud runner is the supported
-compile and Android verification path.
+The test was fixed to return `Unit`. On exact SHA
+`83dfe90d4edd875c9e93479defad572f881b8b17`, the API 35 emulator executed the
+test (`OK (1 test)`) and queried alias 704: 7 oat product cards parsed into 7
+named-mass/visible-price offers. This is a one-category observation, not
+complete store/basket coverage. The job was marked FAIL because the guard
+expected code 0; Android's successful `RESULT_OK` is -1. The source response
+also exposed a matcher false positive: “БЫСТРОВ Клубника с молоком, 6х40г” was
+accepted as plain oats. Matcher rules now reject flavored/milk/ready-to-eat oat
+products, with a regression for that exact observed title. The workflow gate
+now requires code -1 and `OK (1 test)`; both fixes await exact-SHA CI and live
+rerun. Parsed-only artifact
+[#16951019043](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49691218689/artifacts/16951019043),
+SHA-256 `c57bfe49bea0807e565d3060e7cc4ac3b5ba02ad8d9884fb3d247bc55b7aa565`.
+Local Gradle is unavailable, so the cloud runner is the supported verification
+path.
 The registered workflow has an opt-in `lenta_mcp_live=true` input. Its live test
 uses the public alias `704`, reads one oats query through the production Android
 adapter, and archives only parsed candidates/instrumentation, never source HTML.
