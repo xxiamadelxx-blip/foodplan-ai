@@ -19,10 +19,14 @@ min/max, regular-price fallback, branch identity, remainders, persistence,
 adapter rejection and the actual Products screen. No test ran on the failed
 SHA. Local Gradle/Android SDK are unavailable; use GitHub Actions.
 
-**Next:** rerun Android CI, M4 price gate and opt-in live
-Lenta Android audit. Inspect emulator UI/test artifacts and live weighted offers;
-fix failures before marking this slice PASS. M4/MVP remain OPEN and incomplete
-whole-week cost stays UNKNOWN.
+M4 public price gate [#49714532101](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714532101)
+passed on the implementation tree at `80ac69ff`: production Kotlin export
+remains 7 days / 21 meals / 31 shopping needs. It does not compile the Android
+app or use Lenta details; whole-week cost and affordability remain UNKNOWN.
+
+**Next:** finish the rerun of Android CI and opt-in live Lenta Android audit
+on the compile correction. Inspect emulator UI/test artifacts and live weighted
+offers; fix failures before marking this slice PASS. M4/MVP remain OPEN.
 
 ## 2026-12-16 · exact-SHA Lenta matcher + Android E2E PASS
 

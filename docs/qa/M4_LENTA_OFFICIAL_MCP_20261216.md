@@ -11,6 +11,10 @@ failed at `:app:compileDebugKotlin`: nullable data-class properties from the
 domain module cannot be smart-cast in the app module. The fix captures local
 values, but has not run yet.
 
+M4 public chain gate [#49714532101](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714532101)
+passed on tree `80ac69ff` and exported 7 days / 21 meals / 31 needs. It does not
+build the Android app or query weighted offers; total cost remains UNKNOWN.
+
 adds a bounded first-party detail lookup for up to three package-less candidate
 SKUs per ingredient. It accepts only the exact product ID/name/URL and selected
 branch, a positive gram quantum, sale limits, and a regular/current price whose
@@ -22,10 +26,9 @@ model; the user-facing quantity is shown as `× N г`.
 Tests now cover the 700 g / 83.99 ₽ Gala quantum, a step of two yielding 1,400 g
 per purchase increment, min/max limits, card-price fallback, branch collisions,
 rejected mismatched detail records, DataStore round-trip, and Products UI. These
-are authored evidence only. The corrected SHA is pushed but not yet executed.
-Local Gradle and Android SDK are absent. **Required next:** Android CI, API-35 live adapter
-audit with parsed quantum evidence, and M4 chain price gate on the pushed exact
-SHA. Do not promote the slice to PASS until their results are inspected. The
+are authored evidence only. Android CI and the API-35 live adapter audit are
+being rerun on the corrected branch head. Local Gradle and Android SDK are
+absent. Do not promote the slice to PASS until those results are inspected. The
 weekly basket remains incomplete and its total remains UNKNOWN.
 
 ## Exact-SHA production audit · `a1adfec9`

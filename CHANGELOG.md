@@ -14,6 +14,9 @@
 - The first exact Android CI `#49714526795` failed at Kotlin compilation because
   the app module smart-cast nullable domain properties. Commit `c78dab3b` binds
   them to local values; a full CI rerun is pending. No feature PASS is claimed.
+- M4 chain gate `#49714532101` passed on tree `80ac69ff`, exporting the real
+  seven-day planner result (7 days, 21 meals, 31 needs). The week total and
+  affordability remain UNKNOWN; this is not weighted-Lenta evidence.
 
 - Hardened retailer price matching after a real eight-ingredient Lenta query
   returned broccoli puree/mix and pepper bruschetta alongside loose produce.

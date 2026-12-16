@@ -13,6 +13,10 @@ is pushed to the same branch. First Android CI
 failed at `:app:compileDebugKotlin` because Kotlin would not smart-cast
 nullable properties from the domain module; the fix binds them to local values.
 The corrected SHA is not verified yet.
+The M4 public chain price gate [#49714532101](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714532101)
+passed on implementation tree `80ac69ff`, exported 7 days / 21 meals / 31
+needs, and still reports full-week cost/affordability as UNKNOWN. It does not
+compile the Android app or exercise weighted Lenta details.
 adds exact first-party Lenta weight-sale details to the production parser and
 carries purchase quantum count, limits, cost and surplus through the shared
 retailer offer model, basket optimization, DataStore and Products UI. The UI
