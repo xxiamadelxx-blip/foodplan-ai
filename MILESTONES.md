@@ -14,7 +14,13 @@ against real public pages and reads only robots-permitted `/search/?q=...` and
 exact-mass/visible per-item quote, records candidate metadata without HTML, and
 is excluded from ordinary CI. A standalone new workflow could not be dispatched
 because GitHub had not registered it from the default branch (API 404); reusing
-the existing workflow avoids touching `main`. Exact-SHA build/live result pending.
+the existing workflow avoids touching `main`. First attempt
+[#49678856616](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49678856616)
+passed the regular M4 search checks but the Android harness stopped before
+compilation: the emulator action executes script lines in separate shells, so
+the relative `cd android` did not persist. The job now uses absolute Gradle/APK
+paths and captures instrumentation plus logcat status in one shell command.
+Exact-SHA rerun pending.
 
 The live Magnit workflow [#49676884913](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49676884913)
 passed on base SHA `5f227c26`: 35/35 official pages yielded public price

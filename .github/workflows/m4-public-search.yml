@@ -86,16 +86,10 @@ jobs:
           target: google_apis
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            cd android
-            gradle --no-daemon -PincludeVkusvillLiveAudit=true :app:assembleDebug :app:assembleDebugAndroidTest
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-            set +e
-            adb shell am instrument -w -r -e class com.foodplan.ai.VkusvillPublicSearchLiveAuditTest com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$GITHUB_WORKSPACE/vkusvill-live-instrumentation.log"
-            test_status=${PIPESTATUS[0]}
-            adb logcat -d -v brief -s VkusvillLive:I > "$GITHUB_WORKSPACE/vkusvill-live-parser-observations.log"
-            cat "$GITHUB_WORKSPACE/vkusvill-live-parser-observations.log"
-            exit "$test_status"
+            gradle --no-daemon -p "$GITHUB_WORKSPACE/android" -PincludeVkusvillLiveAudit=true :app:assembleDebug :app:assembleDebugAndroidTest
+            adb install -r "$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk"
+            adb install -r "$GITHUB_WORKSPACE/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+            bash -c 'adb shell am instrument -w -r -e class com.foodplan.ai.VkusvillPublicSearchLiveAuditTest com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$GITHUB_WORKSPACE/vkusvill-live-instrumentation.log"; result=${PIPESTATUS[0]}; adb logcat -d -v brief -s VkusvillLive:I > "$GITHUB_WORKSPACE/vkusvill-live-parser-observations.log"; cat "$GITHUB_WORKSPACE/vkusvill-live-parser-observations.log"; exit "$result"'
       - name: Preserve parsed observations without raw HTML
         if: always()
         uses: actions/upload-artifact@v4

@@ -739,6 +739,9 @@ The latest fully verified code/test SHA is 45395dea61947326b0b466bae8649aa9d425f
   exact per-item price plus named pack mass without retaining raw HTML. Build
   and live execution are pending. A standalone workflow was not dispatchable
   before default-branch registration, so the existing registered workflow is reused.
+- Corrected the emulator runner script to use absolute Gradle/APK paths after
+  its first attempt revealed that working-directory changes did not persist
+  between script lines.
 - Recorded current Magnit evidence: 35/35 public pages observed; the production
   week has 28/31 exact package-count rows and 8,054.58 ₽ known subtotal, already
   above the 356 ₽ test budget. Banana, egg and oil conversions remain unknown;
