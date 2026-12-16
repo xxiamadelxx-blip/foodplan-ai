@@ -1,5 +1,24 @@
 # Unreleased · 2026-12-16
 
+- Hardened retailer price matching after a real eight-ingredient Lenta query
+  returned broccoli puree/mix and pepper bruschetta alongside loose produce.
+  Exact observed prepared products now fail closed; the live audit on exact
+  SHA `a1adfec9` reports 27 candidates and 14 mass+price package offers.
+- Fixed the seeded-store predicate in the weekly price UI test. The seeded week
+  has only Magnit selected, and the test now expects that state before adding
+  Pyaterochka through the UI.
+- Exact Android CI [#49707897500](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500)
+  passed **152/152 instrumentation tests** and **31/31 emulator cold-relaunch
+  steps**; M6 installed-update/profile restore passed [#49707897641](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897641).
+  UI screenshot artifact [#16960200290](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960200290),
+  ZIP SHA-256 `dcaffdd705b4a279dc0abc2daf6b86b36341f18ad1e61dec2b9203543428f8b5`;
+  M5 evidence [#16960565122](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960565122),
+  ZIP SHA-256 `87899e7e8e9e845b69973ba184e78672b5dd7f2fa136d27f3daab35e9328718b`.
+- The official Lenta MCP product details expose a supported weighed-goods
+  path: `isWeight`, `quantityUnit`, `pricePerKgRegular`, and `saleLimit`.
+  A first-party Gala apple detail showed 119.99 ₽/kg and a 1 g step. This is
+  verified source capability, not app functionality yet; basket/UI support for
+  non-packaged weighed offers is the next parser task.
 - Added an opt-in Android Emulator audit to the existing manual M4 workflow for the production
   VkusVill public-search adapter. It checks permitted live search behavior and
   exact per-item price plus named pack mass without retaining raw HTML. The

@@ -1,26 +1,36 @@
 # FoodPlan AI · MILESTONES
 
-## 2026-12-16 · Lenta production adapter observed and matcher hardened
+## 2026-12-16 · exact-SHA Lenta matcher + Android E2E PASS
 
-Code SHA [`8b059a990031fbfe40d7a3014d38c25d7ba5da15`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/8b059a990031fbfe40d7a3014d38c25d7ba5da15) is pushed to
-`m4/integrated-retail-20261022`. Production Android live audit
-[#49692744360](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692744360)
-passed on API 35: `OK (1 test)`, `INSTRUMENTATION_CODE: -1`, actual public MCP
-alias `704`, Saint Petersburg, one oats query. It parsed 6 appropriate named
-mass/visible-price products and converted 6 to package offers; the flavored
-milk oatmeal seen on the prior run was filtered. Parsed-only artifact
-[#16952535007](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692744360/artifacts/16952535007),
-SHA-256 `92e430eb12502a4ecd23e720c16183461e2ac0d5a02b041afb11c5d87840422e`.
-This establishes the app's live single-category connector, not full-catalog or
-full-week pricing, label safety, checkout price, or guaranteed stock.
+Code/test SHA [`a1adfec9436ec3fbe8c22249b0895ad7082253b0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a1adfec9436ec3fbe8c22249b0895ad7082253b0)
+is pushed to `m4/integrated-retail-20261022`, draft PR #3. Exact Android CI
+[#49707897500](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500)
+passed JVM/static + debug APK, **152/152 instrumentation tests**, and M5
+**31/31 emulator force-stop/cold-relaunch steps**. M5 evidence
+[#16960565122](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960565122),
+SHA-256 `87899e7e8e9e845b69973ba184e78672b5dd7f2fa136d27f3daab35e9328718b`;
+UI screenshot artifact [#16960200290](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960200290),
+SHA-256 `dcaffdd705b4a279dc0abc2daf6b86b36341f18ad1e61dec2b9203543428f8b5`.
+Emulator-only, not physical-device QA. M6 installed-update/profile restore
+passed [#49707897641](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897641).
 
-Exact M4 week/price eligibility gate [#49692740595](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692740595)
-passed: it generated a production 7-day/21-meal/31-need plan, preserving missing
-prices and cooked-yield safety as UNKNOWN. M6 emulator update/package job
-[#49692740746](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692740746)
-passed. Android CI [#49692740619](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692740619)
-has passed JVM/static and debug APK; Android UI smoke is still running. M4 and
-MVP remain OPEN until full shop coverage and end-user flow acceptance.
+Live production Lenta Android audit [#49707913549](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707913549)
+passed on API 35 at selected public alias `704` in Saint Petersburg: 8 real
+planner needs, **27 candidates / 14 exact named-mass-price package offers**.
+Processed banana, broccoli puree/mix and pepper bruschetta are excluded from
+ingredient price offers. M4 week/price gate
+[#49707897631](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897631)
+passed and produced 7 days / 21 meals / 31 needs. Whole-week price and budget
+affordability remain UNKNOWN because only a subset of needs have current exact
+package offers.
+
+Next parser task: use the official `storefront_product_details` weight fields
+(`isWeight`, `pricePerKgRegular`, `quantityUnit`, `saleLimit`) for weighed fruit
+and vegetables, with explicit price-per-kg display and sale-step math across
+the basket model/UI. A live alias-704 Gala apple response returned 119.99 ₽/kg
+and a 1 g step; it is not yet used by the application. Do not turn it into a
+fictional fixed pack. M4/MVP remain OPEN; no public signed release or physical
+device test is claimed.
 
 ## 2026-12-16 · exact-SHA CI blocker and correction in progress
 

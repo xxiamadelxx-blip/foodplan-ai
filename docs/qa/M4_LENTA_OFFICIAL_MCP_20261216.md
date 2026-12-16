@@ -1,5 +1,36 @@
 # M4 · Lenta Tech official MCP storefront
 
+## Exact-SHA production audit · `a1adfec9`
+
+Live Android audit [#49707913549](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707913549)
+passed on API 35: JUnit `OK (1 test)`, instrumentation code `-1`, selected
+public alias `704`, Saint Petersburg, eight queries from the production
+seven-day planner. The adapter parsed **27 candidates** and returned **14
+whole-package offers** with matching named mass and visible price. Per-need
+offers: oats 6, apple 0, banana 0, beef 1, bell pepper 0, broccoli 1,
+buckwheat 6, cabbage 0. The previous live sample contained banana-flavoured
+dairy, broccoli purees/mix and a sweet-pepper bruschetta; these no longer pass
+the price matcher. This subset is not a complete weekly quote and makes no
+checkout, availability, nutrition or allergen claim.
+
+An additional read-only call to the official `storefront_product_details` for
+public alias 704 / Gala apple product 305270 returned `isWeight=true`,
+`quantityUnit=g`, `weightGrams=700`, `pricePerKgRegular=119.99` RUB and
+`saleLimit` min 1 / max 80 / step 1 (grams). The MCP schema documents that
+weighed-cart quantity must follow `saleLimit.step`; `stepGrams` is legacy.
+This confirms an exact source path for weighed produce. The Android app has
+not integrated this detail or weighed-basket math yet; do not treat the current
+14 fixed-package quotes as full coverage.
+
+The same exact SHA passed Android CI [#49707897500](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500):
+152/152 instrumentation and 31/31 emulator force-stop/cold-relaunch steps;
+M6 update/profile restore passed [#49707897641](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897641).
+Screenshot artifact [#16960200290](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960200290),
+SHA-256 `dcaffdd705b4a279dc0abc2daf6b86b36341f18ad1e61dec2b9203543428f8b5`;
+M5 evidence artifact [#16960565122](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960565122),
+SHA-256 `87899e7e8e9e845b69973ba184e78672b5dd7f2fa136d27f3daab35e9328718b`.
+Emulator only; a physical-device update test remains unperformed.
+
 ## First-party source review
 
 - Official Lenta Tech announcement: <https://lenta.tech/mediacenter/novosti-lenta-tech/lenta-tech-podklyuchila-mcp-server-dlya-pokupok-cherez-ii-pomoshhnikov>

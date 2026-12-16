@@ -2,34 +2,48 @@
 
 **Дата последнего уточнения: 2026-12-16. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
-## Current blocker · retailer matcher edge case + Android UI test reliability
+## Current checkpoint · verified parser and Android suite · 2026-12-16
 
-Current code/test commit is
-[`9ecd08e17bb70425ed3b3b3b5c985d6fa48e4209`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/9ecd08e17bb70425ed3b3b3b5c985d6fa48e4209)
-on `codex/foodplan-store-e2e-4e83`, targeting draft PR #3, branch
-`m4/integrated-retail-20261022`. `/workspace/foodplan-ai` remains untouched.
+Exact code/test SHA is
+[`a1adfec9436ec3fbe8c22249b0895ad7082253b0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a1adfec9436ec3fbe8c22249b0895ad7082253b0)
+on local branch `codex/foodplan-store-e2e-4e83`, pushed to
+`m4/integrated-retail-20261022`, draft PR #3. The separate `/workspace/foodplan-ai`
+checkout with user changes remains untouched.
 
-Live official Lenta MCP audit [#49700368597](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49700368597)
-passed on API 35 with **8 queries** from a real 7-day planner week, selected
-public alias `704` in Saint Petersburg, 35 matching candidates and 20 exact
-named-mass/price offers. The observed banana search included three packaged
-banana-flavoured dairy/dessert items that could be mispriced as raw bananas.
-On code/test SHA `9ecd08e1`, the matcher accepts only fresh-banana listings and
-tests the four observed non-fruit names. The next exact-SHA live run must
-confirm those SKUs are gone.
+Exact Android CI [#49707897500](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500)
+passed static/JVM, debug APK, **152/152 Android instrumentation tests**, and
+**31/31 Android emulator OS force-stop/cold-relaunch steps**. M5 evidence
+[#16960565122](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960565122),
+SHA-256 `87899e7e8e9e845b69973ba184e78672b5dd7f2fa136d27f3daab35e9328718b`;
+UI screenshots [#16960200290](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960200290),
+SHA-256 `dcaffdd705b4a279dc0abc2daf6b86b36341f18ad1e61dec2b9203543428f8b5`.
+These are emulator results, not physical-device QA. M6 installed-update/profile
+restore passed on [#49707897641](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897641).
 
-Android CI [#49700365267](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49700365267)
-passed static/JVM and debug build, but had **151/152** instrumentation tests
-pass. The one failure is a stale UI test that tries to transition from only
-Magnit to only Pyaterochka through an empty-store intermediate state. The local
-fix initializes both, removes Magnit in one UI action, and asserts the resulting
-selected chips and enabled save button. The independent Android OS
-force-stop/cold-relaunch probe passed **31 steps**. M6 update/profile-restoration
-passed in [#49700365185](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49700365185).
-The M4 price gate passed; whole-week prices and affordability remain UNKNOWN.
-Local Gradle is unavailable, so exact-SHA GitHub Android CI is the verification
-path. Full CI and live matcher reruns are pending on `9ecd08e1`. M4 and MVP
-remain OPEN; no physical-device or signed-distribution claim.
+The production Lenta adapter passed its live Android audit on the exact SHA in
+[#49707913549](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707913549):
+8 queries from a production 7-day plan at user-selected public alias 704 in
+Saint Petersburg, 27 candidates and 14 mass+price package offers. Observed
+prepared broccoli puree/mix and pepper bruschetta were filtered; banana offers
+remain 0 in this selected subset. M4 price gate
+[#49707897631](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897631)
+passed, producing 7 days / 21 meals / 31 shopping needs while incomplete
+whole-week cost remains UNKNOWN.
+
+The next parser task is verified loose-weight pricing. Search cards omit the
+sale increment, but official `storefront_product_details` exposes `isWeight`,
+`pricePerKgRegular`, `quantityUnit`, and `saleLimit`. A public alias-704 Gala
+apple detail response identified 700 g display weight, 119.99 ₽/kg regular
+price, and a 1 g sale step. That source can support an exact weight quote after
+the basket model and UI represent weighed quantities; do not fake it as a fixed
+pack. M4 and MVP remain OPEN. Full shop/week coverage, physical-device QA,
+allergen label evidence, and public signed distribution are unverified.
+
+The previous Android attempt on `fa8a9f11` passed 151/152. Its only failure was
+a test predicate expecting both stores in a week seeded with only Magnit; the
+saved app state correctly contained only Magnit. The predicate is corrected on
+the current SHA and all 152 tests now pass. Local Gradle is unavailable; exact
+GitHub Actions runs are the executable verification path.
 
 ## New M4 source · Lenta Tech official MCP · multi-ingredient app integration
 
@@ -44,20 +58,20 @@ public shop code `0704` to alias `704`, and returned oatmeal products with
 visible pack mass, prices, price types and store stock. This is source
 verification, not the app's live emulator evidence.
 
-An Android read-only client is now being integrated into the ordinary Products
-flow. It asks for a public Lenta branch from the city store directory (never a
+An Android read-only client is integrated into the ordinary Products flow. It
+asks for a public Lenta branch from the city store directory (never a
 home address), resolves that branch, searches the catalog with its alias, and
 stores only offers for the selected branch. A branch/city change clears old
 Lenta offers. `priceType=card` uses `priceRegular`; no card discount is assumed.
-Only offers
-whose product title and catalog `package` agree on mass become whole-package
-quotes. The client never invokes profile, cart-link or checkout tools, never
+Only offers whose product title and catalog `package` agree on mass become
+whole-package quotes. The client never invokes profile, cart-link or checkout tools, never
 uses credentials, and never saves raw MCP responses; missing, loyalty-only or
-ambiguous values stay unknown. The opt-in production Android adapter audit
-passed against the public Saint Petersburg alias `704` with 8 real planner
-needs and 35 candidates. It also exposed processed banana-flavoured goods in
-the raw-banana price path; the exact observed titles are now regression cases,
-and the matcher change awaits exact-SHA CI and live rerun.
+ambiguous values stay unknown. On exact SHA `a1adfec9`, the opt-in audit passed
+against public alias `704` with 8 production planner needs, 27 candidates and
+14 package offers. Live search exposed false broccoli puree/mix and pepper
+bruschetta matches; all are regression cases and are filtered from price
+offers. Loose fruit and vegetables remain unpriced until a first-party
+weight-sale conversion is implemented and verified.
 
 M4 now has a manually dispatched, opt-in Android Emulator audit for the actual
 production VkusVill adapter, added as a conditional job on the existing
