@@ -40,16 +40,18 @@ SHA-256 `92e430eb12502a4ecd23e720c16183461e2ac0d5a02b041afb11c5d87840422e`.
 The exact M4 eligibility/production-week gate #49692740595 passed and generated
 7 days / 21 meals / 31 needs with unknown prices and cooked-yield safety; this
 does not prove complete retail pricing. M6 update/package check #49692740746
-passed. Android CI #49692740619 passed static/JVM + debug build but its API 35
-emulator suite completed with 5/152 failures. The independent OS-level
-force-stop/cold-relaunch probe passed all 31 steps. Failures exposed
-JSONObject.NULL decoding to literal `"null"` for absent branch IDs, persistence
-assertions contaminated by shared app DataStore state, and a Compose test
-waiting on transient snackbar copy after its durable state had changed. The
-decoder and test assertions are corrected in the current local patch; exact-SHA
-CI must rerun. Local Gradle is unavailable in this workspace, so use Android
-CI. Next: rerun the complete suite, then widen Lenta live checks from one query
-to a safe subset of the production week's needs. M4 and MVP stay OPEN.
+passed. CI #49696718833 on SHA `1a2f85f8` passed static/JVM + debug build and
+reported 1 failure in 152 Android instrumentation tests. The independent
+OS-level force-stop/cold-relaunch probe passed all 31 steps. The remaining
+unsupported-store UI test selected Lenta without selecting a public branch,
+so the UI correctly kept Save disabled. The test now chooses Pyaterochka, which
+has no price reader, for its UNKNOWN-price assertion. M6 update and profile
+restoration passed in [#49696718951](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49696718951);
+the unsigned APK is not for distribution. The exact M4 chain price gate
+[#49696718837](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49696718837)
+also passed. Exact-SHA full-suite rerun is pending. Local Gradle is unavailable
+in this workspace, so use Android CI. Next: widen Lenta live checks from one
+query to a safe subset of the production week's needs. M4 and MVP stay OPEN.
 
 ## Current checkpoint · 16 Dec 2026 · live Android parser PASS
 

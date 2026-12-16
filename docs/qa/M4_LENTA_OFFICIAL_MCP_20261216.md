@@ -91,17 +91,19 @@ adapter, and archives only parsed candidates/instrumentation, never source HTML.
 ## Android emulator follow-up
 
 Full CI run [#49692740619](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49692740619)
-on exact SHA `8b059a990031fbfe40d7a3014d38c25d7ba5da15` passed static/JVM and
-debug APK build, but Android API 35 instrumentation reported **5 failures out
-of 152**. The separate Android OS force-stop/cold-relaunch probe passed **31
-steps**. Failures found a real DataStore decoder defect (`JSONObject.NULL`
-became the literal branch ID `"null"`), brittle assertions against shared
-persistence state, and a Compose test that waited on transient snackbar copy
-after the stored shopping choices had already changed. The decoder now keeps
-JSON null as Kotlin null; the tests assert durable state and tolerate valid
-additional same-branch offers. Exact-SHA full CI rerun is pending. Local Gradle
-is unavailable, so CI is the executable verification path. Until that rerun is
-green, the full Android smoke gate remains open.
+on SHA `8b059a990031fbfe40d7a3014d38c25d7ba5da15` passed static/JVM and APK but
+reported 5/152 emulator test failures. Exact follow-up SHA
+`1a2f85f8268c1509b25b917c717b01cdfa90bba9` fixed JSON-null branch decoding and
+three persistence/UI assertions; it passed **151/152** instrumentation tests.
+The remaining failure was the unsupported-store UI scenario selecting Lenta
+without selecting a public branch, which correctly left Save disabled after
+the parser integration. The test now chooses Pyaterochka, the unsupported
+price-reader chain, to check the intended UNKNOWN-price behavior. On the same
+SHA the independent OS force-stop/cold-relaunch probe passed **31 steps**, M6
+update/profile restoration passed in [#49696718951](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49696718951),
+and the M4 price gate passed in [#49696718837](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49696718837).
+Exact-SHA full CI rerun with the corrected scenario is pending. Local Gradle is
+unavailable, so CI is the executable verification path.
 
 - The MCP is a new source for Lenta only; it does not resolve Magnit's three
   remaining package-unit gaps or the previous incomplete basket.

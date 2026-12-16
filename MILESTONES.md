@@ -1364,9 +1364,11 @@ M4 run [#47603987538](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/ru
 
 On `8b059a990031fbfe40d7a3014d38c25d7ba5da15`, M4 Lenta official MCP live
 adapter audit, M4 production-week eligibility gate, M6 update/package job, and
-static/JVM Android CI passed. Full Android API 35 smoke reported 5 failures in
-152 instrumented tests; the separate emulator OS force-stop/cold-relaunch probe
-passed 31 steps. A JSON-null branch-ID decoder defect and two test reliability
-issues were corrected locally. The next required step is exact-SHA full Android
-CI. M4 and MVP remain OPEN; Lenta live validation is one oats query and does
-not represent full basket coverage or a complete weekly price.
+static/JVM Android CI passed. The follow-up `1a2f85f8268c1509b25b917c717b01cdfa90bba9`
+passed static/JVM; 151/152 API 35 instrumentation tests passed and the
+separate emulator OS force-stop/cold-relaunch probe passed 31 steps. The one
+failure was a stale test selecting Lenta without the now-required public branch;
+it is corrected to use unsupported-reader store Pyaterochka. M6 update/profile
+restoration passed on the same SHA. The full exact-SHA Android CI rerun is next.
+M4 and MVP remain OPEN; Lenta live validation is one oats query and does not
+represent full basket coverage or a complete weekly price.

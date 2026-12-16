@@ -370,15 +370,17 @@ class BudgetRefinementStorePriceE2ETest {
             .performScrollTo().assertTextContains("Оценка по вашей цене", substring = true)
 
         // Remove the supported chain, then choose a chain with no price reader.
+        // Lenta requires a selected public branch now, so use Pyaterochka for
+        // this unsupported-reader assertion rather than leaving the form invalid.
         rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
         rule.onNodeWithTag("home-store-choice-1").performScrollTo().performClick()
-        rule.onNodeWithTag("home-store-choice-2").performScrollTo().performClick()
+        rule.onNodeWithTag("home-store-choice-0").performScrollTo().performClick()
         rule.onNodeWithTag("home-save-shopping-choices")
             .performScrollTo().performClick()
         val changedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the unsupported-store week with the old Magnet quote retained"
         ) {
-            it.profile.stores == setOf("Лента") &&
+            it.profile.stores == setOf("Пятёрочка") &&
                 it.savedWeekSelection == pinnedWeek &&
                 it.manualPrices[magnetPriceKey] == estimateKopeks &&
                 it.manualPricePackGrams[magnetPriceKey] == chickenPackGrams
@@ -389,7 +391,7 @@ class BudgetRefinementStorePriceE2ETest {
         FoodPlanFlowTestSupport.awaitPlanSettled(rule)
         FoodPlanFlowTestSupport.awaitTag(rule, "home-retailer-price-not-supported")
         rule.onNodeWithTag("home-retailer-price-not-supported")
-            .assertTextContains("Лента", substring = true)
+            .assertTextContains("Пятёрочка", substring = true)
         // The previously stored estimate remains attached to Magnit but must
         // not become a Lenta quote or make the complete basket look priced.
         rule.onNodeWithTag("home-unknown-quote-chicken")
