@@ -28,9 +28,16 @@ passed on the implementation tree at `80ac69ff`: production Kotlin export
 remains 7 days / 21 meals / 31 shopping needs. It does not compile the Android
 app or use Lenta details; whole-week cost and affordability remain UNKNOWN.
 
-**Next:** rerun Android CI and opt-in live Lenta Android audit on `641901f6`.
-Inspect emulator UI/test artifacts and live weighted offers; fix failures
-before marking this slice PASS. M4/MVP remain OPEN.
+**Next:** rerun the opt-in live Lenta Android audit on `f6802127`; inspect the
+current Android UI run. Standard Android CI's static/JVM/APK/M2/M3 steps have
+passed on `a7f92480`; emulator UI is running. The opt-in live run
+[#49715960894](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715960894)
+reached Android test compilation but failed on the same cross-module nullable
+smart-cast pattern in its live audit assertion. That assertion now binds local
+values in [`f68021271ccc4e3630b153f91b706e800121d0b8`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/f68021271ccc4e3630b153f91b706e800121d0b8).
+Rerun the opt-in live audit on that SHA, inspect emulator UI/test artifacts and
+live weighted offers, then fix failures before marking this slice PASS. M4/MVP
+remain OPEN.
 
 ## 2026-12-16 · exact-SHA Lenta matcher + Android E2E PASS
 

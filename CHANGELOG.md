@@ -1,6 +1,6 @@
 # Unreleased · 2026-12-16
 
-- Added a verified Lenta weighed-sale path: the Android adapter checks first-party
+- Implemented a Lenta weighed-sale path pending verification: the Android adapter checks first-party
   product details against the exact search item and selected branch, reconciles
   sale quanta with weight, limits, stock, and unit price, and uses the regular
   price when the shown price is loyalty-card-only. Purchase quantity, bounds,
@@ -20,6 +20,9 @@
 - Android CI `#49715267905` compiled production app and JVM tests, then caught a
   missing test import during Android instrumentation compilation. Added the
   import in `641901f6`; another exact-SHA run is pending.
+- Live Lenta run `#49715960894` built the production app but stopped during live
+  instrumentation compilation on nullable-bound smart-casts. Fixed the live
+  assertion in `f6802127`; rerun before claiming a weighted-offer result.
 
 - Hardened retailer price matching after a real eight-ingredient Lenta query
   returned broccoli puree/mix and pepper bruschetta alongside loose produce.

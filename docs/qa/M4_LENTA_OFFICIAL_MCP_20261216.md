@@ -16,6 +16,12 @@ compiled production app and domain code, then failed during instrumentation
 test compilation due to a missing `RetailerOfferMassEvidence` import in the
 new UI test. Commit `641901f6` adds that import; exact rerun is pending.
 
+Live-audit run [#49715960894](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715960894)
+also compiled the production app but stopped before its public MCP call because
+the live test assertion smart-cast nullable fields from the domain module. The
+assertion now binds local values in `f6802127`; rerun this live workflow before
+claiming a first-party weighted-offer result.
+
 M4 public chain gate [#49714532101](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49714532101)
 passed on tree `80ac69ff` and exported 7 days / 21 meals / 31 needs. It does not
 build the Android app or query weighted offers; total cost remains UNKNOWN.
