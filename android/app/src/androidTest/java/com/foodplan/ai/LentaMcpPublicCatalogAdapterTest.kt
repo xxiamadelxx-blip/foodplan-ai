@@ -19,10 +19,13 @@ class LentaMcpPublicCatalogAdapterTest {
     private fun response(items: JSONArray, storeId: Long = 704): JSONObject {
         val text = JSONObject().put("ok", true).put("data", JSONObject()
             .put("storeId", storeId).put("channel", "lo").put("items", items)).toString()
-        return JSONObject().put("jsonrpc", "2.0").put("id", 1).put("result",
-            JSONObject().put("content", JSONArray().put(JSONObject()
-                .put("type", "text").put("text", text))))
+        return rpcText(JSONObject(text))
     }
+
+    private fun rpcText(payload: JSONObject): JSONObject = JSONObject()
+        .put("jsonrpc", "2.0").put("id", 1).put("result",
+            JSONObject().put("content", JSONArray().put(JSONObject()
+                .put("type", "text").put("text", payload.toString()))))
 
     private fun item(id: Long, name: String, price: Any = 49.99,
                      packageText: String = "500г", stock: Any = 6,
@@ -119,17 +122,26 @@ class LentaMcpPublicCatalogAdapterTest {
     }
 
     @Test fun publicStoreDirectoryRequiresCityMatchAndResolvesExactSelectedBranch() = runBlocking {
+        val storesPayload = JSONObject().put("ok", true).put("data", JSONObject()
+            .put("items", JSONArray()
+                .put(JSONObject().put("id", "0704").put("city", "Санкт-Петербург")
+                    .put("address", "пр-т Юрия Гагарина 71 лит.А").put("type", "supermarket"))
+                .put(JSONObject().put("id", "bad").put("city", "Москва")
+                    .put("address", "не тот город").put("type", "supermarket"))))
+        val resolvedPayload = JSONObject().put("ok", true).put("data", JSONObject()
+            .put("hubs", JSONArray().put(JSONObject()
+                .put("aliasId", 704).put("distance", 30).put("shopType", "SM")
+                .put("address", "ТК704"))))
         val directory = LentaMcpPublicCatalogAdapter(postJson = { request ->
-            assertEquals("storefront_stores_list", request.getJSONObject("params").getString("name"))
-            JSONObject().put("result", JSONObject().put("content", JSONArray().put(
-                JSONObject().put("text", JSONObject().put("ok", true).put("data",
-                    JSONObject().put("items", JSONArray()
-                        .put(JSONObject().put("id", "0704").put("city", "Санкт-Петербург")
-                            .put("address", "пр-т Юрия Гагарина 71 лит.А")
-                            .put("type", "supermarket"))
-                        .put(JSONObject().put("id", "bad").put("city", "Москва")
-                            .put("address", "не тот город").put("type", "supermarket"))))).toString())
-            )))
+            when (request.getJSONObject("params").getString("name")) {
+                "storefront_stores_list" -> rpcText(storesPayload)
+                "storefront_resolve_store" -> {
+                    assertTrue(request.getJSONObject("params").getJSONObject("arguments")
+                        .getString("address").contains("Санкт-Петербург"))
+                    rpcText(resolvedPayload)
+                }
+                else -> error("unexpected MCP tool")
+            }
         })
         val stores = directory.listStores("Санкт-Петербург")
         assertEquals(1, stores.size)
@@ -139,12 +151,11 @@ class LentaMcpPublicCatalogAdapterTest {
         assertEquals(704L, selected?.aliasId)
         assertEquals("0704", selected?.code)
 
+        val tooFarPayload = JSONObject().put("ok", true).put("data", JSONObject()
+            .put("hubs", JSONArray().put(JSONObject()
+                .put("aliasId", 704).put("distance", 900).put("shopType", "SM"))))
         val tooFar = LentaMcpPublicCatalogAdapter(postJson = {
-            JSONObject().put("result", JSONObject().put("content", JSONArray().put(
-                JSONObject().put("text", JSONObject().put("ok", true).put("data",
-                    JSONObject().put("hubs", JSONArray().put(JSONObject()
-                        .put("aliasId", 704).put("distance", 900).put("shopType", "SM"))))).toString())
-            )))
+            rpcText(tooFarPayload)
         }).resolveStore(stores.single())
         assertNull(tooFar)
     }

@@ -54,11 +54,13 @@ The production Android adapter now:
 Automated coverage was added for package filtering, loyalty-card pricing,
 selected branch identity, directory resolution, partial failure, DataStore
 branch scoping, and the production Products flow. Exact run #49687383504 found
-Kotlin visibility and converter-call compile errors; the live run
-#49687458794 stopped at that same compile step and did not query the MCP. Those
-errors are corrected locally, pending a new exact-SHA Android CI and live
-emulator run. Local Gradle is unavailable, so the cloud runner is the supported
-compile and Android verification path.
+Kotlin visibility and converter-call compile errors; live run #49687458794
+stopped there before querying the MCP. Follow-up CI #49688333032 confirmed the
+production APK compiled but failed on one extra closing brace in the new
+instrumented JSON fixture; live run #49688378541 stopped at the same test
+compile step. The fixture syntax is corrected locally, pending a new exact-SHA
+Android CI and live emulator run. Local Gradle is unavailable, so the cloud
+runner is the supported compile and Android verification path.
 The registered workflow has an opt-in `lenta_mcp_live=true` input. Its live test
 uses the public alias `704`, reads one oats query through the production Android
 adapter, and archives only parsed candidates/instrumentation, never source HTML.

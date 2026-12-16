@@ -8,15 +8,19 @@ Official Lenta connector code at SHA
 [`5dcb328f12c0088835521bcb2ce3523576322f49`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5dcb328f12c0088835521bcb2ce3523576322f49)
 failed Android compilation in CI #49687383504, packaging #49687383581, and
 opt-in live run #49687458794. Kotlin reported public APIs exposing internal
-Lenta data classes plus a mismatched offer-converter call. Both code issues are
-corrected in the current local change but await a pushed exact-SHA rerun. The
-live production adapter has not yet queried Lenta from the Android emulator.
+Lenta data classes plus a mismatched offer-converter call. Those code issues
+were fixed in the follow-up; Android CI #49688333032 then confirmed the
+production APK compiled but failed compiling the new instrumented test fixture
+(one extra closing brace). Live run #49688378541 stopped before querying the MCP
+at the same step. The fixture syntax is corrected locally, awaiting a new
+pushed exact-SHA rerun. The production adapter has not yet queried Lenta from
+the Android emulator.
 The Android execution is a release blocker for accepting the connector.
 Meanwhile, the exact M4 offline gate #49687383518 passed, and the full VkusVill
 public scan #49687383410 failed closed with `PUBLIC_SEARCH_UNAVAILABLE` after
 15/15 no-AI policy/parser tests passed. No 403/robots restriction was bypassed.
 
-The next concrete action is to commit the compile fix, push only to
+The next concrete action is to commit the test compile fix, push only to
 `m4/integrated-retail-20261022`, rerun Android CI and the official Lenta live
 emulator audit, and record their exact results before proceeding with the
 full-week store/budget integration. M4 and MVP remain OPEN.
