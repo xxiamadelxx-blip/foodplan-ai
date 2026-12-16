@@ -258,14 +258,16 @@ class ProfileStore(
                                 offer.minPurchasablePacks != null &&
                                 offer.maxPurchasablePacks != null
                     }
+                    val minimumPacks = offer.minPurchasablePacks
+                    val maximumPacks = offer.maxPurchasablePacks
                     if (offer.ingredientId in OfflineRecipes.ingredients &&
                         allowedProductUrl &&
                         offer.packGrams in 1..50000 &&
                         offer.priceKopeks>0 &&
                         massMatches && offer.minPurchasablePacks?.let { it > 0L } != false &&
                         offer.maxPurchasablePacks?.let { it > 0L } != false &&
-                        (offer.minPurchasablePacks == null || offer.maxPurchasablePacks == null ||
-                            offer.minPurchasablePacks <= offer.maxPurchasablePacks) &&
+                        (minimumPacks == null || maximumPacks == null ||
+                            minimumPacks <= maximumPacks) &&
                         ingredientMatches && (offer.storeName != "Лента" ||
                             offer.storeLocationId?.toLongOrNull() ==
                                 decodeSelectedLentaStore(pref[Key.selectedLentaStore])?.aliasId)) offer else null
@@ -362,8 +364,9 @@ class ProfileStore(
         require(offer.packGrams in 1..50000 && offer.priceKopeks > 0)
         require(offer.maxPurchasablePacks?.let { it > 0L } != false)
         require(offer.minPurchasablePacks?.let { it > 0L } != false)
-        require(offer.minPurchasablePacks == null || offer.maxPurchasablePacks == null ||
-            offer.minPurchasablePacks <= offer.maxPurchasablePacks)
+        val minimumPacks = offer.minPurchasablePacks
+        val maximumPacks = offer.maxPurchasablePacks
+        require(minimumPacks == null || maximumPacks == null || minimumPacks <= maximumPacks)
         require(when (offer.massEvidence) {
             RetailerOfferMassEvidence.TITLE_AND_CATALOG_PACKAGE ->
                 CatalogValueParser.packageGrams(offer.productName) == offer.packGrams
