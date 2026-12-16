@@ -2,52 +2,62 @@
 
 **Дата последнего уточнения: 2026-12-16. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
-## Latest continuation checkpoint · 2026-12-16
+## Latest continuation checkpoint · 2026-12-16 · code/test SHA `3f22c130`
 
-The weighted Lenta parser passed its first production Android live audit on
-API 35 at public alias `704` in Saint Petersburg, run
-[#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398),
-on source/test SHA `bfabd2b77392e412cd80a949439a55af295e18db`. The production
-week supplied eight ingredient queries; the adapter parsed 27 candidates,
-returned 18 exact-price offers, including four verified weighed offers
-(apple, banana, broccoli and cabbage). The logged weighed sale quanta ranged
-from 250 g to 1,000 g, with current per-quantum prices and branch stock/sale
-limits. This is live parser evidence, not a complete weekly basket quote.
-Total weekly cost remains UNKNOWN.
+Working code is on draft PR #3 branch `m4/integrated-retail-20261022` at exact
+SHA [`3f22c13017614200b20c1f4cc525ca6ab0090837`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3f22c13017614200b20c1f4cc525ca6ab0090837).
+The old helper branch `codex/foodplan-store-e2e-4e83` is stale at `b75623c1`;
+do not push work to it. Android CI
+[#49724674741](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741)
+passed static/JVM, debug APK and **157/157 Android instrumentation tests**.
+The independent ADB force-stop/cold relaunch probe passed **31/31 steps** on
+the emulator. M5 evidence artifact
+[#16967395591](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741/artifacts/16967395591),
+SHA-256 `67b952d94b8d7d18d00724fde1e1e94b4e7eb7e418176e5054918fe7404829b7`;
+actual app UI screenshots artifact
+[#16967370270](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741/artifacts/16967370270),
+SHA-256 `c8333f58480eb7cbb18a693a0384e37a9da82ab015d9c5b8845602fb5040647d`.
+This is emulator evidence, not physical-device QA. Screenshots show the real
+Products/Recipes/Settings interface and truthful UNKNOWN prices for the 100 ₽
+Pyaterochka case.
 
-Regression `branchStockClampsWeightedSaleQuantaBeforeApplyingStep` was added
-in `448a549e`: MCP `stock=6`, `saleLimit.max=40` and `step=2` must yield at most
-three purchasable increments. Exact PR CI #49723445745 caught an invalid test
-assertion against a nonexistent `RetailerOffer.stock` property; removed it,
-leaving the public `maxPurchasablePacks == 3` assertion. This correction awaits
-exact CI. Prior exact Android CI
-[#49715957902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902)
-passed on SHA `a7f9248043e3c52c4e2fad28ba2a4e23747deac9`: 156/156
-instrumentation tests, 31/31 M5 emulator force-stop/cold relaunch, static/JVM,
-debug APK and M2/M3 exports. Screenshots artifact
-[#16961629654](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16961629654),
-digest `1fc4ccc919ab5ded81773030d52f94e7ecea7f64abdd698d11e9be94e954ce0b`;
-M5 artifact [#16962504958](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16962504958),
-digest `f28044ce5985fb0c052944fc0396f628b683328d408acdab8acbc94e5d489066`.
-The stock test was added after this run. Serial M6 update/profile restore
-[#49718920283](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49718920283)
-passed on SHA `bb35e7b5`: previous-version install, in-place update and profile
-restore passed on the emulator. Its artifact uses a disposable CI signer and
-is not a distributable release; permanent signing remains BLOCKED. The earlier
-M6 attempt that overlapped emulator workflows showed an Android ANR dialog;
-the serial retry passed. Exact-SHA Android CI with the stock-bound test is next.
-Do not mark the weighted parser or M4 complete from the live query alone.
+The regression `branchStockClampsWeightedSaleQuantaBeforeApplyingStep` is now
+compiled and covered by this exact CI. It asserts that stock 6, max 40, step 2
+caps purchase at three whole sale quanta. M6 previous-APK update/profile restore
+passed on exact SHA in run
+[#49724674730](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674730);
+the disposable signer output is not a distributable APK.
 
-PR M4 production-week gate [#49723445795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445795)
-and public search audit [#49723445828](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445828)
-passed on `e8f103dd`. The planner still exports 7 days / 21 meals / 31 needs;
-weekly cost remains UNKNOWN. M6 also passed on that head:
-[#49723445846](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445846),
-including previous-version update and profile restore. Android CI failed only
-compiling the invalid `stock` property in the new test; the corrected exact-SHA
-rerun is pending.
+The full public search audit on this SHA completed 37/37 anonymous queries and
+found 789 unique public SKU references / 897 visible result references:
+[#49727316024](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727316024),
+artifact [#16966744232](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727316024/artifacts/16966744232),
+SHA-256 `e42f53456a634997971568c70ed24d968492c3dab8ef5c97b9ec4dbd0843b352`.
+This search-only evidence has **zero** address-specific prices, confirmed
+ingredient-to-SKU equivalences, or package labels; the M4 release gate remains
+FAIL/OPEN.
 
-## Current implementation in progress · Lenta weighed sales · 2026-12-16
+Separate exact-SHA live Android audit [#49727977533](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727977533)
+on `3f22c130` passed JUnit and API-35 instrumentation at alias 704. It queried
+the same eight planner needs, parsed 27 candidates, and returned 18 exact-price
+offers, including four weighed products. Parsed-only artifact
+[#16967790091](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727977533/artifacts/16967790091),
+SHA-256 `e157c9e7160f237719dd439a9fc2cc6ba0c5704a95dbbddd24952cddfdded211`.
+The earlier live run [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398)
+provided the same partial source evidence on `bfabd2b7`. Neither live run scans
+the full production week; full-week price remains UNKNOWN. The M4
+production-week gate [#49724674804](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674804)
+still reports 7 days / 21 meals / 31 needs and UNKNOWN whole-week cost.
+M4/MVP and permanent release signing remain OPEN; no physical-device test or
+signed distributable APK is claimed.
+
+The tested live audit still limits itself to eight ingredient queries. The
+current worktree expands the audit to every distinct ingredient in the
+production week and logs per-ingredient offer gaps; this change is not yet
+committed or verified. Next: exact Android CI and another live run on the PR
+branch before treating the expanded coverage as evidence.
+
+## Historical implementation and compile fixes · Lenta weighed sales · 2026-12-16
 
 Committed implementation SHA
 [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a)
@@ -94,7 +104,7 @@ Android audit on API 35 and the M4 public-chain gate, inspect all outcomes, fix
 and rerun failures. Until then this implementation is unverified. M4/MVP remain
 OPEN, and whole-week price coverage remains UNKNOWN.
 
-## Current checkpoint · verified parser and Android suite · 2026-12-16
+## Historical checkpoint · parser matcher and Android suite · `a1adfec9`
 
 Exact code/test SHA is
 [`a1adfec9436ec3fbe8c22249b0895ad7082253b0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a1adfec9436ec3fbe8c22249b0895ad7082253b0)
@@ -122,19 +132,12 @@ remain 0 in this selected subset. M4 price gate
 passed, producing 7 days / 21 meals / 31 shopping needs while incomplete
 whole-week cost remains UNKNOWN.
 
-The next parser task is verified weighed-product pricing. Search cards omit
-the weight-sale fields, but official `storefront_product_details` exposes
-`isWeight`, `weightGrams`, `pricePerKgRegular` and `saleLimit`. A public
-alias-704 Gala apple detail returned 700 g per base quantity quantum,
-119.99 ₽/kg regular price, and `saleLimit` min 1 / max 80 / step 1. The official
-cart schema explicitly says these `step` values are quantity quanta, **not
-grams**; the detail's `price` is for one `weightGrams` quantum. Thus one
-700 g quantum costs 83.99 ₽, not 1 g and not an arbitrary per-gram amount.
-The source can support weighted package-equivalent quotes after the basket
-model handles quantum count, min/max and remainders; don't assume user can buy
-any arbitrary gram amount. M4 and MVP remain OPEN. Full shop/week coverage,
-physical-device QA, allergen label evidence, and public signed distribution
-are unverified.
+At this checkpoint, the weighed-sale detail path was the next task. It was
+implemented later: the production adapter now carries validated quantum price,
+minimum/maximum, stock limit and remainder through the basket and Products UI.
+Exact Android CI passed at `3f22c130`. Current live coverage still has only the
+eight-ingredient sample and the full week remains UNKNOWN; see the latest
+continuation checkpoint at the top of this file.
 
 The previous Android attempt on `fa8a9f11` passed 151/152. Its only failure was
 a test predicate expecting both stores in a week seeded with only Magnit; the

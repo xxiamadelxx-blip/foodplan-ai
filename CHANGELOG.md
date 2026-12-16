@@ -1,45 +1,44 @@
 # Unreleased · 2026-12-16
 
-- The production Lenta weighted-sale adapter passed a live API 35 Android run
-  (`#49716854398`, SHA `bfabd2b7`). It queried eight needs from the real weekly
-  planner, parsed 27 candidates and returned 18 exact-price offers, including
-  four weighed quanta with limits for branch 704. Full-week price coverage is
-  still UNKNOWN. Added a separate instrumentation regression for stock=6,
-  max=40 and step=2; exact Android CI for that new test is pending.
-- The full Android CI `#49715957902` passed static/JVM/APK and M2/M3 evidence
-  on SHA `a7f92480`, with **156/156 Android instrumentation tests** and
-  **31/31 emulator OS force-stop/cold-relaunch steps**. Screenshots artifact
-  `16961629654`; M5 evidence artifact `16962504958`. This run predates the
-  stock-limit instrumentation test. M6 update/profile restore is being rerun
-  alone as `#49718920283` after the previous concurrent-emulator attempt showed
-  Android's app-not-responding dialog.
-- PR Android CI `#49723445745` caught a test-only compile error in the new stock
-  regression: `RetailerOffer` does not expose `stock`. Removed that assertion;
-  the test still checks the computed maximum of three purchasable quanta. The
-  fixed exact-SHA rerun is pending.
-- M6 run `#49718920283` passed serially on `bb35e7b5`: previous-version APK
-  installed, updated in place and restored the profile on API 35. Its artifact
-  uses an ephemeral signer and is not a public release; durable signing remains
-  BLOCKED.
-- On PR head `e8f103dd`, M4 production-week gate `#49723445795`, public search
-  audit `#49723445828`, and M6 update/profile restore `#49723445846` passed.
-  The Android CI `#49723445745` failed only on the invalid test reference,
-  which was removed; exact rerun is pending.
+- Exact code/test SHA `3f22c13017614200b20c1f4cc525ca6ab0090837` passed
+  Android CI [#49724674741](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741):
+  static/JVM, debug APK, **157/157 instrumentation tests**, and **31/31
+  emulator ADB force-stop/cold-relaunch checks**. Screenshot artifact
+  `16967370270` (SHA-256
+  `c8333f58480eb7cbb18a693a0384e37a9da82ab015d9c5b8845602fb5040647d`); M5
+  evidence `16967395591` (SHA-256
+  `67b952d94b8d7d18d00724fde1e1e94b4e7eb7e418176e5054918fe7404829b7`). Emulator
+  only; physical-device QA remains open. This exact run covers the weighted
+  stock/step regression.
+- The same SHA's public VkusVill search run
+  `#49727316024` completed all 37 queries and recorded 789 unique public SKU
+  references. It found **zero** verified locality prices, package labels, or
+  ingredient-to-SKU equivalences. The search artifact `16966744232` has SHA-256
+  `e42f53456a634997971568c70ed24d968492c3dab8ef5c97b9ec4dbd0843b352`; this
+  does not satisfy M4 SKU or full-week price acceptance.
+- Production Android Lenta audit `#49727977533` passed on exact SHA `3f22c130`
+  on API 35 at alias 704: 8 needs, 27 candidates, 18 exact-price offers, and
+  four weighed goods. It remains a partial slice; full-week cost is UNKNOWN.
+  The current live test hard-caps itself at eight needs and is being expanded to
+  all distinct production-week ingredients.
+- M6 previous-APK update/profile restore passed on exact SHA in `#49724674730`
+  with an ephemeral signer. Permanent release signing and distributable APK
+  remain unverified.
 
-- Implemented a Lenta weighed-sale path pending verification: the Android adapter checks first-party
+- Implemented and verified in exact Android CI a Lenta weighed-sale path: the Android adapter checks first-party
   product details against the exact search item and selected branch, reconciles
   sale quanta with weight, limits, stock, and unit price, and uses the regular
   price when the shown price is loyalty-card-only. Purchase quantity, bounds,
   price, and leftover grams now flow through persistence, basket optimizers and
   the Products screen. UI labels a sale quantum as `× N г` instead of a sealed
-  pack. This is committed at `972372bd` but CI and live Android verification are
-  pending; it is not yet a passed feature.
+  pack. This is committed at `972372bd`; exact Android CI passed. The fresh live
+  audit is tracked separately above.
 - Added unit, adapter, DataStore and Products UI regressions for quantum step,
   minimum/maximum quantity, branch scoping, regular price, surplus, and weighed
-  item labeling. Verification has not run yet.
+  item labeling. Exact Android CI passed on `3f22c130`.
 - The first exact Android CI `#49714526795` failed at Kotlin compilation because
   the app module smart-cast nullable domain properties. Commit `c78dab3b` binds
-  them to local values; a full CI rerun is pending. No feature PASS is claimed.
+  them to local values; exact Android CI passed on `3f22c130`.
 - M4 chain gate `#49714532101` passed on tree `80ac69ff`, exporting the real
   seven-day planner result (7 days, 21 meals, 31 needs). The week total and
   affordability remain UNKNOWN; this is not weighted-Lenta evidence.
@@ -48,7 +47,7 @@
   import in `641901f6`; another exact-SHA run is pending.
 - Live Lenta run `#49715960894` built the production app but stopped during live
   instrumentation compilation on nullable-bound smart-casts. Fixed the live
-  assertion in `f6802127`; rerun before claiming a weighted-offer result.
+  assertion in `f6802127`; a new exact-SHA live run is tracked above.
 - Rechecked the official MCP schema: both `stock` and `saleLimit.min/max/step`
   are basket quantity quanta for weighed goods. The parser's stock clamp and
   step math match the first-party description; `stepGrams` is explicitly legacy.

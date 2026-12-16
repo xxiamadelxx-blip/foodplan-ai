@@ -18,39 +18,35 @@ milestone записи ниже — исторические результат�
 
 ### Новейший результат продолжения
 
-Production Android-парсер Ленты прошёл живую проверку на API 35:
-[run #49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398),
-SHA `bfabd2b77392e412cd80a949439a55af295e18db`. На восьми потребностях меню
-адаптер разобрал 27 кандидатов, подтвердил 18 ценовых предложений и четыре
-весовых товара с квантами, ценой и лимитами магазина. Это не полная корзина:
-общая стоимость недели остаётся UNKNOWN. Базовый Android CI #49715957902
-прошёл: 156/156 instrumentation tests, 31/31 emulator cold relaunch,
-static/JVM/debug APK и M2/M3 exports. Его первый PR-прогон выявил ошибочное
-обращение теста к несуществующему полю `stock`; убрал его, точный повтор
-ожидается. M4 production-week gate и public search прошли в
-[#49723445795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445795)
-и [#49723445828](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445828).
-M6 update/profile restore прошёл в [#49723445846](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445846);
-это временная CI-подпись, публичного APK нет.
+Точный code/test SHA [`3f22c13017614200b20c1f4cc525ca6ab0090837`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3f22c13017614200b20c1f4cc525ca6ab0090837),
+ветка `m4/integrated-retail-20261022`, draft PR #3. Android CI
+[#49724674741](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741)
+прошёл static/JVM, debug APK, **157/157 UI instrumentation tests** и
+**31/31 M5 ADB cold-restart checks** на эмуляторе. Реальные скриншоты из APK:
+[artifact #16967370270](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741/artifacts/16967370270)
+(SHA-256 `c8333f58480eb7cbb18a693a0384e37a9da82ab015d9c5b8845602fb5040647d`);
+M5 evidence [#16967395591](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741/artifacts/16967395591)
+(SHA-256 `67b952d94b8d7d18d00724fde1e1e94b4e7eb7e418176e5054918fe7404829b7`).
+Это эмулятор, не физическое устройство.
 
-Тест границы остатка магазина уже добавлен; ожидается точный Android
-прогон. Затем проверю UI/cold launch и повторное обновление M6. См.
-[текущий milestone](MILESTONES.md) и [QA отчёт парсера](docs/qa/M4_LENTA_OFFICIAL_MCP_20261216.md).
+Публичный поиск на том же SHA выполнил 37/37 запросов и нашёл 789 уникальных
+ссылок на SKU. Из них нельзя получить подтверждённые адресные цены, упаковки
+или составы; цены недели остаются UNKNOWN. Exact-SHA live Android Lenta audit
+[#49727977533](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727977533)
+прошёл на восьми ингредиентах: 27 кандидатов, 18 exact-price offers, включая
+четыре весовых товара. Это не весь план из 31 потребности. В текущей рабочей
+копии тест расширен на все уникальные ингредиенты плана; новая версия ещё не
+закоммичена и требует CI/live-проверки.
+M4/MVP открыты. См. [текущий milestone](MILESTONES.md) и
+[QA отчёт парсера](docs/qa/M4_LENTA_OFFICIAL_MCP_20261216.md).
 
-Implementation `972372bd` расширяет парсер Ленты точными квантами продажи
-весовых продуктов; compile correction `c78dab3b` устраняет ошибку CI
-`#49714526795`. Второй прогон `#49715267905` собрал приложение и domain,
-но выявил пропущенный импорт в UI-тесте; он исправлен на `641901f6` и ждёт
-третьего прогона. Стандартный CI прошёл static/JVM/APK/M2/M3, UI эмулятор ещё
-выполняется; live fixture требует исправления smart-cast и обновлена на
-`f6802127`. Этот срез ещё не подтверждён. Сначала см. [актуальный
-milestone](MILESTONES.md).
+## Историческая проверка · 16 декабря · SHA `a1adfec9`
 
-Точный code/test SHA [`a1adfec9436ec3fbe8c22249b0895ad7082253b0`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/a1adfec9436ec3fbe8c22249b0895ad7082253b0), branch `m4/integrated-retail-20261022`, draft PR #3. Android CI [#49707897500](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500) прошёл static/JVM, debug APK, **152/152 Android instrumentation tests** и **31/31 M5 emulator force-stop/cold-relaunch steps**. UI screenshots [artifact #16960200290](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960200290), SHA-256 `dcaffdd705b4a279dc0abc2daf6b86b36341f18ad1e61dec2b9203543428f8b5`; M5 evidence [#16960565122](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500/artifacts/16960565122), SHA-256 `87899e7e8e9e845b69973ba184e78672b5dd7f2fa136d27f3daab35e9328718b`. Это только эмулятор, не физическое устройство. M6 [#49707897641](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897641) прошёл обновление APK поверх предыдущей версии и восстановление профиля.
+На этом более раннем SHA Android CI [#49707897500](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897500) прошёл 152/152 UI tests и 31/31 force-stop/cold-relaunch; weighted sale ещё не был подключён. Дальнейшие результаты находятся в актуальном checkpoint выше.
 
 **Автономный парсер магазинов:** production Lenta adapter прошёл live Android audit [#49707913549](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707913549) на выбранном публичном магазине alias 704 в Санкт-Петербурге: 8 запросов из недельного плана, 27 кандидатов и 14 exact mass+price фасованных предложений. Matcher отсекает живые ложные совпадения для банановых десертов, пюре/овощных смесей с брокколи и брускетты со сладким перцем. Цена всей недели не подтверждена: фрукты и часть овощей продаются на вес и не входят в фасованные предложения.
 
-Официальный Lenta `storefront_product_details` отдаёт `isWeight`, `weightGrams`, `pricePerKgRegular` и `saleLimit`. В детали яблок Gala на alias 704 получены 700 г на базовый квант количества и 119,99 ₽/кг; цена одного 700-г квантового товара — 83,99 ₽. MCP явно указывает, что `saleLimit.step` — кванты количества, а не граммы. Приложение пока не использует этот источник веса. Следующий parser task — учесть количество квантов, минимумы/максимумы и остатки в корзине и UI, не выдавая товар за произвольный вес. M4 price gate [#49707897631](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707897631) сформировал 7 дней / 21 блюдо / 31 потребность, но полная цена корзины и доступность в магазине остаются UNKNOWN. M4/MVP и публичный подписанный релиз открыты.
+Официальный Lenta `storefront_product_details` отдаёт `isWeight`, `weightGrams`, `pricePerKgRegular` и `saleLimit`. В деталях Gala на alias 704 наблюдались 700 г и 119,99 ₽/кг (83,99 ₽ за квант). Эта историческая проверка привела к квантовой модели, которая реализована в более новом checkpoint выше. Полная цена недели остаётся UNKNOWN; M4/MVP и публичный подписанный релиз открыты.
 
 M2 documentary methods и raw K/P/F/C остаются 150/150 PASS; cooked-component audit содержит 9 независимых расчётов. Whole-dish yield/cooked nutrition, nutritional adequacy и точная маркировка конкретных SKU остаются OPEN. Полное состояние и следующий этап: [CONTEXT.md](CONTEXT.md), [MILESTONES.md](MILESTONES.md), [QA парсера Lenta](docs/qa/M4_LENTA_OFFICIAL_MCP_20261216.md).
 

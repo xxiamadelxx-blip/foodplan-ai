@@ -1,49 +1,50 @@
 # FoodPlan AI · MILESTONES
 
-## Current continuation · live weighted Lenta parser · 2026-12-16
+## Current continuation · verified weighted Lenta integration · 2026-12-16
 
-Production adapter run [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398)
-passed its API 35 Android live test on SHA
-`bfabd2b77392e412cd80a949439a55af295e18db` against official public alias 704.
-It issued eight searches from the production weekly planner, parsed 27
-candidates and returned 18 exact-price offers. Four are first-party weighed
-offers: Gala apples (700 g / 83.99 ₽ quantum), bananas (1,000 g / 149.99 ₽),
-broccoli (300 g / 78 ₽), and cabbage (2,500 g / 89.98 ₽). The live audit
-completed `OK (1 test)`; these results do not cover all 31 weekly needs and do
-not prove full-week affordability. Android CI
-[#49715957902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902)
-passed on SHA `a7f92480`: 156/156 instrumentation tests and 31/31 emulator
-force-stop/cold-relaunch steps, plus static/JVM/debug APK and M2/M3 exports.
-Screenshots artifact [#16961629654](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16961629654),
-SHA-256 `1fc4ccc919ab5ded81773030d52f94e7ecea7f64abdd698d11e9be94e954ce0b`;
-M5 artifact [#16962504958](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16962504958),
-SHA-256 `f28044ce5985fb0c052944fc0396f628b683328d408acdab8acbc94e5d489066`.
+Code/test SHA [`3f22c13017614200b20c1f4cc525ca6ab0090837`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3f22c13017614200b20c1f4cc525ca6ab0090837)
+is on PR #3 branch `m4/integrated-retail-20261022`. Exact Android CI
+[#49724674741](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741)
+passed static/JVM, debug APK, **157/157 instrumentation tests**, and **31/31
+ADB force-stop/cold-relaunch steps** in API 35 emulator. Screenshots artifact
+[#16967370270](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741/artifacts/16967370270),
+SHA-256 `c8333f58480eb7cbb18a693a0384e37a9da82ab015d9c5b8845602fb5040647d`;
+M5 proof [#16967395591](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741/artifacts/16967395591),
+SHA-256 `67b952d94b8d7d18d00724fde1e1e94b4e7eb7e418176e5054918fe7404829b7`.
+Both are emulator-only; physical-device QA remains open. M6 update/profile restore
+passed on the same SHA in [#49724674730](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674730)
+using a disposable CI signer, not a distribution APK.
 
-The stock-bound regression is now added in `448a549e`: six available quanta,
-max 40 and step 2 must cap the offer at three sale increments. PR CI
-#49723445745 caught a test-only compile error because `RetailerOffer` has no
-`stock` property. Removed the invalid assertion; the test retains its public
-maximum-purchasable-quanta assertion. Exact verification remains required. M6
-update/profile restore passed serially on `bb35e7b5` in
-[#49718920283](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49718920283):
-previous-version install, in-place update and profile restore passed on the
-emulator. Its disposable-signer artifact is not a distributable APK; permanent
-release signing remains BLOCKED. The earlier concurrent-emulator attempt showed
-ANR; serial retry passed. Next update the existing PR branch and run Android CI
-on the exact SHA containing the stock-bound test. M4/MVP remain OPEN; full-week
-price is UNKNOWN.
+Public search audit [#49727316024](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727316024)
+passed all 37 anonymous queries and found 789 unique SKU references (897 visible
+references). Artifact [#16966744232](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727316024/artifacts/16966744232),
+SHA-256 `e42f53456a634997971568c70ed24d968492c3dab8ef5c97b9ec4dbd0843b352`.
+This is discovery only: zero verified address prices, package labels, or
+ingredient-to-SKU equivalences.
 
-On PR head `e8f103dd`, M4 production-week gate
-[#49723445795](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445795)
-and public search audit [#49723445828](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445828)
-passed. The planner output remains 7 days / 21 meals / 31 needs; weekly cost
-is UNKNOWN. M6 [#49723445846](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445846)
-also passed previous-version update and profile restore. Android CI
-[#49723445745](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49723445745)
-failed only compiling the new test's invalid `RetailerOffer.stock` assertion;
-the assertion has been removed. The corrected exact Android rerun is pending.
+Prior Lenta production audit [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398)
+on `bfabd2b7` covers eight planner needs with 27 candidates / 18 exact-price
+offers, four weighed. M4 production week
+[#49724674804](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674804)
+remains 7 days / 21 meals / 31 needs, full-week cost UNKNOWN. M4/MVP remain
+OPEN; do not treat search references as product, price, stock or safety proof.
+Exact-SHA live Android audit [#49727977533](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727977533)
+passed on `3f22c130`: at alias 704 it issued 8 searches, parsed 27 candidates,
+and returned 18 exact-price offers, including the same four weighed offers.
+This run verified the corrected test/build on current code but still samples
+eight ingredients. Its artifact is
+[#16967790091](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727977533/artifacts/16967790091),
+SHA-256 `e157c9e7160f237719dd439a9fc2cc6ba0c5704a95dbbddd24952cddfdded211`.
+The live result remains a subset, not full-week affordability evidence.
 
-## 2026-12-16 · M4 weighted Lenta sale quantum integration · verification pending
+The passed live test still deliberately samples 8 needs (`take(8)`). In the
+current worktree, the test has been expanded to pass every distinct ingredient
+in the production week and emit the missing-offer IDs. This change is not yet
+committed or verified. Next: commit it on the PR branch and rerun Android CI plus
+the opt-in live workflow. Then connect only verified exact SKU/package prices
+to the existing week optimizer; missing offers must remain UNKNOWN.
+
+## Historical implementation/debug record · M4 weighted Lenta sale quanta · 2026-12-16
 
 Implementation SHA [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a),
 with compile correction [`c78dab3b8dc0f86a040a839ffee08bb8a4eb851e`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/c78dab3b8dc0f86a040a839ffee08bb8a4eb851e)
@@ -111,17 +112,17 @@ passed and produced 7 days / 21 meals / 31 needs. Whole-week price and budget
 affordability remain UNKNOWN because only a subset of needs have current exact
 package offers.
 
-Previous next parser task (implemented locally above; verification pending): use the official `storefront_product_details` fields
+Historical next-task note (superseded by the verified implementation above): use the official `storefront_product_details` fields
 (`isWeight`, `weightGrams`, `pricePerKgRegular`, `saleLimit`) for weighed fruit
 and vegetables. Alias-704 Gala apples are 700 g per base quantity quantum at
 119.99 ₽/kg regular; `saleLimit` min/max/step are quantity quanta, not grams,
 and the public cart schema says price is per `weightGrams` quantum. One 700 g
-quantum is 83.99 ₽. These fields are not used by the app yet. Add quantity
-quantum rounding, min/max stock bounds and leftover grams to the basket model
-and UI, then confirm through live emulator and E2E tests. M4/MVP remain OPEN;
-no public signed release or physical-device test is claimed.
+quantum is 83.99 ₽. This was implemented and its exact Android CI passed at
+`3f22c130`; current follow-up work expands the live audit to all unique weekly
+ingredients. M4/MVP remain OPEN; no public signed release or physical-device
+test is claimed.
 
-## 2026-12-16 · exact-SHA CI blocker and correction in progress
+## Historical record · exact-SHA CI blocker and correction · 2026-12-16
 
 Official Lenta MCP integration commit [`5dcb328f12c0088835521bcb2ce3523576322f49`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/5dcb328f12c0088835521bcb2ce3523576322f49)
 was pushed to `m4/integrated-retail-20261022`. Exact Android CI

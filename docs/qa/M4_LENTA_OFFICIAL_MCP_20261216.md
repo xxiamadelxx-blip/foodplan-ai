@@ -1,5 +1,47 @@
 # M4 · Lenta Tech official MCP storefront
 
+## Current exact-SHA verification · 2026-12-16
+
+Implementation/test SHA
+[`3f22c13017614200b20c1f4cc525ca6ab0090837`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3f22c13017614200b20c1f4cc525ca6ab0090837)
+passed the full Android workflow [#49724674741](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741):
+`OK (157 tests)`, instrumentation code `-1`, static/JVM and debug APK pass.
+The production stock-bound test verifies stock 6, sale max 40, step 2 yields
+no more than three whole sale quanta. M5 ADB force-stop/cold relaunch passed
+31/31 emulator steps. UI screenshot artifact
+[#16967370270](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741/artifacts/16967370270),
+SHA-256 `c8333f58480eb7cbb18a693a0384e37a9da82ab015d9c5b8845602fb5040647d`;
+M5 proof artifact
+[#16967395591](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49724674741/artifacts/16967395591),
+SHA-256 `67b952d94b8d7d18d00724fde1e1e94b4e7eb7e418176e5054918fe7404829b7`.
+These are Android emulator results; physical-device behavior is not verified.
+
+Full public VkusVill search [#49727316024](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727316024)
+completed 37/37 anonymous queries, discovering 789 unique SKU references and
+897 visible result references. Artifact
+[#16966744232](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727316024/artifacts/16966744232),
+SHA-256 `e42f53456a634997971568c70ed24d968492c3dab8ef5c97b9ec4dbd0843b352`.
+This source exposes discovery references only: verified locality prices,
+ingredient-to-SKU equivalences and physical package labels are all zero. It
+cannot be counted as retailer offers or parser coverage.
+
+Exact-SHA production Android audit [#49727977533](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727977533)
+completed successfully on SHA `3f22c130`: JUnit `OK (1 test)`, instrumentation
+code `-1`, API 35, public Lenta alias 704. It queried eight needs, parsed 27
+candidates and returned 18 exact-price offers, including four weighed offers.
+Ingredient coverage in the actual run was oats 6, apples 1, bananas 1, beef 1,
+bell pepper 0, broccoli 2, buckwheat 6, cabbage 1. Artifact
+[#16967790091](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49727977533/artifacts/16967790091),
+SHA-256 `e157c9e7160f237719dd439a9fc2cc6ba0c5704a95dbbddd24952cddfdded211`,
+contains parsed observations and instrumentation output, not source documents.
+
+The tested SHA still uses `take(8)`, so this is intentionally recorded as
+partial coverage. The current worktree removes that cap, submits all distinct
+production-week ingredient needs, and reports missing-offer IDs; the change is
+not yet committed or verified. M4 remains OPEN: the production week contains
+31 needs, total cost remains UNKNOWN, and neither public search nor an eight-need
+live subset proves affordability.
+
 ## Latest exact-SHA production adapter audit · 2026-12-16
 
 Run [#49716854398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398)
@@ -21,9 +63,11 @@ The Android instrumentation output was `OK (1 test)` with
 official read-only search/details tools and parsed measured quantum/price/limits
 for those results. It does not cover all 31 weekly needs, calculate a complete
 weekly total, establish checkout price, or prove affordability. Full basket
-cost remains UNKNOWN. The source archive download returned HTTP 403 from the
-artifact host, so the retained workflow log is the available parsed-only
-evidence for this run.
+cost remains UNKNOWN. The artifact route returned HTTP 403 through GitHub CLI.
+The GitHub connector retrieved parsed-only artifact
+[#16962753272](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49716854398/artifacts/16962753272),
+SHA-256 `d980a76208190d479142602edc91a798240441c24b8efac35c50357333d94d65`.
+It contains parser logs and instrumentation output, no raw MCP responses.
 
 The follow-up regression `branchStockClampsWeightedSaleQuantaBeforeApplyingStep`
 was added in `448a549e`. It pins stock independently from the max sale bound:
@@ -67,7 +111,7 @@ other emulator jobs and showed an app-not-responding dialog; the serial pass
 narrows the issue to a transient emulator-load condition without establishing
 its precise root cause.
 
-## Weighted sale quantum implementation · verification pending
+## Historical weighted-sale compile failures · resolved on `3f22c130`
 
 Implementation code/test SHA
 [`972372bd1b696a1b304164a540660a7958c00e6a`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/972372bd1b696a1b304164a540660a7958c00e6a)
@@ -109,7 +153,7 @@ being rerun on the corrected branch head. Local Gradle and Android SDK are
 absent. Do not promote the slice to PASS until those results are inspected. The
 weekly basket remains incomplete and its total remains UNKNOWN.
 
-## Exact-SHA production audit · `a1adfec9`
+## Historical exact-SHA production audit · `a1adfec9`
 
 Live Android audit [#49707913549](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49707913549)
 passed on API 35: JUnit `OK (1 test)`, instrumentation code `-1`, selected

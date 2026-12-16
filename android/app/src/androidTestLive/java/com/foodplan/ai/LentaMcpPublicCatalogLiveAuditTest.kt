@@ -16,28 +16,34 @@ import org.json.JSONObject
 /** Live read-only smoke against Lenta Tech's official MCP, without login/cart calls. */
 @RunWith(AndroidJUnit4::class)
 class LentaMcpPublicCatalogLiveAuditTest {
-    @Test fun selectedStoreSearchesProductionWeekSubsetWithoutInventingOffers() = runBlocking {
+    @Test fun selectedStoreSearchesEveryProductionWeekIngredientWithoutInventingOffers() = runBlocking {
         // Public store id (aliasId) returned by storefront_resolve_store for the
         // public Saint Petersburg storefront at Yuri Gagarin Ave 71.
         val week = M3ActualWeekExport.extract()
         assertEquals(7, week.days)
         val productionNeeds = (SevenDayPlanner.plan(M3ActualWeekExport.fixtureProfile())
             as PlanningResult.Success).shopping.filter { it.grams > 0 }
-        val orderedNeeds = productionNeeds.sortedBy { it.ingredient.id }
-        val sampleNeeds = (orderedNeeds.filter { it.ingredient.id == "oats" } +
-            orderedNeeds.filterNot { it.ingredient.id == "oats" }).take(8)
+        // Exercise the full production ingredient set. The adapter deduplicates
+        // repeated ingredient IDs itself; sampling eight needs masked gaps in
+        // coverage and was not a week-level parser audit.
+        val weekNeeds = productionNeeds.distinctBy { it.ingredient.id }
+            .sortedBy { it.ingredient.id }
+        assertTrue("Expected a broad production-week ingredient set", weekNeeds.size > 8)
         val result = LentaMcpPublicCatalogAdapter().scan(
-            sampleNeeds,
+            weekNeeds,
             city = "Санкт-Петербург",
             storeAliasId = 704L
         )
         assertTrue("Official Lenta storefront search did not complete: ${result.message}",
             result.complete)
-        assertEquals(sampleNeeds.size, result.queriedIngredients)
+        assertEquals(weekNeeds.size, result.queriedIngredients)
         val products = result.productsByIngredient.values.flatten()
         val offers = LentaMcpPublicCatalogAdapter().toPackageOffers(
             result, "Санкт-Петербург", System.currentTimeMillis()
         )
+        val missingOfferIngredients = weekNeeds
+            .filter { need -> offers.none { it.ingredientId == need.ingredient.id } }
+            .map { it.ingredient.id }
         val weighedOffers = offers.filter {
             it.massEvidence == RetailerOfferMassEvidence.FIRST_PARTY_PRODUCT_DETAILS
         }
@@ -87,10 +93,14 @@ class LentaMcpPublicCatalogLiveAuditTest {
         Log.i("LentaLive", JSONObject()
             .put("store_alias_id", 704)
             .put("store_city", "Санкт-Петербург")
+            .put("production_need_count", productionNeeds.size)
+            .put("unique_ingredient_count", weekNeeds.size)
             .put("query_count", result.queriedIngredients)
-            .put("production_need_ids", JSONArray(sampleNeeds.map { it.ingredient.id }))
+            .put("production_need_ids", JSONArray(weekNeeds.map { it.ingredient.id }))
             .put("candidate_count", products.size)
             .put("exact_price_offer_count", offers.size)
+            .put("ingredients_with_exact_price_offers_count", weekNeeds.size - missingOfferIngredients.size)
+            .put("ingredients_without_exact_price_offers", JSONArray(missingOfferIngredients))
             .put("weighed_quantum_offer_count", weighedOffers.size)
             .put("weighed_quantum_offers", JSONArray(weighedOffers.map { offer ->
                 JSONObject().put("ingredient_id", offer.ingredientId)
@@ -102,7 +112,7 @@ class LentaMcpPublicCatalogLiveAuditTest {
                     .put("store_alias_id", offer.storeLocationId)
             }))
             .put("parsed_candidates", parsedOnly).toString())
-        sampleNeeds.forEach { need ->
+        weekNeeds.forEach { need ->
             val ingredientOffers = offers.filter { it.ingredientId == need.ingredient.id }
             val offerFacts = JSONArray()
             ingredientOffers.forEach { offer ->
