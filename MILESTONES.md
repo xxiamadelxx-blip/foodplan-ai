@@ -10,15 +10,21 @@ candidates and returned 18 exact-price offers. Four are first-party weighed
 offers: Gala apples (700 g / 83.99 ₽ quantum), bananas (1,000 g / 149.99 ₽),
 broccoli (300 g / 78 ₽), and cabbage (2,500 g / 89.98 ₽). The live audit
 completed `OK (1 test)`; these results do not cover all 31 weekly needs and do
-not prove full-week affordability. The separate #49715957902 Android CI run
-passed static/JVM/APK/M2/M3, with UI emulator smoke still running.
+not prove full-week affordability. Android CI
+[#49715957902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902)
+passed on SHA `a7f92480`: 156/156 instrumentation tests and 31/31 emulator
+force-stop/cold-relaunch steps, plus static/JVM/debug APK and M2/M3 exports.
+Screenshots artifact [#16961629654](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16961629654),
+SHA-256 `1fc4ccc919ab5ded81773030d52f94e7ecea7f64abdd698d11e9be94e954ce0b`;
+M5 artifact [#16962504958](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16962504958),
+SHA-256 `f28044ce5985fb0c052944fc0396f628b683328d408acdab8acbc94e5d489066`.
 
 The stock-bound regression is now added in `448a549e`: six available quanta,
-max 40 and step 2 must cap the offer at three sale increments. Exact-SHA
-Android CI must still run. After the prior emulator smoke exits, inspect its UI
-screenshots and force-stop evidence, run CI on the exact updated SHA, then
-rerun M6 update/profile restore serially. M4/MVP stay OPEN; full basket price
-is UNKNOWN.
+max 40 and step 2 must cap the offer at three sale increments. It was added
+after that CI, so exact-SHA Android verification remains required. M6
+update/profile restore is running alone as #49718920283 on `bb35e7b5`. Then
+update the existing PR branch and run CI on the exact updated SHA. M4/MVP stay
+OPEN; full basket price is UNKNOWN.
 
 ## 2026-12-16 · M4 weighted Lenta sale quantum integration · verification pending
 

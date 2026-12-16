@@ -17,11 +17,18 @@ Total weekly cost remains UNKNOWN.
 
 Regression `branchStockClampsWeightedSaleQuantaBeforeApplyingStep` was added
 in `448a549e`: MCP `stock=6`, `saleLimit.max=40` and `step=2` must yield at most
-three purchasable increments. Exact Android UI/OS smoke run #49715957902 is
-still running on its prior code/test tree; its static/JVM/APK/M2/M3 job passed.
-After it exits, run exact-SHA Android CI, inspect screenshots and restart proof,
-then rerun M6 update/profile restore without concurrent emulator load. Do not
-mark the weighted parser or M4 complete from the live query alone.
+three purchasable increments. Prior exact Android CI
+[#49715957902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902)
+passed on SHA `a7f9248043e3c52c4e2fad28ba2a4e23747deac9`: 156/156
+instrumentation tests, 31/31 M5 emulator force-stop/cold relaunch, static/JVM,
+debug APK and M2/M3 exports. Screenshots artifact
+[#16961629654](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16961629654),
+digest `1fc4ccc919ab5ded81773030d52f94e7ecea7f64abdd698d11e9be94e954ce0b`;
+M5 artifact [#16962504958](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16962504958),
+digest `f28044ce5985fb0c052944fc0396f628b683328d408acdab8acbc94e5d489066`.
+The stock test was added after this run. M6 update/profile restore is running
+as #49718920283 on current SHA `bb35e7b5`. Do not mark the weighted parser or
+M4 complete from the live query alone.
 
 ## Current implementation in progress · Lenta weighed sales · 2026-12-16
 

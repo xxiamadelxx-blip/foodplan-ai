@@ -30,6 +30,18 @@ was added in `448a549e`. It pins stock independently from the max sale bound:
 with stock 6, max 40 and step 2, the adapter must expose no more than three
 whole sale increments. Exact Android verification is pending.
 
+The preceding Android CI [#49715957902](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902)
+passed on source/test SHA `a7f9248043e3c52c4e2fad28ba2a4e23747deac9`:
+156/156 instrumentation tests, 31/31 emulator force-stop/cold relaunch,
+static/JVM/debug APK and independent M2/M3 evidence. Screenshots artifact
+[#16961629654](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16961629654),
+SHA-256 `1fc4ccc919ab5ded81773030d52f94e7ecea7f64abdd698d11e9be94e954ce0b`;
+M5 artifact [#16962504958](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49715957902/artifacts/16962504958),
+SHA-256 `f28044ce5985fb0c052944fc0396f628b683328d408acdab8acbc94e5d489066`.
+It predates the stock-bound regression. M6 update/profile restore is being
+repeated serially in run #49718920283 after the prior run hit an Android
+app-not-responding dialog while emulator workflows overlapped.
+
 ## Weighted sale quantum implementation · verification pending
 
 Implementation code/test SHA

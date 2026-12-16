@@ -7,10 +7,12 @@
   still UNKNOWN. Added a separate instrumentation regression for stock=6,
   max=40 and step=2; exact Android CI for that new test is pending.
 - The full Android CI `#49715957902` passed static/JVM/APK and M2/M3 evidence
-  on its exact SHA; emulator UI/cold-restart work is still in progress. An M6
-  update attempt showed Android's app-not-responding dialog while other
-  emulator workflows ran concurrently; repeat it serially before classifying
-  it as an app defect or accepting the update check.
+  on SHA `a7f92480`, with **156/156 Android instrumentation tests** and
+  **31/31 emulator OS force-stop/cold-relaunch steps**. Screenshots artifact
+  `16961629654`; M5 evidence artifact `16962504958`. This run predates the
+  stock-limit instrumentation test. M6 update/profile restore is being rerun
+  alone as `#49718920283` after the previous concurrent-emulator attempt showed
+  Android's app-not-responding dialog.
 
 - Implemented a Lenta weighed-sale path pending verification: the Android adapter checks first-party
   product details against the exact search item and selected branch, reconciles
