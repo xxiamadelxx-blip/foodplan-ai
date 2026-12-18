@@ -142,17 +142,28 @@ class LentaMcpPublicCatalogLiveAuditTest {
         weekNeeds.forEach { need ->
             val ingredientOffers = offers.filter { it.ingredientId == need.ingredient.id }
             val offerFacts = JSONArray()
+            val acceptedCandidateSamples = JSONArray()
             ingredientOffers.forEach { offer ->
                 offerFacts.put(JSONObject()
                     .put("name", offer.productName)
                     .put("pack_grams", offer.packGrams)
                     .put("price_kopeks", offer.priceKopeks))
             }
+            if (ingredientOffers.isEmpty()) {
+                result.productsByIngredient[need.ingredient.id].orEmpty().take(8).forEach { candidate ->
+                    acceptedCandidateSamples.put(JSONObject()
+                        .put("name", candidate.name)
+                        .put("package_grams", candidate.packageGrams ?: JSONObject.NULL)
+                        .put("price_kopeks", candidate.priceKopeks ?: JSONObject.NULL)
+                        .put("stock_count", candidate.stock ?: JSONObject.NULL))
+                }
+            }
             Log.i("LentaLive", JSONObject()
                 .put("ingredient_id", need.ingredient.id)
                 .put("candidate_count", result.productsByIngredient[need.ingredient.id].orEmpty().size)
                 .put("exact_price_offer_count", ingredientOffers.size)
-                .put("offers", offerFacts).toString())
+                .put("offers", offerFacts)
+                .put("accepted_candidate_samples", acceptedCandidateSamples).toString())
         }
         Unit
     }

@@ -108,6 +108,11 @@ class RetailerPriceMatcherTest {
             "chicken", "Сухиничи МИРАТОРГ из куриного филе манго-чили, 40г"))
     }
 
+    @Test fun petFoodNeverMatchesHumanPriceEvenForBananaSpecialCase() {
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "banana", "Бананы с рыбой, корм для кошек, 75г"))
+    }
+
     @Test fun codLiverAndRoeAreNotQuotedAsRawCod() {
         assertTrue(RetailerProductMatcher.matchesPriceIngredient("cod", "Филе трески охлажденное, 500г"))
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
