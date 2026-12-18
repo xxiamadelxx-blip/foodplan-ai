@@ -32,6 +32,8 @@ class M4NoAiDiscoveryTest(unittest.TestCase):
         values = query_registry()
         self.assertEqual(37, len(values))
         self.assertEqual("куриное филе", values["chicken"])
+        self.assertEqual("треска", values["cod"])
+        self.assertEqual("кабачок", values["zucchini"])
         self.assertTrue(search_url(values["chicken"]).startswith(
             "https://vkusvill.ru/search/?q="))
 
