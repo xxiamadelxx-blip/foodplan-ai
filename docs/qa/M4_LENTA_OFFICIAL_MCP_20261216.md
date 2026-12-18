@@ -1,6 +1,39 @@
 # M4 · Lenta Tech official MCP storefront
 
-## Current exact-SHA verification · 2026-12-16
+## Current exact-SHA verification · 2026-12-18 · `0a2c07f050b144a5b17239acbe15874b6207fb1d`
+
+Exact source/test SHA [`0a2c07f050b144a5b17239acbe15874b6207fb1d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/0a2c07f050b144a5b17239acbe15874b6207fb1d)
+passed Android CI [#50344362876](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362876): static/JVM checks, debug APK
+build and UI smoke passed. The M5 ADB OS force-stop/cold relaunch proof
+passed 31/31 on an API 35 emulator. Artifact [#17250106384](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362876/artifacts/17250106384),
+SHA-256 `03a3ee0df47461fa19e02c4262d35da1b1653deac7f273e81ddde6cd9c5c7e62`.
+Screenshots artifact [#17249684925](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362876/artifacts/17249684925), SHA-256
+`648c9523fddabe7fea2b40f32f220dde2fae28d03e29d337c06a2e9ca065a9e9`. No
+physical Android device was tested. M6 installed-update/profile restore passed
+in [#50344362627](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362627) with an ephemeral CI signer.
+
+The read-only production Lenta audit at branch alias 704 completed in
+[#50348776355](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50348776355) on the exact SHA: 31 distinct needs, 38 search
+requests (seven neutral-synonym fallbacks), 157 candidates, 92 exact-price
+offers across 25 ingredients and 14 weighed offers. Missing exact-price IDs:
+`bell_pepper`, `cod`, `egg`, `oil`, `salmon`, `zucchini`. Salmon now has zero
+accepted exact-price offers; the observed prepared product “Оливки с лососем
+ITLV зеленые, 300г” is rejected by the matcher and guarded by both offline and
+live regression assertions. Instrumentation is `OK (1 test)` / code `-1`.
+Parsed-only artifact [#17250885627](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50348776355/artifacts/17250885627), SHA-256
+`43efbf0f416b6f8939f7aa25522380f21cd58c4950915d53da38a6f98f646acf`.
+
+The run's separate public VkusVill pilot ended `PUBLIC_SEARCH_UNAVAILABLE`
+with zero visible SKU references; the Lenta Android adapter job succeeded.
+The M4 week price gate [#50344362607](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362607) produced 7 days, 21
+meals and 31 needs but full-week cost remains UNKNOWN. These are source-scoped
+parser observations, not complete weekly pricing or an affordability result.
+M4/MVP remain OPEN. Next task is to add source-backed mappings for count and
+volume pack units, improve exact coverage for remaining needs without
+loosening safety exclusions, then recompute real purchase-pack cost.
+
+## Historical exact-SHA verification · 2026-12-16
+
 
 Implementation/test SHA
 [`3f22c13017614200b20c1f4cc525ca6ab0090837`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/3f22c13017614200b20c1f4cc525ca6ab0090837)

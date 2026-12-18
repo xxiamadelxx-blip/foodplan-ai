@@ -1,5 +1,10 @@
 # FoodPlan AI
 
+
+## Current delivery status · 2026-12-18
+
+FoodPlan AI development is active on PR #3, branch `m4/integrated-retail-20261022`, exact SHA [`0a2c07f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/0a2c07f050b144a5b17239acbe15874b6207fb1d). Android CI and the 31-step emulator force-stop/cold-relaunch proof passed ([run](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362876)). The live Lenta parser returned 92 exact-price offers across 25 of the 31 weekly ingredient needs at the selected Saint Petersburg branch; six needs remain uncovered. Whole-week cost is UNKNOWN, so M4/MVP remain OPEN and no affordability claim is made. See [CONTEXT.md](CONTEXT.md), [MILESTONES.md](MILESTONES.md), and the [M4 live audit evidence](docs/qa/M4_LENTA_OFFICIAL_MCP_20261216.md).
+
 ## Постоянный контекст и очередь разработки
 
 **[CONTEXT.md](CONTEXT.md) — главный журнал пользовательских требований.**
