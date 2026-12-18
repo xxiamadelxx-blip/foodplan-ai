@@ -155,6 +155,8 @@ class RetailerPriceMatcherTest {
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "salmon", "Блинчик с сыром и лососем ЛЕНТА FRESH, весовой"))
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "salmon", "Оливки с лососем ITLV зеленые, 300г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "salmon", "Корм влажный для взрослых кошек FELIX Аппетитные кусочки Лосось в желе, 75г"))
     }
 

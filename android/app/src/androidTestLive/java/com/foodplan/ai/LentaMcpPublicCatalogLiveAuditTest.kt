@@ -92,7 +92,7 @@ class LentaMcpPublicCatalogLiveAuditTest {
             "millet" to listOf("дружба", "рис и пшено"),
             "mushroom" to listOf("французское блюдо"),
             "pear" to listOf("творожный", "йогурт", "с печеньем"),
-            "salmon" to listOf("риет", "сухарики", "блинчик", "корм", "кошек", "felix"),
+            "salmon" to listOf("риет", "сухарики", "блинчик", "оливки", "корм", "кошек", "felix"),
             "tofu" to listOf("паштет"),
             "turkey" to listOf("ветчина"),
             "zucchini" to listOf("в аджике")
