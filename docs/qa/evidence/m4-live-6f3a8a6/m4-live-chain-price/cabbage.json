@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T16:14:42.916587+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/9072651205-kapusta_belokochannaya_1kg",
+  "ingredient_id": "cabbage",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/9072651205-kapusta_belokochannaya_1kg",
+  "product_title": "Капуста белокочанная 3кг",
+  "pack_grams": 3000,
+  "visible_price_kopeks": 19797,
+  "allergens_verified": false,
+  "source_sha256": "77e9790e0b2a6f340a2611e88956b1c6cb743afbffbb92c3b11c27761dcec137"
+}

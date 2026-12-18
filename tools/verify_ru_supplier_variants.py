@@ -16,6 +16,7 @@ from verify_ru_retail_rice import (
 )
 
 MANIFEST = Path("fixtures/m2_ru_multi_supplier_candidates.json")
+REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_URLS = {
     "1248": "https://vkusvill.ru/goods/gerkules-ovsyanye-khlopya-1248/",
     "15544": "https://vkusvill.ru/goods/yaytso-kurinoe-s1-15544/",
@@ -26,7 +27,9 @@ EXPECTED_URLS = {
 def validate_manifest(data, kotlin_registry=None):
     if (data.get("schema_version") != 1 or
         data.get("retailer") != "ВкусВилл" or
-        data.get("status") != "MULTI_SUPPLIER_PUBLIC_PRODUCT_CARD_NO_SELECTED_PACKAGE"):
+        data.get("status") != "MULTI_SUPPLIER_PUBLIC_PRODUCT_CARD_NO_SELECTED_PACKAGE" or
+        data.get("capture_method") != "EXA_CLEAN_PAGE_TEXT_NOT_RAW_RESPONSE" or
+        data.get("checked_date") != "2026-12-13"):
         raise ValueError("Manufacturer ambiguity source type invalid")
     items = data["products"]
     if {p["retailer_product_id"] for p in items} != set(EXPECTED_URLS):
@@ -35,7 +38,7 @@ def validate_manifest(data, kotlin_registry=None):
         pid = p["retailer_product_id"]
         if (p["url"] != EXPECTED_URLS[pid] or
             p["ingredient_id"] != {"1248":"oats", "15544":"egg", "17699":"buckwheat"}[pid] or
-            p["declared_manufacturer_count"] < len(p["variants"]) or
+            p["declared_manufacturer_count"] != len(p["variants"]) or
             p["actual_manufacturer"] is not None or
             p["exact_package_label_verified"] is not False or
             p["photo_sha256"] is not None or
@@ -43,6 +46,18 @@ def validate_manifest(data, kotlin_registry=None):
             p["availability"] != "UNKNOWN" or
             p["release_status"] != "BLOCK_GENERIC_MACROS_PENDING_PRODUCER_LABEL"):
             raise ValueError("Public manufacturer card falsely promoted: " + pid)
+        capture = Path(p["source_snapshot_path"])
+        if capture.is_absolute() or ".." in capture.parts:
+            raise ValueError("Unsafe public page snapshot path: " + pid)
+        capture_path = REPO_ROOT / capture
+        if (not capture_path.is_file() or
+            not re.fullmatch(r"[0-9a-f]{64}", p["source_snapshot_sha256"]) or
+            hashlib.sha256(capture_path.read_bytes()).hexdigest() !=
+            p["source_snapshot_sha256"]):
+            raise ValueError("Public page text snapshot missing or changed: " + pid)
+        snapshot_text = capture_path.read_text(encoding="utf-8")
+        if p["url"] not in snapshot_text or "not raw HTML" not in snapshot_text:
+            raise ValueError("Public page capture method or identity is unclear: " + pid)
         values = set()
         for v in p["variants"]:
             n = v["nutrition_per_100g"]
@@ -57,18 +72,20 @@ def validate_manifest(data, kotlin_registry=None):
         ["gluten_cereals", "tree_nuts"]):
         raise ValueError("Oats manufacturer and traces evidence changed")
     eggs = next(p for p in items if p["retailer_product_id"] == "15544")
-    if eggs["declared_manufacturer_count"] != 8:
+    if (eggs["declared_manufacturer_count"] != 7 or
+        [v["manufacturer_hint"] for v in eggs["variants"]] != [
+            'агрофирма "сеймовская"', 'птицефабрика "сметанино"',
+            "птицефабрика синявинская", 'птицефабрика "боровская"',
+            "галичское", "анатрейд", 'птицефабрика "башкирская"'] or
+        any(v.get("declared_ingredients") != ["egg"] or
+            v["declared_facility_traces"] is not None for v in eggs["variants"])):
         raise ValueError("Eggs supplier count changed")
-    # Missing a retailer-provided warning means UNKNOWN, not "none".
-    if eggs["variants"][1]["declared_facility_traces"] is not None:
-        raise ValueError("Unlisted egg supplier traces cannot be marked absent")
     buckwheat = next(p for p in items if p["retailer_product_id"] == "17699")
     if (buckwheat["declared_manufacturer_count"] != 4 or
         [v["manufacturer_hint"] for v in buckwheat["variants"]] !=
         ["торговая компания", 'мельничный комплекс "роса"', "селтинг", "элитпак"] or
         any(v["declared_facility_traces"] != ["gluten_cereals"]
-            for v in buckwheat["variants"][:3]) or
-        buckwheat["variants"][3]["declared_facility_traces"] is not None):
+            for v in buckwheat["variants"])):
         raise ValueError("Buckwheat supplier label uncertainty changed")
     if kotlin_registry:
         for p in items:
@@ -115,20 +132,47 @@ def verify_public_page(page_bytes, item):
         if not re.search(_number_pattern(n["kcal"]) + r"\s*ккал\b", supplier_text):
             raise ValueError(name + " energy mismatch")
     if item["retailer_product_id"] in {"1248", "17699"}:
-        s = text.find("аллергены по производителям", end)
+        # VkusVill's cleaned product card places producer-specific allergen
+        # notices after the package-size section, sometimes without a visible
+        # "Аллергены по производителям" heading.
+        s = end
         e = text.find("условия хранения", s)
-        if s < 0 or e < 0 or e-s > 1500:
+        if s < 0 or e < 0 or e-s > 2200:
             raise ValueError("Manufacturer-specific trace notices missing")
         traces = text[s:e]
-        if item["retailer_product_id"] == "1248":
-            if ("злаки, содержащие глютен" not in traces or
-                "эндакси" not in traces or "орехи" not in traces):
-                raise ValueError("Published gluten / nuts trace notices not confirmed")
-        else:
-            if ("злаки, содержащие глютен" not in traces or
-                'мельничный комплекс "роса"' not in traces or
-                "селтинг" not in traces or "торговая компания" not in traces):
-                raise ValueError("Buckwheat publicly declared manufacturer traces changed")
+        if "продукт производится на предприятии" not in traces:
+            raise ValueError("Manufacturer-specific trace notices missing")
+        trace_names = {
+            "gluten_cereals": "злаки, содержащие глютен",
+            "tree_nuts": "орехи",
+        }
+        for variant in item["variants"]:
+            expected_traces = variant["declared_facility_traces"]
+            if expected_traces is None:
+                continue
+            start_at = traces.find(variant["manufacturer_hint"])
+            if start_at < 0:
+                raise ValueError("Trace section omits supplier: " + variant["manufacturer_hint"])
+            stop_at = traces.find(";", start_at)
+            supplier_row = traces[start_at:stop_at if stop_at >= 0 else None]
+            expected_words = [trace_names[t] for t in expected_traces]
+            if not all(word in supplier_row for word in expected_words):
+                raise ValueError("Supplier trace disclosure mismatch: " + variant["manufacturer_hint"])
+    if item["retailer_product_id"] == "15544":
+        composition_start = text.find("состав", end)
+        composition_end = text.find("товар от производителей", composition_start)
+        if (composition_start < 0 or composition_end < 0 or
+            composition_end - composition_start > 2500):
+            raise ValueError("Egg supplier composition section missing")
+        composition = text[composition_start:composition_end]
+        for variant in item["variants"]:
+            start_at = composition.find(variant["manufacturer_hint"])
+            if start_at < 0:
+                raise ValueError("Egg composition omits supplier: " + variant["manufacturer_hint"])
+            stop_at = composition.find(";", start_at)
+            supplier_row = composition[start_at:stop_at if stop_at >= 0 else None]
+            if "яйц" not in supplier_row:
+                raise ValueError("Egg composition does not match ingredient: " + variant["manufacturer_hint"])
     return {
         "id": item["retailer_product_id"],
         "source_url": item["url"],

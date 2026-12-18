@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T11:57:22.742874+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/9019013117-griby_shampinony_400g",
+  "ingredient_id": "mushroom",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/9019013117-griby_shampinony_400g",
+  "product_title": "Шампиньоны М Свежесть 400г",
+  "pack_grams": 400,
+  "visible_price_kopeks": 17999,
+  "allergens_verified": false,
+  "source_sha256": "f9345f7717c0e23cde8205485736b90bde0d95ce022b4fd701dc1cbb8e0df914"
+}

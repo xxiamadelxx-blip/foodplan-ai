@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T10:31:56.858177+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/3139480009-krupa_psheno_1s_fas_800g_6",
+  "ingredient_id": "millet",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/3139480009-krupa_psheno_1s_fas_800g_6",
+  "product_title": "Крупа Пшено 800г",
+  "pack_grams": 800,
+  "visible_price_kopeks": 2999,
+  "allergens_verified": false,
+  "source_sha256": "2db2718ac8f8ac5d1cc81e46ee34ac4f67b271306dfb860162088ccdf79b64a4"
+}

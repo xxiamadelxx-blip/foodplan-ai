@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T16:14:36.487707+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/9072651204-luk_repchatyy",
+  "ingredient_id": "onion",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/9072651204-luk_repchatyy",
+  "product_title": "Лук репчатый 700г",
+  "pack_grams": 700,
+  "visible_price_kopeks": 3457,
+  "allergens_verified": false,
+  "source_sha256": "0f0284cee8d6c21c1ab80b575cd93d6662b962e4b83e0f3373bf2ea48437879f"
+}

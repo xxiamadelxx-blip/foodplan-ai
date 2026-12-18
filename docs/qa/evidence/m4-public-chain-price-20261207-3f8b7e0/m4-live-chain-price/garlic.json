@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T11:57:56.304756+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/3412060011-chesnok",
+  "ingredient_id": "garlic",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/3412060011-chesnok",
+  "product_title": "Чеснок 100г",
+  "pack_grams": 100,
+  "visible_price_kopeks": 3999,
+  "allergens_verified": false,
+  "source_sha256": "34ae5d5d50bf6b6efa861d96324bbcfeb4c3ad0b2062dfdeec8abafef89a3250"
+}

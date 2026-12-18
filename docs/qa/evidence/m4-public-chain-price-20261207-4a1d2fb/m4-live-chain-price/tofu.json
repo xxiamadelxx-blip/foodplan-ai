@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T11:38:13.943319+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000237883-syr_tofu_selskiy_dom_klassicheskiy_4_8_250g",
+  "ingredient_id": "tofu",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000237883-syr_tofu_selskiy_dom_klassicheskiy_4_8_250g",
+  "product_title": "Продукт пищевой соевый Тофу классический Сельский дом 4.8% 250г",
+  "pack_grams": 250,
+  "visible_price_kopeks": 13999,
+  "allergens_verified": false,
+  "source_sha256": "027fb2306083e203f6e71d11d63cfa8f006197a23e1ca02d05e178bacd4b408c"
+}

@@ -1,0 +1,266 @@
+{
+  "review_date_utc": "2026-12-07",
+  "source_title": "USDA Table of Nutrient Retention Factors, Release 6 (2007)",
+  "publisher": "USDA Agricultural Research Service, Nutrient Data Laboratory",
+  "official_landing_page": "https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/methods-and-application-of-food-composition-laboratory/mafcl-site-pages/nutrient-retention-factors",
+  "official_pdf_url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/retn06.pdf",
+  "official_pdf_bytes": 126629,
+  "official_pdf_sha256": "53ea1b82008226d8f4d24998d10a19995268bf64cd63da87543d0b94e6c8af8f",
+  "official_ascii_data_url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/retn06.txt",
+  "official_ascii_data_bytes": 557859,
+  "official_ascii_data_sha256": "5b71867f6649e801db3bf88c6cd1887b0673e853d4ba94aa0af2b3c091e983f9",
+  "exact_row_locator": "USDA Release 6 ASCII dataset: Retn_Code 0381, FdGrp_CD 20, PASTA,BOILED,DRAINED",
+  "exact_row_excerpt_sha256_normalized_lines": "3cfcca6d5f7b2efb968b9d0615ebaa94775f0a8aa315fce4077d350a0a48fa1a",
+  "row_record_count": 26,
+  "foodplan_recipe": "cur_mushroom_pasta",
+  "foodplan_ingredient": "pasta",
+  "foodplan_raw_fdc_id": 168927,
+  "foodplan_raw_state": "Pasta, dry, unenriched",
+  "preparation_comparison": "The row is boiled and drained, broadly matching authored step 1, but it is a food-group retention row and does not identify FoodPlan pasta shape or product.",
+  "macronutrient_retention_candidate_numbers": {
+    "208": "energy kcal",
+    "203": "protein",
+    "204": "total lipid",
+    "205": "carbohydrate by difference"
+  },
+  "macronutrient_retention_numbers_present": [],
+  "decision": "REJECTED_FOR_FOODPLAN_KCAL_PROTEIN_FAT_CARBOHYDRATE_RETENTION",
+  "decision_reason": "The 26 row records contain vitamins, minerals, alcohol, and choline only. USDA nutrient numbers 208 (energy), 203 (protein), 204 (total lipid), and 205 (carbohydrate by difference) are absent. Nutrient number 305 is mineral phosphorus, not protein.",
+  "nutrient_records": [
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "301",
+      "nutrient_name": "Calcium, Ca",
+      "retention_percent": 95,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "303",
+      "nutrient_name": "Iron, Fe",
+      "retention_percent": 75,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "304",
+      "nutrient_name": "Magnesium, Mg",
+      "retention_percent": 85,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "305",
+      "nutrient_name": "Phosphorus, P",
+      "retention_percent": 85,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "306",
+      "nutrient_name": "Potassium, K",
+      "retention_percent": 30,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "307",
+      "nutrient_name": "Sodium, Na",
+      "retention_percent": 50,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "309",
+      "nutrient_name": "Zinc, Zn",
+      "retention_percent": 100,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "312",
+      "nutrient_name": "Copper, Cu",
+      "retention_percent": 90,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "401",
+      "nutrient_name": "Vitamin C, total ascorbic acid",
+      "retention_percent": 70,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "404",
+      "nutrient_name": "Thiamin",
+      "retention_percent": 65,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "405",
+      "nutrient_name": "Riboflavin",
+      "retention_percent": 75,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "406",
+      "nutrient_name": "Niacin",
+      "retention_percent": 65,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "415",
+      "nutrient_name": "Vitamin B-6",
+      "retention_percent": 80,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "417",
+      "nutrient_name": "Folate, total",
+      "retention_percent": 70,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "431",
+      "nutrient_name": "Folic acid",
+      "retention_percent": 70,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "432",
+      "nutrient_name": "Folate, food",
+      "retention_percent": 70,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "421",
+      "nutrient_name": "Choline, total",
+      "retention_percent": 95,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "418",
+      "nutrient_name": "Vitamin B-12",
+      "retention_percent": 100,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "318",
+      "nutrient_name": "Vitamin A, IU",
+      "retention_percent": 95,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "392",
+      "nutrient_name": "Vitamin A, RE",
+      "retention_percent": 95,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "221",
+      "nutrient_name": "Alcohol, ethyl",
+      "retention_percent": 100,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "321",
+      "nutrient_name": "Carotene, beta",
+      "retention_percent": 95,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "322",
+      "nutrient_name": "Carotene, alpha",
+      "retention_percent": 95,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "334",
+      "nutrient_name": "Cryptoxanthin, beta",
+      "retention_percent": 95,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "337",
+      "nutrient_name": "Lycopene",
+      "retention_percent": 95,
+      "date": "09/1975"
+    },
+    {
+      "retention_code": "0381",
+      "food_group_code": 20,
+      "description": "PASTA,BOILED,DRAINED",
+      "nutrient_number": "338",
+      "nutrient_name": "Lutein + zeaxanthin",
+      "retention_percent": 95,
+      "date": "09/1975"
+    }
+  ],
+  "scope_limit": "No FoodPlan K/P/F/C retention factor, cooked recipe nutrition, whole-dish yield, or exact retail equivalence is inferred. The existing raw edible-input nutrition basis remains in force."
+}

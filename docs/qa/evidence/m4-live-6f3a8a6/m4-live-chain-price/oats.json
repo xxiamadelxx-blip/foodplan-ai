@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T16:13:35.283612+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/3284010204-moya_tsena_krupa_gerkules_fas_400g_6",
+  "ingredient_id": "oats",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/3284010204-moya_tsena_krupa_gerkules_fas_400g_6",
+  "product_title": "Хлопья Моя цена Геркулес овсяные 400г",
+  "pack_grams": 400,
+  "visible_price_kopeks": 1999,
+  "allergens_verified": false,
+  "source_sha256": "0a1619cee343755272815c9c31d3ecc17660807379cc3d097be45b20ea8d978b"
+}

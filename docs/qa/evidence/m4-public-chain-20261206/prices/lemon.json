@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-06T15:21:29.584920+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/9072651504-limony",
+  "ingredient_id": "lemon",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/9072651504-limony",
+  "product_title": "Лимоны 400г",
+  "pack_grams": 400,
+  "visible_price_kopeks": 8399,
+  "allergens_verified": false,
+  "source_sha256": "50b0610f299acc759517c8ca015e71166d26e28dca4aa2316a7ee58ad0a67bcc"
+}

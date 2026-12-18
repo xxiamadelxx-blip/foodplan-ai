@@ -4,6 +4,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RetailerCatalogTest {
+    @Test fun countAndVolumePacksNeedMatchingTitleAndCatalogPackage() {
+        assertEquals(PurchasePack(PurchaseUnit.PIECE, 10),
+            CatalogValueParser.purchasePack("Яйцо куриное С1, 10шт", "10 шт"))
+        assertEquals(PurchasePack(PurchaseUnit.MILLILITRE, 900),
+            CatalogValueParser.purchasePack("Масло подсолнечное, 900мл", "900 мл"))
+        assertEquals(PurchasePack(PurchaseUnit.MILLILITRE, 1000),
+            CatalogValueParser.purchasePack("Масло подсолнечное, 1л", "1 л"))
+        assertNull(CatalogValueParser.purchasePack("Масло подсолнечное, 1л", "900 мл"))
+        assertNull(CatalogValueParser.purchasePack("Яйцо куриное, 10шт", "15 шт"))
+        assertNull(CatalogValueParser.purchasePack("Масло подсолнечное, 900мл", "900г"))
+        assertNull(CatalogValueParser.purchasePack("Масло 0.75л и 250мл", "1 л"))
+    }
+
     @Test fun parsesRenderedMagnitCatalogueExamples() {
         assertEquals(8999L,CatalogValueParser.parseDisplayedRubles("89,99 ₽"))
         assertEquals(17999L,CatalogValueParser.parseDisplayedRubles("179,99 ₽"))
@@ -34,13 +47,142 @@ class RetailerCatalogTest {
         assertEquals(false,quote.verifiedForCheckout)
         assertEquals(true,quote.budgetEstimate)
     }
-    @Test fun unknownCityOrStoreOrAddressNeverProvesBudget() {
-        for (entry in listOf(offer(city="Москва"),offer(store="Лента"),offer(addressConfirmed=false))) {
+    @Test fun userEnteredPriceUsesOnlyThePackSizeTheUserDeclared() {
+        val quote = RetailerBasketPricing.estimate(
+            shopping, emptyList(), "Санкт-Петербург", "Пятёрочка", "1000", 110_000L,
+            manualPriceKopeksByIngredient = mapOf("rice" to 4_500L),
+            manualPackGramsByIngredient = mapOf("rice" to 500)
+        )
+
+        val line = quote.lines.single()
+        assertEquals(2L, line.packages)
+        assertEquals(500, line.chosenPackGrams)
+        assertEquals(9_000L, line.costKopeks)
+        assertEquals(50L, line.remainderGrams)
+        assertEquals(BasketPriceSource.USER_ENTERED, line.priceSource)
+        assertFalse(quote.verifiedForCheckout)
+    }
+
+    @Test fun manualPriceWithoutUserDeclaredPackSizeStaysUnknown() {
+        val quote = RetailerBasketPricing.estimate(
+            shopping, emptyList(), "Санкт-Петербург", "Пятёрочка", "1000", 110_000L,
+            manualPriceKopeksByIngredient = mapOf("rice" to 4_500L)
+        )
+
+        assertEquals(1, quote.missingLines)
+        assertNull(quote.lines.single().costKopeks)
+        assertNull(quote.budgetEstimate)
+    }
+
+    @Test fun manuallyDeclaredDrainedChickpeaMassStaysAUserEstimate() {
+        val chickpeaNeed = ShoppingNeed(
+            OfflineRecipes.ingredients.getValue("chickpeas"), 450, 1
+        )
+        // Synthetic catalog row: title gives only gross can mass. It cannot
+        // take precedence over the user's explicit drained-mass label entry.
+        val grossCanOffer = RetailerOffer(
+            "chickpeas", "Магнит", "Санкт-Петербург", "Нут консервированный 400 г",
+            "https://magnit.ru/product/test-chickpeas-400", 400, 1L, 100_000L, false
+        )
+        val quote = RetailerBasketPricing.estimate(
+            listOf(chickpeaNeed), listOf(grossCanOffer), "Санкт-Петербург", "Магнит",
+            "1000", 110_000L,
+            manualPriceKopeksByIngredient = mapOf("chickpeas" to 5_999L),
+            manualPackGramsByIngredient = mapOf("chickpeas" to 240)
+        )
+
+        val line = quote.lines.single()
+        assertEquals(2L, line.packages)
+        assertEquals(240, line.chosenPackGrams)
+        assertEquals(11_998L, line.costKopeks)
+        assertEquals(30L, line.remainderGrams)
+        assertEquals(BasketPriceSource.USER_ENTERED, line.priceSource)
+        assertNull(line.productName)
+        assertNull(line.productUrl)
+        assertFalse(quote.verifiedForCheckout)
+    }
+
+    @Test fun retailerCanMassNeedsExplicitDrainedMassBeforeMatchingRecipeGrams() {
+        val need = ShoppingNeed(OfflineRecipes.ingredients.getValue("chickpeas"), 450, 1)
+        val gross = RetailerOffer(
+            "chickpeas", "Магнит", "Санкт-Петербург", "Нут консервированный 400 г",
+            "https://magnit.ru/product/test-chickpeas-gross", 400, 5_999L, 100_000L,
+            false
+        )
+        val declaredDrained = gross.copy(
+            productName = "Нут консервированный 400 г, масса основного продукта 240 г",
+            productUrl = "https://magnit.ru/product/test-chickpeas-drained",
+            packGrams = 240
+        )
+
+        assertFalse(RetailerOfferChecks.isUsable(
+            gross, "chickpeas", "Санкт-Петербург", "Магнит", 110_000L
+        ))
+        assertTrue(RetailerOfferChecks.isUsable(
+            declaredDrained, "chickpeas", "Санкт-Петербург", "Магнит", 110_000L
+        ))
+
+        val quote = RetailerBasketPricing.estimate(
+            listOf(need), listOf(declaredDrained), "Санкт-Петербург", "Магнит",
+            "1000", 110_000L
+        )
+        assertEquals(2L, quote.lines.single().packages)
+        assertEquals(240, quote.lines.single().chosenPackGrams)
+        assertEquals(BasketPriceSource.RETAILER_OBSERVATION,
+            quote.lines.single().priceSource)
+    }
+
+    @Test fun visibleVkusvillPackageQuoteCanPriceWholePacksWithoutClaimingStock() {
+        val now = 900_000L
+        val need = ShoppingNeed(OfflineRecipes.ingredients.getValue("oats"), 650, 1)
+        val offer = RetailerOffer(
+            "oats", "ВкусВилл", "Санкт-Петербург",
+            "Хлопья овсяные 400 г",
+            "https://vkusvill.ru/goods/khlopya-ovsyanye-64315/",
+            400, 6_500L, now, false, ListingAvailability.UNKNOWN
+        )
+
+        assertTrue(RetailerOfferChecks.isUsable(
+            offer, "oats", "Санкт-Петербург", "ВкусВилл", now
+        ))
+        val quote = RetailerBasketPricing.estimate(
+            listOf(need), listOf(offer), "Санкт-Петербург", "ВкусВилл", "1000", now
+        )
+
+        assertEquals(2L, quote.lines.single().packages)
+        assertEquals(400, quote.lines.single().chosenPackGrams)
+        assertEquals(13_000L, quote.lines.single().costKopeks)
+        assertEquals(150L, quote.lines.single().remainderGrams)
+        assertEquals(ListingAvailability.UNKNOWN, offer.availability)
+        assertFalse(quote.verifiedForCheckout)
+    }
+
+    @Test fun currentObservedStoreQuoteTakesPrecedenceOverPersonalEstimate() {
+        val quote = RetailerBasketPricing.estimate(
+            shopping, listOf(offer(grams = 800, price = 5_000L)),
+            "Санкт-Петербург", "Магнит", "1000", 110_000L,
+            manualPriceKopeksByIngredient = mapOf("rice" to 1_000L),
+            manualPackGramsByIngredient = mapOf("rice" to 100)
+        )
+
+        val line = quote.lines.single()
+        assertEquals(2L, line.packages)
+        assertEquals(800, line.chosenPackGrams)
+        assertEquals(10_000L, line.costKopeks)
+        assertEquals(BasketPriceSource.RETAILER_OBSERVATION, line.priceSource)
+    }
+    @Test fun chainEstimateNeverRequiresSameCityOrDeliveryAddress() {
+        for (entry in listOf(offer(city="Москва"),offer(addressConfirmed=false))) {
             val quote=RetailerBasketPricing.estimate(shopping,listOf(entry),
                 "Санкт-Петербург","Магнит","1000",110_000L)
-            assertNull(quote.budgetEstimate)
-            assertEquals(1,quote.missingLines)
+            assertEquals(true, quote.budgetEstimate)
+            assertEquals(0, quote.missingLines)
+            assertFalse(quote.verifiedForCheckout)
         }
+        val wrongChain=RetailerBasketPricing.estimate(shopping,
+            listOf(offer(store="Лента")),"Санкт-Петербург","Магнит","1000",110_000L)
+        assertNull(wrongChain.budgetEstimate)
+        assertEquals(1,wrongChain.missingLines)
     }
     @Test fun stalePriceMustNotBeUsed() {
         val quote=RetailerBasketPricing.estimate(shopping,listOf(offer()),
@@ -55,6 +197,28 @@ class RetailerCatalogTest {
         assertEquals(1,quote.missingLines)
         assertNull(quote.budgetEstimate)
     }
+    @Test fun knownPriceLowerBoundAloneProvesBudgetExceededButFullQuoteUnknown() {
+        val chicken = OfflineRecipes.ingredients.getValue("chicken")
+        val week = shopping + ShoppingNeed(chicken, 400, 1)
+        val result = RetailerBasketPricing.estimate(
+            week, listOf(offer()), "Санкт-Петербург", "Магнит", "100", 110000L,
+            indicativePriceOnly = true)
+        assertEquals(1, result.missingLines)
+        assertNull(result.budgetEstimate)
+        assertEquals(35998L, result.knownTotalKopeks)
+        assertTrue(result.knownSubtotalExceedsBudget)
+    }
+
+    @Test fun retailerQuotePreservesTimestampForFreshnessDisplay() {
+        val observedAt = 105_000L
+        val quote = RetailerBasketPricing.estimate(
+            shopping, listOf(offer(timestamp = observedAt)),
+            "Санкт-Петербург", "Магнит", "500", 110_000L,
+            indicativePriceOnly = true
+        )
+        assertEquals(observedAt, quote.lines.single().observedAtEpochMs)
+    }
+
     @Test fun quotedPriceIsNotCheckoutPrice() {
         val quote=RetailerBasketPricing.estimate(shopping,
             listOf(offer(price=99999L)),"Санкт-Петербург","Магнит","100",110_000L)
@@ -66,6 +230,19 @@ class RetailerCatalogTest {
         assertTrue(RetailerProductMatcher.matchesIngredient("rice","Рис Националь Золотистый 900г"))
         assertFalse(RetailerProductMatcher.matchesIngredient("rice","Рисовый уксус 400мл"))
         assertTrue(RetailerProductMatcher.matchesIngredient("buckwheat","Гречка ядрица 900г"))
+    }
+
+    @Test fun salmonMatcherAcceptsInflectedOfficialRawFilletTitle() {
+        assertTrue(RetailerProductMatcher.matchesIngredient(
+            "salmon", "Филе лосося с кожей 700г"))
+        assertTrue(RetailerProductMatcher.matchesIngredient(
+            "salmon", "Филе сёмги охлажденное 400г"))
+        // The pinned nutrition basis is raw; the catalog must not silently
+        // promote a generic frozen product to nutritional equivalence.
+        assertFalse(RetailerProductMatcher.matchesIngredient(
+            "salmon", "Филе сёмги замороженное 400г"))
+        assertFalse(RetailerProductMatcher.matchesIngredient(
+            "salmon", "Филе минтая 700г"))
     }
 
     @Test fun mismatchedProductNamesNeverConvertPotatoOrSodaPriceToRice() {
@@ -354,6 +531,8 @@ class RetailerCatalogTest {
         assertFalse(estimate.verifiedForCheckout)
         assertEquals("egg",RetailerVariantRiskRegistry.riskFor(
             "https://vkusvill.ru/goods/yaytso-kurinoe-s1-15544/?ref=home")?.ingredientId)
+        assertEquals(7,RetailerVariantRiskRegistry.riskFor(
+            "https://vkusvill.ru/goods/yaytso-kurinoe-s1-15544/?ref=home")?.observedSupplierCount)
     }
 
     @Test fun multiPackWholeMassDeterminesNumberOfPackages() {

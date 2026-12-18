@@ -30,25 +30,37 @@ class SupplierAmbiguityTests(unittest.TestCase):
         if item["retailer_product_id"] == "1248":
             traces = (
                 "<h3>Аллергены по производителям</h3>"
-                "Торговая Компания: Злаки, содержащие глютен; "
-                "ЭНДАКСИ: Злаки, содержащие глютен, Орехи; "
-                "ЭЛИТПАК: Злаки, содержащие глютен"
+                "Торговая Компания: Продукт производится на предприятии, где используются: "
+                "Злаки, содержащие глютен; "
+                "ЭНДАКСИ: Продукт производится на предприятии, где используются: "
+                "Злаки, содержащие глютен, Орехи; "
+                "ЭЛИТПАК: Продукт производится на предприятии, где используются: "
+                "Злаки, содержащие глютен"
                 "<h3>Условия хранения</h3>"
             )
         if item["retailer_product_id"] == "17699":
             traces = (
                 '<h3>Аллергены по производителям</h3>'
-                'Мельничный комплекс "Роса": Злаки, содержащие глютен; '
-                'СЕЛТИНГ: Злаки, содержащие глютен; '
-                'Торговая Компания: Злаки, содержащие глютен; '
+                'Мельничный комплекс "Роса": Продукт производится на предприятии, где используются: Злаки, содержащие глютен; '
+                'СЕЛТИНГ: Продукт производится на предприятии, где используются: Злаки, содержащие глютен; '
+                'Торговая Компания: Продукт производится на предприятии, где используются: Злаки, содержащие глютен; '
+                'ЭЛИТПАК: Продукт производится на предприятии, где используются: Злаки, содержащие глютен; '
                 '<h3>Условия хранения</h3>'
+            )
+        composition = ""
+        if item["retailer_product_id"] == "15544":
+            composition = (
+                "<h3>Состав</h3>" + " ".join(
+                    variant["manufacturer_hint"] + ": яйцо куриное пищевое;"
+                    for variant in item["variants"]
+                ) + "<h3>Товар от производителей</h3>"
             )
         return (
             "<html><script>allergens absent; zero calories</script>"
             "<h1>" + item["public_title"] + "</h1>"
             "<h3>Пищевая и энергетическая ценность в 100 г.</h3>"
             + "<p>".join(rows) +
-            "<h3>Вес/объем</h3>400 г" + traces + "</html>"
+            "<h3>Вес/объем</h3>400 г" + traces + composition + "</html>"
         ).encode("utf-8")
 
     def test_manifest_keeps_supplier_unknown_and_has_conflicting_macros(self):
@@ -61,6 +73,30 @@ class SupplierAmbiguityTests(unittest.TestCase):
             n={tuple(v["nutrition_per_100g"].values()) for v in p["variants"]}
             self.assertGreaterEqual(len(n),2)
 
+    def test_current_egg_card_snapshot_uses_seven_supplier_variants(self):
+        eggs = next(item for item in self.items
+                    if item["retailer_product_id"] == "15544")
+        self.assertEqual(7, eggs["declared_manufacturer_count"])
+        self.assertEqual(7, len(eggs["variants"]))
+        self.assertEqual(
+            ["агрофирма \"сеймовская\"", "птицефабрика \"сметанино\"",
+             "птицефабрика синявинская", "птицефабрика \"боровская\"",
+             "галичское", "анатрейд", "птицефабрика \"башкирская\""],
+            [variant["manufacturer_hint"] for variant in eggs["variants"]])
+        self.assertTrue(all(variant["declared_facility_traces"] is None
+                            for variant in eggs["variants"]))
+        self.assertTrue(all(variant["declared_ingredients"] == ["egg"]
+                            for variant in eggs["variants"]))
+
+    def test_egg_public_page_must_match_each_supplier_composition(self):
+        eggs = next(item for item in self.items
+                    if item["retailer_product_id"] == "15544")
+        page = self.sample_page(eggs)
+        self.assertIn("Состав".encode("utf-8"), page)
+        broken = page.replace(b"\xd1\x8f\xd0\xb9\xd1\x86\xd0\xbe \xd0\xba\xd1\x83\xd1\x80\xd0\xb8\xd0\xbd\xd0\xbe\xd0\xb5", b"\xd0\xb2\xd0\xbe\xd0\xb4\xd0\xb0", 1)
+        with self.assertRaises(ValueError):
+            verify_public_page(broken, eggs)
+
     def test_each_synthetic_page_recovers_specific_supplier_lines(self):
         for p in self.items:
             with self.subTest(p=p["retailer_product_id"]):
@@ -68,6 +104,19 @@ class SupplierAmbiguityTests(unittest.TestCase):
                 self.assertEqual(len(p["variants"]), result["checked_supplier_variants"])
                 self.assertIsNone(result["selected_physical_supplier"])
                 self.assertFalse(result["allergen_safe_or_trace_free"])
+
+    def test_committed_exa_text_snapshots_match_the_current_supplier_manifest(self):
+        root = PATH.resolve().parents[1]
+        for item in self.items:
+            with self.subTest(product=item["retailer_product_id"]):
+                capture = root / item["source_snapshot_path"]
+                page_text = capture.read_text(encoding="utf-8").split(
+                    "not raw HTML, package photography, or proof of the physical package selected for a purchase.\n\n",
+                    1
+                )[1]
+                result = verify_public_page(page_text.encode("utf-8"), item)
+                self.assertEqual(len(item["variants"]),
+                                 result["checked_supplier_variants"])
 
     def test_missing_nut_trace_and_wrong_supplier_macro_are_rejected(self):
         oats=self.items[0]

@@ -51,3 +51,10 @@
 - Проверка ссылки на карточку и исходное изображение этикетки усилена: теперь требуется корректный HTTPS URI с нормальным доменом, путём, без `userinfo`, фрагмента, нестандартного порта и пробелов по краям.
 - Синтетические регрессионные тесты охватывают подмену домена через `@`, HTTP, `#fragment`, явный порт и неполную ссылку. Эти тесты подтверждают только отказ при подозрительном источнике, **не подлинность маркировки**.
 - Настоящие снимки состава и возможных следов конкретных магазинных упаковок всё ещё отсутствуют. **M2 recipe gate FAIL: 0/150**. Проверять PASS новой ревизии только после завершения GitHub Actions на её SHA.
+
+## Live exact-SKU source check · 7 December 2026
+
+- A live Magnit product record was checked for the exact retailer SKU **1000091079**, “Творог Коровка из Кореновки 5% 180г”. Its structured record identifies the title, brand, producer, fat and 180 g weight. The product image shows only the front of the pack; the reverse ingredient and trace panels are absent.
+- The official manufacturer page for “Творог 5%” lists the same fat percentage and 180 g pack and publishes milk-containing ingredients. Its product image also shows only the front. The producer page does not expose a GTIN that binds its record to the Magnit SKU, so this is not accepted as exact-package label evidence.
+- Raw source and image digests and the exact attribute comparison are recorded in [M2_EXACT_SKU_COTTAGE_CHEESE_LABEL_CHECK_20261207.md](M2_EXACT_SKU_COTTAGE_CHEESE_LABEL_CHECK_20261207.md) and its [evidence JSON](evidence/m2-exact-sku-20261207/korovka_5_180_magnit.json). The regression test confirms that the front-only image with a known milk ingredient still returns `MISSING_OR_UNVERIFIED_LABEL`.
+- The criteria remain open: exact-SKU trace labeling and an independent end-to-end allergy review were not obtained. This source check does not clear any allergy; keep affected plans fail-closed. M2 remains **OPEN**, with no recipe promoted from this observation.

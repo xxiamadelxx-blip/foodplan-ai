@@ -17,11 +17,18 @@ import com.foodplan.domain.WeeklyBudget
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.CookingEffort
 import com.foodplan.domain.KitchenEquipment
-
-private val stores = listOf(
-    "Пятёрочка", "Магнит", "Лента", "Перекрёсток", "Дикси", "О’КЕЙ",
-    "ВкусВилл", "Ашан", "Самокат", "Яндекс Лавка", "Ozon fresh", "Другой"
-)
+import com.foodplan.domain.FoodPortraitChoices
+import com.foodplan.domain.FoodPreferences
+import com.foodplan.domain.FoodPortrait
+import com.foodplan.domain.StrictFoodRestrictions
+import com.foodplan.domain.NutritionTargets
+import com.foodplan.domain.CookingSkill
+import com.foodplan.domain.MealRepetitionPreference
+import com.foodplan.domain.NoveltyPreference
+import com.foodplan.domain.OfflineRecipes
+import com.foodplan.domain.ShoppingDisplayNames
+import com.foodplan.domain.GroceryStoreChoices
+import com.foodplan.domain.RecipeBatchStoragePolicy
 
 @Composable
 fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
@@ -50,14 +57,16 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 Section("Бюджет и магазины", "Рассчитываем рубли и полную стоимость упаковок.")
                 Field("Город России", p.city) { change(p.copy(city = it)) }
                 ExactBudgetSlider(p.budgetRub) { change(p.copy(budgetRub = it)) }
-                MultiChoice("Где обычно покупаете?", stores, p.stores) { store ->
-                    change(p.copy(stores = p.stores.toggle(store)))
+                MultiChoice("Где обычно покупаете?", GroceryStoreChoices.stores, p.stores) { store ->
+                    val selected = p.stores.toggle(store)
+                    change(p.copy(stores = selected,
+                        maxStoreVisits = p.maxStoreVisits.coerceIn(1, selected.size.coerceAtLeast(1))))
                 }
                 Text("Выбор магазина пока не означает наличие интеграции с его ценами.",
                     style = MaterialTheme.typography.bodySmall)
             }
             3 -> {
-                Section("Тип питания и ограничения", "Аллергии отличаются от продуктов, которые просто не нравятся.")
+                Section("Тип питания и строгие ограничения", "Аллергии, непереносимости и исключённые продукты всегда имеют приоритет над вкусом и бюджетом.")
                 OneChoice("Тип питания", listOf("Всеядный", "Вегетарианский", "Веганский",
                     "Пескетарианский", "Халяль", "Кошерное", "Постное"), p.diet) { change(p.copy(diet = it)) }
                 Text("Для халяльного, кошерного и постного питания требуется отдельная проверка состава и соответствия. До неё неподтверждённые блюда не рекомендуются.",
@@ -65,8 +74,56 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 Field("Аллергены (через запятую)", p.allergens) {
                     change(p.copy(allergens = it))
                 }
-                Field("Не люблю (через запятую)", p.disliked) {
+                Field("Категорически исключить (через запятую)", p.disliked) {
                     change(p.copy(disliked = it))
+                }
+                val portrait = p.foodPortrait
+                val restrictions = portrait.restrictions
+                val preferences = portrait.preferences
+                MultiChoice("Непереносимость (строгий фильтр)",
+                    FoodPortraitChoices.intoleranceTerms, restrictions.intoleranceTerms) { term ->
+                    change(p.copy(foodPortrait = portrait.copy(restrictions = restrictions.copy(
+                        intoleranceTerms = restrictions.intoleranceTerms.toggle(term)))))
+                }
+                IngredientMultiChoice("Категорически исключить продукты",
+                    restrictions.excludedIngredientIds, "portrait-excluded") { id ->
+                    change(p.copy(foodPortrait = portrait.copy(restrictions = restrictions.copy(
+                        excludedIngredientIds = restrictions.excludedIngredientIds.toggle(id)))))
+                }
+                Text("Непереносимость и категорические исключения нельзя отменить рекомендациями вкуса. При непроверенной маркировке продуктам с такими ограничениями рацион не формируется.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall)
+                IngredientMultiChoice("Любимые продукты (гибкое предпочтение)",
+                    preferences.likedIngredientIds, "portrait-liked") { id ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        likedIngredientIds = preferences.likedIngredientIds.toggle(id)))))
+                }
+                IngredientMultiChoice("Не люблю (понижает приоритет, но не запрещает)",
+                    preferences.dislikedIngredientIds, "portrait-disliked") { id ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        dislikedIngredientIds = preferences.dislikedIngredientIds.toggle(id)))))
+                }
+                MultiChoice("Любимые кухни", FoodPortraitChoices.cuisineTags,
+                    preferences.cuisineTags) { tag ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        cuisineTags = preferences.cuisineTags.toggle(tag)))))
+                }
+                MultiChoice("Вкусы, которые нравятся", FoodPortraitChoices.tasteTags,
+                    preferences.tasteTags) { tag ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        tasteTags = preferences.tasteTags.toggle(tag)))))
+                }
+                MultiChoice("Предпочитаемые способы приготовления",
+                    FoodPortraitChoices.cookingMethodTags, preferences.cookingMethodTags) { tag ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        cookingMethodTags = preferences.cookingMethodTags.toggle(tag)))))
+                }
+                CookingSkillChoice(preferences.skillLevel) { skill ->
+                    change(p.copy(foodPortrait = portrait.copy(preferences = preferences.copy(
+                        skillLevel = skill))))
+                }
+                PersonalNutritionTargets(portrait.nutritionTargets) { targets ->
+                    change(p.copy(foodPortrait = portrait.copy(nutritionTargets = targets)))
                 }
                 Text("Аллергены являются строгим запретом. При неизвестном составе блюдо не будет признано безопасным.",
                     color = MaterialTheme.colorScheme.error,
@@ -77,9 +134,43 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 Field("На сколько человек", p.household, true) {
                     change(p.copy(household = it))
                 }
-                Field("Приёмов пищи в день", p.mealsPerDay, true) {
+                Field("Приёмов пищи в будни", p.mealsPerDay, true, "routine-weekdays") {
                     change(p.copy(mealsPerDay = it))
                 }
+                val routine = p.foodPortrait.routine
+                Field("Приёмов пищи в выходные",
+                    (routine.weekendMealsPerDay ?: p.mealsPerDay.toIntOrNull() ?: 3).toString(),
+                    true, "routine-weekends") { value ->
+                    val updated = routine.copy(weekendMealsPerDay = value.toIntOrNull())
+                    change(p.copy(foodPortrait = p.foodPortrait.copy(routine = updated)))
+                }
+                OneChoice("Как вы относитесь к повторению блюд?",
+                    MealRepetitionPreference.entries.map { it.title },
+                    routine.repetitionPreference.title) { title ->
+                    val selected = MealRepetitionPreference.entries.first { it.title == title }
+                    change(p.copy(foodPortrait = p.foodPortrait.copy(
+                        routine = routine.copy(repetitionPreference = selected))))
+                }
+                OneChoice("Как вы относитесь к новым блюдам?",
+                    NoveltyPreference.entries.map { it.title },
+                    routine.noveltyPreference.title) { title ->
+                    val selected = NoveltyPreference.entries.first { it.title == title }
+                    change(p.copy(foodPortrait = p.foodPortrait.copy(
+                        routine = routine.copy(noveltyPreference = selected))))
+                }
+                Text("Отмечайте «Не пробовал» в опросе и подтверждайте приготовление: эти сигналы помогают выбирать новые или знакомые блюда. Это мягкое предпочтение и не меняет строгие ограничения.",
+                    style = MaterialTheme.typography.bodySmall)
+                val maxSafeBatchDays = RecipeBatchStoragePolicy.maxSafeBatchDays(p)
+                val safeDefaultCookDays = routine.defaultCookAheadDays.coerceIn(1, maxSafeBatchDays)
+                OneChoice("Готовить блюдо сразу на несколько дней",
+                    (1..maxSafeBatchDays).map { "$it ${if (it == 1) "день" else "дня"}" },
+                    "$safeDefaultCookDays ${if (safeDefaultCookDays == 1) "день" else "дня"}") {
+                    val days = it.substringBefore(' ').toInt()
+                    change(p.copy(foodPortrait = p.foodPortrait.copy(
+                        routine = routine.copy(defaultCookAheadDays = days))))
+                }
+                Text("Неделя считается с понедельника: дни 1–5 — будни, дни 6–7 — выходные. Число блюд, повторы и готовность пробовать новое влияют на подбор; готовка на несколько дней задаёт исходный выбор при замене.",
+                    style = MaterialTheme.typography.bodySmall)
                 Field("Максимум минут на приготовление", p.cookingMinutes, true) {
                     change(p.copy(cookingMinutes = it))
                 }
@@ -89,12 +180,141 @@ fun ProfileFormStep(step: Int, p: FoodProfile, change: (FoodProfile) -> Unit) {
                 MultiChoice("Что есть на кухне?", KitchenEquipment.choices, p.appliances) {
                     change(p.copy(appliances = p.appliances.toggle(it)))
                 }
+                Text("Хранение продуктов", style = MaterialTheme.typography.titleMedium)
+                fun changeStorageProfile(
+                    refrigeratorAvailable: Boolean = p.refrigeratorAvailable,
+                    freezerAvailable: Boolean = p.freezerAvailable
+                ) {
+                    val updated = p.copy(
+                        refrigeratorAvailable = refrigeratorAvailable,
+                        freezerAvailable = freezerAvailable
+                    )
+                    val maxSafeDays = RecipeBatchStoragePolicy.maxSafeBatchDays(updated)
+                    change(updated.copy(foodPortrait = p.foodPortrait.copy(
+                        routine = routine.copy(defaultCookAheadDays =
+                            routine.defaultCookAheadDays.coerceIn(1, maxSafeDays))
+                    )))
+                }
+                Row(Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        modifier = Modifier.testTag("profile-storage-refrigerator"),
+                        selected = p.refrigeratorAvailable,
+                        onClick = { changeStorageProfile(
+                            refrigeratorAvailable = !p.refrigeratorAvailable) },
+                        label = { Text("Холодильник") }
+                    )
+                    FilterChip(
+                        modifier = Modifier.testTag("profile-storage-freezer"),
+                        selected = p.freezerAvailable,
+                        onClick = { changeStorageProfile(
+                            freezerAvailable = !p.freezerAvailable) },
+                        label = { Text("Морозильник") }
+                    )
+                }
+                Text("Для готовки на 2–4 дня нужен холодильник. Для 5–7 дней — " +
+                    "ещё и морозильник; порции на поздние дни нужно заморозить.",
+                    style = MaterialTheme.typography.bodySmall)
                 Text("Число человек учитывается во всех порциях и продуктах. Бюджет и магазин выберете после знакомства, в разделе «Продукты».",
                     style = MaterialTheme.typography.bodyMedium)
             }
         }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+@Composable
+private fun IngredientMultiChoice(
+    label: String,
+    selectedIds: Set<String>,
+    testTagPrefix: String,
+    onToggle: (String) -> Unit
+) {
+    Text(label, style = MaterialTheme.typography.titleMedium)
+    OfflineRecipes.ingredients.keys.sortedBy { ShoppingDisplayNames.forIngredient(it) }
+        .chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { id ->
+                    FilterChip(
+                        modifier = Modifier.weight(1f).testTag("$testTagPrefix-$id"),
+                        selected = id in selectedIds,
+                        onClick = { onToggle(id) },
+                        label = { Text(ShoppingDisplayNames.forIngredient(id)) }
+                    )
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+}
+
+@Composable
+private fun CookingSkillChoice(selected: CookingSkill, onChoice: (CookingSkill) -> Unit) {
+    val choices = listOf(
+        "Не указывать" to CookingSkill.UNSPECIFIED,
+        "Новичок" to CookingSkill.BEGINNER,
+        "Уверенно готовлю" to CookingSkill.INTERMEDIATE,
+        "Опытный" to CookingSkill.EXPERIENCED
+    )
+    Text("Мой кулинарный опыт", style = MaterialTheme.typography.titleMedium)
+    choices.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { (label, skill) ->
+                FilterChip(
+                    modifier = Modifier.weight(1f).testTag("portrait-skill-${skill.name}"),
+                    selected = selected == skill,
+                    onClick = { onChoice(skill) },
+                    label = { Text(label) }
+                )
+            }
+            if (row.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+    Text("Уровень ограничивает сложность. Аллергии и ограничения проверяются раньше.",
+        style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun PersonalNutritionTargets(
+    targets: NutritionTargets,
+    onChange: (NutritionTargets) -> Unit
+) {
+    Text("Мои дневные ориентиры", style = MaterialTheme.typography.titleMedium)
+    Text("Необязательные цели для мягкого подбора. Расчёты по составу продуктов предварительные.",
+        style = MaterialTheme.typography.bodySmall)
+    TargetField("Калории, ккал", targets.caloriesKcal, "calories") {
+        onChange(targets.copy(caloriesKcal = it))
+    }
+    TargetField("Белки, г", targets.proteinGrams, "protein") {
+        onChange(targets.copy(proteinGrams = it))
+    }
+    TargetField("Жиры, г", targets.fatGrams, "fat") {
+        onChange(targets.copy(fatGrams = it))
+    }
+    TargetField("Углеводы, г", targets.carbsGrams, "carbs") {
+        onChange(targets.copy(carbsGrams = it))
+    }
+}
+
+@Composable
+private fun TargetField(
+    label: String,
+    value: Int?,
+    targetId: String,
+    onChange: (Int?) -> Unit
+) {
+    val text = value?.toString().orEmpty()
+    OutlinedTextField(
+        value = text,
+        onValueChange = { input ->
+            if (input.length <= 5 && input.all { it in '0'..'9' })
+                onChange(input.toIntOrNull())
+        },
+        label = { Text(label) },
+        supportingText = { Text("Необязательно") },
+        modifier = Modifier.fillMaxWidth().testTag("portrait-target-$targetId"),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+    )
 }
 
 private fun Set<String>.toggle(value: String): Set<String> =
@@ -107,10 +327,13 @@ private fun Section(title: String, description: String) {
 }
 
 @Composable
-private fun Field(label: String, value: String, numeric: Boolean = false, onChange: (String) -> Unit) {
+private fun Field(label: String, value: String, numeric: Boolean = false,
+                  testTag: String? = null, onChange: (String) -> Unit) {
+    val fieldModifier = if (testTag == null) Modifier.fillMaxWidth()
+        else Modifier.fillMaxWidth().testTag(testTag)
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) },
-        modifier = Modifier.fillMaxWidth(), singleLine = true,
+        modifier = fieldModifier, singleLine = true,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (numeric) KeyboardType.Decimal else KeyboardType.Text
         )
@@ -124,7 +347,7 @@ private fun ExactBudgetSlider(value: String, onChange: (String) -> Unit) {
     Text("Бюджет на 7 дней", style = MaterialTheme.typography.titleMedium)
     Text("${amount ?: "—"} ₽", style = MaterialTheme.typography.headlineMedium)
     Slider(
-        value = (value.toFloatOrNull() ?: WeeklyBudget.MIN_RUB.toFloat())
+        value = ((amount ?: WeeklyBudget.MIN_RUB).toFloat())
             .coerceIn(WeeklyBudget.MIN_RUB.toFloat(),WeeklyBudget.MAX_RUB.toFloat()),
         onValueChange = { onChange(it.roundToInt()
             .coerceIn(WeeklyBudget.MIN_RUB,WeeklyBudget.MAX_RUB).toString()) },
@@ -138,12 +361,12 @@ private fun ExactBudgetSlider(value: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = { entered ->
-            if (entered.isEmpty() || entered.length <= 6 && entered.all(Char::isDigit))
+            if (WeeklyBudget.acceptsInput(entered))
                 onChange(entered)
         },
-        label = { Text("Точно до рубля: например 356 или 63218") },
+        label = { Text("Точно до рубля: например 356 или 63 218") },
         modifier = Modifier.fillMaxWidth().testTag("weekly-budget-exact-input"), singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         isError = value.isNotEmpty() && amount == null
     )
     Text(

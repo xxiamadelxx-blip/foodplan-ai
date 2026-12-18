@@ -10,6 +10,7 @@
   "stores": [
     "Пятёрочка"
   ],
+  "maxStoreVisits": 1,
   "diet": "Всеядный",
   "allergens": [
     "peanut"

@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T11:38:21.130729+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000128708-pf_iz_ryby_file_lososya_s_kozhey_izgot_iz_morozh_syrya_sp_gm",
+  "ingredient_id": "salmon",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000128708-pf_iz_ryby_file_lososya_s_kozhey_izgot_iz_morozh_syrya_sp_gm",
+  "product_title": "Филе лосося с кожей 700г",
+  "pack_grams": 700,
+  "visible_price_kopeks": 209999,
+  "allergens_verified": false,
+  "source_sha256": "95edc7328b0beae7854a811ce21f0299e8f39359fc2832d68098fd0b2773ba15"
+}

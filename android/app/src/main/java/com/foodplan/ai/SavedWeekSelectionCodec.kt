@@ -19,7 +19,8 @@ internal object SavedWeekSelectionCodec {
                     .put("servings", meal.servings)
                     .put("start", meal.batchStartDay ?: JSONObject.NULL)
                     .put("days", meal.batchDays)
-                    .put("effort", meal.selectedEffort?.storageId ?: JSONObject.NULL))
+                    .put("effort", meal.selectedEffort?.storageId ?: JSONObject.NULL)
+                    .put("pinned", meal.isPinned))
             }
             days.put(day)
         }
@@ -60,7 +61,9 @@ internal object SavedWeekSelectionCodec {
                             it.storageId == stored
                         } ?: return null
                     }
-                    SavedMealSelection(id,servings,batchStart,batchDays,effort)
+                    val isPinned = if (item.has("pinned"))
+                        item.getBoolean("pinned") else false
+                    SavedMealSelection(id,servings,batchStart,batchDays,effort,isPinned)
                 }
             }
             SavedWeekSelection(version,fingerprint,output)

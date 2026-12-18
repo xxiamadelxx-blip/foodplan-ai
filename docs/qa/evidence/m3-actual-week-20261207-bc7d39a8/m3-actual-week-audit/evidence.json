@@ -1,0 +1,161 @@
+{
+  "status": "PASS_AGGREGATION_ONLY",
+  "meal_count": 21,
+  "day_count": 7,
+  "distinct_ingredient_count": 31,
+  "all_store_prices": "UNKNOWN",
+  "M2_independently_verified_recipes": 0,
+  "whole_week_chain_price_proven": false,
+  "meals_csv_sha256": "3477011994cc315df5a7b81ee1a8e47fcbf1b8e5a238550bea8a20db60f3150f",
+  "shopping_csv_sha256": "cd5687e894a231a4dafa980f4c2159a16e09a1495e082289b6c399b54b38ef0e",
+  "ingredient_ids": [
+    "apple",
+    "banana",
+    "beef",
+    "bell_pepper",
+    "broccoli",
+    "buckwheat",
+    "cabbage",
+    "carrot",
+    "chicken",
+    "cod",
+    "cucumber",
+    "egg",
+    "flour",
+    "garlic",
+    "lentils",
+    "milk",
+    "millet",
+    "mushroom",
+    "oats",
+    "oil",
+    "onion",
+    "pasta",
+    "pear",
+    "potato",
+    "rice",
+    "salmon",
+    "tofu",
+    "tomato",
+    "turkey",
+    "yogurt",
+    "zucchini"
+  ],
+  "daily_preliminary_macros": [
+    {
+      "day": 0,
+      "estimated_raw_energy_kcal": 1987.0,
+      "estimated_raw_protein_g": 145.29,
+      "estimated_raw_fat_g": 46.28,
+      "estimated_raw_carbs_g": 256.9,
+      "descriptive_macro_energy_percent": {
+        "protein": 28.69,
+        "fat": 20.57,
+        "carbs": 50.74
+      },
+      "adult_reference_deviation_flags": []
+    },
+    {
+      "day": 1,
+      "estimated_raw_energy_kcal": 1987.0,
+      "estimated_raw_protein_g": 144.02,
+      "estimated_raw_fat_g": 58.24,
+      "estimated_raw_carbs_g": 237.08,
+      "descriptive_macro_energy_percent": {
+        "protein": 28.12,
+        "fat": 25.59,
+        "carbs": 46.29
+      },
+      "adult_reference_deviation_flags": []
+    },
+    {
+      "day": 2,
+      "estimated_raw_energy_kcal": 1987.0,
+      "estimated_raw_protein_g": 122.13,
+      "estimated_raw_fat_g": 63.78,
+      "estimated_raw_carbs_g": 249.9,
+      "descriptive_macro_energy_percent": {
+        "protein": 23.69,
+        "fat": 27.84,
+        "carbs": 48.47
+      },
+      "adult_reference_deviation_flags": []
+    },
+    {
+      "day": 3,
+      "estimated_raw_energy_kcal": 1987.0,
+      "estimated_raw_protein_g": 109.47,
+      "estimated_raw_fat_g": 69.16,
+      "estimated_raw_carbs_g": 246.15,
+      "descriptive_macro_energy_percent": {
+        "protein": 21.41,
+        "fat": 30.44,
+        "carbs": 48.15
+      },
+      "adult_reference_deviation_flags": []
+    },
+    {
+      "day": 4,
+      "estimated_raw_energy_kcal": 1987.0,
+      "estimated_raw_protein_g": 111.82,
+      "estimated_raw_fat_g": 71.46,
+      "estimated_raw_carbs_g": 232.22,
+      "descriptive_macro_energy_percent": {
+        "protein": 22.15,
+        "fat": 31.85,
+        "carbs": 46.0
+      },
+      "adult_reference_deviation_flags": []
+    },
+    {
+      "day": 5,
+      "estimated_raw_energy_kcal": 1987.0,
+      "estimated_raw_protein_g": 120.88,
+      "estimated_raw_fat_g": 57.23,
+      "estimated_raw_carbs_g": 255.4,
+      "descriptive_macro_energy_percent": {
+        "protein": 23.93,
+        "fat": 25.5,
+        "carbs": 50.57
+      },
+      "adult_reference_deviation_flags": []
+    },
+    {
+      "day": 6,
+      "estimated_raw_energy_kcal": 1987.0,
+      "estimated_raw_protein_g": 138.59,
+      "estimated_raw_fat_g": 57.31,
+      "estimated_raw_carbs_g": 236.01,
+      "descriptive_macro_energy_percent": {
+        "protein": 27.52,
+        "fat": 25.61,
+        "carbs": 46.87
+      },
+      "adult_reference_deviation_flags": []
+    }
+  ],
+  "weekly_preliminary_energy_kcal": 13909.0,
+  "macronutrient_source_status": "RAW_INGREDIENT_ESTIMATES_NOT_INDEPENDENTLY_VERIFIED",
+  "cooked_yield_and_retention_verified": false,
+  "dietary_adequacy_verified": false,
+  "adult_macro_distribution_reference": {
+    "protein_percent": [
+      10,
+      35
+    ],
+    "fat_percent": [
+      20,
+      35
+    ],
+    "carbs_percent": [
+      45,
+      65
+    ],
+    "source": "https://www.nationalacademies.org/read/10925/chapter/25",
+    "population": "ADULTS_ONLY",
+    "purpose": "DESCRIPTIVE_SCREENING_NOT_PERSONALIZED_DIETARY_CLEARANCE"
+  },
+  "days_outside_adult_macro_reference": 0,
+  "macro_distribution_screening_status": "REFERENCE_COMPARISON_ONLY_NOT_CERTIFIED_NUTRITION",
+  "macro_energy_discrepancy_recipe_ids": []
+}

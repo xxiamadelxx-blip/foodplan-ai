@@ -1,0 +1,90 @@
+{
+  "schema_version": 2,
+  "checked_at_utc": "2026-12-07T20:37:31Z",
+  "ingredient_id": "tofu",
+  "retailer": "Magnit",
+  "retailer_item": {
+    "product_url": "https://magnit.ru/product/1000237883-syr_tofu_selskiy_dom_klassicheskiy_4_8_250g",
+    "article": "1000237883",
+    "displayed_title": "Продукт пищевой соевый Тофу классический Сельский дом 4.8% 250г",
+    "pack_grams": 250,
+    "brand": "Сельский Дом",
+    "manufacturer": "Едемский Сад",
+    "captured_price_evidence": "docs/qa/evidence/m4-live-86aa8a4/m4-live-chain-price/tofu.json",
+    "captured_price_evidence_sha256": "94355de7039b82c629a502ef5b6f9ac4812276123f821725d53d85610738865c"
+  },
+  "page_capture": {
+    "retrieval_method": "EXA_RENDERED_PUBLIC_PAGE_TEXT_EXTRACT",
+    "url": "https://magnit.ru/product/1000237883-syr_tofu_selskiy_dom_klassicheskiy_4_8_250g",
+    "html_sha256": null,
+    "extract_sha256": "5f61f4127e666a795bc5aadecafce776d75cc7843c826b7d178c4de65eaf3280",
+    "extract_sha_scope": "SHA-256 of the retained exact fact excerpt below, not of original response HTML",
+    "extracted_text": "# Продукт пищевой соевый Тофу классический Сельский дом 4.8% 250г\nНа 100 г: Ккал 121; Белки 14; Жиры 4.8; Углеводы 5.3\nДокументы. Состав: Соевые бобы, вода питьевая, соль, уплотнитель — кальция хлорид, регулятор кислотности — ГДЛ. В упаковке допускается рассол\nХарактеристики: Вид продукта Тофу; Бренд Сельский Дом; Производитель Едемский Сад; Вес, кг 0.25; Артикул 1000237883"
+  },
+  "published_composition": {
+    "exact_retailer_article_fields_present": true,
+    "composition_text": "Соевые бобы, вода питьевая, соль, уплотнитель — кальция хлорид, регулятор кислотности — ГДЛ. В упаковке допускается рассол",
+    "soy_is_named_as_an_ingredient": true,
+    "precautionary_trace_text": null,
+    "trace_disclosure_published": false,
+    "gtin": null,
+    "package_back_label_image_url": null,
+    "physical_package_label_inspected": false
+  },
+  "historical_label": {
+    "source": "OPEN_FOOD_FACTS_COMMUNITY_PACKAGE_IMAGE",
+    "api_url": "https://world.openfoodfacts.org/api/v2/product/4650190240036.json",
+    "api_capture_file": "docs/qa/evidence/m2-magnit-tofu-openfoodfacts-api-20261207.json",
+    "api_capture_sha256": "864a56c497ea05025d05e07b18a0d23bc4183fb4d49e8b37e64c54b326ad6347",
+    "gtin": "4650190240036",
+    "gtin_match_basis": "HISTORICAL_PHOTOGRAPHED_LABEL_AND_SECOND_RETAILER_LISTING",
+    "label_image_url": "https://images.openfoodfacts.org/images/products/465/019/024/0036/ingredients_ru.3.400.jpg",
+    "label_image_sha256": "0071d9395a1a322f724c00f548776ce24b0a0c02448a0cd643160bc0df7879d0",
+    "label_image_reviewed_by_agent": true,
+    "visible_label_date": "2021-05-03",
+    "visible_product_name": "Пищевой соевый продукт «Тофу классический» Сельский Дом",
+    "visible_manufacturer": "ООО «Едемский сад»",
+    "visible_pack_grams": 250,
+    "visible_composition": "Соевые бобы, вода питьевая, соль, уплотнитель (кальция хлорид), уплотнитель ГДЛ (ферментированная глюкоза винограда).",
+    "visible_nutrition_per_100g": {
+      "kcal": 121.0,
+      "protein_g": 14.0,
+      "fat_g": 4.8,
+      "carbohydrate_g": 5.3
+    },
+    "precautionary_trace_statement_visible": false,
+    "trace_status": "UNKNOWN",
+    "physical_package_inspected": false,
+    "current_label_validity_established": false,
+    "second_retailer": {
+      "url": "https://vodovoz.ru/catalog/myagkiy/94933/",
+      "displayed_title": "Тофу Сельский дом классический, 250 г",
+      "listed_barcode": "4650190240036",
+      "pack_grams": 250,
+      "retained_extract": "Тофу Сельский дом классический, 250 г\nШтрихкод 4650190240036\nПроизводитель ООО «Е.С.»",
+      "extract_sha256": "6381d439989ac31f64653aeaa5b1a57ae162388c15d1bbbd6c52181e8ec3dcba",
+      "extract_sha_scope": "SHA-256 of the retained seller-page text excerpt, not source HTML",
+      "seller_page_says_packaging_may_change": true
+    }
+  },
+  "nutrition_comparison": {
+    "retailer_card_per_100g": {
+      "kcal": 121.0,
+      "protein_g": 14.0,
+      "fat_g": 4.8,
+      "carbohydrate_g": 5.3
+    },
+    "app_reference_fdc_id": 172448,
+    "app_reference_per_100g": {
+      "kcal": 78.0,
+      "protein_g": 9.04,
+      "fat_g": 4.17,
+      "carbohydrate_g": 2.85
+    },
+    "equivalence_status": "NOT_ESTABLISHED_NUTRITION_DIFFERS"
+  },
+  "allergen_clearance": "UNKNOWN",
+  "decision": "HISTORICAL_PACKAGE_LABEL_MATCH_CORROBORATED_CURRENT_TRACES_UNKNOWN",
+  "overall_m2_acceptance": "OPEN_NOT_EVALUATED_BY_THIS_SCREEN",
+  "scope_limit": "The official retailer page ties composition text to Magnit article 1000237883 but publishes no GTIN or package-back image. A community Open Food Facts image shows a historical 2021 label with GTIN 4650190240036, and a second retailer lists that barcode for the same 250 g product name; the seller warns that packaging may change. The historical image does not show an explicit precautionary trace statement, which does not establish the current package's trace status. The package was not physically inspected, so this is not an allergy clearance. The retailer card macro values differ from FoodPlan's generic USDA tofu reference, so nutrient equivalence is not established. Retained digests cover the API response and text/image bytes as described, not the original retailer HTML. This screen does not approve current label safety or any recipe."
+}

@@ -23,6 +23,18 @@ class NeutralRetailQueriesTest {
         assertTrue(steps.none { it.query.contains("росмол",ignoreCase=true) })
     }
 
+    @Test fun observedLiveCoverageGapsHaveNeutralFallbackTerms() {
+        val needs = listOf("bell_pepper", "cod", "salmon", "zucchini")
+            .map { id -> NeutralRetailQueries.fromShopping(listOf(
+                ShoppingNeed(OfflineRecipes.ingredients.getValue(id), 100, 1)
+            )).single() }
+        assertEquals(listOf("перец сладкий", "перец болгарский", "болгарский перец"),
+            needs[0].searchTerms)
+        assertEquals(listOf("треска", "филе трески"), needs[1].searchTerms)
+        assertEquals(listOf("лосось", "филе лосося", "семга"), needs[2].searchTerms)
+        assertEquals(listOf("кабачок", "кабачки", "цуккини"), needs[3].searchTerms)
+    }
+
     @Test fun missingSearchPolicyMustNotBeSilentlyIgnored() {
         val unknown = FoodIngredient("new_ingredient", "Новое", 0.0,0.0,0.0,0.0,100)
         try {

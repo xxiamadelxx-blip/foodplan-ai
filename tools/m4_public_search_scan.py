@@ -29,10 +29,17 @@ SKU_PATH = re.compile(r"^/goods/([a-z0-9-]+)-(\d+)/?$")
 
 def query_registry(path=QUERY_REGISTRY):
     source = Path(path).read_text(encoding="utf-8")
-    definitions = dict(re.findall(
-        r'^\s*"([a-z_]+)"\s+to\s+\("[^"]+"\s+to\s+"([^"]+)"\),?\s*$',
-        source, flags=re.MULTILINE
-    ))
+    # Kotlin's registry stores either a single neutral query or an ordered list
+    # of neutral fallback synonyms. This external discovery pilot uses only the
+    # first term; the production adapter owns any conditional retry policy.
+    definitions = {}
+    pattern = re.compile(
+        r'^\s*"([a-z_]+)"\s+to\s+\("[^"]+"\s+to\s+'
+        r'(?:listOf\("([^"]+)"(?:\s*,\s*"[^"]+")*\)|"([^"]+)")\),?\s*$',
+        flags=re.MULTILINE,
+    )
+    for match in pattern.finditer(source):
+        definitions[match.group(1)] = match.group(2) or match.group(3)
     if len(definitions) != 37 or "chicken" not in definitions:
         raise ValueError("NeutralRetailQueries is not exactly the supported 37-food catalog")
     if any(not id or not query or len(query) > 90 for id, query in definitions.items()):

@@ -1,0 +1,141 @@
+{
+  "status": "PASS_INDEPENDENT_COOKED_COMPONENT_RECALCULATION",
+  "queue_sha256": "f0b5464e1b40d018f9e6e0444084ce2a7d8920dbc33fff27dc29738df79afce2",
+  "authored_recipe_count": 150,
+  "cooked_component_records_checked": 3,
+  "failed_component_or_queue_records": 0,
+  "required_component_records_present": 3,
+  "required_component_record_count": 3,
+  "overall_m2_acceptance": "OPEN_NOT_EVALUATED_BY_THIS_CHECK",
+  "scope_limit": "Independently verifies pinned cooked FDC snapshot identity/hash/nutrients, captured fact hash, matching ingredient/step yield evidence, and component-only mass/K/P/F/C arithmetic. It does not certify source-method applicability, full-recipe yield or nutrition, nutrient retention, retail SKU allergen traces, M3 adequacy/affordability, or overall M2 acceptance.",
+  "records": [
+    {
+      "recipe_id": "cur_chicken_rice_soup",
+      "ingredient_id": "chicken",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 171478,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-chicken-fdc-171478-20261207.json",
+      "fdc_snapshot_sha256": "5f5e6557c13b4147b9eb612eb6b33b7598cd66ccb77ab9551ce35dc5712f029c",
+      "raw_fdc_id": 2646170,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-chicken-fdc-2646170-20261207.json",
+      "raw_fdc_snapshot_sha256": "fcdc3712c2fa07a2b099e50fcfa1a0beb9c7cf97f97f9d305308e61b76e90e15",
+      "raw_fdc_species": null,
+      "raw_fdc_food_category": "Poultry Products",
+      "raw_fdc_description": "Chicken, breast, boneless, skinless, raw",
+      "cooked_fdc_species": "Gallus gallus",
+      "cooked_fdc_food_category": "piece of chicken breast (skinless)",
+      "raw_component_input_grams": 155,
+      "yield_factor": 0.6949,
+      "yield_factor_steps": [
+        2,
+        3,
+        4
+      ],
+      "source_per100g": {
+        "kcal": 151.0,
+        "protein": 28.98,
+        "fat": 3.03,
+        "carbs": 0.0
+      },
+      "independent_component_calculation": {
+        "grams": 107.70949999999999,
+        "kcal": 162.64134499999997,
+        "protein": 31.2142131,
+        "fat": 3.263597849999999,
+        "carbs": 0.0
+      },
+      "exported_component_estimate": {
+        "grams": 107.70949999999999,
+        "kcal": 162.641345,
+        "protein": 31.2142131,
+        "fat": 3.2635978499999996,
+        "carbs": 0.0
+      }
+    },
+    {
+      "recipe_id": "cur_pork_buckwheat",
+      "ingredient_id": "buckwheat",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 170686,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-buckwheat-fdc-170686-20261207.json",
+      "fdc_snapshot_sha256": "94aae2fc4a935bb91ab25fd3d23268580b698d8b571aa536a96c2383fcafd44b",
+      "raw_fdc_id": 170685,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-buckwheat-fdc-170685-20261207.json",
+      "raw_fdc_snapshot_sha256": "f830bd3b2ebb5faa3a71a560a9638300fe5094a80a2b3eefa304c8814eeb2a3a",
+      "raw_fdc_species": "Fagopyrum esculentum",
+      "raw_fdc_food_category": "buckwheat groat",
+      "raw_fdc_description": null,
+      "cooked_fdc_species": "Fagopyrum esculentum",
+      "cooked_fdc_food_category": "buckwheat groat",
+      "raw_component_input_grams": 80,
+      "yield_factor": 2.65,
+      "yield_factor_steps": [
+        1
+      ],
+      "source_per100g": {
+        "kcal": 92.0,
+        "protein": 3.38,
+        "fat": 0.62,
+        "carbs": 19.94
+      },
+      "independent_component_calculation": {
+        "grams": 212.0,
+        "kcal": 195.04,
+        "protein": 7.1655999999999995,
+        "fat": 1.3144,
+        "carbs": 42.272800000000004
+      },
+      "exported_component_estimate": {
+        "grams": 212.0,
+        "kcal": 195.04000000000002,
+        "protein": 7.1656,
+        "fat": 1.3144,
+        "carbs": 42.272800000000004
+      }
+    },
+    {
+      "recipe_id": "cur_salmon_tomato_millet_bake",
+      "ingredient_id": "millet",
+      "status": "PASS",
+      "issues": [],
+      "fdc_id": 168871,
+      "fdc_snapshot_path": "docs/qa/evidence/m2-cooked-millet-fdc-168871-20261207.json",
+      "fdc_snapshot_sha256": "94e3ae74bd5bc8920f442ef6a47c559352d844edf3946ba0d208b24808f26f2b",
+      "raw_fdc_id": 169702,
+      "raw_fdc_snapshot_path": "docs/qa/evidence/m2-raw-millet-fdc-169702-20261207.json",
+      "raw_fdc_snapshot_sha256": "54eb5ecae1a5066c32563cc46cd3e873fd9dfba62f65e3a546d78d716ccdc2dc",
+      "raw_fdc_species": "Poaceae",
+      "raw_fdc_food_category": "millet seed (dried)",
+      "raw_fdc_description": null,
+      "cooked_fdc_species": "Poaceae",
+      "cooked_fdc_food_category": "millet seed",
+      "raw_component_input_grams": 80,
+      "yield_factor": 2.4,
+      "yield_factor_steps": [
+        1
+      ],
+      "source_per100g": {
+        "kcal": 119.0,
+        "protein": 3.51,
+        "fat": 1.0,
+        "carbs": 23.67
+      },
+      "independent_component_calculation": {
+        "grams": 192.0,
+        "kcal": 228.48,
+        "protein": 6.739199999999999,
+        "fat": 1.92,
+        "carbs": 45.446400000000004
+      },
+      "exported_component_estimate": {
+        "grams": 192.0,
+        "kcal": 228.48,
+        "protein": 6.739199999999999,
+        "fat": 1.92,
+        "carbs": 45.446400000000004
+      }
+    }
+  ]
+}

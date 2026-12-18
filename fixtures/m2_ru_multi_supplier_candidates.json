@@ -1,14 +1,17 @@
 {
   "schema_version": 1,
-  "checked_date": "2026-10-21",
+  "checked_date": "2026-12-13",
+  "capture_method": "EXA_CLEAN_PAGE_TEXT_NOT_RAW_RESPONSE",
   "retailer": "ВкусВилл",
   "status": "MULTI_SUPPLIER_PUBLIC_PRODUCT_CARD_NO_SELECTED_PACKAGE",
-  "evidence_scope": "Independent public product-page checks only. Real manufacturer on purchaser's package, complete label, trace safety, edible net mass, price and stock are NOT verified.",
+  "evidence_scope": "Official public product-page text re-read via Exa clean-page extraction on 2026-12-13. This transformed text is not raw HTML or package photography. Actual purchased producer, exact package label, trace safety, edible net mass, address-specific price and stock are NOT verified.",
   "products": [
     {
       "retailer_product_id": "1248",
       "ingredient_id": "oats",
       "url": "https://vkusvill.ru/goods/gerkules-ovsyanye-khlopya-1248/",
+      "source_snapshot_path": "docs/qa/evidence/m2-vkusvill-exa-20261213/1248.txt",
+      "source_snapshot_sha256": "2161f5429647f7afdac7119a3e282a9e0aec604bdaced0feba055589cefdaf8d",
       "public_title": "Геркулес \"Овсяные хлопья\", 400 г",
       "declared_manufacturer_count": 3,
       "variants": [
@@ -61,29 +64,86 @@
       "retailer_product_id": "15544",
       "ingredient_id": "egg",
       "url": "https://vkusvill.ru/goods/yaytso-kurinoe-s1-15544/",
+      "source_snapshot_path": "docs/qa/evidence/m2-vkusvill-exa-20261213/15544.txt",
+      "source_snapshot_sha256": "b4411780f76097864cfda25752bd16cc410777c967181e2685f512793eceba15",
       "public_title": "Яйцо куриное С1",
-      "declared_manufacturer_count": 8,
+      "declared_manufacturer_count": 7,
       "variants": [
         {
-          "manufacturer_hint": "роскар",
+          "manufacturer_hint": "агрофирма \"сеймовская\"",
           "nutrition_per_100g": {
             "kcal": 157.1,
             "protein_g": 12.7,
             "fat_g": 11.5,
             "carbs_g": 0.7
           },
-          "declared_facility_traces": [
-            "eggs"
-          ]
+          "declared_ingredients": ["egg"],
+          "declared_facility_traces": null
         },
         {
-          "manufacturer_hint": "синявинская",
+          "manufacturer_hint": "птицефабрика \"сметанино\"",
+          "nutrition_per_100g": {
+            "kcal": 157.1,
+            "protein_g": 12.7,
+            "fat_g": 11.5,
+            "carbs_g": 0.7
+          },
+          "declared_ingredients": ["egg"],
+          "declared_facility_traces": null
+        },
+        {
+          "manufacturer_hint": "птицефабрика синявинская",
           "nutrition_per_100g": {
             "kcal": 135.7,
             "protein_g": 11.2,
             "fat_g": 9.3,
             "carbs_g": 1.8
           },
+          "declared_ingredients": ["egg"],
+          "declared_facility_traces": null
+        },
+        {
+          "manufacturer_hint": "птицефабрика \"боровская\"",
+          "nutrition_per_100g": {
+            "kcal": 157.1,
+            "protein_g": 12.7,
+            "fat_g": 11.5,
+            "carbs_g": 0.7
+          },
+          "declared_ingredients": ["egg"],
+          "declared_facility_traces": null
+        },
+        {
+          "manufacturer_hint": "галичское",
+          "nutrition_per_100g": {
+            "kcal": 157.1,
+            "protein_g": 12.7,
+            "fat_g": 11.5,
+            "carbs_g": 0.7
+          },
+          "declared_ingredients": ["egg"],
+          "declared_facility_traces": null
+        },
+        {
+          "manufacturer_hint": "анатрейд",
+          "nutrition_per_100g": {
+            "kcal": 157.1,
+            "protein_g": 12.7,
+            "fat_g": 11.5,
+            "carbs_g": 0.7
+          },
+          "declared_ingredients": ["egg"],
+          "declared_facility_traces": null
+        },
+        {
+          "manufacturer_hint": "птицефабрика \"башкирская\"",
+          "nutrition_per_100g": {
+            "kcal": 157.1,
+            "protein_g": 12.7,
+            "fat_g": 11.5,
+            "carbs_g": 0.7
+          },
+          "declared_ingredients": ["egg"],
           "declared_facility_traces": null
         }
       ],
@@ -98,6 +158,8 @@
       "retailer_product_id": "17699",
       "ingredient_id": "buckwheat",
       "url": "https://vkusvill.ru/goods/krupa-grechnevaya-yadritsa-17699/",
+      "source_snapshot_path": "docs/qa/evidence/m2-vkusvill-exa-20261213/17699.txt",
+      "source_snapshot_sha256": "9456d2ed067267a6dac507962c24627a3068dae053a7a5e748c8e4bf2002bbd4",
       "public_title": "Крупа гречневая ядрица, 900 г",
       "declared_manufacturer_count": 4,
       "variants": [
@@ -145,7 +207,9 @@
             "fat_g": 2.5,
             "carbs_g": 68
           },
-          "declared_facility_traces": null
+          "declared_facility_traces": [
+            "gluten_cereals"
+          ]
         }
       ],
       "actual_manufacturer": null,

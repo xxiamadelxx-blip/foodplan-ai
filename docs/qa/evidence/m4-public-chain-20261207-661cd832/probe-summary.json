@@ -1,0 +1,13 @@
+{
+  "status": "COMPLETED_WITH_SOURCE_OBSERVATIONS",
+  "checked_at_utc": "2026-12-07T09:32:49.825229+00:00",
+  "requested_products": 35,
+  "verified_product_prices": 35,
+  "unknown_product_prices": 0,
+  "robots_gets": 1,
+  "network_gets": 36,
+  "blocked_reason": null,
+  "complete_week_price_approved": false,
+  "no_product_price_fabricated": true,
+  "checkout_price_verified": false
+}

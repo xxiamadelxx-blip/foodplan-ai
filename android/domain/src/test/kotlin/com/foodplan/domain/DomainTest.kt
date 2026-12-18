@@ -44,6 +44,23 @@ class DomainTest {
     }
     private fun valid() = FoodProfile(age="28",heightCm="170",weightKg="75",budgetRub="5000")
     @Test fun validProfile() { assertTrue(ProfileValidator.errors(valid()).isEmpty()) }
+    @Test fun storeVisitLimitMustFitSelectedStores() {
+        assertTrue(ProfileValidator.errors(valid().copy(
+            stores = setOf("Пятёрочка"), maxStoreVisits = 2
+        )).any { it.contains("магазинов для одной закупки") })
+        assertTrue(ProfileValidator.errors(valid().copy(
+            stores = setOf("Пятёрочка", "Магнит"), maxStoreVisits = 2
+        )).isEmpty())
+    }
+    @Test fun contradictoryExplicitFoodPreferencesAreRejected() {
+        val profile = valid().copy(foodPortrait = FoodPortrait(
+            preferences = FoodPreferences(
+                likedIngredientIds = setOf("chicken"),
+                dislikedIngredientIds = setOf("chicken")
+            )
+        ))
+        assertTrue(ProfileValidator.errors(profile).any { it.contains("любимый и нелюбимый") })
+    }
     @Test fun budgetAndShopChecked() {
         val p = valid().copy(budgetRub="0", stores=emptySet())
         val errors = ProfileValidator.errors(p)
@@ -51,7 +68,7 @@ class DomainTest {
         assertTrue(errors.any { it.contains("магазин") })
     }
     @Test fun budgetSliderBoundsAndPreciseUserAmountsAreAccepted() {
-        for(value in listOf("100","356","63218","100000")) {
+        for(value in listOf("100","356","2500","5000","63218","100000")) {
             assertEquals(value.toInt(),WeeklyBudget.parse(value))
             assertTrue(ProfileValidator.errors(valid().copy(budgetRub=value)).none {
                 it.contains("Бюджет")
@@ -62,6 +79,24 @@ class DomainTest {
             assertTrue(ProfileValidator.errors(valid().copy(budgetRub=value)).any {
                 it.contains("Бюджет")
             })
+        }
+    }
+    @Test fun localizedThousandsSeparatorsAreAcceptedWithoutAcceptingMalformedGroups() {
+        val groupedAmounts = mapOf(
+            "5 000" to 5_000,
+            "63 218" to 63_218,
+            "100 000" to 100_000,
+            "63\u00a0218" to 63_218,
+            "63\u202f218" to 63_218
+        )
+        for ((raw, expected) in groupedAmounts) {
+            assertEquals(raw, expected, WeeklyBudget.parse(raw))
+            assertTrue(ProfileValidator.errors(valid().copy(budgetRub=raw)).none {
+                it.contains("Бюджет")
+            })
+        }
+        for (malformed in listOf("5 00", "63 21", "63 218 0")) {
+            assertNull(malformed, WeeklyBudget.parse(malformed))
         }
     }
     @Test fun minorNotAllowedWeightChange() {

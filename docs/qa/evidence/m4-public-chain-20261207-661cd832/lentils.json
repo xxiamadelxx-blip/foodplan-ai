@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T09:31:06.483266+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000567452-premiere_of_taste_chechevitsa_krasnaya_kolot_0_45kg_p_up",
+  "ingredient_id": "lentils",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000567452-premiere_of_taste_chechevitsa_krasnaya_kolot_0_45kg_p_up",
+  "product_title": "Чечевица Красная колотая Premiere of Taste 450г",
+  "pack_grams": 450,
+  "visible_price_kopeks": 11999,
+  "allergens_verified": false,
+  "source_sha256": "a744719c7436d5de05316a15a8034b278e340b3610e205ea381fc2e4c196550f"
+}

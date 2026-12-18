@@ -16,6 +16,10 @@ permissions:
   contents: read
 jobs:
   official-public-page:
+    # Live retailer reads run only on explicit dispatch. PR workflows already
+    # exercise the offline parser contract in Android CI; repeating live reads
+    # for docs-only synchronizations would add traffic without new code evidence.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:

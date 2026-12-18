@@ -1,0 +1,18 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-06T15:21:53.085028+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/8000013399-green_ribbon_nut_400g_zh_b_s_kl",
+  "ingredient_id": "chickpeas",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/8000013399-green_ribbon_nut_400g_zh_b_s_kl",
+  "product_title": "Нут Green Ribbon 400г",
+  "pack_unit": "net_with_liquid_g",
+  "pack_quantity": 400,
+  "purchase_count_from_grams_proven": false,
+  "visible_price_kopeks": 5999,
+  "allergens_verified": false,
+  "source_sha256": "823cd7fe68cc5483ea67e9c651a16729c1d53f3dcf37770d75a18398393430db"
+}
