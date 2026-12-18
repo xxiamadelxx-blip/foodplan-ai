@@ -35,12 +35,35 @@ bell pepper 0, broccoli 2, buckwheat 6, cabbage 1. Artifact
 SHA-256 `e157c9e7160f237719dd439a9fc2cc6ba0c5704a95dbbddd24952cddfdded211`,
 contains parsed observations and instrumentation output, not source documents.
 
-The tested SHA still uses `take(8)`, so this is intentionally recorded as
-partial coverage. The current worktree removes that cap, submits all distinct
-production-week ingredient needs, and reports missing-offer IDs; the change is
-not yet committed or verified. M4 remains OPEN: the production week contains
-31 needs, total cost remains UNKNOWN, and neither public search nor an eight-need
-live subset proves affordability.
+The tested SHA `3f22c130` used `take(8)`, so that live result was partial.
+Commit `2ebb20ab` removes that cap, submits all distinct production-week
+ingredient needs, and reports missing-offer IDs. Same-SHA Android CI rerun
+[#49729469120](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49729469120)
+passed: `OK (157 tests)`, instrumentation code `-1`, and M5 force-stop/cold
+relaunch 31/31. The first attempt had one store-switch UI timeout; this was not
+reproduced on rerun and its cause is unknown. Screenshot artifact
+[#16969904275](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49729469120/artifacts/16969904275),
+SHA-256 `e8c1c1d81d55f1fcb2bf47aba0e7c0d25c9c8c6ac381dcbbf14aebf0964b8ae6`;
+M5 artifact [#16970547467](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49729469120/artifacts/16970547467),
+SHA-256 `cbb67039729edf141c84deaf0f7c151ba1b410e628954a5a8c3ef80282391fc2`.
+Full-week live run [#49736427398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49736427398)
+passed its instrumentation transport test on exact SHA `2ebb20ab`: API 35,
+alias 704, 31/31 distinct production needs queried, 177 candidates, 114
+price-shaped offers across 28 ingredient IDs, and 16 weighed detail results.
+Three IDs had no exact-price offer (`bell_pepper`, `egg`, `oil`). Parsed-only
+artifact [#16969634445](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49736427398/artifacts/16969634445),
+SHA-256 `cd858fb2c9e7c37e5e03ff8b3a38b7f229125c4e2b88129c05021f9f2985f790`,
+contains the observed instrumentation/parser output.
+
+**Business-data acceptance failed despite the JUnit PASS.** Live offers
+included false raw-ingredient matches: carrot salad (`по-корейски`), chicken
+cat food and flavored chicken, cod liver/roe, lentil pasta/prepared dal, a
+mixed millet/rice product, prepared mushroom dish, pear dairy/desserts, salmon
+riet/crackers/pancake, flavored tofu pâté, turkey ham, and zucchini in adjika.
+These must not enter basket pricing. Fail-closed matcher rules and regression
+cases are being added; rerun JVM/Android CI and the live scan before using the
+offer count as evidence. M4 remains OPEN, the full basket total UNKNOWN, and
+this live scan does not prove affordability.
 
 ## Latest exact-SHA production adapter audit · 2026-12-16
 

@@ -37,12 +37,19 @@ eight ingredients. Its artifact is
 SHA-256 `e157c9e7160f237719dd439a9fc2cc6ba0c5704a95dbbddd24952cddfdded211`.
 The live result remains a subset, not full-week affordability evidence.
 
-The passed live test still deliberately samples 8 needs (`take(8)`). In the
-current worktree, the test has been expanded to pass every distinct ingredient
-in the production week and emit the missing-offer IDs. This change is not yet
-committed or verified. Next: commit it on the PR branch and rerun Android CI plus
-the opt-in live workflow. Then connect only verified exact SKU/package prices
-to the existing week optimizer; missing offers must remain UNKNOWN.
+The passed live test at `3f22c130` sampled 8 needs (`take(8)`). Commit
+`2ebb20ab` expands it to every distinct production-week ingredient and emits
+missing-offer IDs. The M4 week gate `#49729469138`, public search
+`#49729469121` and M6 update/profile restore `#49729469133` passed. Same-SHA
+Android CI rerun `#49729469120` passed: `OK (157 tests)`, instrumentation
+code `-1`, M5 force-stop/cold relaunch 31/31. Its first attempt had one UI
+timeout while switching stores; it did not reproduce on rerun, but the first
+timeout's cause is not established. Full live audit is running. Then connect
+only verified exact SKU/package prices to the week optimizer; missing offers
+must remain UNKNOWN. The full-week live audit `#49736427398` completed all 31
+queries but exposed false matches in the 114 price-shaped results. Live data
+acceptance is FAIL pending fail-closed matcher corrections and exact-SHA live
+rerun; do not use this count as verified offers.
 
 ## Historical implementation/debug record · M4 weighted Lenta sale quanta · 2026-12-16
 

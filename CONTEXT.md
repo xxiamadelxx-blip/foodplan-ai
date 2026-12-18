@@ -51,11 +51,23 @@ still reports 7 days / 21 meals / 31 needs and UNKNOWN whole-week cost.
 M4/MVP and permanent release signing remain OPEN; no physical-device test or
 signed distributable APK is claimed.
 
-The tested live audit still limits itself to eight ingredient queries. The
-current worktree expands the audit to every distinct ingredient in the
-production week and logs per-ingredient offer gaps; this change is not yet
-committed or verified. Next: exact Android CI and another live run on the PR
-branch before treating the expanded coverage as evidence.
+The tested live audit at `3f22c130` covered only eight needs. Commit `2ebb20ab`
+expands the audit to all distinct ingredients in the production week and logs
+per-ingredient offer gaps. Android CI [#49729469120](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49729469120)
+passed on same-SHA rerun: `OK (157 tests)`, instrumentation code `-1`, M5
+force-stop/cold relaunch 31/31. The first attempt had one store-switch UI
+timeout; the rerun passed, so it was not reproducible, though the cause of the
+first timeout is not established. UI screenshot artifact `16969904275`,
+SHA-256 `e8c1c1d81d55f1fcb2bf47aba0e7c0d25c9c8c6ac381dcbbf14aebf0964b8ae6`;
+M5 proof artifact `16970547467`, SHA-256
+`cbb67039729edf141c84deaf0f7c151ba1b410e628954a5a8c3ef80282391fc2`.
+Full-week parser run [#49736427398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49736427398)
+completed 31/31 queries on API 35 and returned 114 price-shaped offers from
+177 candidates. Review found false matches to prepared/pet-food products, so
+live data acceptance failed despite the instrumentation test passing.
+Matcher exclusions and regression cases are being added; do not use those raw
+results in basket pricing until the exact-SHA live audit passes again.
+Physical-device and durable release-signing checks remain open.
 
 ## Historical implementation and compile fixes · Lenta weighed sales · 2026-12-16
 

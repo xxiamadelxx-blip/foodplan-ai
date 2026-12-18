@@ -92,4 +92,78 @@ class RetailerPriceMatcherTest {
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "banana", "Мороженое SUNREME Малина-банан 8,5%, без змж, 78г"))
     }
+
+    @Test fun liveSearchPreparedCarrotIsNotQuotedAsRawCarrot() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("carrot", "Морковь мытая, 600г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "carrot", "Морковь ЛЕНТА По-корейски, 300г"))
+    }
+
+    @Test fun liveSearchChickenFlavouredCatFoodIsNotQuotedAsRawChicken() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient(
+            "chicken", "Филе грудки куриное ЛЕНТА FRESH, весовое"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "chicken", "Дополнительный рацион для кошек INABA Чао Тунец магуро и куриное филе со вкусом кацуобуси, 40г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "chicken", "Сухиничи МИРАТОРГ из куриного филе манго-чили, 40г"))
+    }
+
+    @Test fun codLiverAndRoeAreNotQuotedAsRawCod() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("cod", "Филе трески охлажденное, 500г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "cod", "Печень трески Атлантической ЛЕНТА натуральная, куски, 185г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "cod", "Икра Тихоокеанской трески ALAND пробойная стерилизованная, 120г"))
+    }
+
+    @Test fun lentilPastaAndPreparedDalAreNotQuotedAsDryLentils() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("lentils", "Чечевица красная ЛЕНТА, 450г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "lentils", "Макароны безглютеновые FEDERICI Спагетти из красной чечевицы, 250г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "lentils", "Закуска АМФУД Дал из чечевицы, 200г"))
+    }
+
+    @Test fun mixedMilletAndPreparedMushroomDishAreNotQuotedAsSingleRawIngredients() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("millet", "Пшено ЛЕНТА, 1кг"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "millet", "Крупа УВЕЛКА Дружба рис и пшено в пакетиках, 5х80г"))
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("mushroom", "Шампиньоны, весовые"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "mushroom", "Французское блюдо 4 СЕЗОНА Шампиньоны де Пари, 600г"))
+    }
+
+    @Test fun pearDessertsDoNotSatisfyRawPearPriceSearch() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("pear", "Груши Конференц, весовые"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "pear", "Десерт творожный ЧУДО Творожок взбитый двухслойный Персик-груша 4,2%, 100г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "pear", "Йогурт для детей РАСТИШКА Яблоко, груша с печеньем 3%, 118г"))
+    }
+
+    @Test fun salmonReadyMealsAreNotQuotedAsRawSalmon() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("salmon", "Филе лосося охлажденное, 500г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "salmon", "Риет МЕРИДИАН из лосося с каперсами и укропом ЭКО, 100г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "salmon", "Сухарики ржаные ТРИ КОРОЧКИ Сыр и семга, 100г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "salmon", "Блинчик с сыром и лососем ЛЕНТА FRESH, весовой"))
+    }
+
+    @Test fun flavoredTofuPasteIsNotQuotedAsPlainTofu() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("tofu", "Продукт белковый РОССОЯ Тофу натуральный, 120г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "tofu", "Тофу-паштет АМФУД с вялеными помидорами и прованскими травами, 200г"))
+    }
+
+    @Test fun turkeyHamAndZucchiniAdjikaAreNotQuotedAsRawIngredients() {
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient(
+            "turkey", "Филе грудки индейки ИНДИЛАЙТ, 500г"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "turkey", "Ветчина ИНДИЛАЙТ Филе грудки индейки, нарезка, 120г"))
+        assertTrue(RetailerProductMatcher.matchesPriceIngredient("zucchini", "Кабачки, весовые"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "zucchini", "Кабачки в аджике ДЯДЯ ВАНЯ По-тбилисски, 460г"))
+    }
 }

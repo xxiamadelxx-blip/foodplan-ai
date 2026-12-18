@@ -77,6 +77,31 @@ class LentaMcpPublicCatalogLiveAuditTest {
                 listOf("брускетт", "закуск", "соус", "паст", "маринад", "фарширован", "консерв")
                     .any { marker -> marker in it.productName.lowercase() }
             })
+        // These are false positives observed in the first full-week live run.
+        // Keep the live test independent of the matcher implementation so a
+        // broadening of lexical rules cannot silently re-admit them.
+        val knownPreparedFalseMatches = mapOf(
+            "carrot" to listOf("по-корейски"),
+            "chicken" to listOf("для кошек", "манго-чили", "со вкусом"),
+            "cod" to listOf("печень", "икра"),
+            "lentils" to listOf("макароны", "закуска"),
+            "millet" to listOf("дружба", "рис и пшено"),
+            "mushroom" to listOf("французское блюдо"),
+            "pear" to listOf("творожный", "йогурт", "с печеньем"),
+            "salmon" to listOf("риет", "сухарики", "блинчик"),
+            "tofu" to listOf("паштет"),
+            "turkey" to listOf("ветчина"),
+            "zucchini" to listOf("в аджике")
+        )
+        knownPreparedFalseMatches.forEach { (ingredientId, markers) ->
+            val bad = offers.filter { offer ->
+                offer.ingredientId == ingredientId && markers.any {
+                    it in offer.productName.lowercase()
+                }
+            }
+            assertTrue("Prepared or unrelated $ingredientId offers leaked: " +
+                bad.joinToString { it.productName }, bad.isEmpty())
+        }
         assertTrue("A weighed offer must retain the selected branch and bounded sale quantity",
             boundedWeighedOffers)
         val parsedOnly = JSONArray()

@@ -57,14 +57,42 @@ object RetailerProductMatcher {
     )
 
     /**
+     * The retailer search frequently returns dishes and prepared products whose
+     * title merely mentions a raw ingredient. These exclusions are deliberately
+     * fail-closed for package-price matching: a title keyword is not proof that
+     * the priced package contains the raw ingredient in the state used by our
+     * recipe quantity model.
+     */
+    private val preparedPriceExclusions = mapOf(
+        "carrot" to listOf("по-корейски", "корейски со спаржей"),
+        "chicken" to listOf("для кошек", "для собак", "для животных", "inaba",
+            "со вкусом", "манго", "чили"),
+        "cod" to listOf("печень", "икра", "паштет", "консерв", "салат"),
+        "lentils" to listOf("макарон", "спагетти", "закуска", "дал из"),
+        "millet" to listOf("дружба", "рис и пшено", "смесь"),
+        "mushroom" to listOf("блюдо", "закуска", "жульен", "суп"),
+        "pear" to listOf("творож", "десерт", "йогурт", "печень", "морожен", "варенье"),
+        "salmon" to listOf("риет", "сухарик", "блинчик", "паштет", "закуска",
+            "салат", "котлет", "консерв"),
+        "tofu" to listOf("паштет", "вялен", "прованск", "маринован", "копчен"),
+        "turkey" to listOf("ветчин", "колбас", "сосиск", "котлет", "наггет",
+            "маринован", "копчен", "гриль", "запеч"),
+        "zucchini" to listOf("аджик", "маринован", "консерв", "икра", "закуска",
+            "лечо", "соус", "тушен", "обжар")
+    )
+
+    /**
      * Price-only matching may use a same-category retail variant whose exact
      * nutrition identity is not certified. Keep this separate from meal
      * eligibility: it never establishes allergen safety or nutrient equivalence.
      */
     fun matchesPriceIngredient(ingredientId: String, productName: String): Boolean {
         if (ingredientId == "banana") return isFreshBananaListing(productName)
+        val normalizedTitle = productName.lowercase().replace('ё', 'е')
+        if (preparedPriceExclusions[ingredientId].orEmpty().any { it in normalizedTitle })
+            return false
         if (ingredientId == "oats") {
-            val title = productName.lowercase().replace('ё', 'е')
+            val title = normalizedTitle
             val isOats = matchesIngredient(ingredientId, productName)
             val isFlavouredOrPrepared = listOf(
                 "с медом", "медовые", "с сахаром", "с шоколадом", "с какао",
@@ -76,7 +104,7 @@ object RetailerProductMatcher {
             return isOats && !isFlavouredOrPrepared
         }
         if (ingredientId == "broccoli") {
-            val title = productName.lowercase().replace('ё', 'е')
+            val title = normalizedTitle
             val isBroccoli = Regex("""(?<![\p{L}])брокколи(?![\p{L}])""")
                 .containsMatchIn(title)
             val isMixedProduct = listOf(
@@ -86,7 +114,7 @@ object RetailerProductMatcher {
             return isBroccoli && !isMixedProduct
         }
         if (ingredientId == "bell_pepper") {
-            val title = productName.lowercase().replace('ё', 'е')
+            val title = normalizedTitle
             val isPepper = aliases.getValue("bell_pepper").any { term ->
                 Regex("(?<![\\p{L}])${Regex.escape(term)}(?![\\p{L}])")
                     .containsMatchIn(title)
@@ -98,7 +126,7 @@ object RetailerProductMatcher {
             return isPepper && !isPreparedProduct
         }
         if (ingredientId == "chicken") {
-            val title = productName.lowercase().replace('ё', 'е')
+            val title = normalizedTitle
             val hasChickenFillet =
                 Regex("""(?<![\p{L}])(?:курин[а-я]*|цыплен[а-я]*)(?![\p{L}])""")
                     .containsMatchIn(title) &&
@@ -111,7 +139,7 @@ object RetailerProductMatcher {
             return hasChickenFillet && !isPreparedOrDifferentCut
         }
         if (ingredientId == "buckwheat") {
-            val title = productName.lowercase().replace('ё', 'е')
+            val title = normalizedTitle
             val isBuckwheat = Regex("""(?<![\p{L}])греч(?:ка|нев[а-я]*)(?![\p{L}])""")
                 .containsMatchIn(title)
             val isDifferentProduct = listOf(
@@ -121,7 +149,7 @@ object RetailerProductMatcher {
             return isBuckwheat && !isDifferentProduct
         }
         if (ingredientId == "cottage_cheese") {
-            val title = productName.lowercase().replace('ё', 'е')
+            val title = normalizedTitle
             val isCottageCheese = Regex("""(?<![\p{L}])творог(?![\p{L}])""")
                 .containsMatchIn(title)
             val isFivePercent = Regex("""(?<!\d)5\s*%(?!\d)""")

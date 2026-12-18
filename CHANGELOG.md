@@ -19,8 +19,14 @@
 - Production Android Lenta audit `#49727977533` passed on exact SHA `3f22c130`
   on API 35 at alias 704: 8 needs, 27 candidates, 18 exact-price offers, and
   four weighed goods. It remains a partial slice; full-week cost is UNKNOWN.
-  The current live test hard-caps itself at eight needs and is being expanded to
-  all distinct production-week ingredients.
+  The current live test hard-capped at eight needs; commit `2ebb20ab` expands it
+  to all distinct production-week ingredients. The same-SHA Android rerun is
+  passed on same-SHA rerun `#49729469120`: 157/157 instrumentation tests and
+  31/31 M5 ADB cold-relaunch steps. The first attempt had a non-reproduced
+  store-switch UI timeout; cause not established. M4 week gate, public search
+  and M6 update checks passed. Full-week scan `#49736427398` covered 31/31
+  ingredient needs but exposed prepared/pet-food false matches; offer data
+  acceptance failed and is being corrected before reuse.
 - M6 previous-APK update/profile restore passed on exact SHA in `#49724674730`
   with an ephemeral signer. Permanent release signing and distributable APK
   remain unverified.
