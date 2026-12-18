@@ -8,6 +8,7 @@ import com.foodplan.domain.RetailerOfferMassEvidence
 import com.foodplan.domain.RetailerProductMatcher
 import com.foodplan.domain.ShoppingNeed
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.net.HttpURLConnection
@@ -80,6 +81,7 @@ internal class LentaMcpPublicCatalogAdapter(
     private val maxToolTextChars = 1_000_000
     private companion object {
         const val MAX_WEIGHT_DETAIL_CANDIDATES = 3
+        const val MAX_TRANSPORT_ATTEMPTS = 3
     }
 
     /** List public city stores; query can narrow the official address search. */
@@ -143,7 +145,7 @@ internal class LentaMcpPublicCatalogAdapter(
     }
 
     private suspend fun callTool(id: Int, name: String, arguments: JSONObject): JSONObject {
-        val response = postJson(JSONObject()
+        val response = postJsonWithRetry(JSONObject()
             .put("jsonrpc", "2.0").put("id", id).put("method", "tools/call")
             .put("params", JSONObject().put("name", name).put("arguments", arguments)))
         val result = response.optJSONObject("result") ?: error("MCP tool response missing")
@@ -153,6 +155,31 @@ internal class LentaMcpPublicCatalogAdapter(
             ?.takeIf { it.isNotBlank() && it.length <= maxToolTextChars }
             ?: error("MCP tool response is not a bounded text result")
         return JSONObject(text)
+    }
+
+    /** Retry only transport failures; malformed or mismatched catalog data still fails closed. */
+    private suspend fun postJsonWithRetry(payload: JSONObject): JSONObject {
+        var lastFailure: Exception? = null
+        repeat(MAX_TRANSPORT_ATTEMPTS) { attempt ->
+            try {
+                return postJson(payload)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (!isRetryableTransportFailure(failure) ||
+                    attempt == MAX_TRANSPORT_ATTEMPTS - 1) throw failure
+                lastFailure = failure
+                waitBetweenCalls(1_000L shl attempt)
+            }
+        }
+        throw lastFailure ?: IOException("Lenta MCP transport failed")
+    }
+
+    private fun isRetryableTransportFailure(failure: Exception): Boolean = when (failure) {
+        is LentaMcpHttpException -> failure.statusCode == 408 || failure.statusCode == 429 ||
+            failure.statusCode in 500..599
+        is IOException -> true
+        else -> false
     }
 
     suspend fun scan(
@@ -173,7 +200,7 @@ internal class LentaMcpPublicCatalogAdapter(
         for ((index, need) in ordered.withIndex()) {
             if (index > 0) waitBetweenCalls(500L)
             val response = try {
-                postJson(JSONObject()
+                postJsonWithRetry(JSONObject()
                     .put("jsonrpc", "2.0")
                     .put("id", index + 1)
                     .put("method", "tools/call")
@@ -407,6 +434,9 @@ internal class LentaMcpPublicCatalogAdapter(
 
 private fun JSONArray.firstOrNullObject(): JSONObject? = optJSONObject(0)
 
+private class LentaMcpHttpException(val statusCode: Int) :
+    IOException("Lenta MCP HTTP $statusCode")
+
 private suspend fun postLentaMcpJson(payload: JSONObject): JSONObject = withContext(Dispatchers.IO) {
     val connection = (URL("https://mcp.lenta.com/mcp").openConnection() as HttpURLConnection)
     try {
@@ -422,7 +452,8 @@ private suspend fun postLentaMcpJson(payload: JSONObject): JSONObject = withCont
         val body = payload.toString().toByteArray(Charsets.UTF_8)
         require(body.size <= 16_384) { "MCP request too large" }
         connection.outputStream.use { it.write(body) }
-        if (connection.responseCode !in 200..299) error("MCP HTTP ${connection.responseCode}")
+        val responseCode = connection.responseCode
+        if (responseCode !in 200..299) throw LentaMcpHttpException(responseCode)
         require(connection.contentType?.substringBefore(';')
             ?.equals("application/json", ignoreCase = true) == true) {
             "Unexpected Lenta MCP content type"

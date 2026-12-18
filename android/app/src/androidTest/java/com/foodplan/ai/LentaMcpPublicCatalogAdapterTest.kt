@@ -7,6 +7,7 @@ import com.foodplan.domain.ShoppingNeed
 import com.foodplan.domain.RetailerOfferChecks
 import com.foodplan.domain.RetailerOfferMassEvidence
 import com.foodplan.domain.RetailerBasketPricing
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -65,6 +66,27 @@ class LentaMcpPublicCatalogAdapterTest {
         assertTrue(RetailerOfferChecks.isUsable(
             quote, "oats", "Санкт-Петербург", "Лента", 1_001L
         ))
+    }
+
+    @Test fun transientTransportFailureRetriesReadOnlySearchWithBackoff() = runBlocking {
+        var callCount = 0
+        val waits = mutableListOf<Long>()
+        val adapter = LentaMcpPublicCatalogAdapter(
+            postJson = {
+                callCount++
+                if (callCount == 1) throw IOException("temporary network failure")
+                response(JSONArray().put(item(32248, "Хлопья овсяные ЯСНО СОЛНЫШКО №2, 500г")))
+            },
+            waitBetweenCalls = { waits += it }
+        )
+
+        val result = adapter.scan(listOf(oats), "Санкт-Петербург", 704)
+
+        assertTrue("A one-off network interruption must recover without inventing data",
+            result.complete)
+        assertEquals(2, callCount)
+        assertEquals(listOf(1_000L), waits)
+        assertEquals(1, result.productsByIngredient.getValue("oats").size)
     }
 
     @Test fun loyaltyOnlyPriceUsesRegularPriceAndNeverAssumesCardMembership() = runBlocking {

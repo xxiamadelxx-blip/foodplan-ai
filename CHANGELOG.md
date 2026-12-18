@@ -25,8 +25,11 @@
   31/31 M5 ADB cold-relaunch steps. The first attempt had a non-reproduced
   store-switch UI timeout; cause not established. M4 week gate, public search
   and M6 update checks passed. Full-week scan `#49736427398` covered 31/31
-  ingredient needs but exposed prepared/pet-food false matches; offer data
-  acceptance failed and is being corrected before reuse.
+  ingredient needs but exposed prepared/pet-food false matches. `ec2bcffc`
+  added fail-closed matcher rules and Android CI passed 157/157 plus M5 31/31.
+  Live rerun `#50317905758` failed closed before observations because Lenta did
+  not answer all requests; bounded transport retry and progress diagnostics
+  are in progress. Do not reuse the false-match offer counts.
 - M6 previous-APK update/profile restore passed on exact SHA in `#49724674730`
   with an ephemeral signer. Permanent release signing and distributable APK
   remain unverified.

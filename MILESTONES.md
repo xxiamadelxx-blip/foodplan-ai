@@ -48,8 +48,13 @@ timeout's cause is not established. Full live audit is running. Then connect
 only verified exact SKU/package prices to the week optimizer; missing offers
 must remain UNKNOWN. The full-week live audit `#49736427398` completed all 31
 queries but exposed false matches in the 114 price-shaped results. Live data
-acceptance is FAIL pending fail-closed matcher corrections and exact-SHA live
-rerun; do not use this count as verified offers.
+acceptance is FAIL. Commit `ec2bcffc` applies the fail-closed matcher; exact
+Android CI `#50313814598` passed 157/157 plus M5 31/31. Its exact-SHA live
+rerun `#50317905758` failed before observations because Lenta did not answer
+all requests. The in-progress follow-up adds bounded retries for transient
+transport failures and query-progress diagnostics; next action is Android CI,
+serial full live Lenta rerun, then serial M6 update/restore. Do not use raw
+price-shaped counts as verified offers.
 
 ## Historical implementation/debug record · M4 weighted Lenta sale quanta · 2026-12-16
 

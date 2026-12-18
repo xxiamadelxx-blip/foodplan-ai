@@ -60,10 +60,26 @@ included false raw-ingredient matches: carrot salad (`по-корейски`), c
 cat food and flavored chicken, cod liver/roe, lentil pasta/prepared dal, a
 mixed millet/rice product, prepared mushroom dish, pear dairy/desserts, salmon
 riet/crackers/pancake, flavored tofu pâté, turkey ham, and zucchini in adjika.
-These must not enter basket pricing. Fail-closed matcher rules and regression
-cases are being added; rerun JVM/Android CI and the live scan before using the
-offer count as evidence. M4 remains OPEN, the full basket total UNKNOWN, and
-this live scan does not prove affordability.
+These must not enter basket pricing. Commit `ec2bcffc` adds fail-closed matcher
+rules, 9 domain regression tests and independent assertions in the live test.
+Android CI [#50313814598](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50313814598)
+passed on that SHA: `OK (157 tests)`, instrumentation code `-1`, and M5
+force-stop/cold relaunch 31/31. M4 weekly planner gate
+[#50313815050](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50313815050)
+also passed; the VkusVill public search was unavailable in this run and gives
+no coverage.
+
+Live rerun [#50317905758](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50317905758)
+failed before any parser observations were emitted: the Lenta catalog did not
+answer all requests, and its instrumentation failed closed rather than using
+partial offers. The log artifact [#17236761402](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50317905758/artifacts/17236761402),
+SHA-256 `576e131c962a0b74c825d1153aca9388fcabe87c63bd4e2b4aa997b24a1aec42`,
+contains the test failure and an empty observations log. The test lacked a
+completed-query count; the current uncommitted follow-up adds that diagnostic
+and bounded retries for transient transport errors/timeouts/HTTP 408, 429 and
+5xx (1s, then 2s). New regression coverage verifies a one-off IOException
+recovers on a read-only query. Re-run CI and the full live audit on the next
+SHA. M4 remains OPEN and full basket cost remains UNKNOWN.
 
 ## Latest exact-SHA production adapter audit · 2026-12-16
 

@@ -34,7 +34,9 @@ class LentaMcpPublicCatalogLiveAuditTest {
             city = "Санкт-Петербург",
             storeAliasId = 704L
         )
-        assertTrue("Official Lenta storefront search did not complete: ${result.message}",
+        assertTrue("Official Lenta storefront search did not complete: ${result.message}; " +
+            "completed ${result.queriedIngredients}/${weekNeeds.size} queries; " +
+            "partial ingredient IDs: ${result.productsByIngredient.keys.sorted()}",
             result.complete)
         assertEquals(weekNeeds.size, result.queriedIngredients)
         val products = result.productsByIngredient.values.flatten()

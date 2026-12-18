@@ -62,12 +62,14 @@ SHA-256 `e8c1c1d81d55f1fcb2bf47aba0e7c0d25c9c8c6ac381dcbbf14aebf0964b8ae6`;
 M5 proof artifact `16970547467`, SHA-256
 `cbb67039729edf141c84deaf0f7c151ba1b410e628954a5a8c3ef80282391fc2`.
 Full-week parser run [#49736427398](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49736427398)
-completed 31/31 queries on API 35 and returned 114 price-shaped offers from
-177 candidates. Review found false matches to prepared/pet-food products, so
-live data acceptance failed despite the instrumentation test passing.
-Matcher exclusions and regression cases are being added; do not use those raw
-results in basket pricing until the exact-SHA live audit passes again.
-Physical-device and durable release-signing checks remain open.
+completed 31/31 queries but exposed false prepared/pet-food matches among its
+114 price-shaped offers. Commit `ec2bcffc` adds fail-closed exclusions and
+regression tests; exact Android CI `#50313814598` passed 157/157 and M5
+31/31. The Lenta live rerun `#50317905758` failed before producing observations
+because the catalog did not answer all requests. A bounded transport retry and
+completed-query diagnostics are being added now. Do not use any of the first
+run's raw offer counts in basket pricing. Physical-device and durable
+release-signing checks remain open.
 
 ## Historical implementation and compile fixes · Lenta weighed sales · 2026-12-16
 
