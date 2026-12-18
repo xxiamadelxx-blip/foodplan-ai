@@ -81,14 +81,21 @@ object RetailerProductMatcher {
             "лечо", "соус", "тушен", "обжар")
     )
 
+    // Retail search can rank pet food highly for a meat/fish word in its title.
+    // These are never human grocery price quotes, regardless of ingredient id.
+    private val petFoodPriceExclusions = listOf(
+        "корм", "для кошек", "для собак", "для животных", "кошек в желе"
+    )
+
     /**
      * Price-only matching may use a same-category retail variant whose exact
      * nutrition identity is not certified. Keep this separate from meal
      * eligibility: it never establishes allergen safety or nutrient equivalence.
      */
     fun matchesPriceIngredient(ingredientId: String, productName: String): Boolean {
-        if (ingredientId == "banana") return isFreshBananaListing(productName)
         val normalizedTitle = productName.lowercase().replace('ё', 'е')
+        if (petFoodPriceExclusions.any { it in normalizedTitle }) return false
+        if (ingredientId == "banana") return isFreshBananaListing(productName)
         if (preparedPriceExclusions[ingredientId].orEmpty().any { it in normalizedTitle })
             return false
         if (ingredientId == "oats") {

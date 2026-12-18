@@ -149,6 +149,8 @@ class RetailerPriceMatcherTest {
             "salmon", "Сухарики ржаные ТРИ КОРОЧКИ Сыр и семга, 100г"))
         assertFalse(RetailerProductMatcher.matchesPriceIngredient(
             "salmon", "Блинчик с сыром и лососем ЛЕНТА FRESH, весовой"))
+        assertFalse(RetailerProductMatcher.matchesPriceIngredient(
+            "salmon", "Корм влажный для взрослых кошек FELIX Аппетитные кусочки Лосось в желе, 75г"))
     }
 
     @Test fun flavoredTofuPasteIsNotQuotedAsPlainTofu() {
