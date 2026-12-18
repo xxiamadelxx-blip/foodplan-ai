@@ -39,6 +39,8 @@ class LentaMcpPublicCatalogLiveAuditTest {
             "partial ingredient IDs: ${result.productsByIngredient.keys.sorted()}",
             result.complete)
         assertEquals(weekNeeds.size, result.queriedIngredients)
+        assertTrue("Actual first-party search requests must include any fallback synonym calls",
+            result.searchRequests >= result.queriedIngredients)
         val products = result.productsByIngredient.values.flatten()
         val offers = LentaMcpPublicCatalogAdapter().toPackageOffers(
             result, "Санкт-Петербург", System.currentTimeMillis()
@@ -123,6 +125,7 @@ class LentaMcpPublicCatalogLiveAuditTest {
             .put("production_need_count", productionNeeds.size)
             .put("unique_ingredient_count", weekNeeds.size)
             .put("query_count", result.queriedIngredients)
+            .put("search_request_count", result.searchRequests)
             .put("production_need_ids", JSONArray(weekNeeds.map { it.ingredient.id }))
             .put("candidate_count", products.size)
             .put("exact_price_offer_count", offers.size)

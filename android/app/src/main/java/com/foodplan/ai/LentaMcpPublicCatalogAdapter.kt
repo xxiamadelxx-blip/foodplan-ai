@@ -50,7 +50,9 @@ data class LentaPublicSearchResult(
     val complete: Boolean,
     val message: String?,
     val selectedStoreAliasId: Long? = null,
-    val weighedProducts: List<LentaWeightedProduct> = emptyList()
+    val weighedProducts: List<LentaWeightedProduct> = emptyList(),
+    /** Total first-party search calls, including a fallback synonym search. */
+    val searchRequests: Int = 0
 )
 
 data class LentaStoreDirectoryEntry(
@@ -197,75 +199,81 @@ internal class LentaMcpPublicCatalogAdapter(
         if (ordered.isEmpty()) return LentaPublicSearchResult(emptyMap(), 0, 0, true, null, storeAliasId)
 
         val output = linkedMapOf<String, List<LentaPublicProduct>>()
+        var searchRequests = 0
         for ((index, need) in ordered.withIndex()) {
-            if (index > 0) waitBetweenCalls(500L)
-            val response = try {
-                postJsonWithRetry(JSONObject()
-                    .put("jsonrpc", "2.0")
-                    .put("id", index + 1)
-                    .put("method", "tools/call")
-                    .put("params", JSONObject()
-                        .put("name", "storefront_products_search")
-                        .put("arguments", JSONObject()
-                            .put("query", need.searchTerms.first())
-                            .put("storeId", storeAliasId)
-                            .put("channel", "lo")
-                            .put("page", 1))))
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                return LentaPublicSearchResult(output, index, ordered.size, false,
-                    "Каталог Ленты не ответил на все запросы; неполные цены не считаются итогом недели.")
-            }
-            val responseResult = response.optJSONObject("result")
-            if (responseResult == null || responseResult.optBoolean("isError")) {
-                return LentaPublicSearchResult(output, index + 1, ordered.size, false,
-                    "Каталог Ленты не подтвердил данные для выбранного магазина.")
-            }
-            val toolText = responseResult
-                ?.optJSONArray("content")?.firstOrNullObject()?.optString("text")
-                ?.takeIf { it.isNotBlank() && it.length <= maxToolTextChars }
-                ?: return LentaPublicSearchResult(output, index + 1, ordered.size, false,
-                    "Каталог Ленты вернул ответ, который нельзя безопасно разобрать.")
-            val payload = runCatching { JSONObject(toolText) }.getOrNull()
-                ?: return LentaPublicSearchResult(output, index + 1, ordered.size, false,
-                    "Каталог Ленты вернул ответ, который нельзя безопасно разобрать.")
-            val data = payload.optJSONObject("data")
-            if (!payload.optBoolean("ok") || data == null ||
-                data.optLong("storeId", -1L) != storeAliasId) {
-                return LentaPublicSearchResult(output, index + 1, ordered.size, false,
-                    "Каталог Ленты не подтвердил выбранный магазин.")
-            }
-            val parsed = mutableListOf<LentaPublicProduct>()
-            val items = data.optJSONArray("items") ?: JSONArray()
-            for (position in 0 until items.length()) {
-                val item = items.optJSONObject(position) ?: continue
-                val id = item.optLong("id", -1L).takeIf { it > 0L } ?: continue
-                val name = item.optString("name").trim()
-                if (name.length !in 5..250 ||
-                    !RetailerProductMatcher.matchesPriceIngredient(need.ingredientId, name)) continue
-                val url = item.optString("url")
-                val urlMatch = productUrlPattern.matchEntire(url) ?: continue
-                if (urlMatch.groupValues[1].toLongOrNull() != id) continue
-                val titleGrams = CatalogValueParser.packageGrams(name)
-                val listedPackageGrams = CatalogValueParser.packageGrams(item.optString("package"))
-                val exactMass = titleGrams?.takeIf { listedPackageGrams == it }
-                val rawPrice = when (item.optString("priceType")) {
-                    // price is loyalty-card-only; no card is assumed for users.
-                    "card" -> item.opt("priceRegular")
-                    else -> item.opt("price")
+            var ingredientProducts = emptyList<LentaPublicProduct>()
+            for ((termIndex, term) in need.searchTerms.withIndex()) {
+                if (index > 0 || termIndex > 0) waitBetweenCalls(500L)
+                val response = try {
+                    postJsonWithRetry(JSONObject()
+                        .put("jsonrpc", "2.0")
+                        .put("id", searchRequests + 1)
+                        .put("method", "tools/call")
+                        .put("params", JSONObject()
+                            .put("name", "storefront_products_search")
+                            .put("arguments", JSONObject()
+                                .put("query", term)
+                                .put("storeId", storeAliasId)
+                                .put("channel", "lo")
+                                .put("page", 1))))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    return LentaPublicSearchResult(output, index, ordered.size, false,
+                        "Каталог Ленты не ответил на все запросы; неполные цены не считаются итогом недели.")
                 }
-                val price = parseRublesKopeks(rawPrice)
-                val stockValue = item.opt("stock")
-                val stock = when (stockValue) {
-                    is Number -> stockValue.toInt().takeIf { it >= 0 }
-                    is String -> stockValue.toIntOrNull()?.takeIf { it >= 0 }
-                    else -> null
+                searchRequests++
+                val responseResult = response.optJSONObject("result")
+                if (responseResult == null || responseResult.optBoolean("isError")) {
+                    return LentaPublicSearchResult(output, index + 1, ordered.size, false,
+                        "Каталог Ленты не подтвердил данные для выбранного магазина.")
                 }
-                parsed += LentaPublicProduct(need.ingredientId, id, name, url,
-                    exactMass, price, stock)
+                val toolText = responseResult.optJSONArray("content")?.firstOrNullObject()
+                    ?.optString("text")?.takeIf { it.isNotBlank() && it.length <= maxToolTextChars }
+                    ?: return LentaPublicSearchResult(output, index + 1, ordered.size, false,
+                        "Каталог Ленты вернул ответ, который нельзя безопасно разобрать.")
+                val payload = runCatching { JSONObject(toolText) }.getOrNull()
+                    ?: return LentaPublicSearchResult(output, index + 1, ordered.size, false,
+                        "Каталог Ленты вернул ответ, который нельзя безопасно разобрать.")
+                val data = payload.optJSONObject("data")
+                if (!payload.optBoolean("ok") || data == null ||
+                    data.optLong("storeId", -1L) != storeAliasId) {
+                    return LentaPublicSearchResult(output, index + 1, ordered.size, false,
+                        "Каталог Ленты не подтвердил выбранный магазин.")
+                }
+                val parsed = mutableListOf<LentaPublicProduct>()
+                val items = data.optJSONArray("items") ?: JSONArray()
+                for (position in 0 until items.length()) {
+                    val item = items.optJSONObject(position) ?: continue
+                    val id = item.optLong("id", -1L).takeIf { it > 0L } ?: continue
+                    val name = item.optString("name").trim()
+                    if (name.length !in 5..250 ||
+                        !RetailerProductMatcher.matchesPriceIngredient(need.ingredientId, name)) continue
+                    val url = item.optString("url")
+                    val urlMatch = productUrlPattern.matchEntire(url) ?: continue
+                    if (urlMatch.groupValues[1].toLongOrNull() != id) continue
+                    val titleGrams = CatalogValueParser.packageGrams(name)
+                    val listedPackageGrams = CatalogValueParser.packageGrams(item.optString("package"))
+                    val exactMass = titleGrams?.takeIf { listedPackageGrams == it }
+                    val rawPrice = when (item.optString("priceType")) {
+                        // price is loyalty-card-only; no card is assumed for users.
+                        "card" -> item.opt("priceRegular")
+                        else -> item.opt("price")
+                    }
+                    val price = parseRublesKopeks(rawPrice)
+                    val stockValue = item.opt("stock")
+                    val stock = when (stockValue) {
+                        is Number -> stockValue.toInt().takeIf { it >= 0 }
+                        is String -> stockValue.toIntOrNull()?.takeIf { it >= 0 }
+                        else -> null
+                    }
+                    parsed += LentaPublicProduct(need.ingredientId, id, name, url,
+                        exactMass, price, stock)
+                }
+                ingredientProducts = parsed.distinctBy { it.id }.take(50)
+                if (ingredientProducts.isNotEmpty()) break
             }
-            output[need.ingredientId] = parsed.distinctBy { it.id }.take(50)
+            output[need.ingredientId] = ingredientProducts
         }
         val weighed = mutableListOf<LentaWeightedProduct>()
         var detailIndex = 0
@@ -295,7 +303,7 @@ internal class LentaMcpPublicCatalogAdapter(
             }
         }
         return LentaPublicSearchResult(output, ordered.size, ordered.size, true, null,
-            storeAliasId, weighed)
+            storeAliasId, weighed, searchRequests)
     }
 
     fun toPackageOffers(

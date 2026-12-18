@@ -89,6 +89,33 @@ class LentaMcpPublicCatalogAdapterTest {
         assertEquals(1, result.productsByIngredient.getValue("oats").size)
     }
 
+    @Test fun emptyPrimarySearchUsesNeutralSynonymAndCountsBothCalls() = runBlocking {
+        val zucchini = ShoppingNeed(OfflineRecipes.ingredients.getValue("zucchini"), 500, 1)
+        val queries = mutableListOf<String>()
+        val waits = mutableListOf<Long>()
+        val adapter = LentaMcpPublicCatalogAdapter(
+            postJson = { request ->
+                val query = request.getJSONObject("params").getJSONObject("arguments")
+                    .getString("query")
+                queries += query
+                if (query == "кабачок") response(JSONArray())
+                else response(JSONArray().put(item(17001,
+                    "Кабачки ЛЕНТА FRESH, 600г", packageText = "600г",
+                    url = "https://lenta.com/product/kabachki-600g-17001/")))
+            },
+            waitBetweenCalls = { waits += it }
+        )
+
+        val result = adapter.scan(listOf(zucchini), "Санкт-Петербург", 704)
+
+        assertTrue(result.complete)
+        assertEquals(1, result.queriedIngredients)
+        assertEquals(2, result.searchRequests)
+        assertEquals(listOf("кабачок", "кабачки"), queries)
+        assertEquals(listOf(500L), waits)
+        assertEquals(17001L, result.productsByIngredient.getValue("zucchini").single().id)
+    }
+
     @Test fun loyaltyOnlyPriceUsesRegularPriceAndNeverAssumesCardMembership() = runBlocking {
         val item = item(11, "Хлопья овсяные, 500г", priceType = "card",
             price = 39.99, priceRegular = 59.99)
