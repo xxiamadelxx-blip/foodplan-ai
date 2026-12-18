@@ -4,6 +4,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RetailerCatalogTest {
+    @Test fun countAndVolumePacksNeedMatchingTitleAndCatalogPackage() {
+        assertEquals(PurchasePack(PurchaseUnit.PIECE, 10),
+            CatalogValueParser.purchasePack("Яйцо куриное С1, 10шт", "10 шт"))
+        assertEquals(PurchasePack(PurchaseUnit.MILLILITRE, 900),
+            CatalogValueParser.purchasePack("Масло подсолнечное, 900мл", "900 мл"))
+        assertEquals(PurchasePack(PurchaseUnit.MILLILITRE, 1000),
+            CatalogValueParser.purchasePack("Масло подсолнечное, 1л", "1 л"))
+        assertNull(CatalogValueParser.purchasePack("Масло подсолнечное, 1л", "900 мл"))
+        assertNull(CatalogValueParser.purchasePack("Яйцо куриное, 10шт", "15 шт"))
+        assertNull(CatalogValueParser.purchasePack("Масло подсолнечное, 900мл", "900г"))
+        assertNull(CatalogValueParser.purchasePack("Масло 0.75л и 250мл", "1 л"))
+    }
+
     @Test fun parsesRenderedMagnitCatalogueExamples() {
         assertEquals(8999L,CatalogValueParser.parseDisplayedRubles("89,99 ₽"))
         assertEquals(17999L,CatalogValueParser.parseDisplayedRubles("179,99 ₽"))

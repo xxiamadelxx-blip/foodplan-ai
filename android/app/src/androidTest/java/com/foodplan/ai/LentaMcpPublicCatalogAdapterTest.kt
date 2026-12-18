@@ -7,6 +7,8 @@ import com.foodplan.domain.ShoppingNeed
 import com.foodplan.domain.RetailerOfferChecks
 import com.foodplan.domain.RetailerOfferMassEvidence
 import com.foodplan.domain.RetailerBasketPricing
+import com.foodplan.domain.PurchasePack
+import com.foodplan.domain.PurchaseUnit
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -114,6 +116,39 @@ class LentaMcpPublicCatalogAdapterTest {
         assertEquals(listOf("кабачок", "кабачки"), queries)
         assertEquals(listOf(500L), waits)
         assertEquals(17001L, result.productsByIngredient.getValue("zucchini").single().id)
+    }
+
+    @Test fun countAndVolumePacksAreObservedWithoutBecomingGramOffers() = runBlocking {
+        val eggNeed = ShoppingNeed(OfflineRecipes.ingredients.getValue("egg"), 120, 1)
+        val oilNeed = ShoppingNeed(OfflineRecipes.ingredients.getValue("oil"), 30, 1)
+        val products = JSONArray()
+            .put(item(601, "Яйцо куриное 365 ДНЕЙ С1, 10шт", packageText = "10 шт",
+                url = "https://lenta.com/product/egg-601/"))
+            .put(item(602, "Масло подсолнечное ЛЕНТА, 900мл", packageText = "900 мл",
+                url = "https://lenta.com/product/oil-602/"))
+            .put(item(603, "Масло подсолнечное ЛЕНТА, 1л", packageText = "900 мл",
+                url = "https://lenta.com/product/oil-603/"))
+        val adapter = LentaMcpPublicCatalogAdapter(
+            postJson = { request ->
+                val params = request.getJSONObject("params")
+                if (params.getString("name") == "storefront_products_search") {
+                    val query = params.getJSONObject("arguments").getString("query")
+                    assertTrue(query == "яйца куриные" || query == "масло подсолнечное")
+                    response(products)
+                } else response(JSONArray())
+            },
+            waitBetweenCalls = { }
+        )
+
+        val result = adapter.scan(listOf(eggNeed, oilNeed), "Санкт-Петербург", 704)
+        val egg = result.productsByIngredient.getValue("egg").single()
+        val oil = result.productsByIngredient.getValue("oil")
+
+        assertEquals(PurchasePack(PurchaseUnit.PIECE, 10), egg.purchasePack)
+        assertEquals(PurchasePack(PurchaseUnit.MILLILITRE, 900), oil.single().purchasePack)
+        assertEquals(listOf(602L), oil.map { it.id })
+        assertTrue("Count/volume price must not be assigned a fabricated gram mass",
+            adapter.toPackageOffers(result, "Санкт-Петербург", 1_000L).isEmpty())
     }
 
     @Test fun loyaltyOnlyPriceUsesRegularPriceAndNeverAssumesCardMembership() = runBlocking {

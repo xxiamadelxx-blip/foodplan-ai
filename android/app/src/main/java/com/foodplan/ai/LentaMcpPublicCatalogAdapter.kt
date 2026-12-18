@@ -6,6 +6,7 @@ import com.foodplan.domain.NeutralRetailQueries
 import com.foodplan.domain.RetailerOffer
 import com.foodplan.domain.RetailerOfferMassEvidence
 import com.foodplan.domain.RetailerProductMatcher
+import com.foodplan.domain.PurchasePack
 import com.foodplan.domain.ShoppingNeed
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -27,7 +28,9 @@ data class LentaPublicProduct(
     val url: String,
     val packageGrams: Int?,
     val priceKopeks: Long?,
-    val stock: Int?
+    val stock: Int?,
+    /** Independently matching count/volume package; never treated as grams. */
+    val purchasePack: PurchasePack? = null
 )
 
 /** First-party detail proving the sale weight and quantity quanta for a weighed SKU. */
@@ -253,8 +256,11 @@ internal class LentaMcpPublicCatalogAdapter(
                     val urlMatch = productUrlPattern.matchEntire(url) ?: continue
                     if (urlMatch.groupValues[1].toLongOrNull() != id) continue
                     val titleGrams = CatalogValueParser.packageGrams(name)
-                    val listedPackageGrams = CatalogValueParser.packageGrams(item.optString("package"))
+                    val packageLabel = item.optString("package")
+                    val listedPackageGrams = CatalogValueParser.packageGrams(packageLabel)
                     val exactMass = titleGrams?.takeIf { listedPackageGrams == it }
+                    val exactUnitPack = if (exactMass == null)
+                        CatalogValueParser.purchasePack(name, packageLabel) else null
                     val rawPrice = when (item.optString("priceType")) {
                         // price is loyalty-card-only; no card is assumed for users.
                         "card" -> item.opt("priceRegular")
@@ -268,7 +274,7 @@ internal class LentaMcpPublicCatalogAdapter(
                         else -> null
                     }
                     parsed += LentaPublicProduct(need.ingredientId, id, name, url,
-                        exactMass, price, stock)
+                        exactMass, price, stock, exactUnitPack)
                 }
                 ingredientProducts = parsed.distinctBy { it.id }.take(50)
                 if (ingredientProducts.isNotEmpty()) break

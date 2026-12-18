@@ -117,6 +117,45 @@ object CatalogValueParser {
         val grams = quantity * multiplier
         return if (grams in 1.0..50000.0 && grams % 1.0 == 0.0) grams.toInt() else null
     }
+
+    /**
+     * Parse a published count/volume pack only when the product title and the
+     * retailer's package field independently state the same unit quantity.
+     * This preserves physical package price without converting it to recipe
+     * grams or implying edible yield.
+     */
+    fun purchasePack(title: String, catalogPackage: String): PurchasePack? {
+        if (title.isBlank() || catalogPackage.isBlank() ||
+            packageGrams(title) != null || packageGrams(catalogPackage) != null) return null
+        val titlePack = parseUnitPack(title) ?: return null
+        val listedPack = parseUnitPack(catalogPackage) ?: return null
+        return titlePack.takeIf { it == listedPack }
+    }
+
+    private fun parseUnitPack(value: String): PurchasePack? {
+        val countMatches = Regex(
+            """(?<![\p{L}\d])(\d{1,3})\s*(?:шт\.?|штук)(?![\p{L}])""",
+            RegexOption.IGNORE_CASE
+        ).findAll(value).toList()
+        val volumeMatches = Regex(
+            """(?<![\p{L}\d])(\d{1,5}(?:[.,]\d{1,3})?)\s*(мл|ml|л|l)(?![\p{L}])""",
+            RegexOption.IGNORE_CASE
+        ).findAll(value).toList()
+        if (countMatches.size + volumeMatches.size != 1) return null
+        countMatches.singleOrNull()?.let { match ->
+            val count = match.groupValues[1].toIntOrNull()?.takeIf { it in 1..500 } ?: return null
+            return PurchasePack(PurchaseUnit.PIECE, count)
+        }
+        val volume = volumeMatches.singleOrNull() ?: return null
+        val amount = volume.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return null
+        val multiplier = when (volume.groupValues[2].lowercase()) {
+            "л", "l" -> 1000.0
+            else -> 1.0
+        }
+        val millilitres = amount * multiplier
+        if (millilitres !in 1.0..50_000.0 || millilitres % 1.0 != 0.0) return null
+        return PurchasePack(PurchaseUnit.MILLILITRE, millilitres.toInt())
+    }
 }
 
 /**
