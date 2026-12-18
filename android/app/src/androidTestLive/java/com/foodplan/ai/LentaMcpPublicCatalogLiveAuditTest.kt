@@ -42,6 +42,13 @@ class LentaMcpPublicCatalogLiveAuditTest {
         assertTrue("Actual first-party search requests must include any fallback synonym calls",
             result.searchRequests >= result.queriedIngredients)
         val products = result.productsByIngredient.values.flatten()
+        val countVolumeCandidates = products.filter {
+            it.purchasePack != null && it.priceKopeks != null
+        }
+        assertTrue("Expected source-backed count pack prices for eggs",
+            countVolumeCandidates.any { it.ingredientId == "egg" })
+        assertTrue("Expected source-backed volume pack prices for cooking oil",
+            countVolumeCandidates.any { it.ingredientId == "oil" })
         val offers = LentaMcpPublicCatalogAdapter().toPackageOffers(
             result, "Санкт-Петербург", System.currentTimeMillis()
         )
@@ -109,12 +116,14 @@ class LentaMcpPublicCatalogLiveAuditTest {
         assertTrue("A weighed offer must retain the selected branch and bounded sale quantity",
             boundedWeighedOffers)
         val parsedOnly = JSONArray()
-        products.take(20).forEach { product ->
+        products.take(10).forEach { product ->
             parsedOnly.put(JSONObject()
                 .put("ingredient_id", product.ingredientId)
                 .put("id", product.id)
                 .put("name", product.name)
                 .put("package_grams", product.packageGrams ?: JSONObject.NULL)
+                .put("purchase_pack_unit", product.purchasePack?.unit?.name ?: JSONObject.NULL)
+                .put("purchase_pack_quantity", product.purchasePack?.quantity ?: JSONObject.NULL)
                 .put("price_kopeks", product.priceKopeks ?: JSONObject.NULL)
                 .put("stock_count", product.stock ?: JSONObject.NULL)
                 .put("url", product.url))
@@ -131,6 +140,9 @@ class LentaMcpPublicCatalogLiveAuditTest {
             .put("exact_price_offer_count", offers.size)
             .put("ingredients_with_exact_price_offers_count", weekNeeds.size - missingOfferIngredients.size)
             .put("ingredients_without_exact_price_offers", JSONArray(missingOfferIngredients))
+            .put("count_volume_pack_price_count", countVolumeCandidates.size)
+            .put("ingredients_with_count_volume_pack_prices", JSONArray(
+                countVolumeCandidates.map { it.ingredientId }.distinct().sorted()))
             .put("weighed_quantum_offer_count", weighedOffers.size)
             .put("weighed_quantum_offers", JSONArray(weighedOffers.map { offer ->
                 JSONObject().put("ingredient_id", offer.ingredientId)
@@ -157,6 +169,8 @@ class LentaMcpPublicCatalogLiveAuditTest {
                     acceptedCandidateSamples.put(JSONObject()
                         .put("name", candidate.name)
                         .put("package_grams", candidate.packageGrams ?: JSONObject.NULL)
+                        .put("purchase_pack_unit", candidate.purchasePack?.unit?.name ?: JSONObject.NULL)
+                        .put("purchase_pack_quantity", candidate.purchasePack?.quantity ?: JSONObject.NULL)
                         .put("price_kopeks", candidate.priceKopeks ?: JSONObject.NULL)
                         .put("stock_count", candidate.stock ?: JSONObject.NULL))
                 }
