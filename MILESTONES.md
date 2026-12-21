@@ -4,7 +4,7 @@ Total output lines: 1542
 # FoodPlan AI · MILESTONES
 
 
-## Current exact checkpoint · 2026-12-21 · code/test `76cd4aab7456142c006d54747582d71efaafe962`
+## Current exact checkpoint · 2026-12-21 · code/test `33590f40c47db10f1f08bfe608e42eeb0307d63c`
 
 Working branch: `m4/integrated-retail-20261022`, draft PR #3. Verified code/test
 SHA [`76cd4aab7456142c006d54747582d71efaafe962`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/76cd4aab7456142c006d54747582d71efaafe962).
@@ -46,10 +46,28 @@ This does not claim complete-week affordability or nutrition adequacy. Artifact
 SHA-256 `edcaf05f4f0ff8560a6b065f3fdac3bd3df034747ab002b7e4321d486483a08c`.
 M4/MVP remain OPEN.
 
-Next: integrate the existing Lenta and Magnit first-party offers with the
-selected-store basket path and verify mixed-store coverage and partial/UNKNOWN
-results. Keep missing prices, unit conversions, stock and full-week affordability
-UNKNOWN until directly supported.
+Previous next-action complete: the selected-store path now has a real two-chain
+adapter → DataStore → optimizer live audit below. Keep missing prices, unit
+conversions, stock and full-week affordability UNKNOWN until directly supported.
+
+Exact mixed-store Android audit [#50889683545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50889683545)
+passed on API 35 at code/test SHA `33590f40c47db10f1f08bfe608e42eeb0307d63c`.
+It fetched real production adapter observations from both retailers, persisted
+110 offers through DataStore, reloaded them through a new `ProfileStore`, and
+ran the real multi-store optimizer. Lenta returned 86 offers across 26 needs;
+Magnit returned 24 across 24 needs. Both stores were selected; the week quote
+covered 29/31 needs with a known subtotal of **693,169 kopeks (6,931.69 ₽)**.
+`egg` and `oil` remain unknown. The source-exclusive pair selected one item from
+each chain. Artifact [#17477580291](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50889683545/artifacts/17477580291),
+SHA-256 `d8579079a9165767215de3e017955892476aca3eddbaf5337b49e3222c8c497e`.
+M4/MVP remain OPEN: product composition/manufacturer/allergen-label capture,
+independent offer/equivalence review, full-week purchase total and physical
+device QA are not established.
+
+Next: inspect exact existing retailer source fields for composition, producer
+identity and allergen declarations; add only fields the public page/API
+actually exposes and preserve UNKNOWN otherwise. Do not retry modeled egg/oil
+conversion as exact evidence or call the partial quote affordable.
 
 ## Historical continuation · verified weighted Lenta integration · 2026-12-16
 
@@ -392,12 +410,12 @@ CI-подписью; artifact
 |---|---|---|
 | M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; exact SHA `11601f59`, 142/142 instrumentation tests и M5 process-death flow 31/31 на emulator. | Поддерживать аудит в актуальном состоянии. |
 | M2 — единая модель пищевого портрета | Production Settings → DataStore → planner E2E подтверждено; строгий запрет побеждает конфликтующее предпочтение. Документарные методы и сырой пересчёт К/Б/Ж/У проверены для 150/150 рецептов; отдельно пересчитаны 9 приготовленных компонентов. По выходам готового блюда имеется 28 компонентных факторов для 21/150 рецептов. Карточки Magnit/VkusVill и источники Mistral перепроверены, но это не фактические упаковки; гречка различается 335/351 ккал на 100 г, EAN Magnit отсутствует. | Полные факторы выхода/КБЖУ готового блюда, nutritional adequacy и exact-package allergen/trace labels остаются UNKNOWN. Число `0/150` относится только к полной количественной yield-покрытости блюда; это не количество документарных проверок и не требование физически приготовить 150 блюд. |
-| M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и покупки связаны с planner/shopping; production UI counterfactuals проходят. Live 356 ₽ audit selected 7 products for 345.93 ₽ and left 25/31 needs uncovered; full-week cost and dietary adequacy UNKNOWN. | Integrate actual offers from two chains into the selected-store path; preserve partial coverage if no complete basket exists. |
-| M4 — единый движок персонального планирования | `76cd4aab` passed the 7-day / 21-meal / 31-need structure gate. Exact live Lenta audit passed with 31 needs, 41 requests, 151 candidates, 86 exact prices across 26 needs, 34 count/volume packs over 7 ingredients and 15 weighed offers. Magnit public-page cross-check covered 27/31 week needs; known subtotal 7,358.60 ₽, full total UNKNOWN. `bell_pepper`, `cod`, `salmon` remain uncovered by Lenta; egg/oil purchase-unit conversions remain advisory. | Connect Lenta and Magnit first-party offers to the existing multi-store optimizer and validate real mixed-store selection plus partial/UNKNOWN output. |
+| M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и покупки связаны с planner/shopping; production UI counterfactuals проходят. Live 356 ₽ audit selected 7 products for 345.93 ₽ and left 25/31 needs uncovered; full-week cost and dietary adequacy UNKNOWN. | Keep 356 ₽ result labeled as a partial basket; full-week price coverage and nutritional adequacy remain unknown. |
+| M4 — единый движок персонального планирования | `33590f40` passed real Android adapter → DataStore → multi-store optimizer with 86 Lenta + 24 Magnit offers retained as 110/110, 29/31 needs covered, both stores selected, known subtotal 6,931.69 ₽. `egg`/`oil` remain unknown purchase units. Product composition/manufacturer/allergen evidence and independent offer/equivalence review are open. | Inspect current retailer fields for source-backed composition, producer and allergen declarations; retain UNKNOWN for fields absent from the source. |
 | M5 — недельное меню и список покупок | Exact run #49669712428: 142/142 Android instrumentation tests and OS force-stop/cold-relaunch 31/31; real UI screenshots and M5 evidence artifacts published. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
 | M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback and safe profile restore integrated; run #49669712376 confirmed installed update and profile restore on emulator with disposable signer; artifact #16941009309 remains unsigned/non-installable. | Production signing and physical-device update are not verified; artifact unsigned/non-installable. |
 | M7 — интеграция пользовательского интерфейса | Production UI покрывает onboarding, профили A–E, строгие ограничения/исключения и fail-closed аллергию, цены/магазины, замену, batch cooking, pantry и saved-week recovery. | Текущие SKU allergen/trace evidence не позволяют обещать allergy-safe товар; physical-device UI не тестировался. |
-| M8 — сквозная проверка и MVP | Functional MVP/release remains OPEN: M2 nutrition/safety evidence, UNKNOWN full-week purchase total, physical-device checks and production signing. Static/JVM, debug APK, 162/162 instrumentation tests, API 35 emulator UI smoke and 31/31 cold relaunches passed at `76cd4aab`. | Keep M2, full-week purchase total, physical-device checks and production signing open while integrating the second first-party retailer into the production basket path. |
+| M8 — сквозная проверка и MVP | Functional MVP/release remains OPEN: M2 nutrition/safety evidence, UNKNOWN full-week purchase total, physical-device checks and production signing. Static/JVM, debug APK, 162/162 instrumentation tests, API 35 emulator UI smoke and 31/31 cold relaunches passed at `76cd4aab`; exact live mixed-store persistence/optimizer audit passed at `33590f40`. | Continue source evidence integration and real UI checks while keeping full-week cost, product safety labels, physical-device checks and signing open. |
 
 ## Проверенные сквозные изменения
 

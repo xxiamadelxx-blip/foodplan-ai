@@ -41,6 +41,32 @@ the household for seven days were not verified.
   QA remains open.
 - MVP and M4 remain **OPEN**.
 
+## Live Android mixed-store integration · exact test SHA `33590f40`
+
+The production Android audit [#50889683545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50889683545)
+passed on an API 35 emulator. It ran the current production Lenta MCP adapter
+and Magnit public-page adapter against the same exported 7-day / 21-meal /
+31-need week, then wrote the 110 actual offers through `ProfileStore` and read
+them back using a new repository instance before invoking
+`MultiStoreBasketOptimizer`.
+
+- Lenta: **86** exact gram-priced offers over 26 ingredient IDs.
+- Magnit: **24** exact gram-priced offers over 24 ingredient IDs.
+- DataStore round-trip: **110/110** source offers retained with exact product
+  URL, title, store and branch identity.
+- Basket: both stores were selected; **29/31** needs covered, with
+  **693,169 kopeks (6,931.69 ₽)** known subtotal. `egg` and `oil` remain
+  UNKNOWN because those offers are piece/volume packs without exact recipe-mass
+  conversion. A live source-exclusive two-item pair also selected both stores.
+- Checkout pricing was false; this is a public chain-price estimate, not a
+  local-stock or allergy-label clearance claim.
+
+Artifact [#17477580291](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50889683545/artifacts/17477580291),
+SHA-256 `d8579079a9165767215de3e017955892476aca3eddbaf5337b49e3222c8c497e`.
+This verifies the Android adapters → DataStore → multi-store optimizer path.
+It does not close composition/manufacturer/allergen-label capture or the
+independent SKU/equivalence review gate.
+
 ## Next concrete work
 
 Feed real first-party Lenta and Magnit observations through the existing

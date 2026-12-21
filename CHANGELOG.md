@@ -3,6 +3,12 @@ Total output lines: 850
 
 # Unreleased · 2026-12-16
 
+## 2026-12-21 · M4 live two-chain Android persistence and optimizer audit
+
+- Exact live Android audit [#50889683545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50889683545) passed on `33590f40c47db10f1f08bfe608e42eeb0307d63c`: actual Lenta and Magnit adapter outputs were written to DataStore, reloaded through a new `ProfileStore`, and sent through `MultiStoreBasketOptimizer`.
+- The run retained 86 Lenta + 24 Magnit offers (110/110), selected both stores for an actual 7-day / 21-meal week, covered 29/31 ingredient needs, and reported a known subtotal of **6,931.69 ₽**. `egg` and `oil` remain unknown purchase conversions; no checkout, stock, label or nutrition claim was made. A source-exclusive two-item check selected both stores.
+- Artifact [#17477580291](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50889683545/artifacts/17477580291), SHA-256 `d8579079a9165767215de3e017955892476aca3eddbaf5337b49e3222c8c497e`. M4/MVP remain OPEN.
+
 ## 2026-12-21 · M4 full-week source cross-check and Android smoke
 
 - Exact-SHA Android CI [#50876211208](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211208) passed static/JVM, debug APK, **162/162 Android instrumentation tests**, API 35 emulator UI smoke and **31/31** M5 force-stop/cold-relaunch checks. Emulator only; no physical-device claim.

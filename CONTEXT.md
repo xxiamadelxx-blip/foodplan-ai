@@ -6,7 +6,7 @@ Total output lines: 954
 **Дата последнего уточнения: 2026-12-21. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
 
-## Current exact checkpoint · 2026-12-21 · code/test `76cd4aab7456142c006d54747582d71efaafe962`
+## Current exact checkpoint · 2026-12-21 · code/test `33590f40c47db10f1f08bfe608e42eeb0307d63c`
 
 Working branch: `m4/integrated-retail-20261022`, draft PR #3. Verified code/test
 SHA: [`76cd4aab7456142c006d54747582d71efaafe962`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/76cd4aab7456142c006d54747582d71efaafe962).
@@ -58,10 +58,25 @@ allergen-label or dietary-adequacy claim. Artifact
 SHA-256: `edcaf05f4f0ff8560a6b065f3fdac3bd3df034747ab002b7e4321d486483a08c`.
 M4/MVP remain OPEN.
 
-M4/MVP remain OPEN. Next: connect the real first-party Lenta and Magnit offer
-feeds to the existing selected-store basket path and verify mixed-store coverage
-and partial/UNKNOWN results with actual source-backed offers. Do not loosen
-matches or imply stock/full-week affordability from partial data.
+Exact mixed-store Android live audit
+[#50889683545](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50889683545)
+passed at the current code/test SHA on API 35. Lenta's production MCP adapter
+returned 86 exact gram-priced offers across 26 ingredient IDs; Magnit's
+first-party public-page adapter returned 24 across 24 IDs. All 110 offers were
+written through DataStore and read back with exact product identity and selected
+Lenta branch preserved. `MultiStoreBasketOptimizer` used both stores and covered
+29/31 week needs for a known subtotal of 693,169 kopeks (6,931.69 ₽); egg and
+oil remain unknown unit conversions. The unique-source pair test used both
+chains. This establishes adapter → persistence → optimizer integration, but
+not retailer stock, checkout, composition/manufacturer or allergen-label
+verification. Artifact [#17477580291](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50889683545/artifacts/17477580291)
+SHA-256 `d8579079a9165767215de3e017955892476aca3eddbaf5337b49e3222c8c497e`.
+M4/MVP remain OPEN.
+
+Next: continue the existing M4 parser criteria for exact product composition,
+manufacturer and allergen-source evidence, without upgrading any unknown field
+to a verified fact. Preserve the 29/31 partial quote and unknown egg/oil
+conversion; do not imply stock or full-week affordability.
 
 ## Historical continuation checkpoint · 2026-12-16 · code/test SHA `3f22c130`
 
