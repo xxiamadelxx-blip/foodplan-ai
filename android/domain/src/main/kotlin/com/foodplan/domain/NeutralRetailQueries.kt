@@ -18,8 +18,12 @@ object NeutralRetailQueries {
         "turkey" to ("мясо и птица" to listOf("филе индейки")),
         "beef" to ("мясо" to listOf("говядина")),
         "pork" to ("мясо" to listOf("свинина")),
-        "cod" to ("рыба" to listOf("треска", "филе трески")),
-        "salmon" to ("рыба" to listOf("лосось", "филе лосося", "семга")),
+        // Search-engine wording variants can reveal a raw product that the
+        // retailer ranks below broader matches. The product matcher remains
+        // the authority; broad discovery terms do not make a SKU acceptable.
+        "cod" to ("рыба" to listOf("треска", "филе трески", "треска филе", "рыба треска")),
+        "salmon" to ("рыба" to listOf(
+            "лосось", "филе лосося", "семга", "семга филе", "лосось филе")),
         "tofu" to ("растительные белки" to listOf("тофу")),
         "chickpeas" to ("консервы" to listOf("нут консервированный")),
         "broccoli" to ("овощи" to listOf("брокколи")),
@@ -35,7 +39,8 @@ object NeutralRetailQueries {
         "onion" to ("овощи" to listOf("лук репчатый")),
         "garlic" to ("овощи" to listOf("чеснок")),
         "cucumber" to ("овощи" to listOf("огурцы")),
-        "bell_pepper" to ("овощи" to listOf("перец сладкий", "перец болгарский", "болгарский перец")),
+        "bell_pepper" to ("овощи" to listOf(
+            "перец сладкий", "перец болгарский", "болгарский перец", "перец")),
         "lemon" to ("фрукты" to listOf("лимон")),
         "lentils" to ("крупы и бобовые" to listOf("чечевица")),
         "yogurt" to ("молочные продукты" to listOf("йогурт натуральный")),

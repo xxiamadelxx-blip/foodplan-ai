@@ -28,10 +28,12 @@ class NeutralRetailQueriesTest {
             .map { id -> NeutralRetailQueries.fromShopping(listOf(
                 ShoppingNeed(OfflineRecipes.ingredients.getValue(id), 100, 1)
             )).single() }
-        assertEquals(listOf("перец сладкий", "перец болгарский", "болгарский перец"),
+        assertEquals(listOf("перец сладкий", "перец болгарский", "болгарский перец", "перец"),
             needs[0].searchTerms)
-        assertEquals(listOf("треска", "филе трески"), needs[1].searchTerms)
-        assertEquals(listOf("лосось", "филе лосося", "семга"), needs[2].searchTerms)
+        assertEquals(listOf("треска", "филе трески", "треска филе", "рыба треска"),
+            needs[1].searchTerms)
+        assertEquals(listOf("лосось", "филе лосося", "семга", "семга филе", "лосось филе"),
+            needs[2].searchTerms)
         assertEquals(listOf("кабачок", "кабачки", "цуккини"), needs[3].searchTerms)
     }
 
