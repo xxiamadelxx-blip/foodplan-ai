@@ -143,10 +143,13 @@ class LentaMcpPublicCatalogAdapterTest {
         val result = adapter.scan(listOf(eggNeed, oilNeed), "Санкт-Петербург", 704)
         val egg = result.productsByIngredient.getValue("egg").single()
         val oil = result.productsByIngredient.getValue("oil")
+        val verifiedOil = oil.single { it.id == 602L }
+        val conflictingOil = oil.single { it.id == 603L }
 
         assertEquals(PurchasePack(PurchaseUnit.PIECE, 10), egg.purchasePack)
-        assertEquals(PurchasePack(PurchaseUnit.MILLILITRE, 900), oil.single().purchasePack)
-        assertEquals(listOf(602L), oil.map { it.id })
+        assertEquals(PurchasePack(PurchaseUnit.MILLILITRE, 900), verifiedOil.purchasePack)
+        assertNull("Conflicting title/package amounts must not create a pack price",
+            conflictingOil.purchasePack)
         assertTrue("Count/volume price must not be assigned a fabricated gram mass",
             adapter.toPackageOffers(result, "Санкт-Петербург", 1_000L).isEmpty())
     }
