@@ -134,5 +134,6 @@ class M4MixedRetailLiveAuditTest {
                     .put("url", line.productUrl)
             }))
             .toString())
+        Unit
     }
 }
