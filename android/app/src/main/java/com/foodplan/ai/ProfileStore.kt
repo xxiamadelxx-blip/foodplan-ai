@@ -380,13 +380,16 @@ class ProfileStore(
         else RetailerProductMatcher.matchesIngredient(offer.ingredientId,offer.productName))
         if (offer.storeName == "Лента") require(offer.storeLocationId?.toLongOrNull() != null)
         require(offer.packGrams in 1..50000 && offer.priceKopeks > 0)
-        require(offer.manufacturer == null || offer.manufacturer.length <= 180)
-        require(offer.ingredientsText == null || offer.ingredientsText.length <= 900)
-        require(offer.labelSourceUrl == null ||
-            (offer.storeName == "Магнит" && offer.labelSourceUrl == offer.productUrl))
+        val manufacturer = offer.manufacturer
+        val ingredientsText = offer.ingredientsText
+        val labelSourceUrl = offer.labelSourceUrl
+        require(manufacturer == null || manufacturer.length <= 180)
+        require(ingredientsText == null || ingredientsText.length <= 900)
+        require(labelSourceUrl == null ||
+            (offer.storeName == "Магнит" && labelSourceUrl == offer.productUrl))
         require(!offer.labelDisclosureComplete ||
-            (offer.manufacturer != null && offer.ingredientsText != null &&
-                offer.labelSourceUrl == offer.productUrl))
+            (manufacturer != null && ingredientsText != null &&
+                labelSourceUrl == offer.productUrl))
         require(!offer.explicitAllergenReview) {
             "Public retailer card text cannot approve physical package allergens"
         }
