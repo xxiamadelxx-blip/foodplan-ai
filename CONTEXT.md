@@ -49,6 +49,12 @@ where observed unit offers have exact ingredient, pack and price evidence. Do
 not present unit-pack prices as a weekly total or claim retailer availability
 from these results.
 
+Candidate `f6df440e1a7bab4c4570075c7db84e851e2bd165` reached CI but Android
+instrumentation compilation failed in the new test: an explicit internal
+`weight` import and missing Compose state delegate imports. The state imports
+are now fixed and the internal import removed in an unpushed follow-up. No
+instrumentation tests ran on `f6df440e`; exact-SHA verification is pending.
+
 ## Historical continuation checkpoint · 2026-12-16 · code/test SHA `3f22c130`
 
 Working code is on draft PR #3 branch `m4/integrated-retail-20261022` at exact
