@@ -3,61 +3,50 @@ Total output lines: 954
 
 # CONTEXT.md · FoodPlan AI: постоянные требования и продуктовые решения
 
-**Дата последнего уточнения: 2026-12-16. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
+**Дата последнего уточнения: 2026-12-21. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
 
-## Current exact checkpoint · 2026-12-21 · `ac5fb316c99cb28f090196dc61f2282d23610b6f`
+## Current exact checkpoint · 2026-12-21 · `e576343420e9aca33e4b0d16769c582a4e3277fc`
 
 Working branch: `m4/integrated-retail-20261022`, draft PR #3. Exact remote
-baseline: [`070628f06fb993b2aab7a29311936ed98cbbbc5f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/070628f06fb993b2aab7a29311936ed98cbbbc5f).
+head: [`e576343420e9aca33e4b0d16769c582a4e3277fc`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e576343420e9aca33e4b0d16769c582a4e3277fc).
 Functional business logic and integration remain the priority; recipe-count
-expansion remains paused. Current remote head adds visible, explicitly
-non-totalled Lenta count/volume pack prices and stable Compose keys for dynamic
-meal and shopping rows. The next local package adds source-backed advisory
-pack-count/cost ranges for modeled egg/oil quantities and UI regression coverage;
-those edits are not yet pushed or CI-verified.
+expansion remains paused. This package shows Lenta's observed egg/oil unit-pack
+prices alongside source-backed advisory quantity and purchase-cost ranges. The
+advisory values are not included in the exact weekly basket total. Stable
+Compose keys identify dynamic meal and grocery rows.
 
-On `ac5fb316`, Android static/JVM and debug APK passed in CI
-[#50856579791](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50856579791).
-Emulator smoke reached 161 instrumentation tests and reported two failed UI
-assertions: a store-save test read the old snapshot before save completion, and
-an invalid assertion expected unsaved text to survive navigation away from the
-shopping screen. The earlier disposal-time `SlotWriter` exception was not
-reproduced. M5 ADB cold-launch evidence passed 31/31 in this run. The local
-Cloud environment has no Gradle executable or Android SDK, so Android
-verification must run in CI.
+Exact-SHA Android CI [#50869274058](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274058)
+passed static/JVM, debug APK build, and the complete API 35 emulator smoke
+(**162/162 instrumentation tests**). M5 OS force-stop/cold-relaunch passed
+**31/31** in the emulator. Screenshot artifact [#17468943364](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274058/artifacts/17468943364)
+has SHA-256 `53aa35a46f7b617753e49a3b5dc5a97e5bf43bcb9c61b1eb7876394ca5fb2ae2`;
+M5 evidence artifact [#17468798722](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274058/artifacts/17468798722)
+has SHA-256 `769bb6d4b399e2d103ad4dbc31a8244b4d3fe83211141f8e7073ed80a4d6e9a9`.
+These are emulator results, not physical-device QA. M6 installed update and
+profile restore passed in [#50869274117](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274117);
+the APK artifact [#17468175958](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274117/artifacts/17468175958)
+has SHA-256 `ae39cae1031ad1953dd247e57f549867d4eac4e295c5174bbbcc0c10e6698594`
+and remains unsigned/non-installable for distribution.
 
-M4 real public-chain week gate [#50856579780](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50856579780)
-passed its structure check (7 days, 21 meals, 31 shopping needs); weekly
-purchase total remains UNKNOWN. Exact-SHA live Lenta audit
-[#50850676864](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50850676864)
-queried 31 needs with 36 requests, saw 152 candidates, and returned 87 exact
-gram offers for 26/31 needs plus 34 count/volume pack-price candidates across
-7 ingredients. Exact gram-price gaps remain `bell_pepper`, `cod`, `egg`,
-`oil`, and `salmon`. The follow-up live run
-[#50857462159](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50857462159)
-passed its selected-branch Lenta Android adapter check; its public VkusVill
-pilot failed closed as `PUBLIC_SEARCH_UNAVAILABLE` with zero references. The
-Lenta audit artifact #17463081062 has SHA-256
-`b7f7e6940ca512da21dbdb0911022c8b49703e9426e86e9c5af8ed299967aafa`.
-VkusVill public search still fails closed with `PUBLIC_SEARCH_UNAVAILABLE`
-and zero visible references. M4/MVP remain OPEN.
+M4 offline structure and negative-price gate [#50869274114](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274114)
+passed: 7 days, 21 meals, 31 shopping needs. PR protections skipped public SKU
+reads and basket cross-checks, so full-week cost remains UNKNOWN. The manually
+dispatched latest-SHA Lenta Android adapter run [#50869336742](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869336742)
+passed: 31 needs, 36 requests, 151 candidates, 86 exact-price offers across
+26/31 needs, 34 count/volume pack-price candidates across 7 ingredients, and
+15 weighed-quantum offers. Exact gram-price gaps remain `bell_pepper`, `cod`,
+`egg`, `oil`, and `salmon`. Parsed observation artifact [#17468355723](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869336742/artifacts/17468355723)
+has SHA-256 `fdff937757ef2d25b55b763f0efe93af56eda338ea172e12ad4c0095900fc8d9`.
+Public web search again failed closed as `PUBLIC_SEARCH_UNAVAILABLE` with zero
+visible SKU references; this does not indicate a Lenta adapter failure.
+Availability and full-week purchase total are still unconfirmed; M4/MVP remain
+OPEN.
 
-Next: verify the modeled unit-pack estimates and Compose row-identity regression
-on Android CI; then extend the autonomous parser and cost aggregation only
-where observed unit offers have exact ingredient, pack and price evidence. Do
-not present unit-pack prices as a weekly total or claim retailer availability
-from these results.
-
-Candidate `f6df440e1a7bab4c4570075c7db84e851e2bd165` first failed test-source
-compilation due an internal `weight` import and missing Compose state delegate
-imports. Those were corrected at `deedf4bb93062ca88e0a436de13d3f9a750bacc7`;
-the next exact-SHA run passed static/JVM and test compilation, then ran 162
-instrumentation tests with one failure in the new row-reorder test. Its fixture
-did not force the optimizer to switch stores, so the expected reorder never
-happened. M5 cold-relaunch passed 31/31. A corrected fixture that reverses the
-chicken store assignment while keeping the shopping screen mounted is now
-pending CI.
+Next: improve safe coverage only where public retailer results expose exact
+ingredient, pack and price evidence; then run the public basket cross-check
+with full data if the source is available. Preserve UNKNOWN for uncovered
+ingredients and do not claim store inventory from public search results.
 
 ## Historical continuation checkpoint · 2026-12-16 · code/test SHA `3f22c130`
 
