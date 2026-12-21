@@ -74,6 +74,9 @@ class M4MixedRetailLiveAuditTest {
         assertFalse("Public chain prices must never claim checkout verification",
             combined.estimate.verifiedForCheckout)
         val sourcedLines = combined.estimate.lines.filter { it.productUrl != null }
+        val missingIngredientIds = combined.estimate.lines
+            .filter { it.productUrl == null }
+            .map { it.ingredientId }
         assertFalse("The optimizer produced no source-backed basket lines", sourcedLines.isEmpty())
         sourcedLines.forEach { line ->
             assertNotNull("Selected line must retain retailer attribution", line.storeName)
@@ -108,6 +111,7 @@ class M4MixedRetailLiveAuditTest {
             .put("week_days", week.days)
             .put("week_meals", week.mealCount)
             .put("need_count", needs.size)
+            .put("week_ingredient_ids", JSONArray(needs.map { it.ingredient.id }))
             .put("lenta_offer_count", lentaOffers.size)
             .put("lenta_ingredient_ids", JSONArray(lentaIds.sorted()))
             .put("magnit_offer_count", magnitOffers.size)
@@ -117,6 +121,7 @@ class M4MixedRetailLiveAuditTest {
             .put("selected_stores", JSONArray(combined.storesVisited.sorted()))
             .put("combined_covered_lines", combined.estimate.coveredLines)
             .put("combined_missing_lines", combined.estimate.missingLines)
+            .put("missing_ingredient_ids", JSONArray(missingIngredientIds))
             .put("combined_known_total_kopeks", combined.estimate.knownTotalKopeks)
             .put("complete_package_estimate_kopeks",
                 combined.estimate.lines.takeIf { combined.estimate.missingLines == 0 }
