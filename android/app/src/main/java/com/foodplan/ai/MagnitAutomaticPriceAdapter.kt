@@ -124,6 +124,11 @@ internal object MagnitPublicHtmlPriceParser {
         "^(похожие|похожие товары|рекомендуем|вам может понравиться|с этим товаром покупают)$",
         RegexOption.IGNORE_CASE
     )
+    private val labelHeadings = setOf(
+        "состав", "производитель", "изготовитель", "бренд", "характеристики",
+        "описание", "отзывы", "доставка", "наличие", "пищевая ценность",
+        "условия хранения"
+    )
 
     private fun isVisible(element: Element): Boolean {
         var node: Element? = element
@@ -194,6 +199,66 @@ internal object MagnitPublicHtmlPriceParser {
         return if (special == null || MagnitPackOnlySkuCatalog.matching(product) == special)
             product else null
     }
+
+    /**
+     * Adds only visible public-card declarations to the exact SKU price
+     * observation. This is merchant disclosure, not proof of a physical pack
+     * label and never an allergen clearance.
+     */
+    fun parseEvidence(
+        html: ByteArray,
+        url: String,
+        ingredientId: String,
+        city: String,
+        observedAtEpochMs: Long
+    ): RetailProductEvidence? {
+        val product = parse(html, url, ingredientId) ?: return null
+        val doc = Jsoup.parse(html.toString(Charsets.UTF_8), url)
+        val leaves = doc.body()?.getAllElements()?.filter { it.children().isEmpty() && isVisible(it) }
+            ?.map { it.text().trim() }.orEmpty()
+
+        fun field(label: String, aliases: List<String> = emptyList()): String? {
+            val candidates = (listOf(label) + aliases).map { it.lowercase() }
+            for (index in leaves.indices) {
+                val row = leaves[index].trim()
+                val lower = row.lowercase()
+                val matched = candidates.firstOrNull { key ->
+                    lower == key || lower.startsWith("$key:") || lower.startsWith("$key ")
+                } ?: continue
+                val inline = row.substring(matched.length).trim().removePrefix(":").trim()
+                val next = if (inline.isNotBlank()) inline else leaves.getOrNull(index + 1)
+                    ?.takeUnless { it.lowercase() in labelHeadings }
+                return next?.trim()?.takeIf { it.isNotBlank() && it.length <= 900 }
+            }
+            return null
+        }
+
+        val manufacturer = field("производитель", listOf("изготовитель"))
+            ?.takeIf { it.length <= 180 }
+        val composition = field("состав")
+        val brand = field("бренд")?.takeIf { it.length <= 120 }
+        val bodyText = doc.body()?.text().orEmpty()
+        val supplierAmbiguous = Regex(
+            "его поставляют разные производители|бренд\\s+различные бренды",
+            RegexOption.IGNORE_CASE
+        ).containsMatchIn(bodyText)
+        val completeDisclosure = manufacturer != null && composition != null
+        return RetailProductEvidence(
+            product = product,
+            storeName = "Магнит",
+            city = city,
+            observedAtEpochMs = observedAtEpochMs,
+            addressSelectedByUser = false,
+            manufacturer = manufacturer,
+            ingredientsText = composition,
+            identitySpec = product.productName.takeIf { completeDisclosure },
+            labelSourceUrl = url.takeIf { completeDisclosure },
+            labelChecked = completeDisclosure,
+            explicitAllergenReview = false,
+            publicCardSupplierAmbiguity = supplierAmbiguous ||
+                brand?.lowercase()?.replace('ё', 'е') == "различные бренды"
+        )
+    }
 }
 
 /**
@@ -226,11 +291,10 @@ internal class MagnitAutomaticPriceAdapter(
             }
             pause(robots.delayMs)
             try {
-                val product = MagnitPublicHtmlPriceParser.parse(
-                    fetch(url), url, id)
-                if (product == null) failures += id
-                else observations += RetailProductEvidence(
-                    product,"Магнит",city,System.currentTimeMillis(),false)
+                val evidence = MagnitPublicHtmlPriceParser.parseEvidence(
+                    fetch(url), url, id, city, System.currentTimeMillis())
+                if (evidence == null) failures += id
+                else observations += evidence
             } catch (e: CancellationException) { throw e }
               catch (e: RetailHttpRefused) {
                 failures += id

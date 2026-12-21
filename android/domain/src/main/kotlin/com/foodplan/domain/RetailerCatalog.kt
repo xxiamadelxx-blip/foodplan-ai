@@ -33,7 +33,15 @@ data class RetailerOffer(
     /** Minimum whole sale increments implied by the first-party saleLimit. */
     val minPurchasablePacks: Long? = null,
     /** Maximum whole sale increments implied by saleLimit and branch stock. */
-    val maxPurchasablePacks: Long? = null
+    val maxPurchasablePacks: Long? = null,
+    /** Public retailer disclosure from the exact product card; not a physical label. */
+    val manufacturer: String? = null,
+    val ingredientsText: String? = null,
+    val labelSourceUrl: String? = null,
+    val labelDisclosureComplete: Boolean = false,
+    /** Deliberately remains false until the exact physical package label is reviewed. */
+    val explicitAllergenReview: Boolean = false,
+    val publicCardSupplierAmbiguity: Boolean = false
 )
 
 data class ObservedProduct(

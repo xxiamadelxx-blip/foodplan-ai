@@ -232,7 +232,16 @@ class ProfileStore(
                             it.name == item.optString("massEvidence")
                         } ?: RetailerOfferMassEvidence.TITLE_AND_CATALOG_PACKAGE,
                         item.optLong("minPacks", -1L).takeIf { it >= 0L },
-                        item.optLong("maxPacks", -1L).takeIf { it >= 0L }
+                        item.optLong("maxPacks", -1L).takeIf { it >= 0L },
+                        item.opt("manufacturer")?.takeUnless { it == JSONObject.NULL }
+                            ?.toString()?.takeIf { it.isNotBlank() },
+                        item.opt("ingredientsText")?.takeUnless { it == JSONObject.NULL }
+                            ?.toString()?.takeIf { it.isNotBlank() },
+                        item.opt("labelSourceUrl")?.takeUnless { it == JSONObject.NULL }
+                            ?.toString()?.takeIf { it.isNotBlank() },
+                        item.optBoolean("labelDisclosureComplete", false),
+                        item.optBoolean("explicitAllergenReview", false),
+                        item.optBoolean("supplierAmbiguous", false)
                     )
                     val allowedProductUrl = when (offer.storeName) {
                         "Магнит" -> Regex(
@@ -268,6 +277,15 @@ class ProfileStore(
                         offer.maxPurchasablePacks?.let { it > 0L } != false &&
                         (minimumPacks == null || maximumPacks == null ||
                             minimumPacks <= maximumPacks) &&
+                        offer.manufacturer?.length?.let { it <= 180 } != false &&
+                        offer.ingredientsText?.length?.let { it <= 900 } != false &&
+                        (offer.labelSourceUrl == null ||
+                            (offer.storeName == "Магнит" &&
+                                offer.labelSourceUrl == offer.productUrl)) &&
+                        (!offer.labelDisclosureComplete ||
+                            (offer.manufacturer != null && offer.ingredientsText != null &&
+                                offer.labelSourceUrl == offer.productUrl)) &&
+                        !offer.explicitAllergenReview &&
                         ingredientMatches && (offer.storeName != "Лента" ||
                             offer.storeLocationId?.toLongOrNull() ==
                                 decodeSelectedLentaStore(pref[Key.selectedLentaStore])?.aliasId)) offer else null
@@ -362,6 +380,16 @@ class ProfileStore(
         else RetailerProductMatcher.matchesIngredient(offer.ingredientId,offer.productName))
         if (offer.storeName == "Лента") require(offer.storeLocationId?.toLongOrNull() != null)
         require(offer.packGrams in 1..50000 && offer.priceKopeks > 0)
+        require(offer.manufacturer == null || offer.manufacturer.length <= 180)
+        require(offer.ingredientsText == null || offer.ingredientsText.length <= 900)
+        require(offer.labelSourceUrl == null ||
+            (offer.storeName == "Магнит" && offer.labelSourceUrl == offer.productUrl))
+        require(!offer.labelDisclosureComplete ||
+            (offer.manufacturer != null && offer.ingredientsText != null &&
+                offer.labelSourceUrl == offer.productUrl))
+        require(!offer.explicitAllergenReview) {
+            "Public retailer card text cannot approve physical package allergens"
+        }
         require(offer.maxPurchasablePacks?.let { it > 0L } != false)
         require(offer.minPurchasablePacks?.let { it > 0L } != false)
         val minimumPacks = offer.minPurchasablePacks
@@ -386,6 +414,12 @@ class ProfileStore(
             .put("massEvidence", offer.massEvidence.name)
             .put("minPacks", offer.minPurchasablePacks ?: JSONObject.NULL)
             .put("maxPacks", offer.maxPurchasablePacks ?: JSONObject.NULL)
+            .put("manufacturer", offer.manufacturer ?: JSONObject.NULL)
+            .put("ingredientsText", offer.ingredientsText ?: JSONObject.NULL)
+            .put("labelSourceUrl", offer.labelSourceUrl ?: JSONObject.NULL)
+            .put("labelDisclosureComplete", offer.labelDisclosureComplete)
+            .put("explicitAllergenReview", offer.explicitAllergenReview)
+            .put("supplierAmbiguous", offer.publicCardSupplierAmbiguity)
             .put("stars",offer.ratingStars ?: JSONObject.NULL)
             .put("reviewCount",offer.reviewCount ?: JSONObject.NULL).toString()
         dataStore.edit { prefs ->

@@ -449,6 +449,45 @@ class ProfilePersistenceTest {
             assertEquals(com.foodplan.domain.ListingAvailability.UNKNOWN,stored.availability)
         }
 
+    @Test fun exactMagnitCardDisclosurePersistsWithoutAllergenApproval() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val url = "https://magnit.ru/product/persistence-label-rice"
+        val offer = com.foodplan.domain.RetailerOffer(
+            "rice", "Магнит", "Санкт-Петербург", "Рис длиннозерный 800г",
+            url, 800, 4_999L, System.currentTimeMillis(), false,
+            manufacturer = "ООО Рисовая фабрика",
+            ingredientsText = "Рис длиннозерный",
+            labelSourceUrl = url,
+            labelDisclosureComplete = true,
+            publicCardSupplierAmbiguity = false
+        )
+        ProfileStore(context).saveRetailerOffer(offer)
+        val restored = ProfileStore(context).snapshot.first().retailerOffers
+            .single { it.productUrl == url }
+        assertEquals(offer, restored)
+        assertFalse(restored.explicitAllergenReview)
+    }
+
+    @Test fun publicCardCannotBePersistedAsPhysicalAllergenApproval() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val url = "https://magnit.ru/product/physical-allergen-guard-rice"
+        val unsafeClaim = com.foodplan.domain.RetailerOffer(
+            "rice", "Магнит", "Санкт-Петербург", "Рис длиннозерный 800г",
+            url, 800, 4_999L, System.currentTimeMillis(), false,
+            manufacturer = "ООО Рисовая фабрика",
+            ingredientsText = "Рис длиннозерный",
+            labelSourceUrl = url,
+            labelDisclosureComplete = true,
+            explicitAllergenReview = true
+        )
+        try {
+            ProfileStore(context).saveRetailerOffer(unsafeClaim)
+            fail("Public card must not establish physical package allergen review")
+        } catch (_: IllegalArgumentException) {
+            // fail-closed persistence assertion
+        }
+    }
+
     @Test fun vkusvillVisiblePackagePricePersistsWithUnknownAvailability() = runBlocking {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
         val isolatedFiles = File(target.cacheDir, "vkusvill-offer-${System.nanoTime()}")

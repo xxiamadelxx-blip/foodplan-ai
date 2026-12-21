@@ -56,7 +56,13 @@ internal object AutomaticRetailScanPolicy {
                 line.ingredientId, source.storeName, source.city,
                 item.productName, item.productUrl, grams, item.priceKopeks,
                 source.observedAtEpochMs, false, item.availability,
-                item.ratingStars, item.reviewCount
+                item.ratingStars, item.reviewCount,
+                manufacturer = source.manufacturer,
+                ingredientsText = source.ingredientsText,
+                labelSourceUrl = source.labelSourceUrl,
+                labelDisclosureComplete = source.labelChecked,
+                explicitAllergenReview = source.explicitAllergenReview,
+                publicCardSupplierAmbiguity = source.publicCardSupplierAmbiguity
             ).takeIf { offer ->
                 RetailerOfferChecks.isUsable(
                     offer, line.ingredientId, city, "Магнит", nowEpochMs,

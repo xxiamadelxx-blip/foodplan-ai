@@ -86,6 +86,42 @@ class MagnitAutomaticPriceAdapterTest {
             url,"salmon"))
     }
 
+    @Test fun automaticParserCarriesVisibleMerchantLabelFieldsWithoutAllergenApproval() {
+        val url = requireNotNull(MagnitKnownProductPaths.urlFor("rice"))
+        val html = ("<h1>Рис длиннозерный 800г</h1><p>49,99 ₽</p>" +
+            "<section><b>Производитель</b><span>ООО Рисовая фабрика</span>" +
+            "<b>Состав</b><span>Рис длиннозерный</span>" +
+            "<b>Бренд</b><span>Домашний выбор</span></section>" +
+            "<div hidden><b>Состав</b><span>Скрытая подмена</span></div>").toByteArray()
+
+        val evidence = MagnitPublicHtmlPriceParser.parseEvidence(
+            html, url, "rice", "Санкт-Петербург", 1234L)
+
+        assertNotNull(evidence)
+        assertEquals("ООО Рисовая фабрика", evidence!!.manufacturer)
+        assertEquals("Рис длиннозерный", evidence.ingredientsText)
+        assertEquals("Домашний выбор", evidence.brand)
+        assertEquals(url, evidence.labelSourceUrl)
+        assertTrue(evidence.labelChecked)
+        assertFalse(evidence.explicitAllergenReview)
+        assertFalse(evidence.publicCardSupplierAmbiguity)
+    }
+
+    @Test fun missingOrAmbiguousVisibleLabelFieldsStayUnknown() {
+        val url = requireNotNull(MagnitKnownProductPaths.urlFor("rice"))
+        val html = ("<h1>Рис длиннозерный 800г</h1><p>49,99 ₽</p>" +
+            "<p>его поставляют разные производители</p><b>Состав</b>" +
+            "<span>Состав</span>").toByteArray()
+        val evidence = MagnitPublicHtmlPriceParser.parseEvidence(
+            html, url, "rice", "Санкт-Петербург", 1234L)
+        assertNotNull(evidence)
+        assertNull(evidence!!.manufacturer)
+        assertNull(evidence.ingredientsText)
+        assertFalse(evidence.labelChecked)
+        assertTrue(evidence.publicCardSupplierAmbiguity)
+        assertFalse(evidence.explicitAllergenReview)
+    }
+
     @Test fun cartonAndBottleHaveObservablePriceButNeverEdibleGramCount() {
         val eggUrl = requireNotNull(MagnitKnownProductPaths.urlFor("egg"))
         val oilUrl = requireNotNull(MagnitKnownProductPaths.urlFor("oil"))
@@ -123,6 +159,8 @@ class MagnitAutomaticPriceAdapterTest {
                 when(link) {
                     "https://magnit.ru/robots.txt" -> robots
                     url -> "<h1>Рис длиннозерный 800г</h1><span>49,99 ₽</span>"
+                        .plus("<b>Производитель</b><span>Рисовая фабрика</span>")
+                        .plus("<b>Состав</b><span>Рис длиннозерный</span>")
                         .toByteArray()
                     else -> error("Unexpected request")
                 }
@@ -132,12 +170,18 @@ class MagnitAutomaticPriceAdapterTest {
         assertEquals("https://magnit.ru/robots.txt",calls.first())
         assertEquals(1,result.observations.size)
         assertFalse(result.sourceAccessBlocked)
+        assertEquals("Рисовая фабрика",result.observations.single().manufacturer)
+        assertEquals("Рис длиннозерный",result.observations.single().ingredientsText)
+        assertFalse(result.observations.single().explicitAllergenReview)
         val stored = AutomaticRetailScanPolicy.verifiedMassOffers(
             listOf(need("rice")),result.observations,
             "Санкт-Петербург",356,System.currentTimeMillis())
         assertEquals(1,stored.size)
         assertEquals(800,stored.single().packGrams)
         assertEquals(4999L,stored.single().priceKopeks)
+        assertEquals("Рисовая фабрика",stored.single().manufacturer)
+        assertTrue(stored.single().labelDisclosureComplete)
+        assertFalse(stored.single().explicitAllergenReview)
     }
 
     @Test fun blockedHostStopsNetworkAndKeepsAllMissingUnknown() = runBlocking {
