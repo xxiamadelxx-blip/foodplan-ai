@@ -4,7 +4,7 @@ Total output lines: 1542
 # FoodPlan AI · MILESTONES
 
 
-## Current exact checkpoint · 2026-12-21 · `76cd4aab7456142c006d54747582d71efaafe962`
+## Current exact checkpoint · 2026-12-21 · code/test `76cd4aab7456142c006d54747582d71efaafe962`
 
 Working branch: `m4/integrated-retail-20261022`, draft PR #3. Verified code/test
 SHA [`76cd4aab7456142c006d54747582d71efaafe962`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/76cd4aab7456142c006d54747582d71efaafe962).
@@ -14,8 +14,12 @@ under the original strict matcher.
 
 Local Python policy/parser suite passed 15/15. Exact-SHA Android CI
 [#50876211208](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211208)
-passed static/JVM and debug APK; API 35 emulator UI smoke is in progress. M6
-update/profile restore passed in [#50876211292](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211292)
+passed static/JVM, debug APK, **162/162 Android instrumentation tests** and
+API 35 emulator UI smoke; M5 force-stop/cold-relaunch passed **31/31** on the
+emulator. Screenshot artifact [#17471577191](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211208/artifacts/17471577191),
+SHA-256 `46cf442ebe33711368eb6a99be8ae89518f9db195fe91567396008e6e14ff8fc`.
+This is not physical-device QA. M6 update/profile restore passed in
+[#50876211292](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211292)
 using disposable CI signing; the artifact is not distributable.
 
 M4 offline week structure/negative-price gate [#50876211201](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211201)
@@ -29,11 +33,23 @@ unit packs. Artifact #17472155522 has SHA-256
 `39c410468edee48b6197bb82f2e0e103b99a30f0c48f8418df625248e59e0f9b`.
 VkusVill public search failed closed with `PUBLIC_SEARCH_UNAVAILABLE` and zero
 SKU references; this is separate from the successful Lenta adapter.
+
+Production-week chain-price and 356 ₽ partial-budget cross-check
+[#50879623187](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50879623187)
+passed. Official Magnit pages yielded 30 verified exact gram-priced offers;
+four count/volume pack observations and three unverified pages were excluded.
+The actual week has 27/31 priced needs and known subtotal **735,860 kopeks
+(7,358.60 ₽)**; full-week total is UNKNOWN. At 356 ₽, the audit selected 7
+products for **34,593 kopeks (345.93 ₽)** and left 25/31 needs uncovered.
+This does not claim complete-week affordability or nutrition adequacy. Artifact
+[#17471987024](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50879623187/artifacts/17471987024),
+SHA-256 `edcaf05f4f0ff8560a6b065f3fdac3bd3df034747ab002b7e4321d486483a08c`.
 M4/MVP remain OPEN.
 
-Next: finish Android UI smoke and record its result, then continue the existing
-multi-store basket cross-check. Keep missing prices, unit conversions, stock and
-full-week affordability UNKNOWN until directly supported.
+Next: integrate the existing Lenta and Magnit first-party offers with the
+selected-store basket path and verify mixed-store coverage and partial/UNKNOWN
+results. Keep missing prices, unit conversions, stock and full-week affordability
+UNKNOWN until directly supported.
 
 ## Historical continuation · verified weighted Lenta integration · 2026-12-16
 
@@ -376,12 +392,12 @@ CI-подписью; artifact
 |---|---|---|
 | M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; exact SHA `11601f59`, 142/142 instrumentation tests и M5 process-death flow 31/31 на emulator. | Поддерживать аудит в актуальном состоянии. |
 | M2 — единая модель пищевого портрета | Production Settings → DataStore → planner E2E подтверждено; строгий запрет побеждает конфликтующее предпочтение. Документарные методы и сырой пересчёт К/Б/Ж/У проверены для 150/150 рецептов; отдельно пересчитаны 9 приготовленных компонентов. По выходам готового блюда имеется 28 компонентных факторов для 21/150 рецептов. Карточки Magnit/VkusVill и источники Mistral перепроверены, но это не фактические упаковки; гречка различается 335/351 ккал на 100 г, EAN Magnit отсутствует. | Полные факторы выхода/КБЖУ готового блюда, nutritional adequacy и exact-package allergen/trace labels остаются UNKNOWN. Число `0/150` относится только к полной количественной yield-покрытости блюда; это не количество документарных проверок и не требование физически приготовить 150 блюд. |
-| M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и покупки связаны с planner/shopping; production UI counterfactuals проходят. | 356 ₽ покрыли 7 из 31 покупочных потребностей; стоимость полного меню и dietary adequacy UNKNOWN. |
-| M4 — единый движок персонального планирования | `76cd4aab` passed the 7-day / 21-meal / 31-need structure gate. Exact live Lenta audit passed with 31 needs, 41 requests, 151 candidates, 86 exact prices across 26 needs, 34 count/volume packs over 7 ingredients and 15 weighed offers. Additional neutral searches did not cover bell pepper, cod or salmon; egg/oil conversions remain advisory. Full week cost and stock UNKNOWN. | Finish Android smoke; move to the existing multi-store basket cross-check with partial/UNKNOWN output retained. |
+| M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и покупки связаны с planner/shopping; production UI counterfactuals проходят. Live 356 ₽ audit selected 7 products for 345.93 ₽ and left 25/31 needs uncovered; full-week cost and dietary adequacy UNKNOWN. | Integrate actual offers from two chains into the selected-store path; preserve partial coverage if no complete basket exists. |
+| M4 — единый движок персонального планирования | `76cd4aab` passed the 7-day / 21-meal / 31-need structure gate. Exact live Lenta audit passed with 31 needs, 41 requests, 151 candidates, 86 exact prices across 26 needs, 34 count/volume packs over 7 ingredients and 15 weighed offers. Magnit public-page cross-check covered 27/31 week needs; known subtotal 7,358.60 ₽, full total UNKNOWN. `bell_pepper`, `cod`, `salmon` remain uncovered by Lenta; egg/oil purchase-unit conversions remain advisory. | Connect Lenta and Magnit first-party offers to the existing multi-store optimizer and validate real mixed-store selection plus partial/UNKNOWN output. |
 | M5 — недельное меню и список покупок | Exact run #49669712428: 142/142 Android instrumentation tests and OS force-stop/cold-relaunch 31/31; real UI screenshots and M5 evidence artifacts published. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
 | M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback and safe profile restore integrated; run #49669712376 confirmed installed update and profile restore on emulator with disposable signer; artifact #16941009309 remains unsigned/non-installable. | Production signing and physical-device update are not verified; artifact unsigned/non-installable. |
 | M7 — интеграция пользовательского интерфейса | Production UI покрывает onboarding, профили A–E, строгие ограничения/исключения и fail-closed аллергию, цены/магазины, замену, batch cooking, pantry и saved-week recovery. | Текущие SKU allergen/trace evidence не позволяют обещать allergy-safe товар; physical-device UI не тестировался. |
-| M8 — сквозная проверка и MVP | Functional MVP/release remains OPEN: M2 nutrition/safety evidence, UNKNOWN full-week purchase total, physical-device checks and production signing. Static/JVM and debug APK passed at `76cd4aab`; API 35 UI smoke is running. | Record exact UI smoke and continue the basket cross-check; preserve remaining release gates. |
+| M8 — сквозная проверка и MVP | Functional MVP/release remains OPEN: M2 nutrition/safety evidence, UNKNOWN full-week purchase total, physical-device checks and production signing. Static/JVM, debug APK, 162/162 instrumentation tests, API 35 emulator UI smoke and 31/31 cold relaunches passed at `76cd4aab`. | Keep M2, full-week purchase total, physical-device checks and production signing open while integrating the second first-party retailer into the production basket path. |
 
 ## Проверенные сквозные изменения
 

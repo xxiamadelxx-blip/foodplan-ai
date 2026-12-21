@@ -3,6 +3,13 @@ Total output lines: 850
 
 # Unreleased · 2026-12-16
 
+## 2026-12-21 · M4 full-week source cross-check and Android smoke
+
+- Exact-SHA Android CI [#50876211208](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211208) passed static/JVM, debug APK, **162/162 Android instrumentation tests**, API 35 emulator UI smoke and **31/31** M5 force-stop/cold-relaunch checks. Emulator only; no physical-device claim.
+- M6 installed-update/profile restore passed at exact SHA `76cd4aab7456142c006d54747582d71efaafe962` in [#50876211292](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211292), using a disposable CI signer; output is not distribution-ready.
+- The actual 7-day / 21-meal / 31-need week cross-check [#50879623187](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50879623187) read 35 official Magnit pages; 30 exact gram-priced offers were accepted. Week coverage is 27/31 with a known subtotal of 7,358.60 ₽; complete package cost remains UNKNOWN. The 356 ₽ partial basket selected 7 products for 345.93 ₽ and left 25/31 needs uncovered.
+- Full evidence and limits: [M4 full-week cross-check](docs/qa/M4_FULL_WEEK_CHAIN_PRICE_CROSSCHECK_20261221.md). M4/MVP remain OPEN.
+
 ## 2026-12-21 · M4 safe neutral query expansion · exact live result
 
 - Added retailer search wording variants for sweet pepper, cod and salmon without changing accepted-product matching or prepared-food exclusions.

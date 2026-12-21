@@ -6,7 +6,7 @@ Total output lines: 954
 **Дата последнего уточнения: 2026-12-21. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
 
-## Current exact checkpoint · 2026-12-21 · `76cd4aab7456142c006d54747582d71efaafe962`
+## Current exact checkpoint · 2026-12-21 · code/test `76cd4aab7456142c006d54747582d71efaafe962`
 
 Working branch: `m4/integrated-retail-20261022`, draft PR #3. Verified code/test
 SHA: [`76cd4aab7456142c006d54747582d71efaafe962`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/76cd4aab7456142c006d54747582d71efaafe962).
@@ -17,8 +17,13 @@ matcher and false-match exclusions. The local VkusVill discovery policy/parser
 tests passed 15/15 after preserving the shared 37-food registry format.
 
 Exact-SHA Android CI [#50876211208](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211208)
-completed static/JVM and debug APK successfully; API 35 emulator UI smoke is
-still running. M6 installed-update/profile restore passed at this exact SHA in
+completed successfully: static/JVM and debug APK, **162/162 Android
+instrumentation tests**, and API 35 emulator UI smoke. M5 force-stop/cold
+relaunch passed **31/31** on the emulator. Screenshot artifact
+[#17471577191](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211208/artifacts/17471577191)
+has SHA-256 `46cf442ebe33711368eb6a99be8ae89518f9db195fe91567396008e6e14ff8fc`.
+This is emulator evidence, not physical-device QA. M6 installed-update/profile
+restore passed at this exact SHA in
 [#50876211292](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211292)
 with a disposable CI signer; that candidate is unsigned and non-installable for
 distribution.
@@ -38,10 +43,25 @@ Availability and full-week purchase total remain unknown. The independent
 VkusVill public-search pilot again returned `PUBLIC_SEARCH_UNAVAILABLE` and
 zero SKU references; it does not indicate a Lenta failure.
 
-M4 and MVP remain OPEN. Next: finish the current Android UI smoke and update
-exact-SHA QA evidence, then move to the existing multi-store basket cross-check
-and verify the partial/UNKNOWN result path with available first-party offers.
-Do not loosen matches or imply stock/full-week affordability from partial data.
+The production-week public-chain price and M3 budget cross-check completed in
+[#50879623187](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50879623187).
+It read 35 official Magnit product pages: 30 verified exact gram-priced offers;
+4 non-gram unit observations and 3 unverified pages were excluded from exact
+offers. The actual 7-day / 21-meal / 31-ingredient week has 27 priced needs,
+known subtotal **735,860 kopeks (7,358.60 ₽)**, and full-week total UNKNOWN.
+Banana, egg and oil cannot yet convert recipe edible grams into exact purchase
+units; one other need lacks an accepted offer. At 356 ₽, the genuine partial
+budget result selects 7 products for **34,593 kopeks (345.93 ₽)** and leaves
+25/31 needs uncovered. It makes no full-week affordability, checkout, stock,
+allergen-label or dietary-adequacy claim. Artifact
+[#17471987024](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50879623187/artifacts/17471987024)
+SHA-256: `edcaf05f4f0ff8560a6b065f3fdac3bd3df034747ab002b7e4321d486483a08c`.
+M4/MVP remain OPEN.
+
+M4/MVP remain OPEN. Next: connect the real first-party Lenta and Magnit offer
+feeds to the existing selected-store basket path and verify mixed-store coverage
+and partial/UNKNOWN results with actual source-backed offers. Do not loosen
+matches or imply stock/full-week affordability from partial data.
 
 ## Historical continuation checkpoint · 2026-12-16 · code/test SHA `3f22c130`
 
