@@ -3,6 +3,13 @@ Total output lines: 850
 
 # Unreleased · 2026-12-16
 
+## 2026-12-21 · M4 safe neutral query expansion · exact live result
+
+- Added retailer search wording variants for sweet pepper, cod and salmon without changing accepted-product matching or prepared-food exclusions.
+- Exact live Lenta API-35 run [#50877485981](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50877485981) passed on `76cd4aab7456142c006d54747582d71efaafe962`: 31 week needs, 41 searches, 151 candidates, 86 exact-price offers across 26/31 needs, 34 count/volume pack prices over 7 ingredients, and 15 weighed-quantum offers. New terms did not find matches for `bell_pepper`, `cod` or `salmon`; `egg` and `oil` remain unit-pack-only. Full-week total and stock remain UNKNOWN.
+- Parsed observation artifact [#17472155522](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50877485981/artifacts/17472155522), ZIP SHA-256 `39c410468edee48b6197bb82f2e0e103b99a30f0c48f8418df625248e59e0f9b`.
+- Local VkusVill policy/parser tests passed **15/15** after keeping the shared Kotlin registry syntax compatible. The anonymous VkusVill live pilot still fails closed as `PUBLIC_SEARCH_UNAVAILABLE` with zero SKU references; this is separate from Lenta. Android CI static/JVM/debug APK passed on this SHA; API-35 UI smoke remains in progress.
+
 ## 2026-12-21 · M4 modeled unit-pack estimates and Compose row identity
 
 - The Products screen now shows live Lenta count/volume pack prices (for example eggs per 10 pieces and oil per 900 ml) with the observed catalog title. The UI explicitly says these prices are excluded from the weekly estimate until recipe quantities can be converted into verified pack counts; no price is invented and no incomplete basket is called affordable.

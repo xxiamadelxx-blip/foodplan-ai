@@ -6,47 +6,42 @@ Total output lines: 954
 **Дата последнего уточнения: 2026-12-21. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
 
-## Current exact checkpoint · 2026-12-21 · `e576343420e9aca33e4b0d16769c582a4e3277fc`
+## Current exact checkpoint · 2026-12-21 · `76cd4aab7456142c006d54747582d71efaafe962`
 
-Working branch: `m4/integrated-retail-20261022`, draft PR #3. Exact remote
-head: [`e576343420e9aca33e4b0d16769c582a4e3277fc`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/e576343420e9aca33e4b0d16769c582a4e3277fc).
+Working branch: `m4/integrated-retail-20261022`, draft PR #3. Verified code/test
+SHA: [`76cd4aab7456142c006d54747582d71efaafe962`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/76cd4aab7456142c006d54747582d71efaafe962).
 Functional business logic and integration remain the priority; recipe-count
-expansion remains paused. This package shows Lenta's observed egg/oil unit-pack
-prices alongside source-backed advisory quantity and purchase-cost ranges. The
-advisory values are not included in the exact weekly basket total. Stable
-Compose keys identify dynamic meal and grocery rows.
+expansion remains paused. This code adds alternate neutral search wording for
+sweet pepper, cod and salmon while retaining the existing fail-closed product
+matcher and false-match exclusions. The local VkusVill discovery policy/parser
+tests passed 15/15 after preserving the shared 37-food registry format.
 
-Exact-SHA Android CI [#50869274058](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274058)
-passed static/JVM, debug APK build, and the complete API 35 emulator smoke
-(**162/162 instrumentation tests**). M5 OS force-stop/cold-relaunch passed
-**31/31** in the emulator. Screenshot artifact [#17468943364](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274058/artifacts/17468943364)
-has SHA-256 `53aa35a46f7b617753e49a3b5dc5a97e5bf43bcb9c61b1eb7876394ca5fb2ae2`;
-M5 evidence artifact [#17468798722](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274058/artifacts/17468798722)
-has SHA-256 `769bb6d4b399e2d103ad4dbc31a8244b4d3fe83211141f8e7073ed80a4d6e9a9`.
-These are emulator results, not physical-device QA. M6 installed update and
-profile restore passed in [#50869274117](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274117);
-the APK artifact [#17468175958](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274117/artifacts/17468175958)
-has SHA-256 `ae39cae1031ad1953dd247e57f549867d4eac4e295c5174bbbcc0c10e6698594`
-and remains unsigned/non-installable for distribution.
+Exact-SHA Android CI [#50876211208](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211208)
+completed static/JVM and debug APK successfully; API 35 emulator UI smoke is
+still running. M6 installed-update/profile restore passed at this exact SHA in
+[#50876211292](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211292)
+with a disposable CI signer; that candidate is unsigned and non-installable for
+distribution.
 
-M4 offline structure and negative-price gate [#50869274114](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869274114)
-passed: 7 days, 21 meals, 31 shopping needs. PR protections skipped public SKU
-reads and basket cross-checks, so full-week cost remains UNKNOWN. The manually
-dispatched latest-SHA Lenta Android adapter run [#50869336742](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869336742)
-passed: 31 needs, 36 requests, 151 candidates, 86 exact-price offers across
-26/31 needs, 34 count/volume pack-price candidates across 7 ingredients, and
-15 weighed-quantum offers. Exact gram-price gaps remain `bell_pepper`, `cod`,
-`egg`, `oil`, and `salmon`. Parsed observation artifact [#17468355723](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50869336742/artifacts/17468355723)
-has SHA-256 `fdff937757ef2d25b55b763f0efe93af56eda338ea172e12ad4c0095900fc8d9`.
-Public web search again failed closed as `PUBLIC_SEARCH_UNAVAILABLE` with zero
-visible SKU references; this does not indicate a Lenta adapter failure.
-Availability and full-week purchase total are still unconfirmed; M4/MVP remain
-OPEN.
+M4 offline structure/negative-price gate [#50876211201](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50876211201)
+passed for 7 days, 21 meals and 31 shopping needs. The full-week purchase total
+remains UNKNOWN. Exact-SHA live Lenta Android adapter run
+[#50877485981](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50877485981)
+passed at alias 704: 31 needs, 41 requests, 151 candidates, 86 exact-price
+offers across 26/31 needs, 34 count/volume pack-price candidates across 7
+ingredients, and 15 weighed-quantum offers. The extra neutral searches did not
+find a matching offer for `bell_pepper`, `cod` or `salmon`; `egg` and `oil` have
+prices only as piece/volume packs, with conversions still advisory. Parsed
+artifact [#17472155522](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50877485981/artifacts/17472155522)
+has SHA-256 `39c410468edee48b6197bb82f2e0e103b99a30f0c48f8418df625248e59e0f9b`.
+Availability and full-week purchase total remain unknown. The independent
+VkusVill public-search pilot again returned `PUBLIC_SEARCH_UNAVAILABLE` and
+zero SKU references; it does not indicate a Lenta failure.
 
-Next: improve safe coverage only where public retailer results expose exact
-ingredient, pack and price evidence; then run the public basket cross-check
-with full data if the source is available. Preserve UNKNOWN for uncovered
-ingredients and do not claim store inventory from public search results.
+M4 and MVP remain OPEN. Next: finish the current Android UI smoke and update
+exact-SHA QA evidence, then move to the existing multi-store basket cross-check
+and verify the partial/UNKNOWN result path with available first-party offers.
+Do not loosen matches or imply stock/full-week affordability from partial data.
 
 ## Historical continuation checkpoint · 2026-12-16 · code/test SHA `3f22c130`
 
