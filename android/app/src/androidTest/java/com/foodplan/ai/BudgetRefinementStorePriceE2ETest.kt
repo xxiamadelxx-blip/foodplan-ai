@@ -280,13 +280,15 @@ class BudgetRefinementStorePriceE2ETest {
             rule.onAllNodesWithText("Магазин: Магнит")
                 .fetchSemanticsNodes().isNotEmpty())
 
-        // Keep an uncommitted editor value open while basket assignment changes
-        // the rendered order of rows between stores. It must stay attached to
-        // chicken, not migrate to the row that reused its former Compose slots.
+        // Confirm that the inline editor accepts a value before entering the
+        // store configuration form. That form replaces the grocery list, so
+        // unsaved text is intentionally not expected to survive leaving it.
         rule.onNodeWithTag("home-toggle-manual-price-chicken")
             .performScrollTo().performClick()
         rule.onNodeWithTag("home-manual-price-chicken")
             .performScrollTo().performTextReplacement("123.45")
+        rule.onNodeWithTag("home-manual-price-chicken")
+            .assertTextContains("123.45", substring = true)
 
         fun chickenQuoteText(): String =
             rule.onNodeWithTag("home-manual-quote-chicken")
@@ -312,8 +314,6 @@ class BudgetRefinementStorePriceE2ETest {
         }
         assertEquals("Changing the store set must not rewrite pinned meals",
             fixedWeek, updatedSnapshot.savedWeekSelection)
-        rule.onNodeWithTag("home-manual-price-chicken").performScrollTo()
-            .assertTextContains("123.45", substring = true)
         FoodPlanFlowTestSupport.awaitTag(rule, "home-multistore-assignment")
         rule.onNodeWithTag("home-multistore-assignment")
             .assertTextContains("Пятёрочка", substring = true)
@@ -396,6 +396,7 @@ class BudgetRefinementStorePriceE2ETest {
         rule.onNodeWithTag("home-save-shopping-choices").assertIsEnabled()
         rule.onNodeWithTag("home-save-shopping-choices")
             .performScrollTo().performClick()
+        FoodPlanFlowTestSupport.awaitText(rule, "Настройки покупок сохранены")
         val changedSnapshot = FoodPlanFlowTestSupport.awaitSnapshot(
             rule, store, "the unsupported-store week with the old Magnet quote retained"
         ) {

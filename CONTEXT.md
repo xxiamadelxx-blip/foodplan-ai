@@ -6,41 +6,48 @@ Total output lines: 954
 **Дата последнего уточнения: 2026-12-16. Статус: AUTHORITATIVE PRODUCT CONTEXT.**
 
 
-## Current exact checkpoint · 2026-12-21 · `070628f06fb993b2aab7a29311936ed98cbbbc5f`
+## Current exact checkpoint · 2026-12-21 · `ac5fb316c99cb28f090196dc61f2282d23610b6f`
 
 Working branch: `m4/integrated-retail-20261022`, draft PR #3. Exact remote
 baseline: [`070628f06fb993b2aab7a29311936ed98cbbbc5f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/070628f06fb993b2aab7a29311936ed98cbbbc5f).
 Functional business logic and integration remain the priority; recipe-count
-expansion remains paused. Current local implementation adds visible, explicitly
+expansion remains paused. Current remote head adds visible, explicitly
 non-totalled Lenta count/volume pack prices and stable Compose keys for dynamic
-meal and shopping rows. These edits are not yet CI-verified.
+meal and shopping rows. The next local package adds source-backed advisory
+pack-count/cost ranges for modeled egg/oil quantities and UI regression coverage;
+those edits are not yet pushed or CI-verified.
 
-On the baseline SHA, Android static/JVM and debug APK passed in CI
-[#50850239977](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50850239977).
-The emulator-smoke job is being rerun after a disposal-time Compose
-`SlotWriter` `ArrayIndexOutOfBoundsException`; M5 ADB cold-launch evidence had
-passed 31/31 in the first attempt. The failure happened after a budget/store
-UI test and its exact cause is not yet established. Local environment has no
-Gradle executable or Android SDK, so Android verification must run in CI.
+On `ac5fb316`, Android static/JVM and debug APK passed in CI
+[#50856579791](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50856579791).
+Emulator smoke reached 161 instrumentation tests and reported two failed UI
+assertions: a store-save test read the old snapshot before save completion, and
+an invalid assertion expected unsaved text to survive navigation away from the
+shopping screen. The earlier disposal-time `SlotWriter` exception was not
+reproduced. M5 ADB cold-launch evidence passed 31/31 in this run. The local
+Cloud environment has no Gradle executable or Android SDK, so Android
+verification must run in CI.
 
-M4 real public-chain week gate [#50850239975](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50850239975)
+M4 real public-chain week gate [#50856579780](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50856579780)
 passed its structure check (7 days, 21 meals, 31 shopping needs); weekly
 purchase total remains UNKNOWN. Exact-SHA live Lenta audit
 [#50850676864](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50850676864)
-queried 31 needs with 36 requests, saw 153 candidates, and returned 88 exact
+queried 31 needs with 36 requests, saw 152 candidates, and returned 87 exact
 gram offers for 26/31 needs plus 34 count/volume pack-price candidates across
-7 ingredients. Egg and oil have visible physical-pack price evidence, but
-those amounts are not yet converted into recipe purchase-pack totals. Exact
-gram-price gaps remain `bell_pepper`, `cod`, `egg`, `oil`, and `salmon`.
-Lenta audit artifact #17459297840 has SHA-256
-`d88e57d583b783a5e88ce96ad6da636402e0ba92b6cbe3deb35cdf52c5bda66c`.
+7 ingredients. Exact gram-price gaps remain `bell_pepper`, `cod`, `egg`,
+`oil`, and `salmon`. The follow-up live run
+[#50857462159](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50857462159)
+passed its selected-branch Lenta Android adapter check; its public VkusVill
+pilot failed closed as `PUBLIC_SEARCH_UNAVAILABLE` with zero references. The
+Lenta audit artifact #17463081062 has SHA-256
+`b7f7e6940ca512da21dbdb0911022c8b49703e9426e86e9c5af8ed299967aafa`.
 VkusVill public search still fails closed with `PUBLIC_SEARCH_UNAVAILABLE`
 and zero visible references. M4/MVP remain OPEN.
 
-Next: verify the current UI/key regression on Android CI; then keep extending
-the autonomous parser and cost aggregation only where observed unit offers
-have exact ingredient, pack and price evidence. Do not present unit-pack
-prices as a weekly total or claim retailer availability from these results.
+Next: verify the modeled unit-pack estimates and Compose row-identity regression
+on Android CI; then extend the autonomous parser and cost aggregation only
+where observed unit offers have exact ingredient, pack and price evidence. Do
+not present unit-pack prices as a weekly total or claim retailer availability
+from these results.
 
 ## Historical continuation checkpoint · 2026-12-16 · code/test SHA `3f22c130`
 

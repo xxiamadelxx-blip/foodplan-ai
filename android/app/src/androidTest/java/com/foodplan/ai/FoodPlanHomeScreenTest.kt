@@ -1,7 +1,13 @@
 package com.foodplan.ai
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.weight
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import java.util.concurrent.atomic.AtomicInteger
@@ -20,6 +26,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import com.foodplan.domain.CookingEffort
 import com.foodplan.domain.FoodProfile
 import com.foodplan.domain.PantryEntry
@@ -1005,6 +1013,100 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithText("уп. по 400 г", substring = true).performScrollTo().assertExists()
     }
 
+    @Test fun manualPriceEditorStaysWithIngredientWhenQuoteChangesShoppingOrder() {
+        val pricedProfile = profile.copy(
+            stores = setOf("Магнит", "Пятёрочка"), maxStoreVisits = 2,
+            budgetRub = "25000"
+        )
+        val base = com.foodplan.domain.RecipeConstructor.constructWeek(
+            pricedProfile, emptyMap()
+        ) as com.foodplan.domain.PlanningResult.Success
+        val captured = com.foodplan.domain.SavedWeekPlanner.capture(
+            base, pricedProfile, emptyMap(), emptyMap()
+        )
+        val pinnedWeek = captured.copy(mealsByDay = captured.mealsByDay.map { day ->
+            day.map { it.copy(isPinned = true) }
+        })
+        val now = System.currentTimeMillis()
+        val initialOffers = base.shopping.filter {
+            it.grams > 0 && it.ingredient.packGrams != null
+        }.map { need ->
+            val packGrams = requireNotNull(need.ingredient.packGrams)
+            com.foodplan.domain.RetailerOffer(
+                ingredientId = need.ingredient.id,
+                storeName = "Магнит",
+                city = pricedProfile.city,
+                productName = "${need.ingredient.name} $packGrams г",
+                productUrl = "https://magnit.ru/product/compose-row-${need.ingredient.id}",
+                packGrams = packGrams,
+                priceKopeks = 50_000L,
+                observedAtEpochMs = now,
+                addressSelectedByUser = true
+            )
+        }
+        val chickenNeed = requireNotNull(base.shopping.firstOrNull {
+            it.ingredient.id == "chicken" && it.grams > 0
+        })
+        val chickenPack = requireNotNull(chickenNeed.ingredient.packGrams)
+        val cheaperChickenOffer = com.foodplan.domain.RetailerOffer(
+            ingredientId = "chicken",
+            storeName = "Пятёрочка",
+            city = pricedProfile.city,
+            productName = "Филе куриной грудки $chickenPack г",
+            productUrl = "https://5ka.ru/product/compose-row-chicken",
+            packGrams = chickenPack,
+            priceKopeks = 10_000L,
+            observedAtEpochMs = now,
+            addressSelectedByUser = true
+        )
+        val rowIds = base.shopping.filter { it.grams > 0 }
+            .map { it.ingredient.id }
+
+        fun currentRowOrder(): List<String> = rowIds.mapNotNull { id ->
+            runCatching {
+                id to rule.onNodeWithTag("home-shopping-ingredient-$id")
+                    .fetchSemanticsNode().boundsInRoot.top
+            }.getOrNull()
+        }.sortedBy { it.second }.map { it.first }
+
+        rule.setContent {
+            var offers by remember { mutableStateOf(initialOffers) }
+            MaterialTheme {
+                Column(Modifier.fillMaxSize()) {
+                    Button(
+                        onClick = { offers = initialOffers + cheaperChickenOffer },
+                        modifier = Modifier.testTag("home-trigger-retailer-row-reorder")
+                    ) { androidx.compose.material3.Text("Обновить цены магазинов") }
+                    Box(Modifier.weight(1f)) {
+                        FoodPlanHomeScreen(
+                            pricedProfile, emptyMap(), retailerOffers = offers,
+                            savedWeekSelection = pinnedWeek,
+                            automaticCatalogReadingEnabled = false
+                        )
+                    }
+                }
+            }
+        }
+        awaitPlanSettled()
+        rule.onNodeWithTag("home-toggle-manual-price-chicken")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-manual-price-chicken")
+            .performScrollTo().performTextReplacement("123.45")
+        rule.onNodeWithTag("home-manual-price-chicken")
+            .assertTextContains("123.45", substring = true)
+        val beforeOrder = currentRowOrder()
+
+        rule.onNodeWithTag("home-trigger-retailer-row-reorder").performClick()
+        rule.waitUntil(timeoutMillis = 30_000) {
+            currentRowOrder().let { it.isNotEmpty() && it != beforeOrder }
+        }
+        val afterOrder = currentRowOrder()
+        assertTrue("The live quote update must actually reorder grocery rows",
+            beforeOrder != afterOrder)
+        rule.onNodeWithTag("home-manual-price-chicken").performScrollTo()
+            .assertTextContains("123.45", substring = true)
+    }
+
     @Test fun actualProductsScreenAutomaticallyReadsPriceAndShowsPackCount() {
         // A full UI integration test: no tap-to-scan, no special catalog tab,
         // no AI and no live retailer dependency. The adapter parsing and
@@ -1189,7 +1291,7 @@ class FoodPlanHomeScreenTest {
         rule.onAllNodesWithText("уп. по 700 г", substring = true).assertCountEquals(0)
     }
 
-    @Test fun selectedLentaBranchShowsObservedUnitPricesWithoutGramClaims() {
+    @Test fun selectedLentaBranchShowsUnitPricesAndSourceBackedPackEstimates() {
         val lentaProfile = profile.copy(stores = setOf("Лента"))
         val branch = SelectedLentaStore(704, "0704", "Санкт-Петербург", "ТК704")
         val live = LentaPublicSearchResult(
@@ -1243,6 +1345,18 @@ class FoodPlanHomeScreenTest {
             .assertTextContains("149.99 ₽", substring = true)
         rule.onNodeWithTag("home-lenta-unit-pack-price-egg")
             .assertTextContains("не включена", substring = true)
+
+        // A public physical-pack price can be translated only through the
+        // existing source-backed egg/oil quantity model. Keep this line an
+        // advisory range, separate from the exact weekly basket total.
+        rule.onNodeWithTag("home-lenta-modeled-unit-estimate-egg").performScrollTo()
+            .assertTextContains("Ориентир по источникам", substring = true)
+            .assertTextContains("уп.", substring = true)
+            .assertTextContains("модель", substring = true)
+        rule.onNodeWithTag("home-lenta-modeled-unit-estimate-oil").performScrollTo()
+            .assertTextContains("Ориентир по источникам", substring = true)
+            .assertTextContains("уп.", substring = true)
+            .assertTextContains("модель", substring = true)
     }
 
     @Test fun replacementShowsExistingGroceriesAndRecalculatedNewItems() {

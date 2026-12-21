@@ -4,48 +4,40 @@ Total output lines: 1542
 # FoodPlan AI · MILESTONES
 
 
-## Current exact checkpoint · 2026-12-18 · `0a2c07f050b144a5b17239acbe15874b6207fb1d`
+## Current exact checkpoint · 2026-12-21 · `ac5fb316c99cb28f090196dc61f2282d23610b6f`
 
-Working branch: `m4/integrated-retail-20261022`, draft PR #3. The exact head is
-[`0a2c07f050b144a5b17239acbe15874b6207fb1d`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/0a2c07f050b144a5b17239acbe15874b6207fb1d).
+Working branch: `m4/integrated-retail-20261022`, draft PR #3. The exact remote
+head is [`ac5fb316c99cb28f090196dc61f2282d23610b6f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/ac5fb316c99cb28f090196dc61f2282d23610b6f).
 Functional business logic and integration remain the priority; recipe-count
 expansion remains paused.
 
-Android CI [50344362876](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362876) passed static/JVM,
-debug APK build and the API 35 emulator UI smoke. M5 ADB evidence passed
-31/31 OS force-stop/cold-relaunch steps: artifact
-[#17250106384](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362876/artifacts/17250106384), SHA-256
-`03a3ee0df47461fa19e02c4262d35da1b1653deac7f273e81ddde6cd9c5c7e62`. Actual
-UI screenshots: artifact [#17249684925](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362876/artifacts/17249684925), SHA-256
-`648c9523fddabe7fea2b40f32f220dde2fae28d03e29d337c06a2e9ca065a9e9`. This
-is emulator evidence (`physical_android_verified: false`), not physical-device
-QA. M6 installed-update/profile restore passed at exact SHA in
-[run #50344362627](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362627); it uses a disposable CI signer and is not a
-distributable release.
+Android CI [#50856579791](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50856579791)
+passed static/JVM and debug APK. Emulator UI smoke reached 161 tests but had
+two failed assertions: one store-save test observed the old snapshot before
+save completion, and one expected unsaved text to survive navigation away from
+the shopping screen. The earlier disposal-time `SlotWriter` crash was not
+reproduced. M5 ADB force-stop/cold-relaunch passed 31/31 in the same run.
+M6 installed-update/profile restore passed in
+[#50856579783](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50856579783)
+on the emulator with a disposable CI signer; its artifact is not a
+distributable release. No physical-device QA is claimed.
 
-The M4 price gate [#50344362607](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362607) passed its fail-closed
-acceptance: 7 days, 21 meals, 31 shopping needs, but full-week cost remains
-UNKNOWN. The live production Lenta adapter ran on public Saint Petersburg
-branch alias 704 at exact SHA in [run #50348776355](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50348776355). It queried
-31 distinct planner ingredients using 38 requests (31 primary plus seven
-neutral synonym fallbacks), saw 157 candidates, and returned 92 exact-price
-offers covering 25/31 needs, including 14 weighed-quantum offers. Six needs
-still have no exact-price offer: `bell_pepper`, `cod`, `egg`, `oil`, `salmon`,
-`zucchini`. In particular, volume-only oil and count-only eggs remain
-unpriced by this gram-only quote path. Salmon now has zero accepted offers;
-the previously observed “Оливки с лососем” false match is excluded by the new
-regression. Parsed-only artifact [#17250885627](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50348776355/artifacts/17250885627), SHA-256
-`43efbf0f416b6f8939f7aa25522380f21cd58c4950915d53da38a6f98f646acf`; live
-instrumentation: `OK (1 test)`, code `-1`. Counts describe selected-branch
-parser observations, not all-week priced coverage or an affordability claim.
+M4 public-chain week gate [#50856579780](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50856579780)
+passed its structure check (7 days, 21 meals, 31 shopping needs), but full-week
+cost remains UNKNOWN. The live production Lenta adapter ran at public Saint
+Petersburg alias 704 in [run #50857462159](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50857462159):
+31 needs, 36 requests, 152 candidates, 87 exact-price offers across 26/31
+needs, 34 count/volume pack-price candidates across 7 ingredients, and 15
+weighed-quantum offers. The selected-branch Lenta Android adapter test passed.
+The VkusVill pilot in that workflow failed closed as
+`PUBLIC_SEARCH_UNAVAILABLE`, zero references. These observations do not prove
+stock or price a complete basket.
 
-The independent VkusVill public-search job ended `PUBLIC_SEARCH_UNAVAILABLE`
-with zero visible SKU references; its no-AI policy/parser checks passed. This
-is a source availability failure, not a Lenta adapter failure and not evidence
-of VkusVill product coverage. M4 and MVP remain OPEN. Next: improve safe
-exact mapping for unit-count and volume packs, add missing-ingredient coverage
-without relaxing fail-closed matching, rerun exact-SHA live scans, then compute
-week purchase-pack totals only when every required offer is verified.
+M4 and MVP remain OPEN. Next: verify UI display of source-backed egg/oil
+purchase-pack ranges and regression coverage for Compose row identity on the
+next exact candidate SHA. Then continue the parser and cost aggregation only
+where public evidence supports exact ingredient, pack and price; preserve
+UNKNOWN for incomplete basket coverage.
 
 
 ## Historical continuation · verified weighted Lenta integration · 2026-12-16
@@ -390,11 +382,11 @@ CI-подписью; artifact
 | M1 — аудит архитектуры и функций | Compose UI → DataStore → planner → shopping path связан; exact SHA `11601f59`, 142/142 instrumentation tests и M5 process-death flow 31/31 на emulator. | Поддерживать аудит в актуальном состоянии. |
 | M2 — единая модель пищевого портрета | Production Settings → DataStore → planner E2E подтверждено; строгий запрет побеждает конфликтующее предпочтение. Документарные методы и сырой пересчёт К/Б/Ж/У проверены для 150/150 рецептов; отдельно пересчитаны 9 приготовленных компонентов. По выходам готового блюда имеется 28 компонентных факторов для 21/150 рецептов. Карточки Magnit/VkusVill и источники Mistral перепроверены, но это не фактические упаковки; гречка различается 335/351 ккал на 100 г, EAN Magnit отсутствует. | Полные факторы выхода/КБЖУ готового блюда, nutritional adequacy и exact-package allergen/trace labels остаются UNKNOWN. Число `0/150` относится только к полной количественной yield-покрытости блюда; это не количество документарных проверок и не требование физически приготовить 150 блюд. |
 | M3 — кухня, магазины, продукты, запасы и финансы | Кухня, магазины, произвольный бюджет, пользовательские цены, pantry и покупки связаны с planner/shopping; production UI counterfactuals проходят. | 356 ₽ покрыли 7 из 31 покупочных потребностей; стоимость полного меню и dietary adequacy UNKNOWN. |
-| M4 — единый движок персонального планирования | Baseline `070628f` passed the production 7-day / 21-meal / 31-need structure gate. Live Lenta alias 704 found exact gram prices for 26/31 needs and separately returned 34 count/volume pack-price candidates across 7 ingredients. These counts do not price a complete weekly basket. Current UI work to expose verified unit-pack evidence and key dynamic Compose rows is pending exact-SHA CI. | Verify UI changes, then continue exact pack-to-ingredient and pack-count aggregation. Full-week purchase total and local availability remain UNKNOWN; M4 OPEN. |
+| M4 — единый движок персонального планирования | `ac5fb316` passed the production 7-day / 21-meal / 31-need structure gate. Live Lenta alias 704 found exact gram prices for 26/31 needs and separately returned 34 count/volume pack-price candidates across 7 ingredients. Weekly total stays UNKNOWN. The current unpushed package adds source-backed advisory egg/oil pack ranges and UI tests. | Verify the current package on exact-SHA Android CI, then continue exact pack-to-ingredient and pack-count aggregation. Full-week purchase total and local availability remain UNKNOWN; M4 OPEN. |
 | M5 — недельное меню и список покупок | Exact run #49669712428: 142/142 Android instrumentation tests and OS force-stop/cold-relaunch 31/31; real UI screenshots and M5 evidence artifacts published. | Физический телефон, полная стоимость и nutritional adequacy не подтверждены. |
 | M6 — изменение плана и адаптация | Replace, portions, batch-cook, feedback and safe profile restore integrated; run #49669712376 confirmed installed update and profile restore on emulator with disposable signer; artifact #16941009309 remains unsigned/non-installable. | Production signing and physical-device update are not verified; artifact unsigned/non-installable. |
 | M7 — интеграция пользовательского интерфейса | Production UI покрывает onboarding, профили A–E, строгие ограничения/исключения и fail-closed аллергию, цены/магазины, замену, batch cooking, pantry и saved-week recovery. | Текущие SKU allergen/trace evidence не позволяют обещать allergy-safe товар; physical-device UI не тестировался. |
-| M8 — сквозная проверка и MVP | Functional MVP/release remains OPEN: M2 nutrition/safety evidence, UNKNOWN full-week purchase total, physical-device checks and production signing. Baseline static/JVM passed; same-SHA emulator smoke rerun is still in progress following a Compose disposal crash. | Pass/fix the real Android UI regression on the exact candidate SHA; preserve the remaining external release gates. |
+| M8 — сквозная проверка и MVP | Functional MVP/release remains OPEN: M2 nutrition/safety evidence, UNKNOWN full-week purchase total, physical-device checks and production signing. `ac5fb316` static/JVM passed; emulator smoke had two assertion failures. M5 force-stop/cold relaunch passed 31/31. | Verify the corrected assertions and new exact-SHA UI regression; preserve remaining release gates. |
 
 ## Проверенные сквозные изменения
 
@@ -416,7 +408,7 @@ CI-подписью; artifact
 
 Для code/test SHA `14181ec` инструкция остатков больше не требует разогревать каждое блюдо: цель 74 °C указана только для подачи горячим. Тест сначала воспроизвёл старую ошибку, затем прошёл с обновлённым текстом. Хранение ограничено профилем: до 1 дня без холодильника, до 4 дней с холодильником, до 7 дней при наличии холодильника и морозильника. Это общая safety guidance, а не проверка заморозки конкретного рецепта.
 
-**Следующая конкретная задача:** завершить Android CI проверки стабильных Compose keys и показа Lenta цен упаковок штук/объёма без ложного включения в сумму недели. Затем расширить разрешённые магазины/фасовки только по точным публичным данным SKU, видимой цены и единицы; сохранять UNKNOWN при неполном сопоставлении и не обходить robots/401.
+**Следующая конкретная задача:** завершить Android CI проверки source-backed ориентиров упаковок яйца/масла и привязки Compose-строки ручной цены к ингредиенту при изменении порядка списка. Затем расширить парсер и расчёт корзины только по точным публичным данным SKU, цены и единицы; сохранять UNKNOWN при неполном сопоставлении и не обходить robots/401.
 
 Exact current workflow links, artifacts and blockers: Android CI [#49669712428](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712428), M4 offline gate [#49669712429](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712429), M6 installed update [#49669712376](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712376), and [VkusVill parser evidence](docs/qa/M4_VKUSVILL_ROBOTS_GATE_20261215.md). Existing source reviews: [profile E Gauntlet](docs/qa/GAUNTLET_20261213_PROFILE_E_PANTRY_2F3A3E7.md), [M4 public price check](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_72EFF237.md), [M2 yield coverage review](docs/qa/M2_FINISHED_YIELD_FACTOR_COVERAGE_REVIEW_20261213_72EFF237.md), [VkusVill card recheck](docs/qa/M2_CURRENT_RETAIL_CARD_RECHECK_20261213_A08ADB99.md), [Magnit card recheck](docs/qa/M2_MAGNIT_CARD_LABEL_RECHECK_20261213_CA0D09B1.md), and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md). Historical M0–M6 records below are unchanged.
 

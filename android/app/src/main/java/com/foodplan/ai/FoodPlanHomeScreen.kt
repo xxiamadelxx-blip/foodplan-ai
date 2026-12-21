@@ -1896,13 +1896,37 @@ private fun GroceriesHome(
                         .groupBy({ it.first }, { it.second })
                         .toSortedMap()
                         .forEach { (ingredientId, candidates) ->
-                            val product = candidates.minWithOrNull(
-                                compareBy<LentaPublicProduct> {
-                                    requireNotNull(it.priceKopeks).toDouble() /
-                                        requireNotNull(it.purchasePack).quantity
-                                }.thenBy { it.priceKopeks }
-                                    .thenBy { it.id }
-                            ) ?: return@forEach
+                            val modeledPackEstimate = plan.shopping
+                                .firstOrNull {
+                                    it.ingredient.id == ingredientId && it.grams > 0
+                                }
+                                ?.let { need ->
+                                    candidates.mapNotNull { candidate ->
+                                        val candidatePack = candidate.purchasePack
+                                            ?: return@mapNotNull null
+                                        val candidatePrice = candidate.priceKopeks
+                                            ?: return@mapNotNull null
+                                        ManualApproximateBasketPrices.estimate(
+                                            ingredientId, need.grams,
+                                            candidatePack, candidatePrice
+                                        )?.let { candidate to it }
+                                    }.minWithOrNull(
+                                        compareBy<Pair<LentaPublicProduct,
+                                            ApproximatePurchaseConversion>> {
+                                            it.second.maximumCostKopeks ?: Long.MAX_VALUE
+                                        }.thenBy {
+                                            it.second.minimumCostKopeks ?: Long.MAX_VALUE
+                                        }.thenBy { it.first.id }
+                                    )
+                                }
+                            val product = modeledPackEstimate?.first
+                                ?: candidates.minWithOrNull(
+                                    compareBy<LentaPublicProduct> {
+                                        requireNotNull(it.priceKopeks).toDouble() /
+                                            requireNotNull(it.purchasePack).quantity
+                                    }.thenBy { it.priceKopeks }
+                                        .thenBy { it.id }
+                                ) ?: return@forEach
                             val pack = requireNotNull(product.purchasePack)
                             val price = requireNotNull(product.priceKopeks)
                             val quantity = when (pack.unit) {
@@ -1917,12 +1941,35 @@ private fun GroceriesHome(
                             Text(
                                 "${ShoppingDisplayNames.forIngredient(ingredientId)}: " +
                                     "$quantity · ${ManualBasketPrices.formatKopeks(price)} ₽ " +
-                                    "за упаковку. Эта цена не включена в стоимость недели: " +
-                                    "количество упаковок для рецепта пока не рассчитано.",
+                                    "за упаковку. Цена не включена в подтверждённый " +
+                                    "итог недели.",
                                 modifier = Modifier.testTag(
                                     "home-lenta-unit-pack-price-$ingredientId"),
                                 style = MaterialTheme.typography.bodySmall
                             )
+                            modeledPackEstimate?.second?.let { estimate ->
+                                val minimumPacks = estimate.minimumWholePackages
+                                val maximumPacks = estimate.maximumWholePackages
+                                val minimumCost = estimate.minimumCostKopeks
+                                val maximumCost = estimate.maximumCostKopeks
+                                if (minimumPacks != null && maximumPacks != null &&
+                                    minimumCost != null && maximumCost != null) {
+                                    val packs = if (minimumPacks == maximumPacks)
+                                        "$minimumPacks" else "$minimumPacks–$maximumPacks"
+                                    val cost = if (minimumCost == maximumCost)
+                                        "${ManualBasketPrices.formatKopeks(minimumCost)} ₽"
+                                        else "${ManualBasketPrices.formatKopeks(minimumCost)}–" +
+                                            "${ManualBasketPrices.formatKopeks(maximumCost)} ₽"
+                                    Text(
+                                        "Ориентир по источникам: $packs уп. · $cost " +
+                                            "(модель, не подтверждённое количество). " +
+                                            estimate.userCaveat,
+                                        modifier = Modifier.testTag(
+                                            "home-lenta-modeled-unit-estimate-$ingredientId"),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
                             Text("Каталог: ${product.name}",
                                 style = MaterialTheme.typography.bodySmall)
                         }
@@ -2009,7 +2056,9 @@ private fun GroceriesHome(
                     HorizontalDivider()
                     val line = quotes.lines.firstOrNull { it.ingredientId == need.ingredient.id }
                     Text(ShoppingDisplayNames.forIngredient(need.ingredient.id),
-                        style = MaterialTheme.typography.titleSmall)
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.testTag(
+                            "home-shopping-ingredient-${need.ingredient.id}"))
                     expiredPantryGrams[need.ingredient.id]?.takeIf { it > 0 }?.let {
                         Text("Дома: $it г, срок годности истёк — в запас не засчитано.",
                             color = MaterialTheme.colorScheme.error,
