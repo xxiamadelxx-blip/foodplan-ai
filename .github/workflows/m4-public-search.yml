@@ -17,6 +17,11 @@ on:
         description: "Run the production Android read-only client against Lenta Tech's public MCP storefront"
         required: false
         default: false
+      mixed_retail_live:
+        type: boolean
+        description: "Read real Lenta and Magnit offers on Android and pass them through the production multi-store basket optimizer"
+        required: false
+        default: false
   pull_request:
     paths:
       - 'tools/m4_public_search_scan.py'
@@ -62,7 +67,7 @@ jobs:
           path: m4-public-search-review/*.json
           if-no-files-found: warn
   live-android-adapter:
-    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.android_adapter_live == true || inputs.lenta_mcp_live == true) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.android_adapter_live == true || inputs.lenta_mcp_live == true || inputs.mixed_retail_live == true) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -96,6 +101,7 @@ jobs:
             adb install -r "$GITHUB_WORKSPACE/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
             test "${{ inputs.android_adapter_live }}" != "true" || bash -c 'log="$GITHUB_WORKSPACE/vkusvill-live-instrumentation.log"; adb shell am instrument -w -r -e class com.foodplan.ai.VkusvillPublicSearchLiveAuditTest com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$log"; result=${PIPESTATUS[0]}; adb logcat -d -v brief -s VkusvillLive:I > "$GITHUB_WORKSPACE/vkusvill-live-parser-observations.log"; cat "$GITHUB_WORKSPACE/vkusvill-live-parser-observations.log"; if [ "$result" -ne 0 ] || ! grep -Fq "INSTRUMENTATION_CODE: -1" "$log" || ! grep -Fq "OK (1 test)" "$log"; then exit 1; fi'
             test "${{ inputs.lenta_mcp_live }}" != "true" || bash -c 'log="$GITHUB_WORKSPACE/lenta-live-instrumentation.log"; adb shell am instrument -w -r -e class com.foodplan.ai.LentaMcpPublicCatalogLiveAuditTest com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$log"; result=${PIPESTATUS[0]}; adb logcat -d -v brief -s LentaLive:I > "$GITHUB_WORKSPACE/lenta-live-parser-observations.log"; cat "$GITHUB_WORKSPACE/lenta-live-parser-observations.log"; if [ "$result" -ne 0 ] || ! grep -Fq "INSTRUMENTATION_CODE: -1" "$log" || ! grep -Fq "OK (1 test)" "$log"; then exit 1; fi'
+            test "${{ inputs.mixed_retail_live }}" != "true" || bash -c 'log="$GITHUB_WORKSPACE/mixed-retail-live-instrumentation.log"; adb shell am instrument -w -r -e class com.foodplan.ai.M4MixedRetailLiveAuditTest com.foodplan.ai.test/androidx.test.runner.AndroidJUnitRunner | tee "$log"; result=${PIPESTATUS[0]}; adb logcat -d -v brief -s MixedRetailLive:I > "$GITHUB_WORKSPACE/mixed-retail-live-observations.log"; cat "$GITHUB_WORKSPACE/mixed-retail-live-observations.log"; if [ "$result" -ne 0 ] || ! grep -Fq "INSTRUMENTATION_CODE: -1" "$log" || ! grep -Fq "OK (1 test)" "$log"; then exit 1; fi'
       - name: Preserve parsed observations without retailer source documents
         if: always()
         uses: actions/upload-artifact@v4
@@ -106,4 +112,6 @@ jobs:
             vkusvill-live-parser-observations.log
             lenta-live-instrumentation.log
             lenta-live-parser-observations.log
+            mixed-retail-live-instrumentation.log
+            mixed-retail-live-observations.log
           if-no-files-found: warn
