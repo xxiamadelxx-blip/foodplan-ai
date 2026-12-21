@@ -49,11 +49,15 @@ where observed unit offers have exact ingredient, pack and price evidence. Do
 not present unit-pack prices as a weekly total or claim retailer availability
 from these results.
 
-Candidate `f6df440e1a7bab4c4570075c7db84e851e2bd165` reached CI but Android
-instrumentation compilation failed in the new test: an explicit internal
-`weight` import and missing Compose state delegate imports. The state imports
-are now fixed and the internal import removed in an unpushed follow-up. No
-instrumentation tests ran on `f6df440e`; exact-SHA verification is pending.
+Candidate `f6df440e1a7bab4c4570075c7db84e851e2bd165` first failed test-source
+compilation due an internal `weight` import and missing Compose state delegate
+imports. Those were corrected at `deedf4bb93062ca88e0a436de13d3f9a750bacc7`;
+the next exact-SHA run passed static/JVM and test compilation, then ran 162
+instrumentation tests with one failure in the new row-reorder test. Its fixture
+did not force the optimizer to switch stores, so the expected reorder never
+happened. M5 cold-relaunch passed 31/31. A corrected fixture that reverses the
+chicken store assignment while keeping the shopping screen mounted is now
+pending CI.
 
 ## Historical continuation checkpoint · 2026-12-16 · code/test SHA `3f22c130`
 

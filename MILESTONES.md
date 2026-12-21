@@ -35,12 +35,14 @@ stock or price a complete basket.
 
 M4 and MVP remain OPEN. Next: verify UI display of source-backed egg/oil
 purchase-pack ranges and regression coverage for Compose row identity on the
-next exact candidate SHA. Candidate `f6df440e` failed Android test-source
-compilation because the test imported internal `weight` and omitted Compose
-state delegate imports; imports are corrected locally, pending exact-SHA CI.
-No instrumentation tests ran on that candidate. Then continue the parser and cost aggregation only
-where public evidence supports exact ingredient, pack and price; preserve
-UNKNOWN for incomplete basket coverage.
+next exact candidate SHA. The first candidate `f6df440e` failed Android
+test-source compilation; the imports were corrected at `deedf4bb`. CI then
+passed compilation and ran 162 instrumentation tests, with only the new
+row-reorder test failing because its fixture did not force a store switch. M5
+cold-relaunch passed 31/31. A corrected fixture now forces chicken to move
+between store groups; exact-SHA CI is pending. Then continue the parser and
+cost aggregation only where public evidence supports exact ingredient, pack
+and price; preserve UNKNOWN for incomplete basket coverage.
 
 
 ## Historical continuation · verified weighted Lenta integration · 2026-12-16
@@ -411,7 +413,7 @@ CI-подписью; artifact
 
 Для code/test SHA `14181ec` инструкция остатков больше не требует разогревать каждое блюдо: цель 74 °C указана только для подачи горячим. Тест сначала воспроизвёл старую ошибку, затем прошёл с обновлённым текстом. Хранение ограничено профилем: до 1 дня без холодильника, до 4 дней с холодильником, до 7 дней при наличии холодильника и морозильника. Это общая safety guidance, а не проверка заморозки конкретного рецепта.
 
-**Следующая конкретная задача:** повторить Android CI после исправления импортов теста на `f6df440e`, затем пройти instrumentation smoke и M5 cold-relaunch. После этого отдельно проверить latest-SHA live Lenta adapter. Расширять парсер и расчёт корзины только по точным публичным данным SKU, цены и единицы; сохранять UNKNOWN при неполном сопоставлении и не обходить robots/401.
+**Следующая конкретная задача:** повторить Android CI после исправления fixture теста перестановки строк на `deedf4bb`; проверить все 162 instrumentation tests и M5 cold-relaunch. Затем отдельно сохранить latest-SHA live Lenta evidence. Расширять парсер и расчёт корзины только по точным публичным данным SKU, цены и единицы; сохранять UNKNOWN при неполном сопоставлении и не обходить robots/401.
 
 Exact current workflow links, artifacts and blockers: Android CI [#49669712428](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712428), M4 offline gate [#49669712429](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712429), M6 installed update [#49669712376](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/49669712376), and [VkusVill parser evidence](docs/qa/M4_VKUSVILL_ROBOTS_GATE_20261215.md). Existing source reviews: [profile E Gauntlet](docs/qa/GAUNTLET_20261213_PROFILE_E_PANTRY_2F3A3E7.md), [M4 public price check](docs/qa/M4_PUBLIC_WEEK_PRICE_CHECK_20261213_72EFF237.md), [M2 yield coverage review](docs/qa/M2_FINISHED_YIELD_FACTOR_COVERAGE_REVIEW_20261213_72EFF237.md), [VkusVill card recheck](docs/qa/M2_CURRENT_RETAIL_CARD_RECHECK_20261213_A08ADB99.md), [Magnit card recheck](docs/qa/M2_MAGNIT_CARD_LABEL_RECHECK_20261213_CA0D09B1.md), and [functional audit](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md). Historical M0–M6 records below are unchanged.
 

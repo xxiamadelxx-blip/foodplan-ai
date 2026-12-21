@@ -1035,10 +1035,10 @@ class FoodPlanHomeScreenTest {
             val packGrams = requireNotNull(need.ingredient.packGrams)
             com.foodplan.domain.RetailerOffer(
                 ingredientId = need.ingredient.id,
-                storeName = "Магнит",
+                storeName = "Пятёрочка",
                 city = pricedProfile.city,
                 productName = "${need.ingredient.name} $packGrams г",
-                productUrl = "https://magnit.ru/product/compose-row-${need.ingredient.id}",
+                productUrl = "https://5ka.ru/product/compose-row-${need.ingredient.id}",
                 packGrams = packGrams,
                 priceKopeks = 50_000L,
                 observedAtEpochMs = now,
@@ -1049,16 +1049,36 @@ class FoodPlanHomeScreenTest {
             it.ingredient.id == "chicken" && it.grams > 0
         })
         val chickenPack = requireNotNull(chickenNeed.ingredient.packGrams)
-        val cheaperChickenOffer = com.foodplan.domain.RetailerOffer(
+        val initialChickenOffer = com.foodplan.domain.RetailerOffer(
             ingredientId = "chicken",
-            storeName = "Пятёрочка",
+            storeName = "Магнит",
             city = pricedProfile.city,
             productName = "Филе куриной грудки $chickenPack г",
-            productUrl = "https://5ka.ru/product/compose-row-chicken",
+            productUrl = "https://magnit.ru/product/compose-row-chicken",
             packGrams = chickenPack,
             priceKopeks = 10_000L,
             observedAtEpochMs = now,
             addressSelectedByUser = true
+        )
+        val updatedMagnetOffers = base.shopping.filter {
+            it.grams > 0 && it.ingredient.packGrams != null
+        }.map { need ->
+            val packGrams = requireNotNull(need.ingredient.packGrams)
+            com.foodplan.domain.RetailerOffer(
+                ingredientId = need.ingredient.id,
+                storeName = "Магнит",
+                city = pricedProfile.city,
+                productName = "${need.ingredient.name} $packGrams г",
+                productUrl = "https://magnit.ru/product/compose-row-updated-${need.ingredient.id}",
+                packGrams = packGrams,
+                priceKopeks = 50_000L,
+                observedAtEpochMs = now,
+                addressSelectedByUser = true
+            )
+        }
+        val updatedChickenOffer = initialChickenOffer.copy(
+            storeName = "Пятёрочка",
+            productUrl = "https://5ka.ru/product/compose-row-chicken-updated"
         )
         val rowIds = base.shopping.filter { it.grams > 0 }
             .map { it.ingredient.id }
@@ -1075,12 +1095,15 @@ class FoodPlanHomeScreenTest {
             MaterialTheme {
                 Column(Modifier.fillMaxSize()) {
                     Button(
-                        onClick = { offers = initialOffers + cheaperChickenOffer },
+                        onClick = {
+                            offers = updatedMagnetOffers + updatedChickenOffer
+                        },
                         modifier = Modifier.testTag("home-trigger-retailer-row-reorder")
                     ) { androidx.compose.material3.Text("Обновить цены магазинов") }
                     Box(Modifier.weight(1f)) {
                         FoodPlanHomeScreen(
-                            pricedProfile, emptyMap(), retailerOffers = offers,
+                            pricedProfile, emptyMap(),
+                            retailerOffers = offers + initialChickenOffer,
                             savedWeekSelection = pinnedWeek,
                             automaticCatalogReadingEnabled = false
                         )
