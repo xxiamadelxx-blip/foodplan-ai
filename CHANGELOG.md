@@ -3,6 +3,12 @@ Total output lines: 850
 
 # Unreleased · 2026-12-16
 
+## 2026-12-21 · M4 unit-pack visibility and Compose row identity (verification pending)
+
+- The Products screen now shows live Lenta count/volume pack prices (for example eggs per 10 pieces and oil per 900 ml) with the observed catalog title. The UI explicitly says these prices are excluded from the weekly estimate until recipe quantities can be converted into verified pack counts; no price is invented and no incomplete basket is called affordable.
+- Dynamic meal cards and grocery rows now use stable Compose keys, including per-ingredient manual-price editors. An Android regression keeps an unsaved editor value on chicken while store selection allows the basket optimizer to produce a mixed-store ordering. A UI test checks visible count/volume prices and the exclusion caveat.
+- Baseline `070628f06fb993b2aab7a29311936ed98cbbbc5f` passed static/JVM + debug APK; its emulator smoke rerun is still in progress after a disposal-time `SlotWriter` exception. The edits in this section are pending an exact-SHA Android CI run. Local Cloud environment has no Gradle or Android SDK installed.
+
 
 ## 2026-12-18 · M4 live parser audit and salmon false-match fix
 

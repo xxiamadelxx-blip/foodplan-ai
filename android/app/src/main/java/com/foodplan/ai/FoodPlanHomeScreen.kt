@@ -830,6 +830,7 @@ fun FoodPlanHomeScreen(
                                         )
                                     }
                                     day.meals.forEachIndexed { slot, meal ->
+                                        key(dayIndex, slot) {
                                         OutlinedCard(Modifier.fillMaxWidth().testTag("home-meal-$slot").clickable {
                                             selectedSlot = slot
                                             recipeEffort = meal.selectedEffort ?: profile.cookingEffort
@@ -891,6 +892,7 @@ fun FoodPlanHomeScreen(
                                                 Text("Рецепт · изменить блюдо · готовить на несколько дней",
                                                     style = MaterialTheme.typography.bodySmall)
                                             }
+                                        }
                                         }
                                     }
                                     Text("Пищевая ценность рассчитана по продуктам до приготовления и может отличаться. " +
@@ -1885,6 +1887,45 @@ private fun GroceriesHome(
                             "их количество не пересчитывается в граммы рецептов.",
                         modifier = Modifier.testTag("home-lenta-unit-pack-prices"),
                         style = MaterialTheme.typography.bodySmall)
+                    lentaSearchResult.productsByIngredient.entries
+                        .asSequence()
+                        .flatMap { (ingredientId, products) -> products.asSequence()
+                            .filter { it.purchasePack != null && it.priceKopeks != null }
+                            .map { ingredientId to it }
+                        }
+                        .groupBy({ it.first }, { it.second })
+                        .toSortedMap()
+                        .forEach { (ingredientId, candidates) ->
+                            val product = candidates.minWithOrNull(
+                                compareBy<LentaPublicProduct> {
+                                    requireNotNull(it.priceKopeks).toDouble() /
+                                        requireNotNull(it.purchasePack).quantity
+                                }.thenBy { it.priceKopeks }
+                                    .thenBy { it.id }
+                            ) ?: return@forEach
+                            val pack = requireNotNull(product.purchasePack)
+                            val price = requireNotNull(product.priceKopeks)
+                            val quantity = when (pack.unit) {
+                                PurchaseUnit.PIECE -> "${pack.quantity} шт."
+                                PurchaseUnit.MILLILITRE -> "${pack.quantity} мл"
+                                PurchaseUnit.GRAM -> "${pack.quantity} г"
+                                PurchaseUnit.UNPEELED_GRAM ->
+                                    "${pack.quantity} г вместе с кожурой"
+                                PurchaseUnit.NET_WITH_LIQUID_GRAM ->
+                                    "${pack.quantity} г вместе с жидкостью"
+                            }
+                            Text(
+                                "${ShoppingDisplayNames.forIngredient(ingredientId)}: " +
+                                    "$quantity · ${ManualBasketPrices.formatKopeks(price)} ₽ " +
+                                    "за упаковку. Эта цена не включена в стоимость недели: " +
+                                    "количество упаковок для рецепта пока не рассчитано.",
+                                modifier = Modifier.testTag(
+                                    "home-lenta-unit-pack-price-$ingredientId"),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Text("Каталог: ${product.name}",
+                                style = MaterialTheme.typography.bodySmall)
+                        }
                 }
                 Text("Продукты на 7 дней", style = MaterialTheme.typography.titleLarge)
                 if (selectedStores.size > 1) {
@@ -1964,6 +2005,7 @@ private fun GroceriesHome(
                         }?.storeName ?: "\uFFFF"
                     }.thenBy { ShoppingDisplayNames.forIngredient(it.ingredient.id) })
                     .forEach { need ->
+                    key(need.ingredient.id) {
                     HorizontalDivider()
                     val line = quotes.lines.firstOrNull { it.ingredientId == need.ingredient.id }
                     Text(ShoppingDisplayNames.forIngredient(need.ingredient.id),
@@ -2321,6 +2363,7 @@ private fun GroceriesHome(
                                 else "Сверьте цену и вес по этикетке.",
                                 style = MaterialTheme.typography.bodySmall)
                         }
+                    }
                     }
                 }
                 if (quotes.budgetEstimate != true) {

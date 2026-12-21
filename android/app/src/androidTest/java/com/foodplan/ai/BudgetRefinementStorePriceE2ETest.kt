@@ -254,7 +254,8 @@ class BudgetRefinementStorePriceE2ETest {
                     need.ingredient.packGrams
                 )
                 store.saveManualPrice(
-                    profile.city, "Пятёрочка", need.ingredient.id, 10_000L,
+                    profile.city, "Пятёрочка", need.ingredient.id,
+                    if (need.ingredient.id == "chicken") 10_000L else 100_000L,
                     need.ingredient.packGrams
                 )
             }
@@ -279,6 +280,14 @@ class BudgetRefinementStorePriceE2ETest {
             rule.onAllNodesWithText("Магазин: Магнит")
                 .fetchSemanticsNodes().isNotEmpty())
 
+        // Keep an uncommitted editor value open while basket assignment changes
+        // the rendered order of rows between stores. It must stay attached to
+        // chicken, not migrate to the row that reused its former Compose slots.
+        rule.onNodeWithTag("home-toggle-manual-price-chicken")
+            .performScrollTo().performClick()
+        rule.onNodeWithTag("home-manual-price-chicken")
+            .performScrollTo().performTextReplacement("123.45")
+
         fun chickenQuoteText(): String =
             rule.onNodeWithTag("home-manual-quote-chicken")
                 .fetchSemanticsNode().config[SemanticsProperties.Text]
@@ -288,6 +297,9 @@ class BudgetRefinementStorePriceE2ETest {
         rule.onNodeWithTag("home-edit-shopping").performScrollTo().performClick()
         // GroceryStoreChoices index 0 is Пятёрочка; add it to the saved chain set.
         rule.onNodeWithTag("home-store-choice-0").performScrollTo().performClick()
+        // Permit both stores so the optimizer can assign chicken to the cheap
+        // Пятёрочка and the remaining basket to Магнит, reordering grocery rows.
+        rule.onNodeWithTag("home-max-store-visits-2").performScrollTo().performClick()
         rule.onNodeWithTag("home-save-shopping-choices")
             .performScrollTo().performClick()
         FoodPlanFlowTestSupport.awaitText(rule, "Настройки покупок сохранены")
@@ -300,6 +312,8 @@ class BudgetRefinementStorePriceE2ETest {
         }
         assertEquals("Changing the store set must not rewrite pinned meals",
             fixedWeek, updatedSnapshot.savedWeekSelection)
+        rule.onNodeWithTag("home-manual-price-chicken").performScrollTo()
+            .assertTextContains("123.45", substring = true)
         FoodPlanFlowTestSupport.awaitTag(rule, "home-multistore-assignment")
         rule.onNodeWithTag("home-multistore-assignment")
             .assertTextContains("Пятёрочка", substring = true)

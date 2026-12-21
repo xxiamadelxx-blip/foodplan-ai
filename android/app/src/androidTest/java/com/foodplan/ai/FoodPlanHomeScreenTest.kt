@@ -26,6 +26,7 @@ import com.foodplan.domain.PantryEntry
 import com.foodplan.domain.ManualApproximateBasketPrices
 import com.foodplan.domain.ManualBasketPrices
 import com.foodplan.domain.PurchasePack
+import com.foodplan.domain.PurchaseUnit
 import com.foodplan.domain.RetailerOfferMassEvidence
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RecipeConstructor
@@ -1186,6 +1187,62 @@ class FoodPlanHomeScreenTest {
         rule.onNodeWithTag("home-retailer-quantity-apple").performScrollTo()
             .assertTextContains("× 700 г", substring = true)
         rule.onAllNodesWithText("уп. по 700 г", substring = true).assertCountEquals(0)
+    }
+
+    @Test fun selectedLentaBranchShowsObservedUnitPricesWithoutGramClaims() {
+        val lentaProfile = profile.copy(stores = setOf("Лента"))
+        val branch = SelectedLentaStore(704, "0704", "Санкт-Петербург", "ТК704")
+        val live = LentaPublicSearchResult(
+            productsByIngredient = mapOf(
+                "egg" to listOf(LentaPublicProduct(
+                    ingredientId = "egg", id = 601,
+                    name = "Яйцо куриное 365 ДНЕЙ С1, 10шт",
+                    url = "https://lenta.com/product/egg-601/",
+                    packageGrams = null, priceKopeks = 8_499, stock = 3,
+                    purchasePack = PurchasePack(PurchaseUnit.PIECE, 10)
+                )),
+                "oil" to listOf(LentaPublicProduct(
+                    ingredientId = "oil", id = 602,
+                    name = "Масло подсолнечное ЛЕНТА, 900мл",
+                    url = "https://lenta.com/product/oil-602/",
+                    packageGrams = null, priceKopeks = 14_999, stock = 12,
+                    purchasePack = PurchasePack(PurchaseUnit.MILLILITRE, 900)
+                ))
+            ),
+            queriedIngredients = 2,
+            totalIngredients = 2,
+            complete = true,
+            message = null,
+            selectedStoreAliasId = 704
+        )
+        rule.setContent {
+            MaterialTheme {
+                FoodPlanHomeScreen(
+                    lentaProfile,
+                    emptyMap(),
+                    selectedLentaStore = branch,
+                    automaticCatalogReadingEnabled = true,
+                    lentaSearchSource = { _, _, aliasId ->
+                        assertEquals(704L, aliasId)
+                        live
+                    }
+                )
+            }
+        }
+        awaitPlanSettled()
+        rule.waitUntil(timeoutMillis = 45_000) {
+            rule.onAllNodesWithTag("home-lenta-unit-pack-price-egg")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        rule.onNodeWithTag("home-lenta-unit-pack-price-egg").performScrollTo()
+            .assertTextContains("10 шт", substring = true)
+            .assertTextContains("84.99 ₽", substring = true)
+        rule.onNodeWithTag("home-lenta-unit-pack-price-oil").performScrollTo()
+            .assertTextContains("900 мл", substring = true)
+            .assertTextContains("149.99 ₽", substring = true)
+        rule.onNodeWithTag("home-lenta-unit-pack-price-egg")
+            .assertTextContains("не включена", substring = true)
     }
 
     @Test fun replacementShowsExistingGroceriesAndRecalculatedNewItems() {
