@@ -1,13 +1,17 @@
 package com.foodplan.ai
 
+import android.content.ContextWrapper
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.foodplan.domain.M3ActualWeekExport
 import com.foodplan.domain.MultiStoreBasketOptimizer
 import com.foodplan.domain.PlanningResult
 import com.foodplan.domain.RetailerOffer
 import com.foodplan.domain.SevenDayPlanner
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -50,8 +54,31 @@ class M4MixedRetailLiveAuditTest {
         assertFalse("Magnit produced no current exact gram-priced offers; " +
             (magnitResult.message ?: "no parser message"), magnitOffers.isEmpty())
 
-        val offers = lentaOffers + magnitOffers
+        val sourceOffers = lentaOffers + magnitOffers
         val selectedStores = setOf("Лента", "Магнит")
+        // Use the real Android DataStore codec and a fresh repository instance
+        // before asking the optimizer for the saved user's basket.
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val isolatedFiles = File(target.cacheDir, "mixed-retail-${System.nanoTime()}")
+            .apply { check(mkdirs() || isDirectory) }
+        val isolated = object : ContextWrapper(target) {
+            override fun getApplicationContext(): android.content.Context = this
+            override fun getFilesDir(): File = isolatedFiles
+        }
+        val persistence = ProfileStore(isolated)
+        persistence.saveSelectedLentaStore(SelectedLentaStore(
+            704L, "0704", city, "пр-т Юрия Гагарина 71 лит.А"))
+        for (offer in sourceOffers) persistence.saveRetailerOffer(offer)
+        val reloaded = ProfileStore(isolated).snapshot.first()
+        assertEquals("Actual selected-store observations must survive DataStore reload",
+            sourceOffers.size, reloaded.retailerOffers.size)
+        sourceOffers.forEach { offer ->
+            assertEquals("Persisted source identity must stay unchanged: ${offer.productUrl}",
+                offer, reloaded.retailerOffers.single { it.productUrl == offer.productUrl })
+        }
+        assertEquals(704L, reloaded.selectedLentaStore?.aliasId)
+        val offers = reloaded.retailerOffers
+
         val combined = MultiStoreBasketOptimizer.choose(
             shopping = needs,
             offers = offers,
@@ -83,7 +110,7 @@ class M4MixedRetailLiveAuditTest {
             val sourceOffer = offers.singleOrNull { offer ->
                 offer.ingredientId == line.ingredientId &&
                     offer.storeName == line.storeName &&
-                offer.productUrl == line.productUrl &&
+                    offer.productUrl == line.productUrl &&
                     offer.productName == line.productName
             }
             assertNotNull("Selected basket line has no exact live adapter observation: " +
@@ -116,6 +143,7 @@ class M4MixedRetailLiveAuditTest {
             .put("lenta_ingredient_ids", JSONArray(lentaIds.sorted()))
             .put("magnit_offer_count", magnitOffers.size)
             .put("magnit_ingredient_ids", JSONArray(magnitIds.sorted()))
+            .put("persisted_offer_count", offers.size)
             .put("unique_lenta_ids", JSONArray(lentaOnlyIds.sorted()))
             .put("unique_magnit_ids", JSONArray(magnitOnlyIds.sorted()))
             .put("selected_stores", JSONArray(combined.storesVisited.sorted()))
