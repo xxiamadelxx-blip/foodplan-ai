@@ -96,15 +96,14 @@ class MagnitAutomaticPriceAdapterTest {
 
         val evidence = MagnitPublicHtmlPriceParser.parseEvidence(
             html, url, "rice", "Санкт-Петербург", 1234L)
-
-        assertNotNull(evidence)
-        assertEquals("ООО Рисовая фабрика", evidence!!.manufacturer)
-        assertEquals("Рис длиннозерный", evidence.ingredientsText)
-        assertEquals("Домашний выбор", evidence.brand)
-        assertEquals(url, evidence.labelSourceUrl)
-        assertTrue(evidence.labelChecked)
-        assertFalse(evidence.explicitAllergenReview)
-        assertFalse(evidence.publicCardSupplierAmbiguity)
+        val parsed = requireNotNull(evidence)
+        assertEquals("ООО Рисовая фабрика", parsed.manufacturer)
+        assertEquals("Рис длиннозерный", parsed.ingredientsText)
+        assertEquals("Домашний выбор", parsed.brand)
+        assertEquals(url, parsed.labelSourceUrl)
+        assertTrue(parsed.labelChecked)
+        assertFalse(parsed.explicitAllergenReview)
+        assertFalse(parsed.publicCardSupplierAmbiguity)
     }
 
     @Test fun missingOrAmbiguousVisibleLabelFieldsStayUnknown() {
@@ -114,12 +113,12 @@ class MagnitAutomaticPriceAdapterTest {
             "<span>Состав</span>").toByteArray()
         val evidence = MagnitPublicHtmlPriceParser.parseEvidence(
             html, url, "rice", "Санкт-Петербург", 1234L)
-        assertNotNull(evidence)
-        assertNull(evidence!!.manufacturer)
-        assertNull(evidence.ingredientsText)
-        assertFalse(evidence.labelChecked)
-        assertTrue(evidence.publicCardSupplierAmbiguity)
-        assertFalse(evidence.explicitAllergenReview)
+        val parsed = requireNotNull(evidence)
+        assertNull(parsed.manufacturer)
+        assertNull(parsed.ingredientsText)
+        assertFalse(parsed.labelChecked)
+        assertTrue(parsed.publicCardSupplierAmbiguity)
+        assertFalse(parsed.explicitAllergenReview)
     }
 
     @Test fun cartonAndBottleHaveObservablePriceButNeverEdibleGramCount() {
