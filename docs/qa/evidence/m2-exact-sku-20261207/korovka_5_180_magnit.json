@@ -1,0 +1,59 @@
+{
+  "checked_at_utc": "2026-12-07T04:49:09Z",
+  "reviewed_by": "Codex exact-source review; not an independent human label audit",
+  "status": "MISSING_OR_UNVERIFIED_LABEL",
+  "retailer": {
+    "name": "Magnit public product page",
+    "url": "https://magnit.ru/product/1000091079-korovka_iz_korenovki_tvorog_5_180g_fl_p_kmkk_12",
+    "response_html_sha256": "114a3250abe90424924f51cf4af27af6a766d4cf37a67021c69ddbb5449e112c",
+    "schema_org_sku": "1000091079",
+    "title": "Творог Коровка из Кореновки 5% 180г",
+    "manufacturer": "Кореновский МКК",
+    "brand": "Коровка из Кореновки",
+    "net_weight_kg": "0.18",
+    "fat_percent": "5",
+    "description": "Творог из цельного и обезжиренного молока на закваске молочнокислых микроорганизмов.",
+    "product_image_url": "https://images-foodtech.magnit.ru/NfUAvOryR3zdLdrd6V_cMosSS45zmFg0jgD_MTlwz3Y/rs:fit:1600:1600/plain/s3://img-dostavka/catalog/uf/28d/28d97858d6cce72be6a61625d53ff01a/eb936135c9b33278b311f959af9bdee3.jpeg@webp",
+    "product_image_sha256": "cd0a68956749330525c450d3675df799de7277dcf9811493fb7dee86905406a3",
+    "image_observation": "Front of 5% flow-pack only; composition and trace warning are not visible."
+  },
+  "manufacturer": {
+    "name": "Коровка из Кореновки / Кореновский молочно-консервный комбинат",
+    "url": "https://kizk.ru/catalog/molochnye-produkty/tvorog-tvorozhnye-syrki/tvorog-5-180-g/",
+    "response_html_sha256": "3c1fb309f9745004eb50b1ba489d9af6f9533b1f2496a5a745ad187c9d06cf90",
+    "product_page_id": "177",
+    "product_title": "Творог 5%",
+    "net_weight_g": 180,
+    "ingredients_as_published": "обезжиренное молоко, цельное молоко, с использованием закваски на основе молочнокислых микроорганизмов",
+    "product_image_url": "https://kizk.ru/upload/iblock/cbd/cbdb83152bf1132e6cabf219911dd7e6.png",
+    "product_image_sha256": "acf86f864359c3bfeeb5c3ed7aa56cd6d9b95c99ec98415544538df356edb8ca",
+    "image_observation": "Front of product pack only; no SKU/GTIN mapping or reverse label panel."
+  },
+  "limited_observation": "The Magnit listing identifies a 5% 180 g product by brand and manufacturer; the manufacturer page publishes milk-containing ingredients. A Roskachestvo 2024 product card separately lists the same brand, fat percentage, weight, manufacturer, ingredients and EAN 4602358004653. Magnit does not expose the EAN, and no retrieved source exposes the current Magnit package back-panel or precautionary trace statement. The exact-package label/traces assessment therefore remains unverified.",
+  "unverified": [
+    "Direct mapping of EAN 4602358004653 to Magnit SKU 1000091079 (Magnit listing does not expose the EAN)",
+    "Current exact-package reverse-side label and precautionary trace statements",
+    "Exact physical package/batch currently supplied by the retailer",
+    "Medical safety for any person with an allergy"
+  ],
+  "decision": "Do not create ProductLabelEvidence clearance. Preserve MISSING_OR_UNVERIFIED_LABEL and keep allergy plans fail-closed.",
+  "corroborating_product_record": {
+    "source_name": "Роскачество, карточка испытанного товара",
+    "source_url": "https://rskrf.ru/goods/tvorog-massovaya-dolya-zhira-5-korovka-iz-korenovki-/",
+    "recorded_at_utc": "2026-12-07",
+    "capture_method": "Firecrawl page-text extraction; original response bytes are not archived in this record.",
+    "captured_fact_excerpt": "Роскачество, карточка товара 2024 года: «Творог, массовая доля жира 5%, “Коровка из Кореновки”»; вес 180 г; состав: обезжиренное молоко, цельное молоко с использованием закваски на основе молочнокислых микроорганизмов; штрихкоды: 4602358004653; производитель: ЗАО «Кореновский молочно-консервный комбинат»; образец приобретён в магазине «Ашан», Москва.",
+    "captured_fact_excerpt_sha256": "b34aa7734bfe745f60c774953c9ffa4c0647c77d3b14fa158f4d05a270529858",
+    "sample_year": 2024,
+    "weight_g": 180,
+    "fat_percent": 5,
+    "ean_13": "4602358004653",
+    "manufacturer": "ЗАО «Кореновский молочно-консервный комбинат»",
+    "ingredients_as_published": "Обезжиренное молоко, цельное молоко с использованием закваски на основе молочнокислых микроорганизмов",
+    "sample_retailer": "Ашан",
+    "sample_city": "Москва",
+    "limitation": "This product card corroborates one 5%/180 g marketed item and its EAN; Magnit SKU 1000091079 itself does not expose an EAN, and the card does not publish a current package back-panel or precautionary trace statement.",
+    "product_image_url": "https://rskrf.ru/upload/iblock/8a5/ysq1sc0ovhxm393t8n5znrgq4ww85og9.jpg",
+    "image_visually_reviewed": false
+  }
+}

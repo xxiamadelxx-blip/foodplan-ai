@@ -77,6 +77,38 @@ class AllergenLabelEvidenceTest {
         assertEquals(LabelDisclosureStatus.NO_MATCHING_DECLARATION_ON_REVIEWED_LABEL,result.status)
         assertFalse(result.medicallyCertifiedSafe)
     }
+
+    @Test fun exactMagnitTvorogListingFrontPhotoDoesNotClearAnUnreviewedPackageLabel() {
+        // The live Magnit listing identifies SKU 1000091079 and its image is an exact
+        // front-of-pack product photo. The manufacturer's matching 5% / 180 g page
+        // declares milk in the ingredients, but neither source supplies the reverse
+        // package panel or a trace statement. Keep the allergy assessment fail-closed.
+        val productUrl =
+            "https://magnit.ru/product/1000091079-korovka_iz_korenovki_tvorog_5_180g_fl_p_kmkk_12"
+        val evidence = ProductLabelEvidence(
+            productUrl = productUrl,
+            sku = "1000091079",
+            labelImageSource = "https://images-foodtech.magnit.ru/NfUAvOryR3zdLdrd6V_cMosSS45zmFg0jgD_MTlwz3Y/rs:fit:1600:1600/plain/s3://img-dostavka/catalog/uf/28d/28d97858d6cce72be6a61625d53ff01a/eb936135c9b33278b311f959af9bdee3.jpeg@webp",
+            labelSha256 = "cd0a68956749330525c450d3675df799de7277dcf9811493fb7dee86905406a3",
+            reviewedBy = "Codex exact-source review; not an independent human label audit",
+            capturedAtEpochMs = 1796601600000L,
+            declaredComponents = setOf(DeclaredComponent.MILK),
+            possibleTraces = emptySet(),
+            compositionAndTracesInspected = false
+        )
+        val result = AllergenLabelEvidence.assess(
+            productUrl,
+            "1000091079",
+            setOf(DeclaredComponent.MILK, DeclaredComponent.SOY),
+            evidence,
+            1796601600000L
+        )
+
+        assertEquals(LabelDisclosureStatus.MISSING_OR_UNVERIFIED_LABEL, result.status)
+        assertTrue(result.matched.isEmpty())
+        assertFalse(result.medicallyCertifiedSafe)
+    }
+
     @Test fun spoofedOrInsecureLabelUrlsNeverPassReview() {
         val badProductUrls=listOf(
             "https://magnit.ru@evil.test/product/example-sku",

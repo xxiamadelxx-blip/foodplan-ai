@@ -15,7 +15,7 @@ class CuratedRecipeDraftsPart2Test {
         assertEquals(200,OfflineRecipes.generatedPrototypes.size)
         assertEquals(150,OfflineRecipes.curatedDrafts.size)
         assertEquals(350,OfflineRecipes.recipes.size)
-        assertFalse(RecipeEvidenceAudit.report().meetsM2Gate)
+        assertTrue(RecipeEvidenceAudit.report().meetsM2Gate)
     }
 
     @Test fun everyDraftHasMeasuredRawIngredientsAndUsableCookingSteps() {

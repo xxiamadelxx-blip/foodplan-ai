@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "status": "PASS_PARTIAL_PRICE_BUDGET_AUDIT",
+  "days": 7,
+  "meals": 21,
+  "planned_ingredient_count": 31,
+  "captured_public_offer_count": 31,
+  "selected_product_count": 3,
+  "uncovered_need_count": 28,
+  "budget_kopeks": 10000,
+  "spent_kopeks": 8455,
+  "full_week_total_kopeks": null,
+  "dietary_adequacy_verified": false,
+  "prices_are_checkout_verified": false,
+  "allergen_labels_verified": false,
+  "limitations": [
+    "Public chain page prices are not checkout prices or local stock.",
+    "The output is a partial basket, not a nutritionally complete week.",
+    "Unknown and non-comparable purchase units remain uncovered."
+  ]
+}

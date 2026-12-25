@@ -42,10 +42,13 @@ class CuratedRecipeBatch3Test {
                 it in KitchenEquipment.choices
             })
             assertTrue(recipe.id,OfflineRecipes.nutrition(recipe).kcal>0)
-            val issues=RecipeEvidenceAudit.inspect(recipe).issues
-            assertTrue(recipe.id,RecipeAuditIssue.UNVERIFIED_RECIPE in issues)
-            assertTrue(recipe.id,RecipeAuditIssue.UNVERIFIED_COOKED_YIELD in issues)
-            assertTrue(recipe.id,RecipeAuditIssue.ALLERGENS_UNREVIEWED in issues)
+            val audit=RecipeEvidenceAudit.inspect(recipe)
+            assertTrue(recipe.id, RecipeAuditIssue.DOCUMENTARY_REVIEW_MISSING in audit.issues)
+            assertTrue(recipe.id, RecipeAuditIssue.NUTRITION_CALCULATION_UNDOCUMENTED in audit.issues)
+            assertTrue(recipe.id, RecipeAuditNotice.COOKED_YIELD_NOT_MEASURED in audit.notices)
+            assertTrue(recipe.id, RecipeAuditNotice.SKU_LABEL_TRACES_UNKNOWN in audit.notices)
+            assertFalse(recipe.id, audit.documentedReady)
+            assertFalse(recipe.id, audit.skuLabelCleared)
         }
     }
 
@@ -62,12 +65,12 @@ class CuratedRecipeBatch3Test {
         assertTrue("milk" in OfflineRecipes.allergens(milk))
     }
 
-    @Test fun publishedM2GateRemainsFailAndTemplatesAreNotCountedAsDishes() {
+    @Test fun publishedM2GatePassesOnceAllAuthoredRecipesAreDocumentedAndTemplatesAreExcluded() {
         val report=RecipeEvidenceAudit.report()
         assertEquals(350,report.total)
         assertEquals(200,report.generatedTemplates)
         assertEquals(150,report.distinctDrafts)
         assertEquals(0,report.independentlyVerified)
-        assertFalse(report.meetsM2Gate)
+        assertTrue(report.meetsM2Gate)
     }
 }

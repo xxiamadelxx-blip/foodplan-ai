@@ -1,6 +1,7 @@
 package com.foodplan.ai
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.foodplan.domain.ListingAvailability
 import com.foodplan.domain.OfflineRecipes
 import com.foodplan.domain.ShoppingNeed
 import kotlinx.coroutines.runBlocking
@@ -20,6 +21,7 @@ class VkusvillPublicSearchAdapterTest {
     ).toByteArray()
     private val chicken = ShoppingNeed(OfflineRecipes.ingredients.getValue("chicken"), 900, 2)
     private val rice = ShoppingNeed(OfflineRecipes.ingredients.getValue("rice"), 500, 1)
+    private val oats = ShoppingNeed(OfflineRecipes.ingredients.getValue("oats"), 400, 1)
 
     private val html = """
         <html><script><a href="/goods/fake-breast-9999/">Филе грудки цыпленка</a></script>
@@ -71,7 +73,6 @@ class VkusvillPublicSearchAdapterTest {
 
     @Test fun explicitSearchDisallowOrMissingRobotsAllowStopsBeforeAnySearch() = runBlocking {
         for (bad in listOf(
-            "User-agent: *\nDisallow: /search/\nAllow: /search/?q=*\n",
             "User-agent: *\nDisallow: /ajax/\n",
             "User-agent: *\nAllow: /search/?q=*\nCrawl-delay: 90\n"
         )) {
@@ -86,6 +87,38 @@ class VkusvillPublicSearchAdapterTest {
             assertEquals(1, urls.size)
             assertTrue(result.candidates.isEmpty())
         }
+    }
+
+    @Test fun robotsSearchPermissionUsesMostSpecificRuleAndTieAllows() {
+        // The live VkusVill policy broadly disallows query URLs, then explicitly
+        // allows its public search query. The more specific rule must win.
+        val broadDisallow = "User-agent: *\nDisallow: */?*\n" +
+            "Allow: /search/?q=*\nCrawl-delay: 2\n"
+        val broad = requireNotNull(VkusvillRobotsPolicy.parse(broadDisallow.toByteArray()))
+        assertEquals(2000L, broad.delayMs)
+        assertTrue(broad.allows("/search/?q=rice"))
+
+        val narrowerAllow = "User-agent: *\nDisallow: /search/\n" +
+            "Allow: /search/?q=*\n"
+        val narrow = requireNotNull(VkusvillRobotsPolicy.parse(narrowerAllow.toByteArray()))
+        assertTrue(narrow.allows("/search/?q=rice"))
+
+        val equalLengthAllow = "User-agent: *\nDisallow: /search/?q=*\n" +
+            "Allow: /search/?q=*\n"
+        val tie = requireNotNull(VkusvillRobotsPolicy.parse(equalLengthAllow.toByteArray()))
+        assertTrue(tie.allows("/search/?q=rice"))
+    }
+
+    @Test fun robotsSpecificDisallowAndUnrelatedAgentNeverAuthorizeSearch() {
+        val specificDeny = "User-agent: *\nAllow: /search/?q=*\n" +
+            "Disallow: /search/?q=chicken\n"
+        val specific = requireNotNull(VkusvillRobotsPolicy.parse(specificDeny.toByteArray()))
+        assertFalse(specific.allows("/search/?q=chicken"))
+        assertTrue(specific.allows("/search/?q=rice"))
+
+        val wrongAgent = "User-agent: some-other-bot\n" +
+            "Allow: /search/?q=*\nCrawl-delay: 2\n"
+        assertNull(VkusvillRobotsPolicy.parse(wrongAgent.toByteArray()))
     }
 
     @Test fun captchaWithVisibleProductLinksNeverGetsApprovedOrContinuesToSecondCategory() = runBlocking {
@@ -179,6 +212,95 @@ class VkusvillPublicSearchAdapterTest {
         val result = adapter.scan(listOf(chicken))
         assertTrue(result.complete)
         assertEquals(emptyList<PublicSearchCandidate>(), result.candidates["chicken"])
+    }
+
+    @Test fun visiblePerKilogramPriceStaysAttachedToExactProductCardWithoutInventingPackSize() = runBlocking {
+        val searchCard = """
+            <div class="ProductCard" data-rl="primary">
+              <a class="ProductCard__link js-product-detail-link" title="Филе грудки цыпленка-бройлера"
+                 href="/goods/file-grudki-tsyplenka-broylera-488/">
+                <span>Филе грудки цыпленка-бройлера</span>
+              </a>
+              <div class="ProductCard__priceBlock">
+                <div class="ProductCard__price"><span class="Price Price--label">695 ₽ /кг</span></div>
+                <span class="js-datalayer-catalog-list-price hidden">695</span>
+                <del class="old-price">795 ₽ /кг</del>
+              </div>
+            </div>
+        """.trimIndent().toByteArray()
+        val adapter = VkusvillPublicSearchAdapter(
+            fetch = { url -> if (url.endsWith("robots.txt")) robots else searchCard },
+            waitBeforeRequest = { }
+        )
+        val result = adapter.scan(listOf(chicken))
+        assertTrue(result.complete)
+        val candidate = result.candidates.getValue("chicken").single()
+        assertEquals("488", candidate.publicProductId)
+        assertEquals(69_500L, candidate.pricePerKgKopeks)
+        assertNull(candidate.packageGrams)
+        assertTrue(result.toPackageOffers("Санкт-Петербург", 123L).isEmpty())
+        assertTrue(candidate.sourceSearchUrl?.startsWith("https://vkusvill.ru/search/?q=") == true)
+    }
+
+    @Test fun visiblePerItemPriceAndNamedMassBecomeExactPackageQuote() = runBlocking {
+        val searchCard = """
+            <div class="ProductCard" data-rl="primary">
+              <a class="ProductCard__link" title="Хлопья овсяные, 400 г"
+                 href="/goods/khlopya-ovsyanye-64315/">
+                <span>Хлопья овсяные, 400 г</span>
+              </a>
+              <div class="ProductCard__priceBlock">
+                <div class="ProductCard__price">
+                  <span class="Price Price--label hidden">59 ₽ /шт</span>
+                  <span class="Price Price--label">65 ₽ /шт</span>
+                </div>
+                <del class="old-price">75 ₽ /шт</del>
+              </div>
+            </div>
+        """.trimIndent().toByteArray()
+        val adapter = VkusvillPublicSearchAdapter(
+            fetch = { url -> if (url.endsWith("robots.txt")) robots else searchCard },
+            waitBeforeRequest = { }
+        )
+        val result = adapter.scan(listOf(oats))
+        assertTrue(result.complete)
+        val candidate = result.candidates.getValue("oats").single()
+        assertEquals("64315", candidate.publicProductId)
+        assertEquals(6_500L, candidate.packagePriceKopeks)
+        assertEquals(400, candidate.packageGrams)
+        assertNull(candidate.pricePerKgKopeks)
+        val offer = result.toPackageOffers(" Санкт-Петербург ", 123L).single()
+        assertEquals("oats", offer.ingredientId)
+        assertEquals("ВкусВилл", offer.storeName)
+        assertEquals("Санкт-Петербург", offer.city)
+        assertEquals(400, offer.packGrams)
+        assertEquals(6_500L, offer.priceKopeks)
+        assertEquals(123L, offer.observedAtEpochMs)
+        assertEquals(ListingAvailability.UNKNOWN, offer.availability)
+    }
+
+    @Test fun sweetenedCrunchyOatsRemainSearchCandidatesButAreNotPlainOatsPriceOffers() = runBlocking {
+        val searchCards = """
+            <div class="ProductCard">
+              <a href="/goods/khlopya-ovsyanye-64315/">Хлопья овсяные, 400 г</a>
+              <span class="ProductCard__price"><span class="Price--label">65 ₽ /шт</span></span>
+            </div>
+            <div class="ProductCard">
+              <a href="/goods/ovsyanye-s-medom-106948/">Хлопья овсяные хрустящие с медом, 250 г</a>
+              <span class="ProductCard__price"><span class="Price--label">200 ₽ /шт</span></span>
+            </div>
+        """.trimIndent().toByteArray()
+        val adapter = VkusvillPublicSearchAdapter(
+            fetch = { url -> if (url.endsWith("robots.txt")) robots else searchCards },
+            waitBeforeRequest = { }
+        )
+
+        val result = adapter.scan(listOf(oats))
+
+        assertTrue(result.complete)
+        assertEquals(2, result.candidates.getValue("oats").size)
+        assertEquals(listOf("64315"), result.toPackageOffers("Санкт-Петербург", 123L)
+            .map { it.productUrl.substringAfterLast('-').removeSuffix("/") })
     }
 
     @Test fun retailerSearchRecoveryIsBoundedAndAutomaticWithoutBackgroundPolling() {

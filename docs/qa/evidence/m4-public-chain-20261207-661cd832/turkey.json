@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T09:32:14.600389+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000261026-indilayt_file_grudki_indeyki_okhl500g_lotok_penzamolinvest_4",
+  "ingredient_id": "turkey",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000261026-indilayt_file_grudki_indeyki_okhl500g_lotok_penzamolinvest_4",
+  "product_title": "Филе грудки индейки Индилайт 500г",
+  "pack_grams": 500,
+  "visible_price_kopeks": 38899,
+  "allergens_verified": false,
+  "source_sha256": "ee8f5f8a2b716110435e464d84060894a521e300470f218ac740ae5c1799f9a4"
+}

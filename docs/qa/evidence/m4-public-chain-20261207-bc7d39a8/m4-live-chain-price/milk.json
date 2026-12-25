@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T10:33:43.452430+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000091750-moloko_vkusnoteevo_ultrapasterizovannoe_3_2_900g",
+  "ingredient_id": "milk",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000091750-moloko_vkusnoteevo_ultrapasterizovannoe_3_2_900g",
+  "product_title": "Молоко ультрапастеризованное Вкуснотеево 3.2% 900г",
+  "pack_grams": 900,
+  "visible_price_kopeks": 11999,
+  "allergens_verified": false,
+  "source_sha256": "b72becf9de6b1f6f7520ee0fa1367193a9243d4f58211f31e8d678c94079a119"
+}

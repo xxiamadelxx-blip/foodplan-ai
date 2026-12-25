@@ -110,8 +110,8 @@ object RetailerRecipeNetwork {
             }
             val links = demands.mapNotNull { (ingredientId, needGrams) ->
                 val offer = byIngredient[ingredientId].orEmpty().mapNotNull { candidate ->
-                    val count = (needGrams + candidate.packGrams.toLong() - 1L) /
-                        candidate.packGrams.toLong()
+                    val count = RetailerOfferPackMath.packsForNeed(
+                        needGrams, candidate) ?: return@mapNotNull null
                     val cost = try {
                         Math.multiplyExact(count, candidate.priceKopeks)
                     } catch (_: ArithmeticException) { return@mapNotNull null }

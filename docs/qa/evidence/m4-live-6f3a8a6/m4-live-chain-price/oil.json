@@ -1,0 +1,18 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T16:15:24.062694+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1000029331-maslo_podsolnechnoe_rafinirovannoe_dezodorirovannoe_900ml",
+  "ingredient_id": "oil",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1000029331-maslo_podsolnechnoe_rafinirovannoe_dezodorirovannoe_900ml",
+  "product_title": "Масло подсолнечное 900мл",
+  "pack_unit": "ml",
+  "pack_quantity": 900,
+  "purchase_count_from_grams_proven": false,
+  "visible_price_kopeks": 9999,
+  "allergens_verified": false,
+  "source_sha256": "bda3fdd7d39191f548f29d271102bba31ca8367d206d365b497e13fe124ebf47"
+}

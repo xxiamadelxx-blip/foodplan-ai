@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T16:45:10.654773+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/8000094915-solnyshko_kubani_yogurt_natur_2_5_160g_pl_st_molpromkuban",
+  "ingredient_id": "yogurt",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/8000094915-solnyshko_kubani_yogurt_natur_2_5_160g_pl_st_molpromkuban",
+  "product_title": "Йогурт натуральный Солнышко Кубани 2.5% 160г",
+  "pack_grams": 160,
+  "visible_price_kopeks": 3499,
+  "allergens_verified": false,
+  "source_sha256": "721471add572c33af7dd478ee53ad60e9c4e09b640eacef11149de93773b77b4"
+}

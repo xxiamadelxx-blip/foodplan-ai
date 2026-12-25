@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T10:32:41.337659+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1445100286-tomaty_600g",
+  "ingredient_id": "tomato",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1445100286-tomaty_600g",
+  "product_title": "Томаты М Свежесть 600г",
+  "pack_grams": 600,
+  "visible_price_kopeks": 16999,
+  "allergens_verified": false,
+  "source_sha256": "927709b2ff790aa5a238c22d70485353ed8d92134b0013551d6a20701d9c2857"
+}

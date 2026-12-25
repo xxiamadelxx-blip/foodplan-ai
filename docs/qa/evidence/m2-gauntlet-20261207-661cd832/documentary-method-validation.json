@@ -1,0 +1,768 @@
+{
+  "source_sha256": "f0b5464e1b40d018f9e6e0444084ce2a7d8920dbc33fff27dc29738df79afce2",
+  "authored_recipes": 150,
+  "documentary_methods_reviewed": 150,
+  "documentary_methods_pending": 0,
+  "documentary_methods_invalid": 0,
+  "documentary_method_gate": "PASS",
+  "overall_m2_acceptance": "OPEN_NOT_EVALUATED_BY_THIS_CHECK",
+  "physical_trial_records_observed": 0,
+  "requirements": {
+    "physical_trial_per_recipe": false,
+    "sku_label_per_recipe": false,
+    "second_external_reviewer_per_recipe": false
+  },
+  "scope_limit": "This audit checks documentary method records and consistency of exported raw-input calculation fields; optional component-only cooked estimates are retained but not validated here. It does not establish full cooked-dish yield/nutrition, retail SKU allergen traces, M3 adequacy or affordability, or full M2 acceptance.",
+  "records": [
+    {
+      "recipe_id": "b4_banana_cottage_oven_pancakes",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_beef_broccoli_patties",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_beef_zucchini_meatballs",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_buckwheat_apple_cups",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_chicken_broccoli_oat_balls",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_chicken_cabbage_noodle_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_cod_broccoli_yogurt_bake",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_cod_stuffed_tomatoes",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_egg_cucumber_buckwheat_breakfast",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_lentil_pepper_millet_stuff",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_lentil_zucchini_cakes",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_millet_pear_pudding",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_mushroom_buckwheat_cream_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_oat_crepes_pear",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_pork_oat_schnitzel",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_pork_potato_roast_lemon",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_rice_tomato_breakfast_cakes",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_rolled_cottage_omelette",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_salmon_millet_fish_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_salmon_zucchini_oven_fritters",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_savory_carrot_oat_bake",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_tofu_cabbage_rolls",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_tofu_mushroom_millet_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_turkey_millet_cabbage_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b4_turkey_mushroom_roulade",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_apple_yogurt_layer_crepes",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_baked_tomato_eggs_cottage",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_beef_millet_tomato_bake",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_beef_stuffed_mushroom_caps",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_berry_banana_smoothie_bowl",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_buckwheat_banana_casserole",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_chicken_pepper_skewers",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_chicken_zucchini_boats_millet",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_chickpea_potato_gratin",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_cod_lentil_cucumber_salad",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_cod_zucchini_roulades",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_lazy_cottage_dumplings_pear",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_lentil_cabbage_pepper_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_mushroom_zucchini_stuffed_potatoes",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_pork_apple_rice_skillet",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_pork_millet_meatballs",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_potato_egg_nests_oven",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_salmon_mushroom_rice_milk_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_salmon_stuffed_peppers",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_savory_millet_mushrooms",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_tofu_broccoli_oat_cutlets",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_tofu_cabbage_tomato_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_turkey_broccoli_rice_milk_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_turkey_cabbage_oven_patties",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "b5_warm_chickpea_mushroom_broccoli_salad",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_apple_cottage_cheese_bake",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_apple_oats",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_cottage_berries",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_pear_cottage_berries",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_potato_chickpeas",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_baked_potato_cottage_cucumber",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_cabbage_rolls",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_cabbage_shchi",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_chickpea_braise",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_mushroom_stew",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_mushroom_yogurt_buckwheat",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_beef_zucchini_rice",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_broccoli_cheese_pasta_sauce",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_broccoli_cheese_puree",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_broccoli_egg_bake",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_broccoli_pepper_eggs",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_buckwheat_mushroom",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_buckwheat_mushroom_potato_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cabbage_carrot_egg_nests",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cabbage_lentil_lazy_rolls",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cabbage_mushroom_dumplings",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_cabbage_stew",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_lentil_bowl",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_mushroom_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_pilaf_carrot",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_potato_gratin",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_rice_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chicken_tomato_rice",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_broccoli_skilet",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_roasted_carrot_pepper",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_salad",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_chickpea_veg_patties",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cod_fish_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cod_potato_tray",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cod_rice_fishballs",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cod_tomato_pan",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cottage_apple",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cottage_banana_bowl",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_cottage_pear_millet_bowl",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_egg_cabbage_skilet",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_egg_mushroom_roll",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_egg_potato_hash",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_greek_salad",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lemon_chicken_rice",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lemon_cod_millet_broccoli",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_carrot_cream_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_cucumber_salad",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_mushroom_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_tomato_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_lentil_vegetable_curry",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_millet_apple_fritters",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_millet_pumpkinless_pear",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_mushroom_cheese_buckwheat_bake",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_mushroom_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_oat_apple_pear_porridge",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_oat_pancakes",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_oat_waffles_pear",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_omelette_tomato",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_oven_chicken_vegetables",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_buckwheat",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_cabbage",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_millet_carrot_ragout",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_mushroom_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_pork_pepper_wok",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_potato_broccoli_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_potato_egg_cucumber_salad",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_rice_egg_veg",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_rice_milk_banana",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_rice_pear_pudding",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_broccoli_tray",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_fishcakes",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_lentil_salad",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_potato_salad",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_tomato_millet_bake",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_salmon_zucchini_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_savory_oat_mushroom_flatbreads",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_savory_oats_egg_mushroom",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_scrambled_mushrooms",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_shakshuka",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_syrniki",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tofu_garlic_rice_cucumber",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tofu_pepper_buckwheat",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tofu_tomato_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tofu_veg_rice",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tomato_baked_eggs_cheese",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_tomato_lentil_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_buckwheat",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_lentil_stew",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_millet_soup",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_potato_cheese_bake",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_potato_roast",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_stuffed_peppers",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_turkey_zucchini_pasta",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_vegetable_chickpea_pilaf",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_vegetable_chickpea_stew",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_yogurt_berries_oat",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_zucchini_cheese_omelette",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_zucchini_fritters",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    },
+    {
+      "recipe_id": "cur_zucchini_lentil_tomato_boats",
+      "status": "DOCUMENTARY_REVIEWED",
+      "issues": []
+    }
+  ]
+}

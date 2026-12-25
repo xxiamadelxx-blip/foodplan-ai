@@ -40,7 +40,7 @@ class BudgetBasketOptimizerTest {
             offer("rice","bad-expensive",1000,90000,3.0,400))
         val result=BudgetBasketOptimizer.choose(listOf(groceries.first()),
             input,"Санкт-Петербург","Магнит",25000,110000L)
-        assertTrue(result.items.single().productUrl.endsWith("cheap-good"))
+        assertTrue(result.items.single().productUrl.orEmpty().endsWith("cheap-good"))
         assertEquals(17000L,result.estimatedTotalKopeks)
     }
 
@@ -54,11 +54,11 @@ class BudgetBasketOptimizerTest {
         assertEquals(320000L,r.cheapestCompleteBasketKopeks)
     }
 
-    @Test fun unknownPriceOrRegionMustNotClaimBudgetSuccess() {
+    @Test fun remoteCityPriceDoesNotMakeIncompleteFoodBasketComplete() {
         val result=BudgetBasketOptimizer.choose(groceries,
             listOf(offer("rice","r",1000,15000,4.9,200,city="Москва")),
             "Санкт-Петербург","Магнит",25000,110000L)
-        assertEquals(2,result.missingIngredientIds.size)
+        assertEquals(listOf("chicken"),result.missingIngredientIds)
         assertNull(result.fitsBudget)
     }
 
@@ -94,6 +94,31 @@ class BudgetBasketOptimizerTest {
         assertNull(noPrices.fitsBudget)
     }
 
+    @Test fun knownPricedSubsetAboveBudgetProvesIncompleteBasketCannotFit() {
+        val onlyRice = offer("rice", "known-rice", 1000, 30_000L, 4.8, 200)
+        val result = BudgetBasketOptimizer.choose(
+            groceries, listOf(onlyRice), "Санкт-Петербург", "Магнит", 250L, 110_000L
+        )
+
+        assertEquals(listOf("chicken"), result.missingIngredientIds)
+        assertFalse(result.complete)
+        assertEquals(30_000L, result.estimatedTotalKopeks)
+        assertNull(result.cheapestCompleteBasketKopeks)
+        assertEquals(false, result.fitsBudget)
+    }
+
+    @Test fun knownPricedSubsetAtBudgetDoesNotResolveMissingProductCost() {
+        val onlyRice = offer("rice", "known-rice", 1000, 25_000L, 4.8, 200)
+        val result = BudgetBasketOptimizer.choose(
+            groceries, listOf(onlyRice), "Санкт-Петербург", "Магнит", 250L, 110_000L
+        )
+
+        assertEquals(listOf("chicken"), result.missingIngredientIds)
+        assertEquals(25_000L, result.estimatedTotalKopeks)
+        assertNull(result.cheapestCompleteBasketKopeks)
+        assertNull(result.fitsBudget)
+    }
+
     @Test fun sameSkuWithTwoPricesCannotSetFalseAffordableWeek() {
         val rice = offer("rice", "one-rice", 1000, 25_000L, 4.7, 300)
         val spoofedDiscount = rice.copy(priceKopeks = 100L)
@@ -104,7 +129,9 @@ class BudgetBasketOptimizerTest {
         )
         assertEquals(listOf("rice"), ambiguous.missingIngredientIds)
         assertFalse(ambiguous.stockConfirmed)
-        assertNull(ambiguous.fitsBudget)
+        // The known chicken subtotal alone already exceeds 100 ₽, so the
+        // incomplete basket cannot fit even though rice stays unpriced.
+        assertEquals(false, ambiguous.fitsBudget)
         assertNull(ambiguous.cheapestCompleteBasketKopeks)
 
         val valid = BudgetBasketOptimizer.choose(
@@ -125,5 +152,51 @@ class BudgetBasketOptimizerTest {
             "Санкт-Петербург","Магнит",2500,110000L)
         assertEquals(false,r.fitsBudget)
         assertEquals(340000L,r.cheapestCompleteBasketKopeks)
+    }
+
+    @Test fun userPackageEstimatesCanCoverMissingRetailerOffersWithoutBecomingRetailerEvidence() {
+        val result = BudgetBasketOptimizer.choose(
+            listOf(groceries.first()), emptyList(), "Санкт-Петербург", "Магнит",
+            2500, 110_000L,
+            manualPriceKopeksByIngredient = mapOf("rice" to 4_500L),
+            manualPackGramsByIngredient = mapOf("rice" to 750)
+        )
+
+        assertTrue(result.complete)
+        assertEquals(9_000L, result.estimatedTotalKopeks)
+        assertEquals(BasketPriceSource.USER_ENTERED, result.items.single().priceSource)
+        assertNull(result.items.single().productName)
+        assertNull(result.items.single().productUrl)
+        assertEquals(ListingAvailability.UNKNOWN, result.items.single().availability)
+        assertFalse(result.stockConfirmed)
+    }
+
+    @Test fun currentRetailerOfferTakesPriorityOverCheaperUserEstimate() {
+        val retailer = offer("rice", "observed", 1000, 17_000L, 4.8, 300)
+        val result = BudgetBasketOptimizer.choose(
+            listOf(groceries.first()), listOf(retailer), "Санкт-Петербург", "Магнит",
+            2500, 110_000L,
+            manualPriceKopeksByIngredient = mapOf("rice" to 100L),
+            manualPackGramsByIngredient = mapOf("rice" to 1000)
+        )
+
+        assertEquals(17_000L, result.estimatedTotalKopeks)
+        assertEquals(BasketPriceSource.RETAILER_OBSERVATION, result.items.single().priceSource)
+        assertTrue(result.items.single().productUrl.orEmpty().endsWith("observed"))
+    }
+
+    @Test fun massBasedUserEstimateCannotPricePieceOrDrainedWeightIngredients() {
+        val egg=OfflineRecipes.ingredients.getValue("egg")
+        val need=ShoppingNeed(egg,6,1)
+        val result=BudgetBasketOptimizer.choose(
+            listOf(need),emptyList(),"Санкт-Петербург","Магнит",2500,110_000L,
+            manualPriceKopeksByIngredient=mapOf("egg" to 1_000L),
+            manualPackGramsByIngredient=mapOf("egg" to 500)
+        )
+
+        assertFalse(result.complete)
+        assertEquals(listOf("egg"),result.missingIngredientIds)
+        assertTrue(result.items.isEmpty())
+        assertNull(result.fitsBudget)
     }
 }

@@ -1,0 +1,16 @@
+{
+  "source": "MAGNIT_OFFICIAL_PUBLIC_PRODUCT_PAGE",
+  "checked_at_utc": "2026-12-07T09:31:13.309753+00:00",
+  "status": "VERIFIED_PUBLIC_CHAIN_PRICE",
+  "source_url": "https://magnit.ru/product/1319600015-makfa_makarony_rozhki_v_s_450g_20",
+  "ingredient_id": "pasta",
+  "price_kind": "APPROXIMATE_CHAIN_PUBLIC_PRICE",
+  "checkout_price_verified": false,
+  "address_required": false,
+  "product_url": "https://magnit.ru/product/1319600015-makfa_makarony_rozhki_v_s_450g_20",
+  "product_title": "Макароны Makfa Рожки 450г",
+  "pack_grams": 450,
+  "visible_price_kopeks": 6999,
+  "allergens_verified": false,
+  "source_sha256": "8254acfca946747acf8def96c6761b2be411e507f97375d0c3b046bada6e69bb"
+}
