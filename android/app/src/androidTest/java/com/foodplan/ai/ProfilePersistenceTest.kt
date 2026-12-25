@@ -480,12 +480,14 @@ class ProfilePersistenceTest {
             labelDisclosureComplete = true,
             explicitAllergenReview = true
         )
+        var rejected = false
         try {
             ProfileStore(context).saveRetailerOffer(unsafeClaim)
-            fail("Public card must not establish physical package allergen review")
         } catch (_: IllegalArgumentException) {
             // fail-closed persistence assertion
+            rejected = true
         }
+        assertTrue("Public card must not establish physical package allergen review", rejected)
     }
 
     @Test fun vkusvillVisiblePackagePricePersistsWithUnknownAvailability() = runBlocking {

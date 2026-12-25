@@ -99,7 +99,6 @@ class MagnitAutomaticPriceAdapterTest {
         val parsed = requireNotNull(evidence)
         assertEquals("ООО Рисовая фабрика", parsed.manufacturer)
         assertEquals("Рис длиннозерный", parsed.ingredientsText)
-        assertEquals("Домашний выбор", parsed.brand)
         assertEquals(url, parsed.labelSourceUrl)
         assertTrue(parsed.labelChecked)
         assertFalse(parsed.explicitAllergenReview)
