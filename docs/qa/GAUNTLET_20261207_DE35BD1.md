@@ -30,7 +30,7 @@
 
 - M6 [run #47823917821](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917821) passed unsigned packaging and emulator installed-update/profile restoration. It updated the actual main baseline `com.foodplan.ai` versionCode **8 → 9**, verified the same ephemeral CI signer, and restored a synthetic profile. Exact evidence is retained in [m6-update-de35bd1](evidence/m6-update-de35bd1/).
 - The public release remains **BLOCKED**: the release artifact is unsigned/non-installable; no persistent release keystore is verified. This successful emulator update is not physical-device or user-profile acceptance.
-- Debug QA APK from Android artifact [#16062795051](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917844/artifacts/16062795051) is available at [`app-debug.apk`](/workspace/foodplan-ai-debug-de35bd1/app-debug.apk), 12,341,631 bytes, SHA-256 `bebad1bd976db2962051eef5b2b7c9fdca941b5955f3563f083bf98795154bf3`. It is a debug QA build, not a release APK.
+- Debug QA APK from Android artifact [#16062795051](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47823917844/artifacts/16062795051) is available at `app-debug.apk` (исторический локальный путь `/workspace/foodplan-ai-debug-de35bd1/app-debug.apk`; не ссылка на действующий APK), 12,341,631 bytes, SHA-256 `bebad1bd976db2962051eef5b2b7c9fdca941b5955f3563f083bf98795154bf3`. It is a debug QA build, not a release APK.
 
 ## Next task
 
