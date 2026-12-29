@@ -47,4 +47,4 @@ Next M2 task: evaluate one distinct published cooked-yield/retention candidate a
 
 ## Debug APK
 
-The current exact-SHA debug QA APK is available at [Actions artifact #16065928360](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729/artifacts/16065928360) and as a [local APK](/workspace/foodplan-ai-debug-32edc7b/app-debug.apk). It is a debug QA build, not the public release APK. Size: 12,341,631 bytes; SHA-256: `4fd42c079fb6ef4bd5b13717e6db85eb02150bcb7a24567505ef1dcf5c87c13c`.
+The current exact-SHA debug QA APK is available at [Actions artifact #16065928360](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47833576729/artifacts/16065928360) and as a local APK (исторический локальный путь `/workspace/foodplan-ai-debug-32edc7b/app-debug.apk`; не ссылка на действующий APK). It is a debug QA build, not the public release APK. Size: 12,341,631 bytes; SHA-256: `4fd42c079fb6ef4bd5b13717e6db85eb02150bcb7a24567505ef1dcf5c87c13c`.

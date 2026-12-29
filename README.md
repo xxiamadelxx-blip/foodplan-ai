@@ -1,14 +1,17 @@
 # FoodPlan AI
 
 
-## Current delivery status · 2026-12-18
+## Текущая навигация
+
+[AGENTS](AGENTS.md) → [актуальный контекст](docs/context.md) → [этапы](docs/milestones.md) → [карта docs](docs/README.md).
+
+## Historical delivery status · 2026-12-18 (не текущая приёмка)
 
 FoodPlan AI development is active on PR #3, branch `m4/integrated-retail-20261022`, exact SHA [`0a2c07f`](https://github.com/xxiamadelxx-blip/foodplan-ai/commit/0a2c07f050b144a5b17239acbe15874b6207fb1d). Android CI and the 31-step emulator force-stop/cold-relaunch proof passed ([run](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/50344362876)). The live Lenta parser returned 92 exact-price offers across 25 of the 31 weekly ingredient needs at the selected Saint Petersburg branch; six needs remain uncovered. Whole-week cost is UNKNOWN, so M4/MVP remain OPEN and no affordability claim is made. See [CONTEXT.md](CONTEXT.md), [MILESTONES.md](MILESTONES.md), and the [M4 live audit evidence](docs/qa/M4_LENTA_OFFICIAL_MCP_20261216.md).
 
 ## Постоянный контекст и очередь разработки
 
-**[CONTEXT.md](CONTEXT.md) — главный журнал пользовательских требований.**
-Перед изменениями нужно читать его вместе с **[MILESTONES.md](MILESTONES.md)**.
+**[docs/context.md](docs/context.md) — актуальный checkpoint.** [Корневые CONTEXT](CONTEXT.md) и [MILESTONES](MILESTONES.md) сохраняют исходные решения и доказательства; читать только по необходимости.
 [Пострелизные задачи](docs/POST_RELEASE_BACKLOG.md) и
 [пользовательский сценарий](docs/USER_JOURNEY_CONTRACT.md)
 содержат критерии приёмки. Правила разработки: [AGENTS.md](AGENTS.md).
@@ -16,7 +19,7 @@ FoodPlan AI development is active on PR #3, branch `m4/integrated-retail-2026102
 Приоритет пользователя от 07.12.2026 — завершить бизнес-логику и сквозную
 интеграцию по M1–M8; массовое наполнение рецептов приостановлено. Старые
 milestone записи ниже — исторические результаты; актуальная карта:
-[MILESTONES.md](MILESTONES.md), аудит:
+[docs/milestones.md](docs/milestones.md), аудит:
 [PRODUCT_FUNCTIONAL_AUDIT_20261213.md](docs/qa/PRODUCT_FUNCTIONAL_AUDIT_20261213.md).
 
 ## Последняя проверка · 16 декабря 2026
@@ -255,7 +258,7 @@ conversion for the three unknown needs, with all unknowns preserved until then.
 - M2 documentary-method gate **150/150**, 0 pending/invalid; full M2 остаётся OPEN. Приближённая масса курицы в `cur_chicken_rice_soup` — **107.71 г** по ограниченному коэффициенту 0.6949. Это не масса супа или измеренное КБЖУ. USDA-кандидат индейки с кожей для `cur_turkey_potato_roast` не применён из-за другого состояния сырья и метода. [Отчёт источника](docs/qa/M2_CHICKEN_RICE_SOUP_BOILED_MASS_YIELD_SOURCE_CHECK_20261206.md); [отклонённый кандидат](docs/qa/M2_TURKEY_BREAST_ROAST_YIELD_CANDIDATE_CHECK_20261206.md).
 - M3 export [#16006222451](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47693427217/artifacts/16006222451): 7 дней / 21 блюдо / 31 продукт, `PASS_AGGREGATION_ONLY`. Полная пищевая достаточность и affordability не подтверждены; реальные цены в weekly export UNKNOWN.
 - M4 guarded run [#47693427173](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47693427173) прошёл offline; live product reads пропущены. Сохранённый снимок: 35/35 наблюдений, точная фасовка 28/31, известная часть **7 802,96 ₽**, полный итог UNKNOWN.
-- M6 packaging [#47693427240](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47693427240) прошёл, но артефакт [#16004814957](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47693427240/artifacts/16004814957) unsigned/non-installable. QA debug APK [#16006470704](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47693427217/artifacts/16006470704), SHA-256 `ad046d3bca86811c67578716bd0d5f02751e517d80bdf5cd924e73302a1cd594`: [скачать APK](/workspace/foodplan-ai-debug-e092d8a.apk).
+- M6 packaging [#47693427240](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47693427240) прошёл, но артефакт [#16004814957](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47693427240/artifacts/16004814957) unsigned/non-installable. QA debug APK [#16006470704](https://github.com/xxiamadelxx-blip/foodplan-ai/actions/runs/47693427217/artifacts/16006470704), SHA-256 `ad046d3bca86811c67578716bd0d5f02751e517d80bdf5cd924e73302a1cd594`: скачать APK (исторический локальный путь `/workspace/foodplan-ai-debug-e092d8a.apk`; не ссылка на действующий APK).
 - Точный отчёт [Gauntlet e092d8a](docs/qa/GAUNTLET_20261206_E092D8A.md). Открыты M2 overall, M3 adequacy и полный недельный бюджет, полный M4 total, физический M5, постоянная подпись релиза и совместимость обновления.
 
 ## Предыдущий checkpoint · source/test SHA 911aeb4

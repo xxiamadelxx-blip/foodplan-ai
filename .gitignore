@@ -12,3 +12,15 @@ local.properties
 **/captures/
 .env
 .DS_Store
+
+# Local diagnostics, private environment and editor state
+.env.*
+!.env.example
+*.p12
+*.pem
+*.log
+__pycache__/
+*.py[cod]
+/.venv/
+/.qa/
+/docs/.obsidian/workspace*.json
